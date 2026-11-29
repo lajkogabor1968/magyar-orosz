@@ -1,5 +1,4 @@
-(function(){
-'use strict';
+/* A1 editorial review: stable lesson order and vocabulary IDs. */
 window.TanmuhelyA1Units37to40={
   "lessons": [
     {
@@ -56,8 +55,8 @@ window.TanmuhelyA1Units37to40={
         [
           "száj",
           "рот",
-          "Nyisd ki a szádat!",
-          "Открой рот!"
+          "Fáj a szám.",
+          "У меня болит рот."
         ],
         [
           "hát",
@@ -80,7 +79,7 @@ window.TanmuhelyA1Units37to40={
       ],
       "grammar": [
         "Притяжательные формы",
-        "Венгерский выражает принадлежность суффиксом: fej → fejem, láb → lábam, fül → fülem. Некоторые основы меняются: kéz → kezem.",
+        "Венгерский выражает принадлежность суффиксом: fej → fejem (моя голова), láb → lábam (моя нога), fül → fülem (моё ухо). Некоторые основы меняются: kéz → kezem, fog → fogam. При обращении на ты: fejed, hátad, kezed. Fáj a fejem. — У меня болит голова; Fáj a hátad? — У тебя болит спина? Fáj a fejem и A fejem fáj имеют одинаковый основной смысл; во втором варианте выделяется то, что болит. В венгерском названия парных частей тела часто стоят в единственном числе, даже когда по-русски естественно множественное: Kék a szemem. — У меня голубые глаза.",
         "Fáj a fejem."
       ],
       "dialogue": [
@@ -91,7 +90,7 @@ window.TanmuhelyA1Units37to40={
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз по теме урока.",
+        "Напишите пять разных предложений о частях тела: три с fáj и два с притяжательными формами. Можно описать вымышленного человека.",
         "Fáj a fejem. / Ez a jobb kezem. / Fáj a lábam. / Kék a szemem. / Fáj a fülem."
       ],
       "min": 5,
@@ -103,7 +102,7 @@ window.TanmuhelyA1Units37to40={
           ],
           [
             "A fejem fáj.",
-            "Голова болит."
+            "У меня болит голова."
           ],
           [
             "A hátad is fáj?",
@@ -275,7 +274,7 @@ window.TanmuhelyA1Units37to40={
       ],
       "grammar": [
         "Mióta?",
-        "Mióta? — с каких пор? Tegnap óta — со вчерашнего дня; két napja — уже два дня.",
+        "Mióta? — С каких пор? Tegnap óta — со вчерашнего дня; két napja — уже два дня. Tegnap óta köhögök. — Я кашляю со вчерашнего дня. Két napja fáj a torkom. — У меня уже два дня болит горло. Сравните две конструкции: Lázam van. — У меня повышенная температура; Fáradt vagyok. — Я устал(а). Van сообщает о наличии симптома, vagyok употребляется с прилагательным. Nincs lázam. — У меня нет повышенной температуры. Эти фразы нужны для описания симптомов, а не для самостоятельной диагностики.",
         "Két napja fáj a torkom."
       ],
       "dialogue": [
@@ -286,8 +285,8 @@ window.TanmuhelyA1Units37to40={
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз по теме урока.",
-        "Lázam van. / Náthás vagyok. / Erős a köhögésem. / Fejfájásom van. / Hányingerem van."
+        "Напишите пять фраз от имени вымышленного пациента: три симптома, одно отрицание с nincs и одну фразу о продолжительности симптома.",
+        "Lázam van. / Náthás vagyok. / Hányingerem van. / Nincs fejfájásom. / Két napja köhögök."
       ],
       "min": 5,
       "reading": {
@@ -470,17 +469,18 @@ window.TanmuhelyA1Units37to40={
       ],
       "grammar": [
         "Вежливые просьбы",
-        "Запомните готовые формы: Üljön le! — Садитесь! Mondja el! — Расскажите! Для записи: Időpontot szeretnék kérni.",
+        "Időpontot szeretnék kérni. — Я хотел(а) бы записаться на приём. Holnap tíz órakor tud jönni? — Можете прийти завтра в десять? Вежливое обращение к одному человеку использует третье лицо: tud jönni, szeretne. У врача полезны готовые вежливые повелительные формы: Üljön le, kérem! — Садитесь, пожалуйста! Mondja el, mi a panasza! — Расскажите, что вас беспокоит! Lélegezzen mélyen! — Дышите глубоко! В нейтральной повелительной фразе приставка часто стоит после глагола: leülni → Üljön le! Orvoshoz megyek. — Я иду к врачу; -hoz/-hez/-höz отвечает на вопрос Hová? при движении к человеку или объекту.",
         "Üljön le, kérem!"
       ],
       "dialogue": [
         "Jó napot! Időpontot szeretnék kérni.",
         "Holnap tíz órakor tud jönni?",
-        "Igen, köszönöm."
+        "Igen, köszönöm.",
+        "Rendben, várjuk."
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз по теме урока.",
+        "Напишите пять разных фраз для вымышленной записи к врачу: куда вы идёте, как себя чувствуете, просьба о записи и два вопроса о месте и времени.",
         "Orvoshoz megyek. / Beteg vagyok. / Időpontot szeretnék kérni. / Hol van a rendelő? / Mikor lesz a vizsgálat?"
       ],
       "min": 5,
@@ -641,9 +641,9 @@ window.TanmuhelyA1Units37to40={
         ],
         [
           "betegtájékoztató",
-          "инструкция для пациента",
+          "листок-вкладыш, инструкция по применению",
           "Hol van a betegtájékoztató?",
-          "Где инструкция для пациента?"
+          "Где инструкция по применению?"
         ],
         [
           "mellékhatás",
@@ -660,7 +660,7 @@ window.TanmuhelyA1Units37to40={
       ],
       "grammar": [
         "Kell + инфинитив",
-        "Kell выражает необходимость. Hogyan kell bevenni? — Как нужно принимать? Это языковой пример, а не медицинская рекомендация.",
+        "Kell выражает необходимость: El kell olvasni a betegtájékoztatót. — Нужно прочитать инструкцию по применению. Hogyan kell bevenni? — Как нужно принимать? В конструкции kell + инфинитив приставка может отделяться: elolvasni → el kell olvasni. Можно задать вопрос специалисту: Van mellékhatása? — Есть ли побочные эффекты? Kérem, magyarázza el! — Пожалуйста, объясните! Это языковые примеры; способ применения, дозировку и ограничения уточняют у врача или фармацевта и по инструкции.",
         "El kell olvasni a betegtájékoztatót."
       ],
       "dialogue": [
@@ -671,8 +671,8 @@ window.TanmuhelyA1Units37to40={
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз по теме урока.",
-        "Van ilyen gyógyszer? / A gyógyszertárba megyek. / Egy lázmérőt kérek. / Sebtapaszt szeretnék. / Ez egy tabletta."
+        "Напишите пять реплик для вымышленного посещения аптеки: две просьбы о покупке, вопрос о наличии, вопрос об инструкции и вопрос о способе применения. Не придумывайте дозировку.",
+        "Egy lázmérőt kérek. / Sebtapaszt szeretnék. / Van ilyen gyógyszer? / Hol van a betegtájékoztató? / Hogyan kell bevenni?"
       ],
       "min": 5,
       "reading": {
@@ -781,7 +781,7 @@ window.TanmuhelyA1Units37to40={
   "dialogueTranslations": {
     "Части тела": [
       "Что болит?",
-      "Голова болит.",
+      "У меня болит голова.",
       "Спина тоже болит?",
       "Нет."
     ],
@@ -794,7 +794,8 @@ window.TanmuhelyA1Units37to40={
     "У врача": [
       "Добрый день! Я хотел(а) бы записаться на приём.",
       "Можете прийти завтра в десять?",
-      "Да, спасибо."
+      "Да, спасибо.",
+      "Хорошо, будем ждать вас."
     ],
     "В аптеке": [
       "Добрый день! Я хотел(а) бы термометр.",
@@ -812,7 +813,7 @@ window.TanmuhelyA1Units37to40={
         "Fáj a hátam."
       ],
       "ok": 0,
-      "why": "Притяжательные формы Венгерский выражает принадлежность суффиксом: fej → fejem, láb → lábam, fül → fülem. Некоторые основы меняются: kéz → kezem. Fáj a fejem."
+      "why": "Fej — голова, fejem — моя голова. Fáj a fejem — у меня болит голова."
     },
     "A1:37": {
       "q": "Как сказать «Уже два дня»?",
@@ -822,7 +823,7 @@ window.TanmuhelyA1Units37to40={
         "Két órakor."
       ],
       "ok": 0,
-      "why": "Mióta? Mióta? — с каких пор? Tegnap óta — со вчерашнего дня; két napja — уже два дня. Két napja fáj a torkom."
+      "why": "Két napja — уже два дня; két nap múlva — через два дня; két órakor — в два часа."
     },
     "A1:38": {
       "q": "Как вежливо записаться на приём?",
@@ -832,7 +833,7 @@ window.TanmuhelyA1Units37to40={
         "Hol van a posta?"
       ],
       "ok": 0,
-      "why": "Вежливые просьбы Запомните готовые формы: Üljön le! — Садитесь! Mondja el! — Расскажите! Для записи: Időpontot szeretnék kérni. Üljön le, kérem!"
+      "why": "Időpontot szeretnék kérni — вежливая просьба записаться на приём."
     },
     "A1:39": {
       "q": "Как спросить «Как нужно принимать?»",
@@ -842,7 +843,7 @@ window.TanmuhelyA1Units37to40={
         "Hol van a rendelő?"
       ],
       "ok": 0,
-      "why": "Kell + инфинитив Kell выражает необходимость. Hogyan kell bevenni? — Как нужно принимать? Это языковой пример, а не медицинская рекомендация. El kell olvasni a betegtájékoztatót."
+      "why": "Hogyan — как; kell — нужно; bevenni — принимать внутрь. Это вопрос специалисту, а не инструкция по применению."
     }
   },
   "visuals": [
@@ -936,4 +937,3 @@ window.TanmuhelyA1Units37to40={
     }
   ]
 };
-})();
