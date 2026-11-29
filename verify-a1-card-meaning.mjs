@@ -10,7 +10,7 @@ const folder=dirname(fileURLToPath(import.meta.url));
 const read=name=>readFileSync(join(folder,name),'utf8');
 const context={window:{}};
 for(const name of [
- 'data.js','ecl-vocab.js','a1-guided-lessons-next.js',
+ 'data.js','ecl-vocab.js','quizlet-reviewed.js','quizlet-reviewed-2.js','quizlet-reviewed-3.js','a1-topic-supplements.js','a1-guided-lessons-next.js',
  'a1-guided-lessons-13-16.js','a1-guided-lessons-17-20.js',
  'a1-guided-lessons-21-24.js','a1-guided-lessons-25-28.js',
  'a1-guided-lessons-29-32.js','a1-guided-lessons-33-36.js','a1-guided-lessons-37-40.js','a1-guided-lessons-41-44.js','a1-guided-lessons-45-46.js'
@@ -34,6 +34,10 @@ const extensions=[
 for(const extension of extensions){
  assert.ok(extension?.lessons,'A1 lesson extension missing');
  courses.A1.push(...extension.lessons);
+}
+for(const [index,cards] of Object.entries(context.window.TanmuhelyA1TopicSupplements||{})){
+ const l=courses.A1[Number(index)];assert.ok(l,'Invalid supplement index '+index);
+ l.supplemental=[...(l.supplemental||[]),...cards];
 }
 assert.equal(courses.A1.length,46);
 assert.equal(courses.A2.length,3,'A2 course stays unchanged');
