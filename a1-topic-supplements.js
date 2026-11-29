@@ -156,6 +156,36 @@ window.TanmuhelyA1TopicSupplements={
       "желать",
       "Jó napot kívánok!",
       "Добрый день!"
+    ],
+    [
+      "Elnézést!",
+      "Извините!",
+      "Elnézést! Hol van a bolt?",
+      "Извините! Где магазин?"
+    ],
+    [
+      "Szívesen.",
+      "Пожалуйста. Не за что.",
+      "Köszönöm! – Szívesen.",
+      "Спасибо! — Не за что."
+    ],
+    [
+      "Tessék?",
+      "Простите? (просьба повторить)",
+      "Tessék? Nem értem.",
+      "Простите? Я не понимаю."
+    ],
+    [
+      "Viszontlátásra!",
+      "До свидания! (вежливо)",
+      "Köszönöm, viszontlátásra!",
+      "Спасибо, до свидания!"
+    ],
+    [
+      "jó reggelt!",
+      "доброе утро!",
+      "Jó reggelt, Anna!",
+      "Доброе утро, Анна!"
     ]
   ],
   "2": [
@@ -1444,6 +1474,14 @@ window.TanmuhelyA1TopicSupplements={
       "лифт",
       "A lift nem működik.",
       "Лифт не работает."
+    ]
+  ],
+  "22": [
+    [
+      "tegnap",
+      "вчера",
+      "Tegnap vagy ma?",
+      "Вчера или сегодня?"
     ]
   ],
   "24": [
