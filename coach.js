@@ -31,7 +31,9 @@
     return {mistakes:mistakes.length,sentenceMistakes:sentenceMistakes.length,dueWords:due('quiz'),dueSentences:due('sentences'),attempts,accuracy:attempts?Math.round(100*correct/attempts):null};
   }
   function render(){
-    const lvl=level(),summary=getSummary(lvl);
+    const lvl=level();
+    if(lvl==='A1'&&window.TanmuhelyA1DailyPlan){renderA1();return}
+    const summary=getSummary(lvl);
     const key=today()+':'+lvl;
     const history=read(KEY,{});
     const completed=Array.isArray(history[key])?history[key]:[];
@@ -78,6 +80,25 @@
     if(summary.accuracy!==null){
       $('coachFeedback').textContent+=' В предыдущих заданиях: '+summary.accuracy+'% правильных ответов ('+summary.attempts+' попыток).';
     }
+  }
+  function renderA1(){
+    const plan=window.TanmuhelyA1DailyPlan;
+    const tasks=plan.buildPlan(plan.summary());
+    $('coachIntro').textContent='A1 · Рекомендуемые 15 минут. Отметки основаны на сохранённых успешных ответах, а не на нажатиях кнопок. Урок может занять больше времени.';
+    steps.replaceChildren();
+    for(const [i,task] of tasks.entries()){
+      const item=document.createElement('section');item.className='coach-step';
+      const header=document.createElement('div');header.className='coach-step-heading';
+      const title=document.createElement('strong');title.textContent=(i+1)+'. '+task.title;
+      const duration=document.createElement('small');duration.textContent=task.minutes+' мин · '+task.progress;
+      header.append(title,duration);
+      const desc=document.createElement('p');desc.textContent=task.description;
+      const go=document.createElement('button');go.type='button';go.textContent=task.done?'✓ Выполнено сегодня · повторить':'Начать →';
+      go.onclick=()=>{if(task.href){location.href=task.href;return}panel.hidden=true;root.classList.remove('study-coach');$('lessonsPrimary')?.click()};
+      item.append(header,desc,go);steps.append(item);
+    }
+    const count=tasks.filter(t=>t.done).length;
+    $('coachFeedback').textContent=count===3?'✓ Все три цели на сегодня достигнуты.':'Подтверждено сегодня: '+count+' из 3 целей. Можно продолжать в своём темпе.';
   }
   open.addEventListener('click',()=>{
     if(!['A1','A2'].includes(level()))return;
