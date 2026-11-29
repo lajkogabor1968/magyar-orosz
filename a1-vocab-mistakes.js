@@ -6,10 +6,10 @@ function record(old,kind,now){
  const errors=Number.isInteger(base.errors)&&base.errors>=0?base.errors:0;
  if(!['recognition','accent','writing','unknown','alternative'].includes(kind))return base;
  counts[kind]=(Number.isInteger(counts[kind])?counts[kind]:0)+1;
- return {...base,counts,errors:errors+(kind==='alternative'?0:1),active:true,consecutive:0,lastKind:kind,lastAt:now};
+ return {...base,counts,errors:errors+(kind==='alternative'?0:1),active:true,consecutive:0,lastKind:kind,lastAt:now,nextReview:now};
 }
 function complete(old,both,now){
- if(!old?.active||!both)return old;
+ if(!old?.active||!both||(Number.isFinite(old.nextReview)&&old.nextReview>now))return old;
  const consecutive=(Number.isInteger(old.consecutive)?old.consecutive:0)+1;
  return {...old,consecutive,active:consecutive<2,lastSuccess:now,nextReview:now+86400000};
 }
