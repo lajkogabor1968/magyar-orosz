@@ -1,5 +1,4 @@
-(function(){
-'use strict';
+/* A1 41–44: editorial review; stable IDs and word order. */
 window.TanmuhelyA1Units41to44={
   "lessons": [
     {
@@ -80,17 +79,18 @@ window.TanmuhelyA1Units41to44={
       ],
       "grammar": [
         "Повторение лексики",
-        "Вспомните значение слова до переворота карточки. Повторите слова, в которых ошиблись.",
+        "Повторяйте слова в обе стороны: венгерское слово → русский перевод, затем русский перевод → венгерское слово. Сначала попытайтесь вспомнить ответ, затем переверните карточку. Обратите внимание на формы в предложениях: kenyér → kenyeret, víz → vizet, jegy → jegyet (прямое дополнение); bolt → boltban (где?), munka → munkába (куда?), orvos → orvoshoz (к кому?). После ошибок повторите карточки и составьте новую фразу с каждым трудным словом. В разделе игр можно повторить слова этого урока, а в словарном тренажёре — весь словарь A1.",
         "Hol van a posta?"
       ],
       "dialogue": [
         "Mit kérsz?",
         "Kenyeret és vizet kérek.",
-        "Tessék."
+        "Tessék.",
+        "Köszönöm!"
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз по теме урока.",
+        "Напишите пять разных фраз: две просьбы о покупке, вопрос о месте, фразу о дороге на работу и фразу о семье. Затем замените хотя бы одно слово в каждом образце.",
         "Kenyeret kérek. / Egy jegyet kérek. / Hol van a posta? / Munkába megyek. / Nagy a családom."
       ],
       "min": 5,
@@ -98,7 +98,7 @@ window.TanmuhelyA1Units41to44={
         "lines": [
           [
             "Mit kérsz?",
-            "Что ты хочешь?"
+            "Что ты заказываешь?"
           ],
           [
             "Kenyeret és vizet kérek.",
@@ -217,7 +217,7 @@ window.TanmuhelyA1Units41to44={
           "olvasom",
           "я читаю (определённый объект)",
           "Olvasom a könyvet.",
-          "Я читаю эту книгу."
+          "Я читаю конкретную книгу."
         ],
         [
           "kertben",
@@ -270,18 +270,18 @@ window.TanmuhelyA1Units41to44={
       ],
       "grammar": [
         "Повторение форм",
-        "Сравните Hol? — kertben, Hová? — kertbe, Honnan? — kertből. С неопределённым объектом: olvasok egy könyvet; с определённым: olvasom a könyvet.",
+        "Повторите три направления: Hol? — kertben (в саду); Hová? — kertbe (в сад); Honnan? — kertből (из сада). С неопределённым прямым дополнением употребляется неопределённая форма: Olvasok egy könyvet. — Я читаю книгу. С определённым прямым дополнением — определённая форма: Olvasom a könyvet. — Я читаю эту книгу. A könyvet не обязательно означает именно «эту» книгу: речь идёт о конкретной, известной книге. Сравните также kérek egy teát / kérem a számlát. Принадлежность: autó → autóm; отсутствие: Nincs autóm. Средство передвижения: busz → busszal. Время: nyolc → nyolckor. Желание: szeretnék + инфинитив; будущее: fogok + инфинитив. Пока сравниваем знакомые формы первого лица, не всю парадигму спряжения.",
         "A kertbe megyek."
       ],
       "dialogue": [
         "Hová mész?",
         "A kertbe megyek.",
-        "Mit csinálsz ott?",
-        "Olvasok egy könyvet."
+        "Mit fogsz ott csinálni?",
+        "Olvasni fogok."
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз по теме урока.",
+        "Напишите пять разных фраз: две с неопределённым и определённым дополнением, затем три с местом, направлением и исходной точкой. Используйте хотя бы один новый предмет или место, а не только примеры.",
         "Olvasok egy könyvet. / Olvasom a könyvet. / A kertben vagyok. / A kertbe megyek. / A kertből jövök."
       ],
       "min": 5,
@@ -296,12 +296,12 @@ window.TanmuhelyA1Units41to44={
             "Я иду в сад."
           ],
           [
-            "Mit csinálsz ott?",
-            "Что ты там делаешь?"
+            "Mit fogsz ott csinálni?",
+            "Что ты будешь там делать?"
           ],
           [
-            "Olvasok egy könyvet.",
-            "Читаю книгу."
+            "Olvasni fogok.",
+            "Буду читать."
           ]
         ],
         "q": "Куда идёт собеседник?",
@@ -320,7 +320,7 @@ window.TanmuhelyA1Units41to44={
         ],
         [
           "Olvasom a könyvet.",
-          "Я читаю эту книгу.",
+          "Я читаю конкретную книгу.",
           "olvasom — я читаю (определённый объект)"
         ],
         [
@@ -372,7 +372,7 @@ window.TanmuhelyA1Units41to44={
         ],
         [
           "Olvasom a könyvet.",
-          "Я читаю эту книгу.",
+          "Я читаю конкретную книгу.",
           "olvasom"
         ],
         [
@@ -452,7 +452,7 @@ window.TanmuhelyA1Units41to44={
         ],
         [
           "szívesen",
-          "с удовольствием",
+          "с удовольствием; не за что",
           "Igen, szívesen.",
           "Да, с удовольствием."
         ],
@@ -465,17 +465,18 @@ window.TanmuhelyA1Units41to44={
       ],
       "grammar": [
         "Произношение",
-        "Прослушайте венгерские примеры с помощью кнопки озвучивания, затем повторите их вслух. Долгие гласные á, é, í, ó, ő, ú, ű отличаются от кратких.",
+        "Сначала слушайте, затем повторяйте. Венгерское ударение обычно падает на первый слог. Различайте краткие и долгие гласные: i–í, o–ó, ö–ő, u–ú, ü–ű; a–á и e–é различаются также качеством звука. Сравните bor — вино, bőr — кожа (разные гласные); kor — возраст, kór — болезнь (долгота). Долгие согласные тоже различают слова: megy — идёт, meggy — вишня. В учебном диалоге слушайте каждую реплику, затем повторите её. Для настоящей проверки слуха откройте игру «Диктант»: текст до ответа скрыт. Если венгерское озвучивание недоступно, упражнение на слух нельзя считать пройденным.",
         "A vonat nyolckor indul."
       ],
       "dialogue": [
         "Mikor indul a vonat?",
         "Nyolckor.",
-        "Köszönöm!"
+        "Köszönöm!",
+        "Szívesen!"
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз по теме урока.",
+        "После прослушивания и повторения напишите пять знакомых фраз: приветствие, благодарность, вопрос о месте и два сообщения о транспорте. Проверьте долгие гласные.",
         "Jó reggelt kívánok! / Köszönöm szépen! / Elnézést, hol van a posta? / A vonat nyolckor indul. / A busz tízkor érkezik."
       ],
       "min": 5,
@@ -546,7 +547,7 @@ window.TanmuhelyA1Units41to44={
         [
           "Igen, szívesen.",
           "Да, с удовольствием.",
-          "szívesen — с удовольствием"
+          "szívesen — с удовольствием; также ответ на благодарность"
         ],
         [
           "Köszönöm, viszontlátásra!",
@@ -655,7 +656,7 @@ window.TanmuhelyA1Units41to44={
       ],
       "grammar": [
         "Распорядок дня",
-        "Свяжите простые предложения словами reggel, majd, délben, utána, este. Используйте знакомые формы первого лица.",
+        "Расскажите о своём или вымышленном дне по порядку. Reggel — утром, majd — затем, délben — в полдень, utána — после этого, este — вечером. Сохраняйте одно лицо: kelek, reggelizem, dolgozom, ebédelek, bevásárolok, hazamegyek, vacsorázom, lefekszem. Например: Reggel hatkor kelek. Utána reggelizem. Délben ebédelek. Munka után bevásárolok, majd hazamegyek. Este vacsorázom. Azután könyvet olvasok. В таком тексте местоимение én обычно не требуется.",
         "Reggel hatkor kelek, majd reggelizem."
       ],
       "dialogue": [
@@ -666,8 +667,8 @@ window.TanmuhelyA1Units41to44={
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз по теме урока.",
-        "Reggel hatkor kelek. / Anna reggelizik. / Anna irodában dolgozik. / Délben ebédelek. / Munka után bevásárolok."
+        "Напишите не менее пяти разных предложений от первого лица о своём или вымышленном дне. Используйте не менее трёх указателей времени (reggel, délben, este) и два слова связи (majd, utána).",
+        "Reggel hatkor kelek. / Utána reggelizem. / Délben ebédelek. / Munka után bevásárolok, majd hazamegyek. / Este vacsorázom."
       ],
       "min": 5,
       "reading": {
@@ -775,20 +776,22 @@ window.TanmuhelyA1Units41to44={
   ],
   "dialogueTranslations": {
     "Повторение слов: повседневная жизнь": [
-      "Что ты хочешь?",
+      "Что ты заказываешь?",
       "Хлеб и воду, пожалуйста.",
-      "Вот, пожалуйста."
+      "Вот, пожалуйста.",
+      "Спасибо!"
     ],
     "Грамматический марафон": [
       "Куда ты идёшь?",
       "Я иду в сад.",
-      "Что ты там делаешь?",
-      "Читаю книгу."
+      "Что ты будешь там делать?",
+      "Буду читать."
     ],
     "Слушаем и повторяем": [
       "Когда отправляется поезд?",
       "В восемь.",
-      "Спасибо!"
+      "Спасибо!",
+      "Не за что!"
     ],
     "Один день в Венгрии": [
       "Когда ты встаёшь?",
@@ -806,7 +809,7 @@ window.TanmuhelyA1Units41to44={
         "Jegyet kérek."
       ],
       "ok": 0,
-      "why": "Повторение лексики Вспомните значение слова до переворота карточки. Повторите слова, в которых ошиблись. Hol van a posta?"
+      "why": "Víz → vizet: винительный падеж. Vizet kérek — воды, пожалуйста."
     },
     "A1:41": {
       "q": "Как сказать «Я иду в сад»?",
@@ -816,7 +819,7 @@ window.TanmuhelyA1Units41to44={
         "A kertből jövök."
       ],
       "ok": 0,
-      "why": "Повторение форм Сравните Hol? — kertben, Hová? — kertbe, Honnan? — kertből. С неопределённым объектом: olvasok egy könyvet; с определённым: olvasom a könyvet. A kertbe megyek."
+      "why": "Kertbe — в сад (куда?), kertben — в саду (где?), kertből — из сада (откуда?)."
     },
     "A1:42": {
       "q": "Как сказать «Поверните направо»?",
@@ -826,7 +829,7 @@ window.TanmuhelyA1Units41to44={
         "Menjen egyenesen!"
       ],
       "ok": 0,
-      "why": "Произношение Прослушайте венгерские примеры с помощью кнопки озвучивания, затем повторите их вслух. Долгие гласные á, é, í, ó, ő, ú, ű отличаются от кратких. A vonat nyolckor indul."
+      "why": "Jobbra — направо, balra — налево, egyenesen — прямо. Forduljon — вежливое указание повернуть."
     },
     "A1:43": {
       "q": "Как сказать «Я ложусь спать в одиннадцать»?",
@@ -836,7 +839,7 @@ window.TanmuhelyA1Units41to44={
         "Tizenegykor kelek."
       ],
       "ok": 0,
-      "why": "Распорядок дня Свяжите простые предложения словами reggel, majd, délben, utána, este. Используйте знакомые формы первого лица. Reggel hatkor kelek, majd reggelizem."
+      "why": "Lefekszem — ложусь спать, ebédelek — обедаю, kelek — встаю. Tizenegykor — в одиннадцать."
     }
   },
   "visuals": [
@@ -930,4 +933,3 @@ window.TanmuhelyA1Units41to44={
     }
   ]
 };
-})();
