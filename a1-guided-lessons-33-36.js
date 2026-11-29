@@ -1,5 +1,4 @@
-(function(){
-'use strict';
+/* A1 editorial review: stable lesson order and vocabulary IDs. */
 window.TanmuhelyA1Units33to36={
   "lessons": [
     {
@@ -66,17 +65,19 @@ window.TanmuhelyA1Units33to36={
       ],
       "grammar": [
         "Szeretek + инфинитив",
-        "После szeretek употребляется инфинитив на -ni, если речь о любимом занятии.",
+        "Szeretek olvasni. — Я люблю читать. Szeretsz olvasni? — Ты любишь читать? Anna szeret olvasni. — Анна любит читать. Изменяется личная форма szeret, а инфинитив остаётся тем же: olvasni, főzni, úszni. Если при инфинитиве есть прямое дополнение, оно получает винительный падеж: zenét hallgatni — слушать музыку, filmet nézni — смотреть фильм. Сравните: Szeretek filmet nézni. — Я люблю смотреть фильмы; Este filmet nézek. — Вечером я смотрю фильм. Nem szeretek főzni. — Я не люблю готовить.",
         "Szeretek olvasni."
       ],
       "dialogue": [
         "Mit szeretsz csinálni?",
         "Szeretek olvasni.",
-        "Én szeretek főzni."
+        "Én pedig szeretek főzni.",
+        "És szeretsz sétálni?",
+        "Igen, szeretek sétálni."
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз о себе по теме урока.",
+        "Напишите пять разных фраз о себе: три любимых занятия, одно занятие вечером и одно умение. Можно придумать ответы.",
         "Szeretek olvasni. / Szeretek zenét hallgatni. / Este filmet nézek. / Szeretek focizni. / Tudok úszni."
       ],
       "min": 5,
@@ -91,11 +92,11 @@ window.TanmuhelyA1Units33to36={
             "Я люблю читать."
           ],
           [
-            "Én szeretek főzni.",
+            "Én pedig szeretek főzni.",
             "А я люблю готовить."
           ]
         ],
-        "q": "Что сказано в диалоге? Что любит делать первый отвечающий?",
+        "q": "Что любит делать человек, который отвечает на первый вопрос?",
         "options": [
           "Читать.",
           "Танцевать.",
@@ -232,7 +233,7 @@ window.TanmuhelyA1Units33to36={
       ],
       "grammar": [
         "Tudok, szeretek, szeretnék",
-        "Tudok — умею, szeretek — люблю, szeretnék — хотел(а) бы. После этих форм можно употребить инфинитив.",
+        "Tudok úszni. — Я умею плавать. Szeretek úszni. — Я люблю плавать. Szeretnék úszni. — Я хотел(а) бы поплавать. Эти три конструкции имеют разный смысл. Tudok, tudsz, tud — формы tud в единственном числе; после них здесь следует инфинитив. Nem tudok korcsolyázni. — Я не умею кататься на коньках. Tudsz lovagolni? — Ты умеешь ездить верхом? Igen, tudok. — Да, умею. В этом ответе инфинитив можно не повторять.",
         "Tudok úszni, de szeretnék teniszezni."
       ],
       "dialogue": [
@@ -243,8 +244,8 @@ window.TanmuhelyA1Units33to36={
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз о себе по теме урока.",
-        "Tudok futni. / Szeretek kerékpározni. / Szeretnék teniszezni. / Péter szeret kosárlabdázni. / Szeretek röplabdázni."
+        "Напишите пять разных фраз: два умения или неумения, два любимых спортивных занятия и одно желание. Используйте tudok, szeretek, szeretnék.",
+        "Tudok futni. / Nem tudok korcsolyázni. / Szeretek kerékpározni. / Szeretek röplabdázni. / Szeretnék teniszezni."
       ],
       "min": 5,
       "reading": {
@@ -266,7 +267,7 @@ window.TanmuhelyA1Units33to36={
             "Да, с удовольствием."
           ]
         ],
-        "q": "Что сказано в диалоге? Умеет ли собеседник плавать?",
+        "q": "Умеет ли собеседник плавать?",
         "options": [
           "Да.",
           "Нет.",
@@ -403,18 +404,19 @@ window.TanmuhelyA1Units33to36={
       ],
       "grammar": [
         "Времена года и будущее",
-        "Запомните формы tavasszal, nyáron, ősszel, télen. Будущее можно выразить с помощью fog и инфинитива.",
+        "Времена года: tavasz — весна, nyár — лето, ősz — осень, tél — зима. На вопрос Mikor? отвечаем готовыми формами: tavasszal, nyáron, ősszel, télen. Nyár → nyáron; tél → télen; tavasz → tavasszal, ősz → ősszel (v суффикса -val/-vel уподобляется последнему согласному). О погоде: Hideg van. — Холодно. Esik az eső. — Идёт дождь. Havazik. — Идёт снег. В прогнозе будущее можно выразить инфинитивом и формой fog: Holnap esni fog az eső. — Завтра будет дождь. Holnap sütni fog a nap. — Завтра будет светить солнце. Слово holnap также позволяет выразить будущее настоящим временем.",
         "Holnap esni fog az eső."
       ],
       "dialogue": [
         "Milyen idő van?",
         "Hideg van, és fúj a szél.",
-        "Holnap sütni fog a nap."
+        "Holnap sütni fog a nap.",
+        "Remélem!"
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз о себе по теме урока.",
-        "Tavasszal meleg van. / Nyáron meleg van. / Ősszel gyakran esik az eső. / Télen hideg van. / Ma havazik."
+        "Напишите четыре фразы о погоде в разные времена года и один прогноз на завтра с fog. Это языковое упражнение, а не реальный прогноз.",
+        "Tavasszal meleg van. / Nyáron meleg van. / Ősszel gyakran esik az eső. / Télen hideg van. / Holnap sütni fog a nap."
       ],
       "min": 5,
       "reading": {
@@ -432,7 +434,7 @@ window.TanmuhelyA1Units33to36={
             "Завтра будет светить солнце."
           ]
         ],
-        "q": "Что сказано в диалоге? Какая погода сейчас?",
+        "q": "Какая погода сейчас?",
         "options": [
           "Холодно и ветрено.",
           "Жарко.",
@@ -533,8 +535,8 @@ window.TanmuhelyA1Units33to36={
         [
           "kirándulás",
           "поход, экскурсия",
-          "Jó volt a kirándulás.",
-          "Поход был хорошим."
+          "Vasárnap kirándulás lesz.",
+          "В воскресенье будет экскурсия."
         ],
         [
           "mozi",
@@ -569,7 +571,7 @@ window.TanmuhelyA1Units33to36={
       ],
       "grammar": [
         "Будущее и приглашение",
-        "Fogok, fogsz, fog, fogunk, fogtok, fognak + инфинитив. Для приглашения: Van kedved…?",
+        "О планах можно говорить в настоящем времени со словом времени: Szombaton moziba megyünk. — В субботу мы идём в кино. Для будущего действия можно также использовать fog + инфинитив: pihenni fogok — я буду отдыхать, pihenni fogsz — ты будешь отдыхать, pihenni fog — он/она будет отдыхать, pihenni fogunk — мы будем отдыхать, pihenni fogtok — вы будете отдыхать, pihenni fognak — они будут отдыхать. Van kedved moziba menni? — Хочешь пойти в кино? Igen, szívesen. — Да, с удовольствием. Sajnos nem érek rá. — К сожалению, я занят(а). Mikor találkozunk? — Когда встретимся? Szombaton négykor. — В субботу в четыре.",
         "Vasárnap pihenni fogunk."
       ],
       "dialogue": [
@@ -580,8 +582,8 @@ window.TanmuhelyA1Units33to36={
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз о себе по теме урока.",
-        "Hétvégén pihenek. / Van programod? / Jó volt a kirándulás. / Moziba megyünk. / Színházba megyek."
+        "Напишите пять разных фраз: два плана на выходные, одно предложение с fog, приглашение и время встречи.",
+        "Hétvégén pihenek. / Moziba megyünk. / Vasárnap kirándulni fogunk. / Van kedved moziba menni? / Szombaton négykor találkozunk."
       ],
       "min": 5,
       "reading": {
@@ -603,7 +605,7 @@ window.TanmuhelyA1Units33to36={
             "В субботу в четыре."
           ]
         ],
-        "q": "Что сказано в диалоге? Когда состоится встреча?",
+        "q": "Когда состоится встреча?",
         "options": [
           "В воскресенье.",
           "В субботу в четыре.",
@@ -681,7 +683,9 @@ window.TanmuhelyA1Units33to36={
     "Свободное время": [
       "Что ты любишь делать?",
       "Я люблю читать.",
-      "А я люблю готовить."
+      "А я люблю готовить.",
+      "А гулять ты любишь?",
+      "Да, люблю гулять."
     ],
     "Спорт и способности": [
       "Ты умеешь плавать?",
@@ -692,7 +696,8 @@ window.TanmuhelyA1Units33to36={
     "Погода и времена года": [
       "Какая погода?",
       "Холодно, и дует ветер.",
-      "Завтра будет светить солнце."
+      "Завтра будет светить солнце.",
+      "Надеюсь!"
     ],
     "Планы на выходные": [
       "Хочешь пойти в кино?",
@@ -710,7 +715,7 @@ window.TanmuhelyA1Units33to36={
         "Olvasni fogok."
       ],
       "ok": 0,
-      "why": "Mit szeretsz csinálni? Szeretek olvasni. Én szeretek főzni."
+      "why": "Szeretek olvasni — люблю читать. Tudok olvasni — умею читать. Olvasni fogok — буду читать."
     },
     "A1:33": {
       "q": "Как сказать «Я умею плавать»?",
@@ -720,7 +725,7 @@ window.TanmuhelyA1Units33to36={
         "Szeretnék úszni."
       ],
       "ok": 1,
-      "why": "Tudsz úszni? Igen, tudok. Szeretnél teniszezni? Igen, szívesen."
+      "why": "Tudok úszni — умею плавать; szeretek úszni — люблю плавать; szeretnék úszni — хотел(а) бы поплавать."
     },
     "A1:34": {
       "q": "Как сказать «Идёт снег»?",
@@ -730,17 +735,17 @@ window.TanmuhelyA1Units33to36={
         "Süt a nap."
       ],
       "ok": 1,
-      "why": "Milyen idő van? Hideg van, és fúj a szél. Holnap sütni fog a nap."
+      "why": "Havazik — идёт снег. Fúj a szél — дует ветер. Süt a nap — светит солнце."
     },
     "A1:35": {
-      "q": "Когда состоится встреча?",
+      "q": "Как пригласить друга в кино?",
       "a": [
-        "В воскресенье.",
-        "В субботу в четыре.",
-        "В пятницу утром."
+        "Van kedved moziba menni?",
+        "Mikor indul a vonat?",
+        "Hol van a mozi?"
       ],
-      "ok": 1,
-      "why": "Van kedved moziba menni? Igen, szívesen. Mikor találkozunk? Szombaton négykor."
+      "ok": 0,
+      "why": "Van kedved + инфинитив — приглашение: хочешь что-либо сделать?"
     }
   },
   "visuals": [
@@ -834,4 +839,3 @@ window.TanmuhelyA1Units33to36={
     }
   ]
 };
-})();
