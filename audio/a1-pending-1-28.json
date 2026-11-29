@@ -1,0 +1,4894 @@
+{
+  "version": 1,
+  "scope": "A1 lessons 1–28",
+  "audited": 1334,
+  "manifestMatches": 846,
+  "pending": 488,
+  "excludedOverlap": 0,
+  "entries": [
+    {
+      "text": "Magyar nyelvet tanul.",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "reading"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Anna pincérnő.",
+      "lessons": [
+        14
+      ],
+      "types": [
+        "reading"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Egy kiló paradicsom ezer forint.",
+      "lessons": [
+        28
+      ],
+      "types": [
+        "reading"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "a",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Anna és Péter tanul.",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Anna fáradt, de tanul.",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Anna köszön a tanárnak.",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "az",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Az alma piros.",
+      "lessons": [
+        2,
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "biztos",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Bocsánat!",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Bocsánat! Hol van a bolt?",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "csak",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Csak vizet kérek.",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "de",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "és",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ez",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez a film szuper!",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez a könyvem.",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ezt a könyvet kérem.",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Gratulálok, Anna!",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Gratulálok!",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Jó estét kívánok!",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "jó estét!",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "jól",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kérlek",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Kérlek, segíts!",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kíván",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "köszi",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Köszi a segítséget!",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "köszön",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ma szomorú vagyok.",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ő jól dolgozik.",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ők",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ők itt vannak.",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Péter biztos benne.",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Rendben, holnap találkozunk.",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Szervusz, Anna!",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Szervusz!",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Sziasztok, gyerekek!",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Sziasztok!",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "szomorú",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "szuper",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Tessék, itt a kávé.",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Tessék!",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ti",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ti itt laktok.",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "viszlát",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Viszlát, holnap találkozunk!",
+      "lessons": [
+        2
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A családtagok együtt vacsoráznak.",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A kisfiú játszik.",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A kislány olvas.",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "anyuka",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Anyuka itthon van.",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "apuka",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Apuka otthon van.",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "barátnő",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "bátya",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "családtag",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "édesanya",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Édesanyám otthon van.",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "édesapa",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Édesapám dolgozik.",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ember",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez a bátyám, Tamás.",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez az ember kedves.",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kisfiú",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kislány",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ma van a születésnapom.",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ő a barátnőm.",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "születésnap",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "szülő (szüleim)",
+      "lessons": [
+        3
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A banán sárga.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A csap nyitva van.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A dolgozószoba kicsi.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A fű zöld.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A kapcsoló az ajtó mellett van.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A kék a kedvenc színem.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A kilincs az ajtón van.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A lakásnak van erkélye.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A mosogató a konyhában van.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A mosógép működik.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A párna puha.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A szoba sötét.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A táska barna.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A táska fekete.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A táskában van a kulcs? – Igen, benne van.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A toll a fiókban van.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A virág rózsaszín.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A zene hangos.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ajándék",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Anya ajtót nyit.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Az autó szürke.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Az ég kék.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Az utca csendes.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "barna",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "becsuk",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Becsukom az ajtót.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "benne",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "cipő",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "csap",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "csendes",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "dolgozószoba",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "erkély",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez a cipő kényelmes.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez a feladat nehéz.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez a film rövid.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez a táska könnyű.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez az út hosszú.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez egy ajándék.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez egy kis ház.",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "fehér",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "fekete",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "fiók",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "hangos",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "hosszú",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kapcsoló",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kék",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kilincs",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kis",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "könnyű",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "mosogató",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "mosógép",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "nehéz",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "nyit",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "párna",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "piros",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "rózsaszín",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "rövid",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "sárga",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "sötét",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "szín",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "szürke",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "zöld",
+      "lessons": [
+        4
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A citrom savanyú.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A csésze tiszta.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A csirkehús finom.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A csokoládé finom.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A dinnye édes.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A fagylalt hideg.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A fehérbor hideg.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A hal a vízben úszik.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A joghurt finom.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A limonádé hideg.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A méz édes.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A palacsinta finom.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Az eper édes.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Az étel finom.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "bor",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "citrom",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "csésze",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "csirke",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "csirkehús",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "csoki",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "csokoládé",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "dinnye",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "édes",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "éhes",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "eper",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "étel",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez a bor finom.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez az ital hideg.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez egy csirke.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "fagyi",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "fagylalt",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "fehérbor",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "gyümölcs",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "hal",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "hamburger",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ital",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "joghurt",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kakaó",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Kakaót iszom.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "keksz",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Kérek egy fagyit.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Kérek egy hamburgert.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Kérek egy kekszet.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Kérek egy pohár sört.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kóla",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Kólát kérek.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "limonádé",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Nagyon éhes vagyok.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "palacsinta",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Reggel sonkát eszem.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Sok gyümölcsöt eszem.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "sonka",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "sör",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "szalámi",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Szalámit teszek a kenyérre.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Szeretem a csokit.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "szőlő",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Szőlőt eszem.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Születésnapra tortát sütünk.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "torta",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "vörösbor",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Vörösbort kérek.",
+      "lessons": [
+        5
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A baba alszik.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A gyerek fürdik.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A reggeli kész.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A vacsora kész.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "álmos",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "alszik",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "aztán",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "dél",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "délelőtt",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Délelőtt sok dolgom van.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ebéd után tanulok.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "egész nap",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Egész nap dolgozom.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "egyedül",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Egyedül lakom.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "éjfél",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Éjfélkor alszom.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "éjszaka",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Éjszaka alszom.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "először",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Először eszem, aztán tanulok.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Először kezet mosok.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Este mosogatok.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "felkel",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "fürdik",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "hajnal",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Hajnalban kelek.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "haza",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Hétkor felkelek.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "hétköznap",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Hétköznap dolgozom.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "későn",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "korán",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "közben",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Közben teát iszom.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ma álmos vagyok.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ma későn kelek.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ma korán kelek.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "mindig",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Mindig időben jövök.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "mosogat",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "most",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Most hazamegyek.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "naponta",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Naponta tanulok.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "néha",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Néha teát iszom.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "reggeli",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "soha",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Soha nem kések.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "tegnap",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Tegnap hideg volt.",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "után",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "vacsora",
+      "lessons": [
+        6
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A tanár kérdez.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ad valamit valakinek",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "akar",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Anna igent mond.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Anna is tanul magyarul.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Anna könyvet ad Péternek.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Anna most jön.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "csinál valamit",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "egy kicsit",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Egy kicsit beszélek magyarul.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "elfelejt",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ért",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Értem a kérdést.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Esik, ezért otthon maradok.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez igaz.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez igazán jó.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ezért",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ha",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ha esik, otthon maradok.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "hall",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Hallom a zenét.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "használ",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Használom a telefont.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Hogyan mész haza?",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Hogyan?",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Honnan jössz?",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Honnan?",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Hova mész?",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Hova?",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "igaz",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "igazán",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "is",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ismer",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ismerem Annát.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "jön",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kap",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kell",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kérdez",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kész",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Kész az ebéd.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "lát",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Látom a házat.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Levelet kapok.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Melyik könyv a tiéd?",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Melyik?",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Mennem kell.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "mert",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Miért sírsz?",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Miért?",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Milyen az idő?",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "minden",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Minden nap tanulok.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "mindenki",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Mindenki itt van.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "mond",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Néha elfelejtem a címet.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "nem értem",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Nem értem ezt a szót.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "nem tudom",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Nem tudom a választ.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Otthon vagyok, mert beteg vagyok.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "persze",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Persze, segítek.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Péter vizet akar.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "segít (valakinek)",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Segítek anyának.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "semmi",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Semmi sincs itt.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "senki",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Senki sincs itthon.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "sok",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Sok könyvem van.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "valami",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Valami van a táskában.",
+      "lessons": [
+        7
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A fiú ül.",
+      "lessons": [
+        8
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "belép",
+      "lessons": [
+        8
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "itt",
+      "lessons": [
+        8
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Itt vagyok.",
+      "lessons": [
+        8
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ma otthon vagyok.",
+      "lessons": [
+        8
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Nincs itt senki.",
+      "lessons": [
+        8
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "nincs(en)",
+      "lessons": [
+        8
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ott",
+      "lessons": [
+        8
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ott van Anna.",
+      "lessons": [
+        8
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "otthon",
+      "lessons": [
+        8
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Péter belép a szobába.",
+      "lessons": [
+        8
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ül",
+      "lessons": [
+        8
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A laptopom új.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A mobiltelefonom új.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A nyomtató az asztalon van.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A papír fehér.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A számítógép az asztalon van.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Az egyetemen tanulok.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Az első téma a család.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Az irodában dolgozom.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Az iskolatáska nehéz.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "dokumentum",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "dolgozni",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "egyetem",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "első téma",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez egy fontos dokumentum.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez egy rövid történet.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "gyakorolni",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "hibázik",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "iroda",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "iskolatáska",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ismétel",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Kérek egy tollat.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "lakcím",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "laptop",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ma magyaróránk van.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "magyaróra",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Mi a lakcímed?",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Minden nap ismétlem a szavakat.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Mindennap szeretnék gyakorolni.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "mobiltelefon",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Néha hibázom.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "nyomtató",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Olvasd el a szöveget!",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "papír",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "számítógép",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Szeretek dolgozni.",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "szöveg",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "toll",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "történet",
+      "lessons": [
+        9
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A barátom olasz.",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A barátom Spanyolországban él.",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A házon magyar zászló van.",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A szomszédom spanyol.",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Amerika",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "amerikai",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Anglia",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Az amerikai diák Budapesten tanul.",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Bécs",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez Amerika.",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez Anglia.",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez Bécs.",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez egy idegen szó.",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez Japán.",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez Párizs.",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez Róma.",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "idegen",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Japán",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "olasz",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Oroszok vagyunk.",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "word",
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Párizs",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Róma",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "spanyol",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Spanyolország",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "zászló",
+      "lessons": [
+        10
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Huszonnégy éves vagyok.",
+      "lessons": [
+        11
+      ],
+      "types": [
+        "word",
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "önök",
+      "lessons": [
+        11
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Önök turisták?",
+      "lessons": [
+        11
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Van családja?",
+      "lessons": [
+        11
+      ],
+      "types": [
+        "word",
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A könyv ezer forintba kerül.",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Egy évben tizenkét hónap van.",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Egy héten egyszer sportolok.",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Egy hónap múlva jövök.",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "egyszer",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "első",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "év",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez az első könyvem.",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ezer",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "hónap",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "idő",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "mínusz",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Most nincs időm.",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Öt mínusz kettő: három.",
+      "lessons": [
+        12
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A lépcső itt van.",
+      "lessons": [
+        17
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A lift nem működik.",
+      "lessons": [
+        17
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A második emeleten lakom.",
+      "lessons": [
+        17
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "emelet",
+      "lessons": [
+        17
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "lépcső",
+      "lessons": [
+        17
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "lift",
+      "lessons": [
+        17
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A cukrászda nyitva van.",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A kisbolt közel van.",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A pékség korán nyit.",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A szupermarketben vásárolok.",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A telefon működik.",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Almát veszek.",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ár",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "áruház",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Az áruház nagy.",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "blokk",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "cukrászda",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "fizethetek kártyával?",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kártya",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kártyával fizet",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kér valamit",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Kérek egy blokkot.",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Kérhetek egy pohár vizet?",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kérhetek?",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kisbolt",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kölcsönad",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Kölcsönadom a tollamat.",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Mi az ára?",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "működik",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "pékség",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "szupermarket",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Van nálam kártya.",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "vesz valamit",
+      "lessons": [
+        25
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A gyerek egyedül öltözik.",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A kabát meleg.",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A papucs az ágy mellett van.",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A sapkám kék.",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A szoknya kék.",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Az ingem fehér.",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez a nadrág kék.",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez a póló fehér.",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Ez a ruha piros.",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Felveszem a kabátot.",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Hol a szemüvegem?",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ing",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kabát",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kabátot vesz fel",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Két zokni van az ágyon.",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "nadrág",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Nyáron rövidnadrágot hordok.",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "öltözik",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "papucs",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "póló",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "rövidnadrág",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "ruha",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "sapka",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "szemüveg",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "szoknya",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "zokni",
+      "lessons": [
+        26
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A kanál az asztalon van.",
+      "lessons": [
+        27
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A kés az asztalon van.",
+      "lessons": [
+        27
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "A tányér az asztalon van.",
+      "lessons": [
+        27
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kanál",
+      "lessons": [
+        27
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Kérek egy tábla csokit.",
+      "lessons": [
+        27
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "kés",
+      "lessons": [
+        27
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "olaj",
+      "lessons": [
+        27
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Olajat veszek.",
+      "lessons": [
+        27
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "szomjas",
+      "lessons": [
+        27
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "Szomjas vagyok. Vizet kérek.",
+      "lessons": [
+        27
+      ],
+      "types": [
+        "example"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "tábla (csoki)",
+      "lessons": [
+        27
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    },
+    {
+      "text": "tányér",
+      "lessons": [
+        27
+      ],
+      "types": [
+        "word"
+      ],
+      "priority": 4
+    }
+  ]
+}
