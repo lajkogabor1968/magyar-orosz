@@ -13,6 +13,11 @@ runInNewContext(read('a1-guided-lessons-13-16.js'), context);
 runInNewContext(read('a1-guided-lessons-17-20.js'), context);
 runInNewContext(read('a1-guided-lessons-21-24.js'), context);
 runInNewContext(read('a1-guided-lessons-25-28.js'), context);
+runInNewContext(read('a1-guided-lessons-29-32.js'), context);
+runInNewContext(read('a1-guided-lessons-33-36.js'), context);
+runInNewContext(read('a1-guided-lessons-37-40.js'), context);
+runInNewContext(read('a1-guided-lessons-41-44.js'), context);
+runInNewContext(read('a1-guided-lessons-45-46.js'), context);
 const match = read('lesson-book.js').match(/const courses=(\{[\s\S]*?\});\nconst dialogueTranslations=/);
 if (!match) throw new Error('Nem találhatók a vezetett leckék.');
 const courses = JSON.parse(match[1]);
@@ -21,6 +26,11 @@ courses.A1.push(...context.window.TanmuhelyA1Units13to16.lessons);
 courses.A1.push(...context.window.TanmuhelyA1Units17to20.lessons);
 courses.A1.push(...context.window.TanmuhelyA1Units21to24.lessons);
 courses.A1.push(...context.window.TanmuhelyA1Units25to28.lessons);
+courses.A1.push(...context.window.TanmuhelyA1Units29to32.lessons);
+courses.A1.push(...context.window.TanmuhelyA1Units33to36.lessons);
+courses.A1.push(...context.window.TanmuhelyA1Units37to40.lessons);
+courses.A1.push(...context.window.TanmuhelyA1Units41to44.lessons);
+courses.A1.push(...context.window.TanmuhelyA1Units45to46.lessons);
 
 for (const level of ['A1', 'A2']) {
   const entries = context.window.MAGYAR_OROSZ_DATA[level];
