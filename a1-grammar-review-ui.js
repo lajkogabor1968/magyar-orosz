@@ -39,5 +39,5 @@ function start(k){
  }
  ask()
 }
-home();
+if(new URLSearchParams(location.search).get('mode')==='due'){const ready=Object.entries(journal.read()).filter(([k,x])=>(bank.topics[k]||x?.question)&&due(x)).sort((a,b)=>(b[1].errors||0)-(a[1].errors||0));if(ready.length)start(ready[0][0]);else home()}else home();
 })();
