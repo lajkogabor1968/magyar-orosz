@@ -41,7 +41,7 @@ function optionsFor(r,reverse){
 function verify(r,good){
  const k=senseKey(r),old=progressFor(r),both=recognition[pos]===true&&good;
  const streak=both?(Number.isInteger(old.streak)&&old.streak>0?old.streak:0)+1:0;
- saved[k]={...old,correct:(Number.isFinite(old.correct)?old.correct:0)+(both?1:0),streak,dualVerified:old.dualVerified===true||both,typedVerified:old.typedVerified===true||both,due:Date.now()+(both?[1,3,7,14,30][Math.min(streak-1,4)]*86400000:0),lastResult:both?'both':'retry'};
+ saved[k]={...old,correct:(Number.isFinite(old.correct)?old.correct:0)+(both?1:0),streak,dualVerified:old.dualVerified===true||both,typedVerified:old.typedVerified===true||both,due:Date.now()+(both?[1,3,7,14,30][Math.min(streak-1,4)]*86400000:0),lastResult:both?'both':'retry',...(both?{lastVerifiedAt:Date.now()}:{})};
  recall[pos]=both;
  const ok=store();let journalOK=true;if(both&&mistakeFor(r)?.active){mistakes[k]=mistakeEngine.complete(mistakeFor(r),true,Date.now());journalOK=saveMistakes()}if(ok&&both)window.TanmuhelyRewards?.record('word',r[0]);return ok&&journalOK;
 }
@@ -120,5 +120,5 @@ function showMistakes(){
  }
  if(!all.length)root.append(el('p','Здесь появятся слова, которые вызвали трудности.'))
 }
-start();
+if(new URLSearchParams(location.search).get('mode')==='mistakes')startMistakes();else start();
 </script></html>
