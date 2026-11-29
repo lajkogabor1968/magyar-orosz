@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A1 — Словарный тренажёр</title><style>body{font:18px system-ui;max-width:700px;margin:auto;padding:18px;background:#f5f8f6;color:#18372a}main{background:white;border-radius:16px;padding:20px}button{font:inherit;padding:12px;border:1px solid #739283;border-radius:10px;background:white;margin:5px;cursor:pointer}button:disabled{opacity:.5}progress{width:100%}a{color:#185b43}</style><main><a href="index.html">← На главную</a><h1>Словарный тренажёр A1</h1><p>Учите по 5 значений, затем проверяйте себя в обоих направлениях. Старые результаты сохранены. Для нового маршрута нужна проверка в обоих направлениях.</p><div id="trainer"></div></main><script src="data.js"></script><script src="ecl-vocab.js"></script><script src="quizlet-reviewed.js"></script><script src="quizlet-reviewed-2.js"></script><script src="quizlet-reviewed-3.js"></script><script src="a1-topic-supplements.js?v=20261129-3"></script><script src="a1-rewards.js?v=1"></script><script src="audio/hu-manifest.js"></script><script src="audio/dialogue-manifest.js"></script><script src="audio/a1-piper.js"></script><script src="speech.js"></script><script src="a1-vocab-route.js?v=1"></script><script>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A1 — Словарный тренажёр</title><style>body{font:18px system-ui;max-width:700px;margin:auto;padding:18px;background:#f5f8f6;color:#18372a}main{background:white;border-radius:16px;padding:20px}button{font:inherit;padding:12px;border:1px solid #739283;border-radius:10px;background:white;margin:5px;cursor:pointer}button:disabled{opacity:.5}progress{width:100%}a{color:#185b43}</style><main><a href="index.html">← На главную</a><h1>Словарный тренажёр A1</h1><p>Учите по 5 значений: сначала выберите перевод, затем напишите слово по-венгерски. Старые результаты сохранены. Для нового маршрута нужна самостоятельная письменная проверка.</p><div id="trainer"></div></main><script src="data.js"></script><script src="ecl-vocab.js"></script><script src="quizlet-reviewed.js"></script><script src="quizlet-reviewed-2.js"></script><script src="quizlet-reviewed-3.js"></script><script src="a1-topic-supplements.js?v=20261129-3"></script><script src="a1-rewards.js?v=1"></script><script src="audio/hu-manifest.js"></script><script src="audio/dialogue-manifest.js"></script><script src="audio/a1-piper.js"></script><script src="speech.js"></script><script src="a1-vocab-route.js?v=1"></script><script src="a1-vocab-writing.js?v=1"></script><script>
 'use strict';
 const norm=s=>s.normalize('NFC').trim().toLocaleLowerCase('hu-HU');
 const legacyNorm=s=>norm(s).replace(/[.!?]+$/,'');
@@ -16,7 +16,7 @@ const oldKey='magyarorosz.a1-coverage-trainer.v1',key='magyarorosz.a1-coverage-t
 function read(k){try{const d=JSON.parse(localStorage.getItem(k)||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{}}catch(_){return {}}}
 let saved=read(key),legacy=read(oldKey);
 const progressFor=r=>saved[senseKey(r)]||(multiplicity.get(legacyNorm(r[0]))===1?legacy[legacyNorm(r[0])]:null)||{};
-const mastered=r=>progressFor(r).dualVerified===true;
+const mastered=r=>progressFor(r).typedVerified===true;
 const root=document.getElementById('trainer');
 const el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
 const btn=(t,fn)=>{const b=el('button',t);b.type='button';b.onclick=fn;return b};
@@ -41,14 +41,14 @@ function optionsFor(r,reverse){
 function verify(r,good){
  const k=senseKey(r),old=progressFor(r),both=recognition[pos]===true&&good;
  const streak=both?(Number.isInteger(old.streak)&&old.streak>0?old.streak:0)+1:0;
- saved[k]={...old,correct:(Number.isFinite(old.correct)?old.correct:0)+(both?1:0),streak,dualVerified:old.dualVerified===true||both,due:Date.now()+(both?[1,3,7,14,30][Math.min(streak-1,4)]*86400000:0),lastResult:both?'both':'retry'};
+ saved[k]={...old,correct:(Number.isFinite(old.correct)?old.correct:0)+(both?1:0),streak,dualVerified:old.dualVerified===true||both,typedVerified:old.typedVerified===true||both,due:Date.now()+(both?[1,3,7,14,30][Math.min(streak-1,4)]*86400000:0),lastResult:both?'both':'retry'};
  recall[pos]=both;
  const ok=store();if(ok&&both)window.TanmuhelyRewards?.record('word',r[0]);return ok;
 }
 function render(){
  root.replaceChildren();locked=false;
  const all=pool(),known=all.filter(mastered).length;
- root.append(el('p','Проверено в обоих направлениях: '+known+' / '+all.length));
+ root.append(el('p','Проверено с самостоятельным написанием: '+known+' / '+all.length));
  const progress=el('progress');progress.max=Math.max(1,all.length);progress.value=known;progress.setAttribute('aria-label','Проверенные значения');root.append(progress);
  if(!batch.length){root.append(el('h2','На сегодня всё!'),el('p','Все значения этого раздела проверены, повторение пока не требуется.'));return}
  if(pos>=batch.length){
@@ -58,7 +58,7 @@ function render(){
   root.append(el('h2','Блок завершён'),el('p','В обоих направлениях: '+good+' / '+batch.length),el('p',good===batch.length?'Отлично! Следующий блок готов.':'Ошибки вернутся в очередь повторения.'),btn('Продолжить маршрут',start));return
  }
  const r=batch[pos],reverse=phase==='recall';
- root.append(el('p',({learn:'1/3 · Изучение',recognize:'2/3 · Венгерский → русский',recall:'3/3 · Русский → венгерский'})[phase]+' · '+(pos+1)+' / '+batch.length));
+ root.append(el('p',({learn:'1/3 · Изучение',recognize:'2/3 · Венгерский → русский',recall:'3/3 · Напишите по-венгерски'})[phase]+' · '+(pos+1)+' / '+batch.length));
  root.append(el('h2',reverse?r[1]:r[0]));
  if(phase!=='recall')root.append(btn('🔊 Прослушать',()=>speak(r[2])));
  if(phase==='learn'){
@@ -66,6 +66,7 @@ function render(){
   root.append(el('p',r[1]),el('p',r[2]),el('p',r[3]),btn('Далее',()=>{pos++;revealed=false;render()}));return
  }
  root.append(el('p',reverse?r[3]:r[2]));
+ if(reverse){renderWriting(r);return}
  const target=reverse?r[0]:r[1],buttons=[];
  const answer=option=>{
   if(locked)return;locked=true;buttons.forEach(b=>b.disabled=true);
@@ -77,6 +78,32 @@ function render(){
  };
  for(const opt of optionsFor(r,reverse)){const b=btn(opt,()=>answer(opt));b.style.cssText='display:block;width:100%;text-align:left;margin:8px 0';buttons.push(b);root.append(b)}
  const skip=btn('Не знаю',()=>answer(null));buttons.push(skip);root.append(skip);
+}
+function renderWriting(r){
+ const grader=window.TanmuhelyA1Writing;
+ if(!grader){root.append(el('p','Не удалось загрузить проверку письма. Обновите страницу.'));return}
+ const hint=grader.promptHint(r);if(hint)root.append(el('p',hint));
+ root.append(el('p','Напишите изученное слово или выражение. Учитывайте значение и контекст.'));
+ const form=el('form'),field=el('input');field.type='text';field.autocomplete='off';field.spellcheck=false;field.autocapitalize='none';field.setAttribute('aria-label','Ответ по-венгерски');field.lang='hu';field.style.cssText='font:inherit;width:100%;box-sizing:border-box;padding:12px;border:1px solid #739283;border-radius:8px';form.append(field);
+ const keyboard=el('div');keyboard.setAttribute('aria-label','Венгерские буквы');const controls=[];
+ for(const letter of ['á','é','í','ó','ö','ő','ú','ü','ű']){
+  const b=btn(letter,()=>{if(locked)return;const a=field.selectionStart??field.value.length,z=field.selectionEnd??a;field.setRangeText(letter,a,z,'end');field.focus()});keyboard.append(b);controls.push(b);
+ }
+ form.append(keyboard);const submit=el('button','Проверить');submit.type='submit';form.append(submit);controls.push(submit);
+ const skip=btn('Не знаю',()=>finish(null));form.append(skip);controls.push(skip);root.append(form);
+ const feedback=el('p');feedback.setAttribute('role','status');root.append(feedback);
+ form.onsubmit=e=>{e.preventDefault();finish(field.value)};
+ function finish(value){
+  if(locked)return;
+  const result=value===null?{kind:'skip',correct:false}:grader.grade(value,r,words);
+  if(result.kind==='empty'){feedback.textContent='Введите ответ или выберите «Не знаю».';field.focus();return}
+  locked=true;field.readOnly=true;controls.forEach(b=>b.disabled=true);
+  const messages={correct:'✓ Верно!',accent:'Проверьте венгерские диакритические знаки. Значение близкое, но написание требует повторения.',alternative:'Такой перевод тоже встречается в словаре. Сейчас закрепляем именно изученную форму.',retry:'Сравните свой ответ с изученной формой.',skip:'Повторим это слово.'};
+  feedback.textContent=messages[result.kind]||messages.retry;
+  root.append(el('p','Изученная форма: '+r[0]),el('p',r[2]+' — '+r[3]));
+  if(!verify(r,result.correct))root.append(el('p','Не удалось сохранить результат.'));
+  root.append(btn('🔊 Прослушать правильный ответ',()=>speak(r[2])),btn('Далее',()=>{pos++;render()}));
+ }
 }
 start();
 </script></html>
