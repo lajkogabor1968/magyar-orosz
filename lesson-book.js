@@ -763,6 +763,8 @@ function resumeWordCard(){
 }
 function card(){
  const w=rows(),v=w[cardIndex%w.length];if(!v)return;
+ const guide=$('a1LoadGuide');
+ if(guide){guide.hidden=level!=='A1'||!window.TanmuhelyA1LoadGuide;if(!guide.hidden){const info=window.TanmuhelyA1LoadGuide.describe(courses.A1,lessonIndex,w,requiredCardCount(),read('magyarorosz.a1-coverage-trainer-senses.v1'));$('a1LoadSummary').textContent='Обязательные слова: '+info.core+' · впервые в маршруте (без письменной проверки): '+info.newCore+' · встречались раньше: '+info.earlier+' · проверены письменно: '+info.verified+'. Дополнительно: '+info.optional+'.';$('a1LoadAdvice').textContent=info.highLoad?'В этом уроке много новых слов. Рекомендуем изучить первый блок, сделать перерыв и вернуться ко второму. Дополнительные слова оставьте на другое занятие.':'Изучайте по одному блоку. Дополнительные слова можно повторять отдельно.';$('a1LoadCardStatus').textContent=({new:'Новое в маршруте',earlier:'Встречалось раньше — вспомните значение',verified:'Ранее проверено письменно'})[info.status[cardIndex]]||'Дополнительная карточка';}}
  const core=requiredCardCount();
  $('integratedCardPosition').textContent=level==='A1'
   ? (cardIndex<core?'Блок '+(cardIndex<5?1:2)+' · Слово '+(cardIndex%5+1)+' из '+Math.min(5,core):'Дополнительно · '+(cardIndex-core+1)+' из '+(w.length-core))
