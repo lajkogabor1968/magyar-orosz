@@ -174,6 +174,7 @@ function grammarQuestion(){
     note('✓ Правильный ответ подтверждён. Продолжайте обучение.');
    }else{
     wrongAttempts++;
+    if(level==='A1'&&window.TanmuhelyA1GrammarJournal&&!window.TanmuhelyA1GrammarJournal.capture(lessonKey(),i,c))note('Не удалось сохранить ошибку в журнале грамматики.');
     btn.disabled=true;
     btn.classList.add('wrong');
     btn.setAttribute('aria-pressed','true');
