@@ -153,7 +153,7 @@ window.TanmuhelyA1TopicSupplements={
     ],
     [
       "kíván",
-      "желать",
+      "желать; в формуле приветствия kívánok — желаю",
       "Jó napot kívánok!",
       "Добрый день!"
     ]
@@ -997,7 +997,7 @@ window.TanmuhelyA1TopicSupplements={
     ],
     [
       "igaz",
-      "правда",
+      "правдивый; верно, правда",
       "Ez igaz.",
       "Это правда."
     ],
@@ -1429,7 +1429,7 @@ window.TanmuhelyA1TopicSupplements={
   "16": [
     [
       "emelet",
-      "этаж",
+      "этаж над уровнем земли (венгерский первый этаж — второй по российской нумерации)",
       "A második emeleten lakom.",
       "Я живу на втором этаже."
     ],
@@ -1589,13 +1589,13 @@ window.TanmuhelyA1TopicSupplements={
     ],
     [
       "zokni",
-      "носок; носки",
+      "носок (во мн. ч. zoknik — носки)",
       "Két zokni van az ágyon.",
       "На кровати лежат два носка."
     ],
     [
       "papucs",
-      "тапочки",
+      "тапочки; шлёпанцы",
       "A papucs az ágy mellett van.",
       "Тапочки рядом с кроватью."
     ],
@@ -1645,13 +1645,13 @@ window.TanmuhelyA1TopicSupplements={
     ],
     [
       "olaj",
-      "масло",
+      "растительное масло; масло (жидкое)",
       "Olajat veszek.",
       "Я покупаю масло."
     ],
     [
       "szomjas",
-      "испытывающий жажду; хотеть пить",
+      "испытывающий жажду; szomjas vagyok — я хочу пить",
       "Szomjas vagyok. Vizet kérek.",
       "Я хочу пить. Мне воды, пожалуйста."
     ]
@@ -1949,7 +1949,7 @@ window.TanmuhelyA1TopicSupplements={
       "azonnal",
       "сразу",
       "Azonnal jövök.",
-      "Я сейчас приду."
+      "Я сейчас же приду."
     ]
   ],
   "32": [
@@ -2079,7 +2079,7 @@ window.TanmuhelyA1TopicSupplements={
       "foci",
       "футбол",
       "A gyerekek délután fociznak.",
-      "Дети играют в футбол после обеда."
+      "Дети играют в футбол во второй половине дня."
     ],
     [
       "focizik",
@@ -2309,7 +2309,7 @@ window.TanmuhelyA1TopicSupplements={
     ],
     [
       "elmegy",
-      "уходить",
+      "уходить; идти / ехать куда-либо",
       "Elmegyek a boltba.",
       "Я иду в магазин."
     ]
