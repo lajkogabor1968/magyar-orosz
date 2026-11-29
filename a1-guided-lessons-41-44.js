@@ -217,7 +217,7 @@ window.TanmuhelyA1Units41to44={
           "olvasom",
           "я читаю (определённый объект)",
           "Olvasom a könyvet.",
-          "Я читаю конкретную книгу."
+          "Я читаю книгу."
         ],
         [
           "kertben",
@@ -320,7 +320,7 @@ window.TanmuhelyA1Units41to44={
         ],
         [
           "Olvasom a könyvet.",
-          "Я читаю конкретную книгу.",
+          "Я читаю книгу.",
           "olvasom — я читаю (определённый объект)"
         ],
         [
@@ -372,7 +372,7 @@ window.TanmuhelyA1Units41to44={
         ],
         [
           "Olvasom a könyvet.",
-          "Я читаю конкретную книгу.",
+          "Я читаю книгу.",
           "olvasom"
         ],
         [
