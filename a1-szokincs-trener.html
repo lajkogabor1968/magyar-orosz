@@ -5,19 +5,19 @@
 const A=window.TanmuhelyAdaptive,norm=A.norm,unique=new Map();
 for(const r of window.MAGYAR_OROSZ_DATA.A1)if(!unique.has(norm(r[0])))unique.set(norm(r[0]),r);
 const words=[...unique.values()],lessons=window.TanmuhelyA1GameFallback||[];
-const root=document.getElementById('trainer');let selected='all',batch=[],pos=0,phase='learn',revealed=false,answered=false,session=0;
+const root=document.getElementById('trainer');let mode=new URLSearchParams(location.search).get('mode')||'all';if(!['review','new'].includes(mode))mode='all';let selected='all',batch=[],pos=0,phase='learn',revealed=false,answered=false,session=0;
 const el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
 const btn=(t,fn)=>{const b=el('button',t);b.type='button';b.onclick=fn;return b};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const picker=el('select');picker.setAttribute('aria-label','Тема');picker.style.cssText='font:inherit;width:100%;padding:10px;margin:8px 0';
 for(const [id,name] of [['all','Все слова'],...lessons.map(l=>[String(l.index),(l.index+1)+'. '+l.title])]){const o=el('option',name);o.value=id;picker.append(o)}
-root.before(picker);picker.onchange=()=>{selected=picker.value;start()};
+root.before(picker);const modePicker=el('select');modePicker.setAttribute('aria-label','Режим практики');modePicker.style.cssText=picker.style.cssText;for(const [value,label] of [['all','Новые слова и повторение'],['review','Только повторение'],['new','Только новые слова']]){const o=el('option',label);o.value=value;modePicker.append(o)}modePicker.value=mode;root.before(modePicker);modePicker.onchange=()=>{mode=modePicker.value;start()};picker.onchange=()=>{selected=picker.value;start()};
 function activeWords(){if(selected==='all')return words;const keys=new Set((lessons[Number(selected)]?.rows||[]).map(r=>norm(r.hu)));return words.filter(r=>keys.has(norm(r[0])))}
-function start(){batch=A.select(activeWords());pos=0;phase='learn';revealed=false;answered=false;render()}
+function start(){const data=A.read(),pool=activeWords(),filtered=mode==='review'?pool.filter(r=>Object.prototype.hasOwnProperty.call(data,norm(r[0]))):mode==='new'?pool.filter(r=>!Object.prototype.hasOwnProperty.call(data,norm(r[0]))):pool;batch=A.select(filtered,data);pos=0;phase='learn';revealed=false;answered=false;render()}
 function render(){window.TanuloTTS?.cancel();const token=++session;root.replaceChildren();const pool=activeWords(),stats=A.summary(pool);
  const status=el('div');status.setAttribute('role','status');status.append(el('p','Пора повторить: '+stats.due+' · Новые: '+stats.unseen+' · С ошибками: '+stats.weak),el('p','Проверено хотя бы один раз: '+stats.seen+' / '+stats.total),el('p','Устойчиво в обе стороны (3 верных ответа подряд): '+stats.mastered+' / '+stats.total));
  const p=el('progress');p.max=Math.max(1,stats.total);p.value=stats.mastered;p.setAttribute('aria-label','Устойчиво изученные слова');status.append(p);root.append(status);
- if(!batch.length){root.append(el('p',pool.length?'На сегодня нет слов для повторения. Возвращайтесь завтра.':'В этой теме нет слов из основного словаря. Выберите другую тему.'));return}
+ if(!batch.length){root.append(el('p',pool.length?'В этом режиме сейчас нет подходящих слов. Выберите другой режим или вернитесь завтра.':'В этой теме нет слов из основного словаря. Выберите другую тему.'));return}
  if(pos>=batch.length){if(phase==='learn'){phase='test';pos=0;answered=false;render();return}root.append(el('h2','Блок завершён'),btn('Следующие 5 слов',start));return}
  const r=batch[pos],direction=phase==='test'?A.direction(r[0]):'hu-ru',reverse=direction==='ru-hu';
  root.append(el('p',(phase==='learn'?'Изучение':reverse?'Проверка: русский → венгерский':'Проверка: венгерский → русский')+' · '+(pos+1)+' / '+batch.length),el('h2',reverse?r[1]:r[0]));
