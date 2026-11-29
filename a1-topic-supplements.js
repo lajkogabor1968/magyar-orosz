@@ -1473,8 +1473,8 @@ window.TanmuhelyA1TopicSupplements={
     [
       "tegnap",
       "вчера",
-      "Tegnap otthon voltam.",
-      "Вчера я был(а) дома."
+      "Tegnap vagy ma?",
+      "Вчера или сегодня?"
     ]
   ],
   "24": [
