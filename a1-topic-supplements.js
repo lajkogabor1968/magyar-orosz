@@ -94,7 +94,7 @@ window.TanmuhelyA1TopicSupplements={
       "viszlát",
       "Пока! До свидания!",
       "Viszlát, holnap találkozunk!",
-      "Пока, увидимся завтра!"
+      "До свидания, увидимся завтра!"
     ],
     [
       "jó estét!",
@@ -278,7 +278,7 @@ window.TanmuhelyA1TopicSupplements={
       "cipő",
       "обувь; туфля; ботинок",
       "Ez a cipő kényelmes.",
-      "Этот ботинок удобный."
+      "Эта обувь удобная."
     ],
     [
       "kanapé",
@@ -762,7 +762,7 @@ window.TanmuhelyA1TopicSupplements={
       "pihenni",
       "отдыхать (инфинитив)",
       "Délután szeretnék pihenni.",
-      "После обеда я хотел бы отдохнуть."
+      "Во второй половине дня я хотел(а) бы отдохнуть."
     ],
     [
       "mindig",
@@ -1004,7 +1004,7 @@ window.TanmuhelyA1TopicSupplements={
       "jön",
       "приходить / прийти, приезжать / приехать",
       "Anna most jön.",
-      "Анна сейчас идёт сюда."
+      "Анна сейчас идёт."
     ],
     [
       "kell",
@@ -1122,7 +1122,7 @@ window.TanmuhelyA1TopicSupplements={
       "lakcím",
       "адрес проживания",
       "Mi a lakcímed?",
-      "Какой у тебя адрес проживания?"
+      "Какой у тебя адрес?"
     ],
     [
       "dokumentum",
@@ -1286,7 +1286,7 @@ window.TanmuhelyA1TopicSupplements={
       "spanyol",
       "испанский; испанец",
       "A szomszédom spanyol.",
-      "Мой сосед испанец."
+      "Мой сосед — испанец."
     ],
     [
       "Spanyolország",
@@ -1502,7 +1502,7 @@ window.TanmuhelyA1TopicSupplements={
       "kölcsönad",
       "давать на время, одалживать кому-либо",
       "Kölcsönadom a tollamat.",
-      "Я даю свою ручку на время."
+      "Я даю свою ручку взаймы."
     ],
     [
       "működik",
@@ -1682,7 +1682,7 @@ window.TanmuhelyA1TopicSupplements={
       "földszint",
       "первый этаж (по российской системе; в Венгрии уровень земли)",
       "A bolt a földszinten van.",
-      "Магазин на первом этаже."
+      "Магазин находится на первом (наземном) этаже."
     ],
     [
       "garázs",
