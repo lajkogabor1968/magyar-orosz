@@ -134,6 +134,12 @@ if(reviewUnits){
  Object.assign(dialogueTranslations,reviewUnits.dialogueTranslations);
  Object.assign(checks,reviewUnits.checks);
 }
+const expressionUnits=window.TanmuhelyA1Units45to46;
+if(expressionUnits){
+ courses.A1.push(...expressionUnits.lessons);
+ Object.assign(dialogueTranslations,expressionUnits.dialogueTranslations);
+ Object.assign(checks,expressionUnits.checks);
+}
 // Append optional thematic cards without changing existing card indices or quiz scores.
 for(const [index,cards] of Object.entries(window.TanmuhelyA1TopicSupplements||{})){
  const unit=courses.A1[Number(index)];
@@ -168,6 +174,7 @@ function grammarQuestion(){
     note('✓ Правильный ответ подтверждён. Продолжайте обучение.');
    }else{
     wrongAttempts++;
+    if(level==='A1'&&window.TanmuhelyA1GrammarJournal&&!window.TanmuhelyA1GrammarJournal.capture(lessonKey(),i,c))note('Не удалось сохранить ошибку в журнале грамматики.');
     btn.disabled=true;
     btn.classList.add('wrong');
     btn.setAttribute('aria-pressed','true');
@@ -367,6 +374,7 @@ if(transportUnits)chapterVisuals.A1.push(...transportUnits.visuals);
 if(leisureUnits)chapterVisuals.A1.push(...leisureUnits.visuals);
 if(healthUnits)chapterVisuals.A1.push(...healthUnits.visuals);
 if(reviewUnits)chapterVisuals.A1.push(...reviewUnits.visuals);
+if(expressionUnits)chapterVisuals.A1.push(...expressionUnits.visuals);
 function renderVisual(){
  const box=$('lessonVisual');if(!box)return;
  box.replaceChildren();
