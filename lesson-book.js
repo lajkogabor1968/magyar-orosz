@@ -134,6 +134,11 @@ if(reviewUnits){
  Object.assign(dialogueTranslations,reviewUnits.dialogueTranslations);
  Object.assign(checks,reviewUnits.checks);
 }
+// Append optional thematic cards without changing existing card indices or quiz scores.
+for(const [index,cards] of Object.entries(window.TanmuhelyA1TopicSupplements||{})){
+ const unit=courses.A1[Number(index)];
+ if(unit&&Array.isArray(cards))unit.supplemental=[...(unit.supplemental||[]),...cards];
+}
 function lessonKey(){return level+':'+lessonIndex}
 function highlightAnswerButtons(box,selected,correctText){
  for(const button of box.querySelectorAll('button')){
@@ -264,6 +269,8 @@ if(level==='A1'&&lessonIndex>=8){
  // Historical A1 checkpoint entries store card indices, not word IDs.
  // Add previously unrepresented textbook words only AFTER existing cards.
  // These optional cards do not change the taught first-ten test or saved positions.
+}
+if(level==='A1'){
  for(const card of l.supplemental||[]){
   if(!Array.isArray(card)||card.length!==4)continue;
   const [hu,ru,example,translation]=card;
