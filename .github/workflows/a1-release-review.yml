@@ -1,7 +1,7 @@
 name: A1 release review
 on:
   pull_request:
-    branches: [main]
+    branches: [main, a1-audit-base-20261129]
   workflow_dispatch:
 permissions:
   contents: read
