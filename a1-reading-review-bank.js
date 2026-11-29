@@ -1,4 +1,4 @@
-/* 44 course readings and 14 extended everyday readings with vocabulary. */
+/* 44 course readings and 20 extended everyday readings with vocabulary. */
 window.TanmuhelyReadingBank=[
   {
     "index": 0,
@@ -4101,6 +4101,654 @@ window.TanmuhelyReadingBank=[
         ],
         "ok": 0,
         "why": "A gyógyszertár mellett."
+      }
+    ]
+  },
+  {
+    "index": 58,
+    "title": "В гостинице — A szállodában",
+    "kind": "extended",
+    "lines": [
+      [
+        "Nina pénteken Budapestre érkezik.",
+        "Нина в пятницу приезжает в Будапешт."
+      ],
+      [
+        "Két éjszakára foglal szobát.",
+        "Она бронирует номер на две ночи."
+      ],
+      [
+        "A szobája a második emeleten van.",
+        "Её номер находится на втором этаже."
+      ],
+      [
+        "A szobában van egy ágy, egy asztal és egy szék.",
+        "В номере есть кровать, стол и стул."
+      ],
+      [
+        "A reggeli hétkor kezdődik.",
+        "Завтрак начинается в семь."
+      ],
+      [
+        "Nina szombaton nyolckor reggelizik.",
+        "В субботу Нина завтракает в восемь."
+      ],
+      [
+        "Délelőtt a városban sétál.",
+        "В первой половине дня она гуляет по городу."
+      ],
+      [
+        "Vasárnap hazautazik.",
+        "В воскресенье она уезжает домой."
+      ]
+    ],
+    "vocab": [
+      [
+        "szálloda",
+        "гостиница"
+      ],
+      [
+        "szobát foglal",
+        "бронировать номер"
+      ],
+      [
+        "éjszaka",
+        "ночь"
+      ],
+      [
+        "második",
+        "второй"
+      ],
+      [
+        "emelet",
+        "этаж"
+      ],
+      [
+        "reggeli",
+        "завтрак"
+      ],
+      [
+        "délelőtt",
+        "до полудня"
+      ],
+      [
+        "hazautazik",
+        "уезжать домой"
+      ]
+    ],
+    "questions": [
+      {
+        "id": "R:58:0",
+        "q": "Сколько ночей Нина проведёт в гостинице?",
+        "a": [
+          "Две.",
+          "Одну.",
+          "Три."
+        ],
+        "ok": 0,
+        "why": "Két éjszakára foglal szobát."
+      },
+      {
+        "id": "R:58:1",
+        "q": "На каком этаже её номер?",
+        "a": [
+          "На втором.",
+          "На первом.",
+          "На третьем."
+        ],
+        "ok": 0,
+        "why": "A második emeleten."
+      },
+      {
+        "id": "R:58:2",
+        "q": "Через сколько времени после начала завтрака Нина завтракает в субботу?",
+        "a": [
+          "Через час.",
+          "Через два часа.",
+          "Через полчаса."
+        ],
+        "ok": 0,
+        "why": "Hétkor kezdődik; nyolckor reggelizik."
+      }
+    ]
+  },
+  {
+    "index": 59,
+    "title": "В музее — A múzeumban",
+    "kind": "extended",
+    "lines": [
+      [
+        "Oleg és Irina vasárnap múzeumba szeretne menni.",
+        "Олег и Ирина в воскресенье хотят пойти в музей."
+      ],
+      [
+        "A múzeum hétfőn zárva van.",
+        "Музей закрыт по понедельникам."
+      ],
+      [
+        "Vasárnap tíztől ötig van nyitva.",
+        "В воскресенье он открыт с десяти до пяти."
+      ],
+      [
+        "Oleg és Irina tizenegykor érkezik.",
+        "Олег и Ирина приходят в одиннадцать."
+      ],
+      [
+        "Egy jegy kétezer forint.",
+        "Один билет стоит две тысячи форинтов."
+      ],
+      [
+        "Oleg két jegyet vesz.",
+        "Олег покупает два билета."
+      ],
+      [
+        "Két órát töltenek a múzeumban.",
+        "Они проводят в музее два часа."
+      ],
+      [
+        "Utána egy étteremben ebédelnek.",
+        "Затем они обедают в ресторане."
+      ]
+    ],
+    "vocab": [
+      [
+        "múzeum",
+        "музей"
+      ],
+      [
+        "zárva",
+        "закрыто"
+      ],
+      [
+        "nyitva",
+        "открыто"
+      ],
+      [
+        "-tól/-től",
+        "с (начало периода)"
+      ],
+      [
+        "-ig",
+        "до"
+      ],
+      [
+        "jegy",
+        "билет"
+      ],
+      [
+        "órát tölt",
+        "проводить время"
+      ],
+      [
+        "utána",
+        "после этого"
+      ]
+    ],
+    "questions": [
+      {
+        "id": "R:59:0",
+        "q": "Сколько Олег платит за билеты?",
+        "a": [
+          "4000 форинтов.",
+          "2000 форинтов.",
+          "6000 форинтов."
+        ],
+        "ok": 0,
+        "why": "Két jegy, egy jegy 2000 forint."
+      },
+      {
+        "id": "R:59:1",
+        "q": "Когда они выходят из музея?",
+        "a": [
+          "В час дня.",
+          "В двенадцать.",
+          "В два часа."
+        ],
+        "ok": 0,
+        "why": "Tizenegykor érkeznek; két órát töltenek ott."
+      },
+      {
+        "id": "R:59:2",
+        "q": "В какой день музей закрыт?",
+        "a": [
+          "В понедельник.",
+          "В воскресенье.",
+          "В субботу."
+        ],
+        "ok": 0,
+        "why": "Hétfőn zárva van."
+      }
+    ]
+  },
+  {
+    "index": 60,
+    "title": "Потерянный телефон — Az elveszett telefon",
+    "kind": "extended",
+    "lines": [
+      [
+        "Dóra reggel busszal megy dolgozni.",
+        "Дора утром едет на работу на автобусе."
+      ],
+      [
+        "A munkahelyén keresi a telefonját.",
+        "На работе она ищет свой телефон."
+      ],
+      [
+        "A telefon nincs a táskájában.",
+        "Телефона нет в её сумке."
+      ],
+      [
+        "Dóra hazatelefonál a kollégája telefonjáról.",
+        "Дора звонит домой с телефона коллеги."
+      ],
+      [
+        "A férje a konyhában van.",
+        "Её муж находится на кухне."
+      ],
+      [
+        "A telefon az asztalon van a kulcs mellett.",
+        "Телефон лежит на столе рядом с ключом."
+      ],
+      [
+        "A férje délben elviszi a telefont Dórának.",
+        "В полдень муж приносит телефон Доре."
+      ],
+      [
+        "Dóra örül, és megköszöni.",
+        "Дора радуется и благодарит."
+      ]
+    ],
+    "vocab": [
+      [
+        "elveszett",
+        "потерянный"
+      ],
+      [
+        "keres",
+        "искать"
+      ],
+      [
+        "táska",
+        "сумка"
+      ],
+      [
+        "hazatelefonál",
+        "звонить домой"
+      ],
+      [
+        "férj",
+        "муж"
+      ],
+      [
+        "kulcs",
+        "ключ"
+      ],
+      [
+        "elvisz",
+        "относить, отвозить"
+      ],
+      [
+        "örül",
+        "радоваться"
+      ]
+    ],
+    "questions": [
+      {
+        "id": "R:60:0",
+        "q": "Где Дора оставила телефон?",
+        "a": [
+          "На кухонном столе дома.",
+          "В автобусе.",
+          "В сумке на работе."
+        ],
+        "ok": 0,
+        "why": "A férje a konyhában van; a telefon az asztalon van."
+      },
+      {
+        "id": "R:60:1",
+        "q": "Чьим телефоном пользуется Дора?",
+        "a": [
+          "Телефоном коллеги.",
+          "Телефоном мужа.",
+          "Своим телефоном."
+        ],
+        "ok": 0,
+        "why": "A kollégája telefonjáról."
+      },
+      {
+        "id": "R:60:2",
+        "q": "Когда муж приносит телефон?",
+        "a": [
+          "В полдень.",
+          "Утром.",
+          "Вечером."
+        ],
+        "ok": 0,
+        "why": "Délben."
+      }
+    ]
+  },
+  {
+    "index": 61,
+    "title": "На вокзале — A pályaudvaron",
+    "kind": "extended",
+    "lines": [
+      [
+        "Viktor Szegedre szeretne utazni.",
+        "Виктор хочет поехать в Сегед."
+      ],
+      [
+        "Reggel fél kilenckor érkezik a pályaudvarra.",
+        "Утром он прибывает на вокзал в половине девятого."
+      ],
+      [
+        "A vonata kilenc órakor indul.",
+        "Его поезд отправляется в девять."
+      ],
+      [
+        "A jegy már a telefonján van.",
+        "Билет уже в его телефоне."
+      ],
+      [
+        "A vonat a harmadik vágányról indul.",
+        "Поезд отправляется с третьего пути."
+      ],
+      [
+        "Viktor vesz egy kávét a büfében.",
+        "Виктор покупает кофе в буфете."
+      ],
+      [
+        "Tíz perccel indulás előtt a vonaton van.",
+        "За десять минут до отправления он уже в поезде."
+      ],
+      [
+        "Tizenegykor érkezik Szegedre.",
+        "В одиннадцать он прибывает в Сегед."
+      ]
+    ],
+    "vocab": [
+      [
+        "pályaudvar",
+        "вокзал"
+      ],
+      [
+        "vágány",
+        "железнодорожный путь"
+      ],
+      [
+        "indul",
+        "отправляться"
+      ],
+      [
+        "érkezik",
+        "прибывать"
+      ],
+      [
+        "büfé",
+        "буфет"
+      ],
+      [
+        "perc",
+        "минута"
+      ],
+      [
+        "előtt",
+        "до; перед"
+      ],
+      [
+        "vonaton",
+        "в поезде"
+      ]
+    ],
+    "questions": [
+      {
+        "id": "R:61:0",
+        "q": "Сколько времени у Виктора от прибытия на вокзал до отправления?",
+        "a": [
+          "30 минут.",
+          "15 минут.",
+          "60 минут."
+        ],
+        "ok": 0,
+        "why": "Fél kilenc = 8:30; kilenc = 9:00."
+      },
+      {
+        "id": "R:61:1",
+        "q": "Нужно ли Виктору купить билет на вокзале?",
+        "a": [
+          "Нет, билет уже в телефоне.",
+          "Да, у него нет билета.",
+          "Да, он покупает два билета."
+        ],
+        "ok": 0,
+        "why": "A jegy már a telefonján van."
+      },
+      {
+        "id": "R:61:2",
+        "q": "Сколько длится поездка на поезде?",
+        "a": [
+          "Два часа.",
+          "Три часа.",
+          "Один час."
+        ],
+        "ok": 0,
+        "why": "Kilenc órakor indul, tizenegykor érkezik."
+      }
+    ]
+  },
+  {
+    "index": 62,
+    "title": "Ужин с гостями — Vendégek vacsorára",
+    "kind": "extended",
+    "lines": [
+      [
+        "Kati és a férje szombaton vendégeket vár.",
+        "Кати и её муж в субботу ждут гостей."
+      ],
+      [
+        "Négy barátjuk jön este hatkor.",
+        "Четверо их друзей приходят в шесть вечера."
+      ],
+      [
+        "Kati levest és salátát készít.",
+        "Кати готовит суп и салат."
+      ],
+      [
+        "A férje kenyeret és gyümölcsöt vesz.",
+        "Её муж покупает хлеб и фрукты."
+      ],
+      [
+        "Az egyik vendég nem eszik húst.",
+        "Один из гостей не ест мясо."
+      ],
+      [
+        "Kati neki zöldséglevest készít.",
+        "Кати готовит для него овощной суп."
+      ],
+      [
+        "Vacsora után a vendégek teát isznak.",
+        "После ужина гости пьют чай."
+      ],
+      [
+        "Este kilenckor elköszönnek.",
+        "В девять вечера они прощаются."
+      ]
+    ],
+    "vocab": [
+      [
+        "vendég",
+        "гость"
+      ],
+      [
+        "vár",
+        "ждать"
+      ],
+      [
+        "saláta",
+        "салат"
+      ],
+      [
+        "gyümölcs",
+        "фрукты"
+      ],
+      [
+        "hús",
+        "мясо"
+      ],
+      [
+        "zöldségleves",
+        "овощной суп"
+      ],
+      [
+        "neki",
+        "ему / ей"
+      ],
+      [
+        "elköszön",
+        "прощаться"
+      ]
+    ],
+    "questions": [
+      {
+        "id": "R:62:0",
+        "q": "Сколько человек будет за столом, включая хозяев?",
+        "a": [
+          "Шесть.",
+          "Четыре.",
+          "Пять."
+        ],
+        "ok": 0,
+        "why": "Négy barát és Kati a férjével."
+      },
+      {
+        "id": "R:62:1",
+        "q": "Почему Кати готовит овощной суп для одного гостя?",
+        "a": [
+          "Он не ест мясо.",
+          "Он не ест овощи.",
+          "Он не пьёт чай."
+        ],
+        "ok": 0,
+        "why": "Az egyik vendég nem eszik húst."
+      },
+      {
+        "id": "R:62:2",
+        "q": "Кто покупает хлеб?",
+        "a": [
+          "Муж Кати.",
+          "Кати.",
+          "Один из гостей."
+        ],
+        "ok": 0,
+        "why": "A férje kenyeret és gyümölcsöt vesz."
+      }
+    ]
+  },
+  {
+    "index": 63,
+    "title": "Языковой курс — A nyelvtanfolyamon",
+    "kind": "extended",
+    "lines": [
+      [
+        "Szergej magyarul tanul egy nyelviskolában.",
+        "Сергей учит венгерский в языковой школе."
+      ],
+      [
+        "Hétfőn és szerdán van órája.",
+        "У него занятия в понедельник и среду."
+      ],
+      [
+        "Az óra este hatkor kezdődik.",
+        "Занятие начинается в шесть вечера."
+      ],
+      [
+        "Egy órán át tart.",
+        "Оно длится один час."
+      ],
+      [
+        "Szergej jól olvas magyarul, de nehezen beszél.",
+        "Сергей хорошо читает по-венгерски, но говорит с трудом."
+      ],
+      [
+        "A tanár rövid párbeszédeket ad a diákoknak.",
+        "Учитель даёт ученикам короткие диалоги."
+      ],
+      [
+        "Szergej otthon is gyakorolja a mondatokat.",
+        "Сергей тренирует предложения и дома."
+      ],
+      [
+        "Pénteken egy magyar barátjával beszélget.",
+        "В пятницу он разговаривает с венгерским другом."
+      ]
+    ],
+    "vocab": [
+      [
+        "nyelviskola",
+        "языковая школа"
+      ],
+      [
+        "nyelvtanfolyam",
+        "языковой курс"
+      ],
+      [
+        "óra",
+        "занятие; час"
+      ],
+      [
+        "tart",
+        "длиться"
+      ],
+      [
+        "nehezen",
+        "с трудом"
+      ],
+      [
+        "párbeszéd",
+        "диалог"
+      ],
+      [
+        "gyakorol",
+        "практиковать"
+      ],
+      [
+        "beszélget",
+        "разговаривать"
+      ]
+    ],
+    "questions": [
+      {
+        "id": "R:63:0",
+        "q": "Сколько занятий у Сергея в неделю?",
+        "a": [
+          "Два.",
+          "Одно.",
+          "Три."
+        ],
+        "ok": 0,
+        "why": "Hétfőn és szerdán."
+      },
+      {
+        "id": "R:63:1",
+        "q": "Какой навык даётся ему труднее?",
+        "a": [
+          "Говорение.",
+          "Чтение.",
+          "Он одинаково хорошо читает и говорит."
+        ],
+        "ok": 0,
+        "why": "Jól olvas, de nehezen beszél."
+      },
+      {
+        "id": "R:63:2",
+        "q": "Когда заканчивается занятие?",
+        "a": [
+          "В семь вечера.",
+          "В восемь вечера.",
+          "В половине седьмого."
+        ],
+        "ok": 0,
+        "why": "Hatkor kezdődik, egy órán át tart."
       }
     ]
   }
