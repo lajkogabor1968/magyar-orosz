@@ -8,7 +8,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const due=x=>x?.active&&(!Number.isFinite(x.due)||x.due<=Date.now());
 const title=(k,x)=>bank.topics[k]?.title||('Урок '+(Number(x.lesson?.split(':')[1])+1)+' · Повторение вопроса');
 function home(){
- root.replaceChildren();const data=journal.read(),entries=Object.entries(data).filter(([k,x])=>bank.topics[k]||x?.question);
+ root.replaceChildren();const data=journal.read(),entries=Object.entries(data).filter(([k,x])=>(bank.topics[k]||x?.question)&&((x?.errors||0)>0||x?.active));
  const active=entries.filter(([,x])=>x.active),ready=active.filter(([,x])=>due(x)).sort((a,b)=>(b[1].errors||0)-(a[1].errors||0));
  add('h2','Мои трудности');add('p','К повторению: '+ready.length+' · В работе: '+active.length+' · Закреплено: '+(entries.length-active.length));
  if(ready.length)root.append(button('Начать рекомендованное повторение',()=>start(ready[0][0])));
