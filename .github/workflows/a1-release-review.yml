@@ -1,0 +1,31 @@
+name: A1 release review
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  a1-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run A1 checks and report every failure
+        shell: bash
+        run: |
+          status=0
+          for test in audit-a1-release.mjs audit-a1-rendered-vocabulary.mjs verify-guided-coverage.mjs verify-a1-teach-before-test.mjs verify-a1-long-readings.mjs verify-a1-card-chunks.mjs verify-a1-card-meaning.mjs verify-a1-vocab-writing.mjs verify-a1-vocab-mistakes.mjs verify-a1-grammar-journal.mjs verify-a1-daily-plan.mjs; do
+            echo "::group::$test"
+            if node "$test"; then
+              echo "PASS: $test"
+            else
+              echo "::error::FAIL: $test"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$status"
