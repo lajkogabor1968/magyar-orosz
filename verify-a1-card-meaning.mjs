@@ -44,26 +44,27 @@ assert.equal(courses.A2.length,3,'A2 course stays unchanged');
 const rendered=courses.A1.map((lesson,lessonIndex)=>runInNewContext(`${rowsFn};rows()`,{
  window:context.window,level:'A1',lessonIndex,lesson:()=>lesson
 }));
-let totalCards=0;
+let totalCards=0;const issues=[];
 for(const [i,rows] of rendered.entries()){
- assert.ok(rows.length>=10,`A1 lesson ${i+1} has fewer than ten visible cards`);
+ if(rows.length<10)issues.push(`A1 lesson ${i+1} has ${rows.length} visible cards`);
  totalCards+=rows.length;
  const russian=new Map();
  for(const card of rows){
   assert.ok(card.hu.trim()&&card.ru.trim()&&card.example.trim()&&card.translation.trim());
   const ru=card.ru.toLocaleLowerCase('ru-RU').replace(/[.!?]+$/g,'').trim();
   const previous=russian.get(ru);
-  assert.ok(!previous||previous===card.hu,`A1 lesson ${i+1}: ${previous} / ${card.hu} share an ambiguous Russian writing prompt «${ru}»`);
+  if(previous&&previous!==card.hu)issues.push(`A1 lesson ${i+1}: ${previous} / ${card.hu} share an ambiguous Russian writing prompt «${ru}»`);
   russian.set(ru,card.hu);
  }
  const earlyPast=/\b(?:jöttem|jöttél|tanultam|mentem|voltam|voltunk|beszéltem)\b/iu;
  const prematureImperative=/\b(?:ülj|fordulj|vedd|nyisd|kérj)\b/iu;
  for(const card of rows.slice(0,10)){
-  assert.doesNotMatch(card.example,earlyPast,`A1 lesson ${i+1}: unexplained past tense in required card`);
-  assert.doesNotMatch(card.example,prematureImperative,`A1 lesson ${i+1}: untaught imperative in required card`);
+  if(earlyPast.test(card.example))issues.push(`A1 lesson ${i+1}: unexplained past tense in required card: ${card.example}`);
+  if(prematureImperative.test(card.example))issues.push(`A1 lesson ${i+1}: untaught imperative in required card: ${card.example}`);
  }
 }
 
+assert.equal(issues.length,0,'\n'+issues.join('\n'));
 for(const lessonNumber of [11,19,20]){
  const chair=rendered[lessonNumber-1].find(card=>card.hu==='szék');
  assert.deepEqual([chair?.example,chair?.translation],['Ez egy szék.','Это стул.'],
