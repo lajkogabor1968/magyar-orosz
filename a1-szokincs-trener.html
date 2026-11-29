@@ -98,7 +98,7 @@ function renderWriting(r){
   const result=value===null?{kind:'skip',correct:false}:grader.grade(value,r,words);
   if(result.kind==='empty'){feedback.textContent='Введите ответ или выберите «Не знаю».';field.focus();return}
   locked=true;field.readOnly=true;controls.forEach(b=>b.disabled=true);
-  const messages={correct:'✓ Верно!',accent:'Проверьте венгерские диакритические знаки. Значение близкое, но написание требует повторения.',alternative:'Такой перевод тоже встречается в словаре. Сейчас закрепляем именно изученную форму.',retry:'Сравните свой ответ с изученной формой.',skip:'Повторим это слово.'};
+  const messages={correct:'✓ Верно!',accent:'Проверьте венгерские диакритические знаки: они могут менять значение слова. Повторите правильное написание.',alternative:'Такой перевод тоже встречается в словаре. Сейчас закрепляем именно изученную форму.',retry:'Сравните свой ответ с изученной формой.',skip:'Повторим это слово.'};
   feedback.textContent=messages[result.kind]||messages.retry;
   root.append(el('p','Изученная форма: '+r[0]),el('p',r[2]+' — '+r[3]));
   if(!verify(r,result.correct))root.append(el('p','Не удалось сохранить результат.'));
