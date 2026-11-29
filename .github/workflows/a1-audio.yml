@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/a1-audio.yml'
+      - 'audio/a1-pending-readings.json'
 permissions:
   contents: write
 concurrency:
