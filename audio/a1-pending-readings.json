@@ -3,9 +3,9 @@
   "scope": "Extended A1 reading sentence audio",
   "entries": [
     {
-      "text": "Anna hétköznap hatkor kel.",
+      "text": "Nina pénteken Budapestre érkezik.",
       "lessons": [
-        45
+        59
       ],
       "types": [
         "extended-reading"
@@ -13,9 +13,9 @@
       "priority": 1
     },
     {
-      "text": "A konyhában teát iszik és kenyeret eszik.",
+      "text": "Két éjszakára foglal szobát.",
       "lessons": [
-        45
+        59
       ],
       "types": [
         "extended-reading"
@@ -23,9 +23,9 @@
       "priority": 1
     },
     {
-      "text": "Hétkor elindul otthonról.",
+      "text": "A szobája a második emeleten van.",
       "lessons": [
-        45
+        59
       ],
       "types": [
         "extended-reading"
@@ -33,9 +33,9 @@
       "priority": 1
     },
     {
-      "text": "Busszal megy az iskolába.",
+      "text": "A szobában van egy ágy, egy asztal és egy szék.",
       "lessons": [
-        45
+        59
       ],
       "types": [
         "extended-reading"
@@ -43,9 +43,9 @@
       "priority": 1
     },
     {
-      "text": "Az első órája nyolckor kezdődik.",
+      "text": "A reggeli hétkor kezdődik.",
       "lessons": [
-        45
+        59
       ],
       "types": [
         "extended-reading"
@@ -53,9 +53,9 @@
       "priority": 1
     },
     {
-      "text": "Ma nincs nála a könyve.",
+      "text": "Nina szombaton nyolckor reggelizik.",
       "lessons": [
-        45
+        59
       ],
       "types": [
         "extended-reading"
@@ -63,9 +63,9 @@
       "priority": 1
     },
     {
-      "text": "Éva ad neki egy könyvet az órán.",
+      "text": "Délelőtt a városban sétál.",
       "lessons": [
-        45
+        59
       ],
       "types": [
         "extended-reading"
@@ -73,9 +73,9 @@
       "priority": 1
     },
     {
-      "text": "Anna megköszöni.",
+      "text": "Vasárnap hazautazik.",
       "lessons": [
-        45
+        59
       ],
       "types": [
         "extended-reading"
@@ -83,9 +83,9 @@
       "priority": 1
     },
     {
-      "text": "Péter és Kata este együtt vacsorázik.",
+      "text": "Oleg és Irina vasárnap múzeumba szeretne menni.",
       "lessons": [
-        46
+        60
       ],
       "types": [
         "extended-reading"
@@ -93,9 +93,9 @@
       "priority": 1
     },
     {
-      "text": "Kata otthon főz, Péter a boltba megy.",
+      "text": "A múzeum hétfőn zárva van.",
       "lessons": [
-        46
+        60
       ],
       "types": [
         "extended-reading"
@@ -103,9 +103,9 @@
       "priority": 1
     },
     {
-      "text": "Péter egy kiló almát és két liter tejet vesz.",
+      "text": "Vasárnap tíztől ötig van nyitva.",
       "lessons": [
-        46
+        60
       ],
       "types": [
         "extended-reading"
@@ -113,9 +113,9 @@
       "priority": 1
     },
     {
-      "text": "A tej összesen nyolcszáz forint.",
+      "text": "Oleg és Irina tizenegykor érkezik.",
       "lessons": [
-        46
+        60
       ],
       "types": [
         "extended-reading"
@@ -123,9 +123,9 @@
       "priority": 1
     },
     {
-      "text": "Az alma hatszáz forint.",
+      "text": "Egy jegy kétezer forint.",
       "lessons": [
-        46
+        60
       ],
       "types": [
         "extended-reading"
@@ -133,9 +133,9 @@
       "priority": 1
     },
     {
-      "text": "Kenyeret nem vesz, mert otthon van kenyér.",
+      "text": "Oleg két jegyet vesz.",
       "lessons": [
-        46
+        60
       ],
       "types": [
         "extended-reading"
@@ -143,9 +143,9 @@
       "priority": 1
     },
     {
-      "text": "Péter kártyával fizet.",
+      "text": "Két órát töltenek a múzeumban.",
       "lessons": [
-        46
+        60
       ],
       "types": [
         "extended-reading"
@@ -153,9 +153,9 @@
       "priority": 1
     },
     {
-      "text": "Hatkor már otthon van.",
+      "text": "Utána egy étteremben ebédelnek.",
       "lessons": [
-        46
+        60
       ],
       "types": [
         "extended-reading"
@@ -163,9 +163,9 @@
       "priority": 1
     },
     {
-      "text": "Szombaton Anna találkozik Évával.",
+      "text": "Dóra reggel busszal megy dolgozni.",
       "lessons": [
-        47
+        61
       ],
       "types": [
         "extended-reading"
@@ -173,9 +173,9 @@
       "priority": 1
     },
     {
-      "text": "Háromkor a bank előtt várja Évát.",
+      "text": "A munkahelyén keresi a telefonját.",
       "lessons": [
-        47
+        61
       ],
       "types": [
         "extended-reading"
@@ -183,9 +183,9 @@
       "priority": 1
     },
     {
-      "text": "Éva busszal érkezik, de a busz késik.",
+      "text": "A telefon nincs a táskájában.",
       "lessons": [
-        47
+        61
       ],
       "types": [
         "extended-reading"
@@ -193,9 +193,9 @@
       "priority": 1
     },
     {
-      "text": "Éva fél négykor érkezik a bankhoz.",
+      "text": "Dóra hazatelefonál a kollégája telefonjáról.",
       "lessons": [
-        47
+        61
       ],
       "types": [
         "extended-reading"
@@ -203,9 +203,9 @@
       "priority": 1
     },
     {
-      "text": "A két barátnő a közeli kávézóba megy.",
+      "text": "A férje a konyhában van.",
       "lessons": [
-        47
+        61
       ],
       "types": [
         "extended-reading"
@@ -213,9 +213,9 @@
       "priority": 1
     },
     {
-      "text": "Anna teát kér, Éva kávét.",
+      "text": "A telefon az asztalon van a kulcs mellett.",
       "lessons": [
-        47
+        61
       ],
       "types": [
         "extended-reading"
@@ -223,9 +223,9 @@
       "priority": 1
     },
     {
-      "text": "Öt órakor moziba mennek.",
+      "text": "A férje délben elviszi a telefont Dórának.",
       "lessons": [
-        47
+        61
       ],
       "types": [
         "extended-reading"
@@ -233,9 +233,9 @@
       "priority": 1
     },
     {
-      "text": "Este együtt mennek haza.",
+      "text": "Dóra örül, és megköszöni.",
       "lessons": [
-        47
+        61
       ],
       "types": [
         "extended-reading"
@@ -243,9 +243,9 @@
       "priority": 1
     },
     {
-      "text": "Dávid egy kis lakásban lakik Szegeden.",
+      "text": "Viktor Szegedre szeretne utazni.",
       "lessons": [
-        48
+        62
       ],
       "types": [
         "extended-reading"
@@ -253,9 +253,9 @@
       "priority": 1
     },
     {
-      "text": "A lakásban két szoba van.",
+      "text": "Reggel fél kilenckor érkezik a pályaudvarra.",
       "lessons": [
-        48
+        62
       ],
       "types": [
         "extended-reading"
@@ -263,9 +263,9 @@
       "priority": 1
     },
     {
-      "text": "A nappaliban van egy kanapé és egy asztal.",
+      "text": "A vonata kilenc órakor indul.",
       "lessons": [
-        48
+        62
       ],
       "types": [
         "extended-reading"
@@ -273,9 +273,9 @@
       "priority": 1
     },
     {
-      "text": "A hálószobában van egy ágy és egy szekrény.",
+      "text": "A jegy már a telefonján van.",
       "lessons": [
-        48
+        62
       ],
       "types": [
         "extended-reading"
@@ -283,9 +283,9 @@
       "priority": 1
     },
     {
-      "text": "A konyha kicsi, de világos.",
+      "text": "A vonat a harmadik vágányról indul.",
       "lessons": [
-        48
+        62
       ],
       "types": [
         "extended-reading"
@@ -293,9 +293,9 @@
       "priority": 1
     },
     {
-      "text": "Dávid a nappaliban dolgozik.",
+      "text": "Viktor vesz egy kávét a büfében.",
       "lessons": [
-        48
+        62
       ],
       "types": [
         "extended-reading"
@@ -303,9 +303,9 @@
       "priority": 1
     },
     {
-      "text": "A könyvei az asztalon vannak.",
+      "text": "Tíz perccel indulás előtt a vonaton van.",
       "lessons": [
-        48
+        62
       ],
       "types": [
         "extended-reading"
@@ -313,9 +313,9 @@
       "priority": 1
     },
     {
-      "text": "Este a hálószobában olvas.",
+      "text": "Tizenegykor érkezik Szegedre.",
       "lessons": [
-        48
+        62
       ],
       "types": [
         "extended-reading"
@@ -323,9 +323,9 @@
       "priority": 1
     },
     {
-      "text": "Lili vasárnap a nagymamájához utazik.",
+      "text": "Kati és a férje szombaton vendégeket vár.",
       "lessons": [
-        49
+        63
       ],
       "types": [
         "extended-reading"
@@ -333,9 +333,9 @@
       "priority": 1
     },
     {
-      "text": "A nagymamája Pécsen lakik.",
+      "text": "Négy barátjuk jön este hatkor.",
       "lessons": [
-        49
+        63
       ],
       "types": [
         "extended-reading"
@@ -343,9 +343,9 @@
       "priority": 1
     },
     {
-      "text": "Lili reggel vonattal indul.",
+      "text": "Kati levest és salátát készít.",
       "lessons": [
-        49
+        63
       ],
       "types": [
         "extended-reading"
@@ -353,9 +353,9 @@
       "priority": 1
     },
     {
-      "text": "A vonat kilenckor indul, tizenegykor érkezik Pécsre.",
+      "text": "A férje kenyeret és gyümölcsöt vesz.",
       "lessons": [
-        49
+        63
       ],
       "types": [
         "extended-reading"
@@ -363,9 +363,9 @@
       "priority": 1
     },
     {
-      "text": "Lili a pályaudvarról busszal megy tovább.",
+      "text": "Az egyik vendég nem eszik húst.",
       "lessons": [
-        49
+        63
       ],
       "types": [
         "extended-reading"
@@ -373,9 +373,9 @@
       "priority": 1
     },
     {
-      "text": "A nagymama ebédet készít.",
+      "text": "Kati neki zöldséglevest készít.",
       "lessons": [
-        49
+        63
       ],
       "types": [
         "extended-reading"
@@ -383,9 +383,9 @@
       "priority": 1
     },
     {
-      "text": "Délután együtt sétálnak a parkban.",
+      "text": "Vacsora után a vendégek teát isznak.",
       "lessons": [
-        49
+        63
       ],
       "types": [
         "extended-reading"
@@ -393,9 +393,9 @@
       "priority": 1
     },
     {
-      "text": "Lili este hazautazik.",
+      "text": "Este kilenckor elköszönnek.",
       "lessons": [
-        49
+        63
       ],
       "types": [
         "extended-reading"
@@ -403,9 +403,9 @@
       "priority": 1
     },
     {
-      "text": "Márk és Nóra egy kávézóban ül.",
+      "text": "Szergej magyarul tanul egy nyelviskolában.",
       "lessons": [
-        50
+        64
       ],
       "types": [
         "extended-reading"
@@ -413,9 +413,9 @@
       "priority": 1
     },
     {
-      "text": "Márk éhes, ezért egy szendvicset kér.",
+      "text": "Hétfőn és szerdán van órája.",
       "lessons": [
-        50
+        64
       ],
       "types": [
         "extended-reading"
@@ -423,9 +423,9 @@
       "priority": 1
     },
     {
-      "text": "Nóra nem éhes, csak szomjas.",
+      "text": "Az óra este hatkor kezdődik.",
       "lessons": [
-        50
+        64
       ],
       "types": [
         "extended-reading"
@@ -433,9 +433,9 @@
       "priority": 1
     },
     {
-      "text": "Nóra egy pohár vizet kér.",
+      "text": "Egy órán át tart.",
       "lessons": [
-        50
+        64
       ],
       "types": [
         "extended-reading"
@@ -443,9 +443,9 @@
       "priority": 1
     },
     {
-      "text": "Márk egy teát is kér.",
+      "text": "Szergej jól olvas magyarul, de nehezen beszél.",
       "lessons": [
-        50
+        64
       ],
       "types": [
         "extended-reading"
@@ -453,9 +453,9 @@
       "priority": 1
     },
     {
-      "text": "A szendvics ezer forint, a tea ötszáz forint.",
+      "text": "A tanár rövid párbeszédeket ad a diákoknak.",
       "lessons": [
-        50
+        64
       ],
       "types": [
         "extended-reading"
@@ -463,9 +463,9 @@
       "priority": 1
     },
     {
-      "text": "A víz háromszáz forint.",
+      "text": "Szergej otthon is gyakorolja a mondatokat.",
       "lessons": [
-        50
+        64
       ],
       "types": [
         "extended-reading"
@@ -473,649 +473,9 @@
       "priority": 1
     },
     {
-      "text": "Nóra fizet a vízért, Márk a szendvicsért és a teáért.",
+      "text": "Pénteken egy magyar barátjával beszélget.",
       "lessons": [
-        50
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Júlia és Bence szombaton kirándulni szeretne.",
-      "lessons": [
-        51
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Reggel esik az eső, és hideg van.",
-      "lessons": [
-        51
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Júlia nem szeret esőben sétálni.",
-      "lessons": [
-        51
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Bence azt mondja: Menjünk inkább moziba!",
-      "lessons": [
-        51
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A film háromkor kezdődik.",
-      "lessons": [
-        51
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A film után otthon vacsoráznak.",
-      "lessons": [
-        51
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Vasárnap süt a nap.",
-      "lessons": [
-        51
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Júlia és Bence vasárnap kirándul.",
-      "lessons": [
-        51
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Éva két napja köhög, és fáj a torka.",
-      "lessons": [
-        52
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Felhívja az orvosi rendelőt.",
-      "lessons": [
-        52
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Ma délután négykor van szabad időpont.",
-      "lessons": [
-        52
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Éva ma négykor dolgozik.",
-      "lessons": [
-        52
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Holnap reggel kilenckor is van szabad időpont.",
-      "lessons": [
-        52
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Éva holnap kilencre kér időpontot.",
-      "lessons": [
-        52
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Megköszöni a segítséget.",
-      "lessons": [
-        52
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Holnap reggel elmegy az orvoshoz.",
-      "lessons": [
-        52
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Eszter hétfőn a könyvtárba megy.",
-      "lessons": [
-        53
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Egy magyar könyvet keres.",
-      "lessons": [
-        53
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A könyvtáros két könyvet mutat neki.",
-      "lessons": [
-        53
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Az egyik könyv rövid, a másik hosszú.",
-      "lessons": [
-        53
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Eszter még csak magyarul tanul.",
-      "lessons": [
-        53
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Ezért a rövid könyvet választja.",
-      "lessons": [
-        53
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A könyvet két hét múlva kell visszavinni.",
-      "lessons": [
-        53
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Eszter otthon este olvas.",
-      "lessons": [
-        53
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Tamás ma kezd egy új munkahelyen.",
-      "lessons": [
-        54
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Reggel hétkor indul otthonról.",
-      "lessons": [
-        54
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A munkahelye közel van, ezért gyalog megy.",
-      "lessons": [
-        54
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Nyolckor kezd dolgozni.",
-      "lessons": [
-        54
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Az irodában három kollégával dolgozik.",
-      "lessons": [
-        54
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Délben együtt ebédelnek.",
-      "lessons": [
-        54
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Négykor vége a munkának.",
-      "lessons": [
-        54
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Tamás hazamegy, és este pihen.",
-      "lessons": [
-        54
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Zsófi új nadrágot szeretne venni.",
-      "lessons": [
-        55
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A boltban van fekete és kék nadrág.",
-      "lessons": [
-        55
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A fekete nadrág ötezer forint.",
-      "lessons": [
-        55
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A kék nadrág négyezer forint.",
-      "lessons": [
-        55
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Zsófi felpróbálja mindkét nadrágot.",
-      "lessons": [
-        55
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A fekete nadrág túl nagy.",
-      "lessons": [
-        55
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A kék nadrág jó rá.",
-      "lessons": [
-        55
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Zsófi a kék nadrágot veszi meg.",
-      "lessons": [
-        55
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "András pénteken harminc éves lesz.",
-      "lessons": [
-        56
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A barátai este eljönnek hozzá.",
-      "lessons": [
-        56
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Kata tortát készít, Péter virágot vesz.",
-      "lessons": [
-        56
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Anna nem tud este hatra odaérni.",
-      "lessons": [
-        56
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Hétkor érkezik, mert hatig dolgozik.",
-      "lessons": [
-        56
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A barátok együtt vacsoráznak.",
-      "lessons": [
-        56
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Vacsora után tortát esznek.",
-      "lessons": [
-        56
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "András örül az ajándékoknak.",
-      "lessons": [
-        56
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Gábor kedden és csütörtökön sportol.",
-      "lessons": [
-        57
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Kedden este úszni megy.",
-      "lessons": [
-        57
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A barátja, Misi, nem tud úszni.",
-      "lessons": [
-        57
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Misi csütörtökön teniszezik.",
-      "lessons": [
-        57
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Gábor is szeret teniszezni.",
-      "lessons": [
-        57
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Ezért csütörtökön együtt játszanak.",
-      "lessons": [
-        57
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A játék ötkor kezdődik, és hatkor ér véget.",
-      "lessons": [
-        57
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Utána vizet isznak.",
-      "lessons": [
-        57
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Irina levelet szeretne küldeni Oroszországba.",
-      "lessons": [
-        58
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Délután háromkor megy a postára.",
-      "lessons": [
-        58
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A posta a gyógyszertár mellett van.",
-      "lessons": [
-        58
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Irina először borítékot vesz.",
-      "lessons": [
-        58
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A boríték kétszáz forint.",
-      "lessons": [
-        58
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "A bélyeg nyolcszáz forint.",
-      "lessons": [
-        58
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Irina készpénzzel fizet.",
-      "lessons": [
-        58
-      ],
-      "types": [
-        "extended-reading"
-      ],
-      "priority": 1
-    },
-    {
-      "text": "Aztán feladja a levelet.",
-      "lessons": [
-        58
+        64
       ],
       "types": [
         "extended-reading"
