@@ -1,3 +1,82 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A1 — Словарный тренажёр</title><style>body{font:18px system-ui;max-width:700px;margin:auto;padding:18px;background:#f5f8f6;color:#18372a}main{background:white;border-radius:16px;padding:20px}button{font:inherit;padding:12px;border:1px solid #739283;border-radius:10px;background:white;margin:5px;cursor:pointer}button:disabled{opacity:.5}progress{width:100%}a{color:#185b43}</style><main><a href="index.html">← На главную</a><h1>Словарный тренажёр A1</h1><p>Учите по 5 слов или значений, затем проверяйте себя. Ошибки остаются в очереди повторения. Разные значения одного слова изучаются отдельно. Старые результаты сохранены; неоднозначные слова нужно проверить заново.</p><div id="trainer"></div></main><script src="data.js"></script><script src="ecl-vocab.js"></script><script src="quizlet-reviewed.js"></script><script src="quizlet-reviewed-2.js"></script><script src="quizlet-reviewed-3.js"></script><script src="a1-topic-supplements.js?v=20261129-3"></script><script src="a1-rewards.js?v=1"></script><script src="audio/hu-manifest.js"></script><script src="audio/dialogue-manifest.js"></script><script src="audio/a1-piper.js"></script><script src="speech.js"></script><script>
-const norm=s=>s.normalize('NFC').trim().toLocaleLowerCase('hu-HU').replace(/[.!?]+$/,'');const exact=s=>s.normalize('NFC').trim().toLocaleLowerCase('hu-HU');const senseKey=r=>JSON.stringify([exact(r[0]),r[1].normalize('NFC').trim()]);const unique=new Map();for(const r of window.MAGYAR_OROSZ_DATA.A1)if(Array.isArray(r)&&r.length===4&&r.every(x=>typeof x==='string'&&x.trim())&&!unique.has(senseKey(r)))unique.set(senseKey(r),r);const words=[...unique.values()];const multiplicity=new Map();for(const r of words)multiplicity.set(norm(r[0]),(multiplicity.get(norm(r[0]))||0)+1);const topicNames={1:'Приветствия',2:'Семья',3:'Дом и описания',4:'Еда и напитки',5:'Распорядок дня',6:'Вопросы и основные выражения',7:'Местонахождение',8:'Учёба и работа',9:'Страны',10:'Знакомство',11:'Числа и время',16:'Дом: этажи и лестницы',22:'Время и дни',24:'Покупки',25:'Одежда',26:'Еда и посуда',28:'Город',29:'Направления',30:'Транспорт',31:'Расписание',32:'Свободное время',33:'Спорт',34:'Погода',35:'Планы',36:'Тело',38:'Врач',39:'Аптека'};const topics=window.TanmuhelyA1TopicSupplements||{};let selected='all';const picker=document.createElement('select');picker.setAttribute('aria-label','Тема');picker.style.cssText='font:inherit;max-width:100%;padding:10px;margin:8px 0';for(const [id,name] of [['all','Все слова'],...Object.keys(topics).map(id=>[id,topicNames[id]||('Урок '+(Number(id)+1))])]){const o=document.createElement('option');o.value=id;o.textContent=name;picker.append(o)}document.getElementById('trainer').before(picker);picker.onchange=()=>{selected=picker.value;start()};function activeWords(){if(selected==='all')return words;const keys=new Set((topics[selected]||[]).map(r=>norm(r[0])));return words.filter(r=>keys.has(norm(r[0])))} const oldKey='magyarorosz.a1-coverage-trainer.v1',key='magyarorosz.a1-coverage-trainer-senses.v1';let saved={},legacy={};try{legacy=JSON.parse(localStorage.getItem(oldKey)||'{}')||{}}catch(_){}try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(_){}if(typeof saved!=='object'||Array.isArray(saved))saved={};const progressFor=r=>saved[senseKey(r)]||(multiplicity.get(norm(r[0]))===1?legacy[norm(r[0])]:null)||null;const root=document.getElementById('trainer');let batch=[],pos=0,phase='learn',revealed=false;const el=(tag,t)=>{const n=document.createElement(tag);if(t)n.textContent=t;return n};const btn=(t,fn)=>{const b=el('button',t);b.onclick=fn;return b};const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};function store(){try{localStorage.setItem(key,JSON.stringify(saved));return true}catch(_){return false}}function start(){const due=activeWords().filter(r=>!progressFor(r)||!Number.isFinite(progressFor(r).due)||progressFor(r).due<=Date.now());batch=due.slice(0,5);pos=0;phase='learn';revealed=false;render()}function render(){root.replaceChildren();const pool=activeWords();const known=pool.filter(r=>progressFor(r)?.correct>0).length;root.append(el('p','Значений проверено правильно хотя бы один раз: '+known+' / '+pool.length));const p=el('progress');p.max=pool.length;p.value=known;root.append(p);if(!batch.length){root.append(el('p','На сегодня нет слов для повторения.'));return}if(pos>=batch.length){if(phase==='learn'){phase='test';pos=0;render();return}root.append(el('h2','Блок завершён'),btn('Следующие 5 слов',start));return}const r=batch[pos];root.append(el('p',(phase==='learn'?'Изучение':'Проверка')+' · '+(pos+1)+' / '+batch.length),el('h2',r[0]));const speak=btn('🔊 Прослушать',()=>{const engine=window.TanuloTTS;if(!engine){alert('Венгерский голос недоступен.');return}const u={text:r[2],lang:'hu-HU',rate:.85};const source=engine.sourceFor(u);if(source==='unavailable'||(source==='tts'&&!engine.getVoices().some(v=>/^hu(?:[-_]|$)/i.test(v.lang)))){alert('Венгерский голос недоступен.');return}engine.speak(u)});root.append(speak);if(phase==='learn'){if(!revealed){root.append(btn('Показать перевод',()=>{revealed=true;render()}));return}root.append(el('p',r[1]),el('p',r[2]),el('p',r[3]),btn('Далее',()=>{pos++;revealed=false;render()}));return}root.append(el('p',r[2]));const distractors=shuffle([...new Set(batch.filter(x=>norm(x[0])!==norm(r[0])&&x[1]!==r[1]).map(x=>x[1]))]).slice(0,3);if(distractors.length<2)for(const x of words){if(norm(x[0])!==norm(r[0])&&x[1]!==r[1]&&!distractors.includes(x[1]))distractors.push(x[1]);if(distractors.length>=3)break}const buttons=[];for(const opt of shuffle([r[1],...distractors])){const b=btn(opt,()=>{buttons.forEach(x=>x.disabled=true);const good=opt===r[1],k=senseKey(r),old=progressFor(r)||{correct:0,streak:0};const streak=good?(old.streak||0)+1:0;saved[k]={correct:(old.correct||0)+(good?1:0),streak,due:Date.now()+(good?[1,3,7,14,30][Math.min(streak-1,4)]*86400000:0)};root.append(el('p',(good?'✓ Верно. ':'✗ Правильный ответ: ')+r[1]),el('p',r[2]+' — '+r[3]));if(!store())root.append(el('p','Не удалось сохранить результат.'));else if(good)window.TanmuhelyRewards?.record('word',r[0]);root.append(btn('Далее',()=>{pos++;render()}))});buttons.push(b);root.append(b)}}start();
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A1 — Словарный тренажёр</title><style>body{font:18px system-ui;max-width:700px;margin:auto;padding:18px;background:#f5f8f6;color:#18372a}main{background:white;border-radius:16px;padding:20px}button{font:inherit;padding:12px;border:1px solid #739283;border-radius:10px;background:white;margin:5px;cursor:pointer}button:disabled{opacity:.5}progress{width:100%}a{color:#185b43}</style><main><a href="index.html">← На главную</a><h1>Словарный тренажёр A1</h1><p>Учите по 5 значений, затем проверяйте себя в обоих направлениях. Старые результаты сохранены. Для нового маршрута нужна проверка в обоих направлениях.</p><div id="trainer"></div></main><script src="data.js"></script><script src="ecl-vocab.js"></script><script src="quizlet-reviewed.js"></script><script src="quizlet-reviewed-2.js"></script><script src="quizlet-reviewed-3.js"></script><script src="a1-topic-supplements.js?v=20261129-3"></script><script src="a1-rewards.js?v=1"></script><script src="audio/hu-manifest.js"></script><script src="audio/dialogue-manifest.js"></script><script src="audio/a1-piper.js"></script><script src="speech.js"></script><script src="a1-vocab-route.js?v=1"></script><script>
+'use strict';
+const norm=s=>s.normalize('NFC').trim().toLocaleLowerCase('hu-HU');
+const legacyNorm=s=>norm(s).replace(/[.!?]+$/,'');
+const senseKey=r=>JSON.stringify([norm(r[0]),r[1].normalize('NFC').trim()]);
+const unique=new Map();
+for(const r of window.MAGYAR_OROSZ_DATA.A1)if(Array.isArray(r)&&r.length===4&&r.every(x=>typeof x==='string'&&x.trim())&&!unique.has(senseKey(r)))unique.set(senseKey(r),r);
+const words=[...unique.values()],route=window.TanmuhelyA1VocabularyRoute||[],groups=route.map((g,i)=>({id:String(i),title:(i+1)+'. '+g.title,rows:[]})),unassigned={id:'other',title:'Дополнительные слова и значения',rows:[]};
+const locations=new Map();
+route.forEach((g,i)=>g.words.forEach(w=>{const k=norm(w);if(!locations.has(k))locations.set(k,i)}));
+for(const r of words){const i=locations.get(norm(r[0]));(i===undefined?unassigned:groups[i]).rows.push(r)}
+const sections=[...groups,unassigned].filter(g=>g.rows.length);
+const ordered=sections.flatMap(g=>g.rows);
+const multiplicity=new Map();for(const r of words)multiplicity.set(legacyNorm(r[0]),(multiplicity.get(legacyNorm(r[0]))||0)+1);
+const oldKey='magyarorosz.a1-coverage-trainer.v1',key='magyarorosz.a1-coverage-trainer-senses.v1';
+function read(k){try{const d=JSON.parse(localStorage.getItem(k)||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{}}catch(_){return {}}}
+let saved=read(key),legacy=read(oldKey);
+const progressFor=r=>saved[senseKey(r)]||(multiplicity.get(legacyNorm(r[0]))===1?legacy[legacyNorm(r[0])]:null)||{};
+const mastered=r=>progressFor(r).dualVerified===true;
+const root=document.getElementById('trainer');
+const el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
+const btn=(t,fn)=>{const b=el('button',t);b.type='button';b.onclick=fn;return b};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const picker=el('select');picker.setAttribute('aria-label','Учебный маршрут');picker.style.cssText='font:inherit;max-width:100%;padding:10px;margin:8px 0';
+for(const [id,name] of [['all','Рекомендуемый маршрут — все значения'],...sections.map(g=>[g.id,g.title])]){const o=el('option',name);o.value=id;picker.append(o)}
+root.before(picker);
+const pool=()=>picker.value==='all'?ordered:(sections.find(g=>g.id===picker.value)?.rows||[]);
+let batch=[],pos=0,phase='learn',revealed=false,recognition=[],recall=[],locked=false;
+picker.onchange=()=>{window.TanuloTTS?.cancel();start()};
+function store(){try{localStorage.setItem(key,JSON.stringify(saved));return true}catch(_){return false}}
+function start(){const all=pool(),now=Date.now();const pending=all.filter(r=>!mastered(r)||!Number.isFinite(progressFor(r).due)||progressFor(r).due<=now);batch=pending.slice(0,5);pos=0;phase='learn';revealed=false;recognition=[];recall=[];locked=false;render()}
+function speak(text){const engine=window.TanuloTTS;const u={text,lang:'hu-HU',rate:.85};const source=engine?.sourceFor(u);if(!engine||source==='unavailable'||(source==='tts'&&!engine.getVoices().some(v=>/^hu(?:[-_]|$)/i.test(v.lang)))){alert('Венгерский голос недоступен.');return}engine.speak(u)}
+function optionsFor(r,reverse){
+ const target=reverse?r[0]:r[1],index=reverse?0:1;
+ const sameWord=x=>legacyNorm(x[0])===legacyNorm(r[0]);
+ const sameMeaning=x=>x[1].normalize('NFC').trim()===r[1].normalize('NFC').trim();
+ const candidates=[...shuffle(batch),...shuffle(words)].filter(x=>!sameWord(x)&&!sameMeaning(x)).map(x=>x[index]);
+ const out=[];for(const v of candidates){if(v!==target&&!out.includes(v))out.push(v);if(out.length===3)break}
+ return shuffle([target,...out]);
+}
+function verify(r,good){
+ const k=senseKey(r),old=progressFor(r),both=recognition[pos]===true&&good;
+ const streak=both?(Number.isInteger(old.streak)&&old.streak>0?old.streak:0)+1:0;
+ saved[k]={...old,correct:(Number.isFinite(old.correct)?old.correct:0)+(both?1:0),streak,dualVerified:old.dualVerified===true||both,due:Date.now()+(both?[1,3,7,14,30][Math.min(streak-1,4)]*86400000:0),lastResult:both?'both':'retry'};
+ recall[pos]=both;
+ const ok=store();if(ok&&both)window.TanmuhelyRewards?.record('word',r[0]);return ok;
+}
+function render(){
+ root.replaceChildren();locked=false;
+ const all=pool(),known=all.filter(mastered).length;
+ root.append(el('p','Проверено в обоих направлениях: '+known+' / '+all.length));
+ const progress=el('progress');progress.max=Math.max(1,all.length);progress.value=known;progress.setAttribute('aria-label','Проверенные значения');root.append(progress);
+ if(!batch.length){root.append(el('h2','На сегодня всё!'),el('p','Все значения этого раздела проверены, повторение пока не требуется.'));return}
+ if(pos>=batch.length){
+  if(phase==='learn'){phase='recognize';pos=0;render();return}
+  if(phase==='recognize'){phase='recall';pos=0;render();return}
+  const good=recall.filter(Boolean).length;
+  root.append(el('h2','Блок завершён'),el('p','В обоих направлениях: '+good+' / '+batch.length),el('p',good===batch.length?'Отлично! Следующий блок готов.':'Ошибки вернутся в очередь повторения.'),btn('Продолжить маршрут',start));return
+ }
+ const r=batch[pos],reverse=phase==='recall';
+ root.append(el('p',({learn:'1/3 · Изучение',recognize:'2/3 · Венгерский → русский',recall:'3/3 · Русский → венгерский'})[phase]+' · '+(pos+1)+' / '+batch.length));
+ root.append(el('h2',reverse?r[1]:r[0]));
+ if(phase!=='recall')root.append(btn('🔊 Прослушать',()=>speak(r[2])));
+ if(phase==='learn'){
+  if(!revealed){root.append(btn('Показать перевод',()=>{revealed=true;render()}));return}
+  root.append(el('p',r[1]),el('p',r[2]),el('p',r[3]),btn('Далее',()=>{pos++;revealed=false;render()}));return
+ }
+ root.append(el('p',reverse?r[3]:r[2]));
+ const target=reverse?r[0]:r[1],buttons=[];
+ const answer=option=>{
+  if(locked)return;locked=true;buttons.forEach(b=>b.disabled=true);
+  const good=option===target;
+  if(reverse){if(!verify(r,good))root.append(el('p','Не удалось сохранить результат.'))}else recognition[pos]=good;
+  root.append(el('p',(good?'✓ Верно. ':'✗ Правильный ответ: ')+target),el('p',r[2]+' — '+r[3]));
+  if(reverse)root.append(btn('🔊 Прослушать правильный ответ',()=>speak(r[2])));
+  root.append(btn('Далее',()=>{pos++;render()}))
+ };
+ for(const opt of optionsFor(r,reverse)){const b=btn(opt,()=>answer(opt));b.style.cssText='display:block;width:100%;text-align:left;margin:8px 0';buttons.push(b);root.append(b)}
+ const skip=btn('Не знаю',()=>answer(null));buttons.push(skip);root.append(skip);
+}
+start();
 </script></html>
