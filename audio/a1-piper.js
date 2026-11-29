@@ -2298,5 +2298,15 @@ window.TanuloA1Audio = {
   "szomjas": "audio/a1-piper/15e0a55b5e8ae452a78ecae9.mp3",
   "Szomjas vagyok. Vizet kérek.": "audio/a1-piper/24fb8cc9b551bec9b338ba31.mp3",
   "tábla (csoki)": "audio/a1-piper/c6eef4f92d701a2645f86c5c.mp3",
-  "tányér": "audio/a1-piper/851b959e0c1a00a397cabda7.mp3"
+  "tányér": "audio/a1-piper/851b959e0c1a00a397cabda7.mp3",
+  "Az iskolában tanulok.": "audio/a1-piper/ac70e2cae76f27f1fe706fc1.mp3",
+  "Kérek egy csésze teát.": "audio/a1-piper/15882c08d3167fe49549d185.mp3",
+  "Ma nagyon hideg van.": "audio/a1-piper/9285918d543d9434cc88fd54.mp3",
+  "Busszal megyek dolgozni.": "audio/a1-piper/9f986d382843e4af8c4c1a03.mp3",
+  "Reggel kávét iszom.": "audio/a1-piper/f33f80f2f5aa89c7d879de8f.mp3",
+  "Nem értem ezt a kérdést.": "audio/a1-piper/cacbae7f83cfdf235c6ab77e.mp3",
+  "Szeretnék időpontot kérni.": "audio/a1-piper/1a9dc9f84b7192e957eabcec.mp3",
+  "Szombaton moziba megyünk.": "audio/a1-piper/65ea134beb62a3a6face6637.mp3",
+  "A nővérem könyvet olvas.": "audio/a1-piper/3b5ff9bea40fdda77513b4b3.mp3",
+  "Magyar nyelvet tanulok.": "audio/a1-piper/f29c8a15e44836568487a5c0.mp3"
 };
