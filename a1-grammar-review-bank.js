@@ -531,7 +531,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:0:v1",
     "title": "Первые десять знакомых слов",
-    "q": "Вставьте артикль: Ez ___ bank.",
+    "q": "Вставьте неопределённый артикль: Ez ___ bank.",
     "a": [
       "egy",
       "az",
@@ -615,11 +615,11 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:3:v2",
     "title": "Мой дом",
-    "q": "Вставьте артикль: ___ ablak nyitva van.",
+    "q": "Вставьте определённый артикль: ___ ablak nyitva van.",
     "a": [
       "Az",
       "A",
-      "Egy"
+      "Azok"
     ],
     "ok": 0,
     "why": "Перед гласным в определённом артикле употребляется az."
@@ -1143,14 +1143,14 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:25:v2",
     "title": "Сколько нужно? Hány? Mennyi? Кило и литры",
-    "q": "Как спросить «Сколько яблок?»?",
+    "q": "Как спросить «Сколько яблок?» (о количестве отдельных яблок)?",
     "a": [
       "Hány alma?",
-      "Mennyi alma van tegnap?",
-      "Mikor alma?"
+      "Mennyiért van az alma?",
+      "Milyen az alma?"
     ],
     "ok": 0,
-    "why": "Hány — сколько счётных предметов."
+    "why": "Hány спрашивает о количестве счётных предметов; mennyiért — о цене, milyen — о качестве."
   },
   {
     "id": "A1:26:v1",
@@ -1446,8 +1446,8 @@ window.TanmuhelyGrammarReviewBank=[
     "q": "Как вежливо спросить о свободном времени приёма?",
     "a": [
       "Mikor van szabad időpont?",
-      "Hány éves az orvos?",
-      "Hol van a busz?"
+      "Mikor van rendelés?",
+      "Hol van a rendelő?"
     ],
     "ok": 0,
     "why": "Mikor — когда; szabad időpont — свободное время записи."
