@@ -1,304 +1,424 @@
 {
   "version": 1,
-  "scope": "Full continuous audio for 30 extended listening passages",
+  "scope": "A1 speaking practice prompts and model answers",
   "entries": [
     {
-      "text": "Anna hétköznap hatkor kel. A konyhában teát iszik és kenyeret eszik. Hétkor elindul otthonról. Busszal megy az iskolába. Az első órája nyolckor kezdődik. Ma nincs nála a könyve. Éva ad neki egy könyvet az órán. Anna megköszöni.",
+      "text": "Örülök, hogy megismertelek.",
       "lessons": [
-        45
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Péter és Kata este együtt vacsorázik. Kata otthon főz, Péter a boltba megy. Péter egy kiló almát és két liter tejet vesz. A tej összesen nyolcszáz forint. Az alma hatszáz forint. Kenyeret nem vesz, mert otthon van kenyér. Péter kártyával fizet. Hatkor már otthon van.",
+      "text": "Mesélj a családodról!",
       "lessons": [
-        46
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Szombaton Anna találkozik Évával. Háromkor a bank előtt várja Évát. Éva busszal érkezik, de a busz késik. Éva fél négykor érkezik a bankhoz. A két barátnő a közeli kávézóba megy. Anna teát kér, Éva kávét. Öt órakor moziba mennek. Este együtt mennek haza.",
+      "text": "Az anyukám tanár.",
       "lessons": [
-        47
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Dávid egy kis lakásban lakik Szegeden. A lakásban két szoba van. A nappaliban van egy kanapé és egy asztal. A hálószobában van egy ágy és egy szekrény. A konyha kicsi, de világos. Dávid a nappaliban dolgozik. A könyvei az asztalon vannak. Este a hálószobában olvas.",
+      "text": "Az apukám dolgozik.",
       "lessons": [
-        48
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Lili vasárnap a nagymamájához utazik. A nagymamája Pécsen lakik. Lili reggel vonattal indul. A vonat kilenckor indul, tizenegykor érkezik Pécsre. Lili a pályaudvarról busszal megy tovább. A nagymama ebédet készít. Délután együtt sétálnak a parkban. Lili este hazautazik.",
+      "text": "Milyen a lakásod?",
       "lessons": [
-        49
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Márk és Nóra egy kávézóban ül. Márk éhes, ezért egy szendvicset kér. Nóra nem éhes, csak szomjas. Nóra egy pohár vizet kér. Márk egy teát is kér. A szendvics ezer forint, a tea ötszáz forint. A víz háromszáz forint. Nóra fizet a vízért, Márk a szendvicsért és a teáért.",
+      "text": "Két szoba van a lakásban.",
       "lessons": [
-        50
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Júlia és Bence szombaton kirándulni szeretne. Reggel esik az eső, és hideg van. Júlia nem szeret esőben sétálni. Bence azt mondja: Menjünk inkább moziba! A film háromkor kezdődik. A film után otthon vacsoráznak. Vasárnap süt a nap. Júlia és Bence vasárnap kirándul.",
+      "text": "A nappaliban van egy asztal.",
       "lessons": [
-        51
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Éva két napja köhög, és fáj a torka. Felhívja az orvosi rendelőt. Ma délután négykor van szabad időpont. Éva ma négykor dolgozik. Holnap reggel kilenckor is van szabad időpont. Éva holnap kilencre kér időpontot. Megköszöni a segítséget. Holnap reggel elmegy az orvoshoz.",
+      "text": "Egy teát és egy szendvicset kérek.",
       "lessons": [
-        52
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Eszter hétfőn a könyvtárba megy. Egy magyar könyvet keres. A könyvtáros két könyvet mutat neki. Az egyik könyv rövid, a másik hosszú. Eszter még csak magyarul tanul. Ezért a rövid könyvet választja. A könyvet két hét múlva kell visszavinni. Eszter otthon este olvas.",
+      "text": "Egy kiló krumplit kérek.",
       "lessons": [
-        53
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Tamás ma kezd egy új munkahelyen. Reggel hétkor indul otthonról. A munkahelye közel van, ezért gyalog megy. Nyolckor kezd dolgozni. Az irodában három kollégával dolgozik. Délben együtt ebédelnek. Négykor vége a munkának. Tamás hazamegy, és este pihen.",
+      "text": "Mennyi összesen?",
       "lessons": [
-        54
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Zsófi új nadrágot szeretne venni. A boltban van fekete és kék nadrág. A fekete nadrág ötezer forint. A kék nadrág négyezer forint. Zsófi felpróbálja mindkét nadrágot. A fekete nadrág túl nagy. A kék nadrág jó rá. Zsófi a kék nadrágot veszi meg.",
+      "text": "Köszönöm a segítséget.",
       "lessons": [
-        55
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "András pénteken harminc éves lesz. A barátai este eljönnek hozzá. Kata tortát készít, Péter virágot vesz. Anna nem tud este hatra odaérni. Hétkor érkezik, mert hatig dolgozik. A barátok együtt vacsoráznak. Vacsora után tortát esznek. András örül az ajándékoknak.",
+      "text": "Jó napot! Hová utazik?",
       "lessons": [
-        56
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Gábor kedden és csütörtökön sportol. Kedden este úszni megy. A barátja, Misi, nem tud úszni. Misi csütörtökön teniszezik. Gábor is szeret teniszezni. Ezért csütörtökön együtt játszanak. A játék ötkor kezdődik, és hatkor ér véget. Utána vizet isznak.",
+      "text": "Szegedre utazom.",
       "lessons": [
-        57
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Irina levelet szeretne küldeni Oroszországba. Délután háromkor megy a postára. A posta a gyógyszertár mellett van. Irina először borítékot vesz. A boríték kétszáz forint. A bélyeg nyolcszáz forint. Irina készpénzzel fizet. Aztán feladja a levelet.",
+      "text": "Jó napot! Miben segíthetek?",
       "lessons": [
-        58
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Nina pénteken Budapestre érkezik. Két éjszakára foglal szobát. A szobája a második emeleten van. A szobában van egy ágy, egy asztal és egy szék. A reggeli hétkor kezdődik. Nina szombaton nyolckor reggelizik. Délelőtt a városban sétál. Vasárnap hazautazik.",
+      "text": "Két éjszakára szeretnék szobát foglalni.",
       "lessons": [
-        59
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Oleg és Irina vasárnap múzeumba szeretne menni. A múzeum hétfőn zárva van. Vasárnap tíztől ötig van nyitva. Oleg és Irina tizenegykor érkezik. Egy jegy kétezer forint. Oleg két jegyet vesz. Két órát töltenek a múzeumban. Utána egy étteremben ebédelnek.",
+      "text": "Mennyibe kerül a szoba?",
       "lessons": [
-        60
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Dóra reggel busszal megy dolgozni. A munkahelyén keresi a telefonját. A telefon nincs a táskájában. Dóra hazatelefonál a kollégája telefonjáról. A férje a konyhában van. A telefon az asztalon van a kulcs mellett. A férje délben elviszi a telefont Dórának. Dóra örül, és megköszöni.",
+      "text": "Mikor van a reggeli?",
       "lessons": [
-        61
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Viktor Szegedre szeretne utazni. Reggel fél kilenckor érkezik a pályaudvarra. A vonata kilenc órakor indul. A jegy már a telefonján van. A vonat a harmadik vágányról indul. Viktor vesz egy kávét a büfében. Tíz perccel indulás előtt a vonaton van. Tizenegykor érkezik Szegedre.",
+      "text": "Két napja köhögök.",
       "lessons": [
-        62
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Kati és a férje szombaton vendégeket vár. Négy barátjuk jön este hatkor. Kati levest és salátát készít. A férje kenyeret és gyümölcsöt vesz. Az egyik vendég nem eszik húst. Kati neki zöldséglevest készít. Vacsora után a vendégek teát isznak. Este kilenckor elköszönnek.",
+      "text": "Egy lázmérőt szeretnék.",
       "lessons": [
-        63
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Szergej magyarul tanul egy nyelviskolában. Hétfőn és szerdán van órája. Az óra este hatkor kezdődik. Egy órán át tart. Szergej jól olvas magyarul, de nehezen beszél. A tanár rövid párbeszédeket ad a diákoknak. Szergej otthon is gyakorolja a mondatokat. Pénteken egy magyar barátjával beszélget.",
+      "text": "Nem szeretek futni.",
       "lessons": [
-        64
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Ildikó reggel a pékségbe megy. Két zsemlét és egy kiflit kér. Egy zsemle száz forint. A kifli százötven forint. Ildikó egy kakaót is szeretne. A kakaó kétszáz forint. Ötszáz forint van nála. A kakaót nem veszi meg, csak a zsemléket és a kiflit.",
+      "text": "Szia! Mi a programod szombaton?",
       "lessons": [
-        65
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Máté ötödik osztályos tanuló. Ma az első órája magyaróra. A második órán matematikát tanul. A harmadik óra testnevelés. Máté nagyon szeret focizni. Ma esik az eső. A gyerekek ezért a tornateremben sportolnak. Délben Máté az iskolában ebédel.",
+      "text": "Találkozzunk négykor!",
       "lessons": [
-        66
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Olga fél nyolckor a buszmegállóban vár. A munkahelye messze van. A hetes busz nyolckor indul. A hármas busz korábban jön. De a hármas busz nem megy a munkahelyéhez. Olga a hetes buszra vár. Az út húsz percig tart. Olga nyolc húszkor lesz a munkahelyén.",
+      "text": "Hol dolgozik?",
       "lessons": [
-        67
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Alekszej új bankszámlát szeretne nyitni. A bank hétköznap nyolckor nyit. Alekszej kedden kilenckor érkezik. Az ügyintéző az útlevelét kéri. Alekszej útlevele otthon van. Az ügyintéző délután két órára ad neki időpontot. Alekszej hazamegy az útlevélért. Délután visszajön a bankba.",
+      "text": "Nyolckor kezdek.",
       "lessons": [
-        68
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Vasárnap Eszter a két gyerekével az állatkertbe megy. A felnőttjegy háromezer forint. Egy gyerekjegy ezer forint. Eszter három jegyet vesz. A gyerekek először a majmokat nézik meg. Utána az elefántokhoz mennek. Délben szendvicset esznek. Délután hazamennek.",
+      "text": "Hatkor kelek.",
       "lessons": [
-        69
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Judit szombaton fodrászhoz szeretne menni. Felhívja a fodrászt. Szombaton délelőtt nincs szabad időpont. Délután háromkor van hely. Juditnak háromkor családi programja van. A fodrász péntek délután öt órát ajánl. Judit pénteken négyig dolgozik. Az öt óra jó neki, ezért elfogadja az időpontot.",
+      "text": "Milyen idő van ma?",
       "lessons": [
-        70
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Károly szombat reggel a piacra megy. Levest szeretne főzni ebédre. Egy kiló krumplit és fél kiló sárgarépát vesz. A krumpli négyszáz forintba kerül. A sárgarépa háromszáz forintba kerül. Hagymát is keres, de nincs az árusnál. Egy másik árusnál vesz hagymát kétszáz forintért. Károly hazamegy, és levest főz.",
+      "text": "Ma hideg van.",
       "lessons": [
-        71
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Pavel vasárnap meglátogatja a barátját, Attilát. Attila egy faluban lakik. Pavel tízkor érkezik. Attila a kertben dolgozik. Pavel segít neki a kertben. Délben együtt ebédelnek. Ebéd után magyarul beszélgetnek. Pavel délután ötkor indul haza.",
+      "text": "Szeretnék otthon maradni.",
       "lessons": [
-        72
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Erika ma nem dolgozik. Reggel sokáig alszik. Kilenc órakor reggelizik. Délelőtt kitakarítja a lakást. Délután a barátnőjével szeretne találkozni. A barátnője azonban beteg. Erika ezért otthon marad, és filmet néz. Este felhívja a barátnőjét.",
+      "text": "Holnap sétálni szeretnék.",
       "lessons": [
-        73
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
       ],
       "priority": 1
     },
     {
-      "text": "Dani és a családja vasárnap a parkba megy. Az idő meleg, és süt a nap. Anya szendvicseket készít. Apa vizet és almát visz. A gyerekek labdával játszanak. Délután háromkor felhős lesz az ég. Nemsokára esni kezd az eső. A család összepakol és hazamegy.",
+      "text": "Jó napot! Milyen könyvet keres?",
       "lessons": [
-        74
+        1
       ],
       "types": [
-        "extended-listening-full"
+        "speaking-practice"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Magyar könyvet keresek.",
+      "lessons": [
+        1
+      ],
+      "types": [
+        "speaking-practice"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Rövid könyvet szeretnék.",
+      "lessons": [
+        1
+      ],
+      "types": [
+        "speaking-practice"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Mikor kell visszahozni?",
+      "lessons": [
+        1
+      ],
+      "types": [
+        "speaking-practice"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Kék nadrágot keresek.",
+      "lessons": [
+        1
+      ],
+      "types": [
+        "speaking-practice"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Felpróbálhatom?",
+      "lessons": [
+        1
+      ],
+      "types": [
+        "speaking-practice"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Levelet szeretnék feladni.",
+      "lessons": [
+        1
+      ],
+      "types": [
+        "speaking-practice"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Oroszországba küldöm.",
+      "lessons": [
+        1
+      ],
+      "types": [
+        "speaking-practice"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Egy borítékot kérek.",
+      "lessons": [
+        1
+      ],
+      "types": [
+        "speaking-practice"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Szia! Mit kérsz ebédre?",
+      "lessons": [
+        1
+      ],
+      "types": [
+        "speaking-practice"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Levest kérek.",
+      "lessons": [
+        1
+      ],
+      "types": [
+        "speaking-practice"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Egy pohár vizet szeretnék.",
+      "lessons": [
+        1
+      ],
+      "types": [
+        "speaking-practice"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Köszönöm, nagyon finom volt.",
+      "lessons": [
+        1
+      ],
+      "types": [
+        "speaking-practice"
       ],
       "priority": 1
     }
