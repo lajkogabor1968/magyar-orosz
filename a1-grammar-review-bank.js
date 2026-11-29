@@ -1,4 +1,4 @@
-/* 44 lessons, five review questions each; original IDs retained. */
+/* A1 grammar review: lesson checks, additional multiple choice and typed answers. */
 window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:0",
@@ -1539,26 +1539,26 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:42:v1",
     "title": "Слушаем и повторяем",
-    "q": "Выберите слово со значением «кровь».",
+    "q": "Выберите слово со значением «вино».",
     "a": [
-      "vér",
-      "ver",
-      "vár"
+      "bor",
+      "bőr",
+      "kór"
     ],
     "ok": 0,
-    "why": "Vér — кровь; долгота гласного меняет значение."
+    "why": "Bor — вино, bőr — кожа: различаются гласные."
   },
   {
     "id": "A1:42:v2",
     "title": "Слушаем и повторяем",
-    "q": "Выберите слово со значением «пять».",
+    "q": "Выберите слово со значением «вишня» (кислая).",
     "a": [
-      "öt",
-      "őt",
-      "út"
+      "meggy",
+      "megy",
+      "bor"
     ],
     "ok": 0,
-    "why": "Öt — пять; őt — его / её в винительном падеже."
+    "why": "Meggy — вишня; megy — идёт. Долгий согласный обозначается ggy."
   },
   {
     "id": "A1:43:v1",
@@ -1660,9 +1660,9 @@ window.TanmuhelyGrammarReviewBank=[
     "q": "___ asztal nagy. (Стол большой; определённый артикль.)",
     "type": "input",
     "answers": [
-      "A"
+      "Az"
     ],
-    "why": "Перед согласным — a."
+    "why": "Перед гласным употребляется az: az asztal."
   },
   {
     "id": "A1:4:v3",
@@ -1758,7 +1758,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:8:v4",
     "title": "Имя, профессия и адрес",
-    "q": "Te ___ vagy. (Ты студент / студентка; diák.)",
+    "q": "Te ___ vagy. (Ты ученик / ученица; diák.)",
     "type": "input",
     "answers": [
       "diák"
@@ -2439,12 +2439,12 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:42:v4",
     "title": "Слушаем и повторяем",
-    "q": "Напишите венгерское слово «кинжал»: tör / tőr.",
+    "q": "Напишите венгерское слово «кожа»: bor / bőr.",
     "type": "input",
     "answers": [
-      "tőr"
+      "bőr"
     ],
-    "why": "Долгий ő отличает tőr от tör."
+    "why": "Bőr — кожа, bor — вино. Это разные гласные, а не только разная долгота."
   },
   {
     "id": "A1:43:v3",
