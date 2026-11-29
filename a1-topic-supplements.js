@@ -1,3 +1,4 @@
+/* Optional A1 vocabulary; appended to preserve existing lesson card indices. */
 window.TanmuhelyA1TopicSupplements={
   "1": [
     [
@@ -823,6 +824,12 @@ window.TanmuhelyA1TopicSupplements={
       "один",
       "Egyedül lakom.",
       "Я живу один."
+    ],
+    [
+      "tegnap",
+      "вчера",
+      "Tegnap hideg volt.",
+      "Вчера было холодно."
     ]
   ],
   "6": [
@@ -1417,6 +1424,26 @@ window.TanmuhelyA1TopicSupplements={
       "один раз",
       "Egy héten egyszer sportolok.",
       "Я занимаюсь спортом раз в неделю."
+    ]
+  ],
+  "16": [
+    [
+      "emelet",
+      "этаж",
+      "A második emeleten lakom.",
+      "Я живу на втором этаже."
+    ],
+    [
+      "lépcső",
+      "лестница",
+      "A lépcső itt van.",
+      "Лестница здесь."
+    ],
+    [
+      "lift",
+      "лифт",
+      "A lift nem működik.",
+      "Лифт не работает."
     ]
   ],
   "24": [
