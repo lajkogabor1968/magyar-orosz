@@ -5,6 +5,14 @@ on:
     paths:
       - 'tools/a1-browser-smoke.mjs'
       - '.github/workflows/a1-browser-smoke.yml'
+      - 'index.html'
+      - 'a1.html'
+      - 'a1-*.html'
+      - 'a1-*.js'
+      - 'speech.js'
+      - 'lesson-book.js'
+      - 'coach.js'
+      - 'audio/a1-piper.js'
 permissions:
   contents: read
 jobs:
