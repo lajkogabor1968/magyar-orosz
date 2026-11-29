@@ -14,6 +14,6 @@ function select(words,data=read(),now=Date.now(),limit=5){const review=[],fresh=
  const n=fresh.length?Math.min(review.length,Math.max(1,limit-2)):Math.min(review.length,limit);
  return [...review.slice(0,n).map(x=>x.row),...fresh.slice(0,limit-n),...review.slice(n).map(x=>x.row)].slice(0,limit)}
 function direction(word,data=read()){const r=clean(data[norm(word)]);return r.huRu>r.ruHu?'ru-hu':'hu-ru'}
-function summary(words,data=read(),now=Date.now()){let unseen=0,due=0,weak=0,mastered=0,seen=0;for(const row of words){const k=norm(row[0]),old=data[k];if(!old){unseen++;continue}const r=clean(old);if(r.correct>0)seen++;if(r.due<=now)due++;if(r.needsReview)weak++;if(r.streak>=3&&r.huRu>0&&r.ruHu>0)mastered++}return {total:words.length,unseen,due,weak,mastered,seen}}
+function summary(words,data=read(),now=Date.now()){let unseen=0,due=0,weak=0,mastered=0,seen=0;for(const row of words){const k=norm(row[0]),old=data[k];if(!old){unseen++;continue}const r=clean(old);if(r.correct>0||r.wrong>0)seen++;if(r.due<=now)due++;if(r.needsReview)weak++;if(r.streak>=3&&r.huRu>0&&r.ruHu>0)mastered++}return {total:words.length,unseen,due,weak,mastered,seen}}
 window.TanmuhelyAdaptive={read,save,miss,select,direction,summary,norm};
 })();
