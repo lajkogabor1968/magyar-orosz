@@ -3716,7 +3716,7 @@ window.TanmuhelyReadingBank=[
         "брюки"
       ],
       [
-        "ruhábolt",
+        "ruhabolt",
         "магазин одежды"
       ],
       [
