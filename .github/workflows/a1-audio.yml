@@ -35,10 +35,11 @@ jobs:
           for f in hu_HU-imre-medium.onnx hu_HU-imre-medium.onnx.json; do
             curl --fail --location --retry 3 "$base/$f" -o "$RUNNER_TEMP/models/$f"
           done
-      - name: Generate remaining queued phrases (up to 500)
+      - name: Generate remaining queued phrases (both lesson ranges)
         run: |
           python tools/generate-a1-audio.py "$RUNNER_TEMP/models" --queue audio/a1-pending-29-44.json --limit 500 --dry-run
           python tools/generate-a1-audio.py "$RUNNER_TEMP/models" --queue audio/a1-pending-29-44.json --limit 500
+          python tools/generate-a1-audio.py "$RUNNER_TEMP/models" --queue audio/a1-pending-1-28.json --limit 500
       - name: Validate new manifest entries and MP3s
         run: |
           python - <<'PY'
@@ -51,7 +52,7 @@ jobs:
           new = parse(manifest.read_text(encoding='utf-8'))
           assert all(new.get(k) == v for k,v in old.items()), 'Existing mappings changed'
           added = {k:v for k,v in new.items() if k not in old}
-          assert len(added) <= 500
+          assert len(added) <= 1000
           for name in added.values():
               p = Path(name)
               assert p.parent == Path('audio/a1-piper') and p.suffix == '.mp3'
@@ -76,4 +77,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Generate verified Hungarian A1 audio batch"
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
