@@ -135,7 +135,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:11",
     "title": "Числа 11–20 и рассказ о себе",
-    "q": "Как спросить «Сколько тебе лет?»?",
+    "q": "Как спросить по-венгерски: «Сколько тебе лет?»",
     "a": [
       "Hány éves vagy?",
       "Hol laksz?",
@@ -363,7 +363,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:30",
     "title": "Общественный транспорт",
-    "q": "Как сказать «на автобусе»?",
+    "q": "Как сказать «на автобусе» (как средство передвижения)?",
     "a": [
       "busszal",
       "buszban",
@@ -627,7 +627,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:4:v1",
     "title": "Еда и напитки",
-    "q": "Вставьте окончание в просьбе: Kérek egy ___.",
+    "q": "Выберите форму слова alma: Kérek egy ___. (Одно яблоко, пожалуйста.)",
     "a": [
       "almát",
       "alma",
@@ -910,7 +910,7 @@ window.TanmuhelyGrammarReviewBank=[
       "Van biciklid."
     ],
     "ok": 0,
-    "why": "-d обозначает твою принадлежность; nincs — отсутствие."
+    "why": "Окончание -d указывает на принадлежность собеседнику; nincs выражает отсутствие."
   },
   {
     "id": "A1:16:v1",
@@ -1095,7 +1095,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:23:v2",
     "title": "В магазине: kérek и винительный падеж -t",
-    "q": "Вставьте слово: Kérek két ___.",
+    "q": "Выберите форму слова tojás: Kérek két ___. (Два яйца, пожалуйста.)",
     "a": [
       "tojást",
       "tojások",
@@ -1263,7 +1263,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:30:v2",
     "title": "Общественный транспорт",
-    "q": "Как сказать «на поезде»?",
+    "q": "Как сказать «на поезде» (как средство передвижения, Mivel?)",
     "a": [
       "vonattal",
       "vonaton",
@@ -1407,7 +1407,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:36:v2",
     "title": "Части тела",
-    "q": "Как сказать «У тебя болит зуб?»?",
+    "q": "Как спросить: «У тебя болит зуб?»",
     "a": [
       "Fáj a fogad?",
       "Fáj a fogam?",
@@ -1467,7 +1467,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:39:v1",
     "title": "В аптеке",
-    "q": "Как спросить «Есть ли лейкопластырь?»?",
+    "q": "Как спросить: «Есть ли лейкопластырь?»",
     "a": [
       "Van sebtapasz?",
       "Hol fáj?",
@@ -1551,14 +1551,14 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:42:v2",
     "title": "Слушаем и повторяем",
-    "q": "Выберите слово со значением «вишня» (кислая).",
+    "q": "Выберите слово со значением «вишня» (в отличие от черешни).",
     "a": [
       "meggy",
       "megy",
       "bor"
     ],
     "ok": 0,
-    "why": "Meggy — вишня; megy — идёт. Долгий согласный обозначается ggy."
+    "why": "Meggy — вишня, megy — идёт. У meggy долгий согласный gy передаётся буквами ggy."
   },
   {
     "id": "A1:43:v1",
@@ -1667,7 +1667,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:4:v3",
     "title": "Еда и напитки",
-    "q": "Reggel ___ iszom. (Утром я пью молоко.)",
+    "q": "Reggel ___ iszom. (Утром я пью молоко; tej.)",
     "type": "input",
     "answers": [
       "tejet"
@@ -1677,7 +1677,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:4:v4",
     "title": "Еда и напитки",
-    "q": "Kérek egy ___. (Мне кофе, пожалуйста.)",
+    "q": "Kérek egy ___. (Мне кофе, пожалуйста; kávé.)",
     "type": "input",
     "answers": [
       "kávét"
@@ -1693,7 +1693,7 @@ window.TanmuhelyGrammarReviewBank=[
       "dolgozom",
       "dolgozok"
     ],
-    "why": "Первое лицо: dolgozom."
+    "why": "Dolgozom — традиционная форма первого лица; dolgozok также употребляется."
   },
   {
     "id": "A1:5:v4",
@@ -1748,7 +1748,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:8:v3",
     "title": "Имя, профессия и адрес",
-    "q": "Én Pécsen ___. (Я живу.)",
+    "q": "Én Pécsen ___. (Я живу; lakik. Используйте изученную форму.)",
     "type": "input",
     "answers": [
       "lakom"
@@ -1848,13 +1848,13 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:13:v3",
     "title": "Профессии и место работы",
-    "q": "Én az iskolában ___. (Работаю.)",
+    "q": "Én az iskolában ___. (Я работаю; dolgozik.)",
     "type": "input",
     "answers": [
       "dolgozom",
       "dolgozok"
     ],
-    "why": "Dolgozom — первое лицо."
+    "why": "Dolgozom — традиционная форма первого лица; dolgozok также употребляется."
   },
   {
     "id": "A1:13:v4",
@@ -1919,7 +1919,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:16:v4",
     "title": "Комнаты дома: где находится?",
-    "q": "A szék a ___ van. (В кухне; konyha.)",
+    "q": "A szék a ___ van. (На кухне; konyha.)",
     "type": "input",
     "answers": [
       "konyhában"
@@ -2069,7 +2069,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:24:v3",
     "title": "Вежливо просим: szeretnék",
-    "q": "___ egy levest. (Я хотел(а) бы суп.)",
+    "q": "___ egy levest. (Я хотел(а) бы суп; szeretne.)",
     "type": "input",
     "answers": [
       "Szeretnék"
@@ -2219,7 +2219,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:31:v4",
     "title": "Расписание и время отправления",
-    "q": "A busz tízkor ___. (Прибывает.)",
+    "q": "A vonat tízkor ___. (Поезд прибывает; érkezik.)",
     "type": "input",
     "answers": [
       "érkezik"
@@ -2379,12 +2379,12 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:39:v4",
     "title": "В аптеке",
-    "q": "Hogyan ___ használni? (Как нужно использовать?)",
+    "q": "Egy ___ szeretnék. (Мне нужен термометр; lázmérő.)",
     "type": "input",
     "answers": [
-      "kell"
+      "lázmérőt"
     ],
-    "why": "Kell выражает необходимость; вопрос к специалисту."
+    "why": "Lázmérő — термометр; lázmérőt — прямое дополнение."
   },
   {
     "id": "A1:40:v3",
