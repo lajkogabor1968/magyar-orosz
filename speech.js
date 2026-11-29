@@ -133,6 +133,7 @@
     const pilotClip = !skipRecording && !approvedClip ? pilotClipFor(utterance) : null;
     const syntheticClip = !skipPiper && a1ClipFor(utterance);
     const clip = approvedClip || pilotClip || syntheticClip;
+    if (utterance.requireRecording && !clip) return false;
     if (clip) {
       cancel();
       const token = generation;
@@ -162,11 +163,11 @@
         activeAudio = null;
         if (!skipRecording && (approvedClip || pilotClip) && syntheticClip) {
           if (!speak(utterance, true, false)) utterance.onerror?.(event);
-        } else if (available) {
+        } else if (available && !utterance.requireRecording) {
           message('Запись недоступна. Пробуем венгерский компьютерный голос. / A felvétel nem érhető el. A készülék magyar géphangjával próbálkozunk.');
           if (!speak(utterance, true, true)) utterance.onerror?.(event);
         } else {
-          message('Запись недоступна. Устройство не поддерживает синтез речи. / Az MP3 nem játszható le, és ezen a készüléken nincs beszédszintézis.');
+          message(utterance.requireRecording ? 'Запись недоступна. Повторите попытку или пропустите задание. / A hangfelvétel nem érhető el. Próbáld újra vagy ugord át a feladatot.' : 'Запись недоступна. Устройство не поддерживает синтез речи. / Az MP3 nem játszható le, és ezen a készüléken nincs beszédszintézis.');
           if (typeof utterance.onerror === 'function') utterance.onerror(event);
         }
       }
