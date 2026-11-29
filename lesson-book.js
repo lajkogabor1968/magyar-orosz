@@ -910,7 +910,17 @@ function resumeQuiz(){
  }
  hasAnswered=quizAnswers.length>testIndex;testCompleted=!!saved.done;
 }
+
+function renderGameRecommendation(current=false){
+ const hint=$('integratedLessonChoiceHint');if(!hint)return;
+ let link=$('a1LessonGameRecommendation');if(!link){link=el('a','');link.id='a1LessonGameRecommendation';link.className='secondary';link.style.cssText='display:inline-block;margin:8px 0;padding:10px;border-radius:8px';hint.after(link)}
+ link.hidden=level!=='A1';if(level!=='A1'){link.style.display='none';return}link.style.display='inline-block';
+ const previous=read(KEY).completed?.[lessonKey()];const errors=current?quizMisses.map(v=>v.hu):(Array.isArray(previous?.errors)?previous.errors:[]);const priority=new Set(errors);const passed=current?testCorrect/Math.max(1,Math.min(10,rows().length))>=.9:previous&&previous.score/Math.max(1,previous.max)>=.9;
+ const recommendation=errors.length||!passed?'match':'build';link.textContent=errors.length?'🎯 Повторить слова с ошибками в игре':recommendation==='build'?'🎯 Собрать фразы этого урока':'🎯 Играть со словами этого урока';
+ link.href='a1-oktatokjatekok.html?lesson='+lessonIndex;link.onclick=()=>{const cards=rows().map(({hu,ru,example,translation})=>({hu,ru,example,translation}));cards.sort((a,b)=>Number(priority.has(b.hu))-Number(priority.has(a.hu)));try{sessionStorage.setItem('magyarorosz.a1-game-context.v1',JSON.stringify({index:lessonIndex,title:lesson().title,mode:recommendation,rows:cards,at:Date.now()}))}catch(_){}};
+}
 function showQuizResult(){
+ renderGameRecommendation(true);
  renderErrorSummary();
  const n=Math.min(10,rows().length),percent=Math.round(testCorrect/n*100);
  $('integratedAnswerFeedback').textContent='Результат: '+testCorrect+' / '+n+' ('+percent+'%). '+(percent>=90?'✓ Материал усвоен по проверке слов (не полная оценка владения языком).':'◔ Проверка завершена, но 90% пока не достигнуто. Повторите слова; переход к другим урокам открыт.');
@@ -1069,7 +1079,7 @@ if(prerequisite){
  }
  const b=el('button','🔊');b.type='button';
  b.setAttribute('aria-label','Прослушать реплику '+(i+1)+': '+line);
- b.onclick=()=>{spokenTargetIndex=Array.from(dialog.children).indexOf(row);const source=window.TanuloTTS?.sourceFor?.({text:line,lang:'hu-HU'})||'tts';const played=say(line);$('integratedDialogueFeedback').textContent=played?(source==='gabor'?'Запись Габора. ':source==='pilot'?'Пробная запись Габора. ':'Компьютерный венгерский голос. ')+'Прослушайте и повторите фразу: '+line:'Озвучка недоступна. Проверьте венгерский голос устройства.';note('Для проверки нажмите микрофон или отметьте, что повторили вслух.')};row.append(words,b);dialog.append(row)}cardIndex=0;writeIndex=0;writingMisses=0;correctWriting=new Set();testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;flashcardsOpened=false;grammarReviewed=false;dialoguePractised=false;dialogueUnderstood=false;spokenTargetIndex=0;flippedWords=new Set();checkedBatches=new Set();checkBatch=-1;checkStep=0;checkRendered='';quizMisses=[];testOrder=randomOrder(rows().map((_,i)=>i));restoreCheckpoint();cardIndex=resumeWordCard();grammarQuestion();renderDialogueUnderstanding();resumeQuiz();sentencePractice(true);$('integratedFlashcard').hidden=false;card();spelling();composition();test();stageView()}
+ b.onclick=()=>{spokenTargetIndex=Array.from(dialog.children).indexOf(row);const source=window.TanuloTTS?.sourceFor?.({text:line,lang:'hu-HU'})||'tts';const played=say(line);$('integratedDialogueFeedback').textContent=played?(source==='gabor'?'Запись Габора. ':source==='pilot'?'Пробная запись Габора. ':'Компьютерный венгерский голос. ')+'Прослушайте и повторите фразу: '+line:'Озвучка недоступна. Проверьте венгерский голос устройства.';note('Для проверки нажмите микрофон или отметьте, что повторили вслух.')};row.append(words,b);dialog.append(row)}cardIndex=0;writeIndex=0;writingMisses=0;correctWriting=new Set();testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;flashcardsOpened=false;grammarReviewed=false;dialoguePractised=false;dialogueUnderstood=false;spokenTargetIndex=0;flippedWords=new Set();checkedBatches=new Set();checkBatch=-1;checkStep=0;checkRendered='';quizMisses=[];testOrder=randomOrder(rows().map((_,i)=>i));restoreCheckpoint();cardIndex=resumeWordCard();grammarQuestion();renderDialogueUnderstanding();resumeQuiz();sentencePractice(true);$('integratedFlashcard').hidden=false;card();spelling();composition();test();stageView();renderGameRecommendation(testCompleted)}
 function validStep(value){
  const number=Number(value);
  return Number.isInteger(number)&&number>=0&&number<steps.length?number:0;
