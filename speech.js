@@ -121,7 +121,7 @@
     if (approvedClipFor(utterance)) return 'gabor';
     if (pilotClipFor(utterance)) return 'pilot';
     if (a1ClipFor(utterance)) return 'piper';
-    return available ? 'tts' : 'unavailable';
+    return available && (!String(utterance?.lang || 'hu-HU').toLowerCase().startsWith('hu') || voiceFor(utterance.lang || 'hu-HU')) ? 'tts' : 'unavailable';
   }
 
   function speak(utterance, skipRecording = false, skipPiper = skipRecording) {
@@ -161,10 +161,10 @@
         player.pause();
         activeAudio = null;
         if (!skipRecording && (approvedClip || pilotClip) && syntheticClip) {
-          speak(utterance, true, false);
+          if (!speak(utterance, true, false)) utterance.onerror?.(event);
         } else if (available) {
           message('Запись недоступна. Пробуем венгерский компьютерный голос. / A felvétel nem érhető el. A készülék magyar géphangjával próbálkozunk.');
-          speak(utterance, true, true);
+          if (!speak(utterance, true, true)) utterance.onerror?.(event);
         } else {
           message('Запись недоступна. Устройство не поддерживает синтез речи. / Az MP3 nem játszható le, és ezen a készüléken nincs beszédszintézis.');
           if (typeof utterance.onerror === 'function') utterance.onerror(event);
@@ -185,8 +185,9 @@
     const originalStart = utterance.onstart;
     const originalError = utterance.onerror;
     const selectedVoice = voiceFor(utterance.lang);
-    if (!selectedVoice && voices.length && String(utterance.lang).toLowerCase().startsWith('hu')) {
+    if (!selectedVoice && lang.startsWith('hu')) {
       message('На устройстве не найден венгерский голос. Проверьте настройки синтеза речи. / Nem található magyar beszédhang a készüléken. Androidon a Szövegfelolvasó kimenet beállításainál töltsd le a magyar hangot.');
+      return false;
     }
     if (!ttsNoticeShown && lang.startsWith('hu')) {
       ttsNoticeShown = true;
@@ -208,12 +209,15 @@
       const timeout = setTimeout(() => {
         if (token === generation && active === u && !started && !finished && !engine.speaking) {
           message('Звук не запустился. Проверьте венгерский голос в настройках синтеза речи. / Nem indult el a hang. Androidon próbáld Chrome-ban, és ellenőrizd a Beállítások → Szövegfelolvasó kimenet menüben a magyar hangot.');
+          finished = true; cancel();
+          if (typeof originalError === 'function') originalError.call(utterance, {error:'start-timeout'});
         }
       }, 2800);
 
       u.onstart = event => {
         started = true;
         clearTimeout(timeout);
+        if (token !== generation) return;
         if (index === 0 && typeof originalStart === 'function') originalStart.call(utterance, event);
       };
       u.onend = event => {
