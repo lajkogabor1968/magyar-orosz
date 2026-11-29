@@ -12,7 +12,8 @@ const context={window:{}};
 for(const name of [
  'data.js','ecl-vocab.js','a1-guided-lessons-next.js',
  'a1-guided-lessons-13-16.js','a1-guided-lessons-17-20.js',
- 'a1-guided-lessons-21-24.js','a1-guided-lessons-25-28.js'
+ 'a1-guided-lessons-21-24.js','a1-guided-lessons-25-28.js',
+ 'a1-guided-lessons-29-32.js','a1-guided-lessons-33-36.js','a1-guided-lessons-37-40.js','a1-guided-lessons-41-44.js','a1-guided-lessons-45-46.js'
 ])runInNewContext(read(name),context,{filename:name});
 
 const book=read('lesson-book.js');
@@ -23,13 +24,18 @@ const courses=JSON.parse(json);
 const extensions=[
  context.window.TanmuhelyA1Continuation,context.window.TanmuhelyA1Units13to16,
  context.window.TanmuhelyA1Units17to20,context.window.TanmuhelyA1Units21to24,
- context.window.TanmuhelyA1Units25to28
+ context.window.TanmuhelyA1Units25to28,
+ context.window.TanmuhelyA1Units29to32,
+ context.window.TanmuhelyA1Units33to36,
+ context.window.TanmuhelyA1Units37to40,
+ context.window.TanmuhelyA1Units41to44,
+ context.window.TanmuhelyA1Units45to46
 ];
 for(const extension of extensions){
  assert.ok(extension?.lessons,'A1 lesson extension missing');
  courses.A1.push(...extension.lessons);
 }
-assert.equal(courses.A1.length,28);
+assert.equal(courses.A1.length,46);
 assert.equal(courses.A2.length,3,'A2 course stays unchanged');
 const rendered=courses.A1.map((lesson,lessonIndex)=>runInNewContext(`${rowsFn};rows()`,{
  window:context.window,level:'A1',lessonIndex,lesson:()=>lesson
