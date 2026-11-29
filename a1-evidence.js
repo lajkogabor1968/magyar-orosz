@@ -4,6 +4,7 @@
 const numeric=v=>Math.max(0,Math.floor(Number(v)||0));
 const read=(key)=>{try{const x=JSON.parse(localStorage.getItem(key)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch(_){return {}}};
 const groups=[
+ {id:'reading',label:'Понимание прочитанного',kinds:['reading'],href:'a1-szovegertes.html'},
  {id:'grammar',label:'Грамматика',kinds:['lessonGrammar','fix','hunt'],href:'a1-nyelvtani-ismetles.html'},
  {id:'build',label:'Порядок слов',kinds:['build'],href:'a1-oktatokjatekok.html?mode=build'},
  {id:'dict',label:'Диктант: слух и орфография',kinds:['dict'],href:'a1-oktatokjatekok.html?mode=dict'},
