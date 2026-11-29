@@ -13,6 +13,6 @@ function capture(id,choice,question){
  if(!topic){item.question={q:question.q,a:question.a.slice(),ok:question.ok,why:question.why};item.lesson=id}
  d[k]=item;return write(d)
 }
-function review(k,good){const d=read();if(!d[k]&&!bank()?.topics[k])return false;d[k]=update(d[k],good,Date.now());return write(d)}
+function review(k,good){const d=read();if(!d[k]&&!bank()?.topics[k])return false;const now=Date.now();d[k]=update(d[k],good,now);if(good)d[k]={...d[k],lastVerifiedAt:now};return write(d)}
 window.TanmuhelyA1GrammarJournal={read,capture,review,update};
 })();
