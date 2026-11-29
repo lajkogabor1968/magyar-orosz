@@ -122,6 +122,12 @@ if(leisureUnits){
  Object.assign(dialogueTranslations,leisureUnits.dialogueTranslations);
  Object.assign(checks,leisureUnits.checks);
 }
+const healthUnits=window.TanmuhelyA1Units37to40;
+if(healthUnits){
+ courses.A1.push(...healthUnits.lessons);
+ Object.assign(dialogueTranslations,healthUnits.dialogueTranslations);
+ Object.assign(checks,healthUnits.checks);
+}
 function lessonKey(){return level+':'+lessonIndex}
 function highlightAnswerButtons(box,selected,correctText){
  for(const button of box.querySelectorAll('button')){
@@ -346,6 +352,7 @@ if(actionUnits)chapterVisuals.A1.push(...actionUnits.visuals);
 if(shoppingUnits)chapterVisuals.A1.push(...shoppingUnits.visuals);
 if(transportUnits)chapterVisuals.A1.push(...transportUnits.visuals);
 if(leisureUnits)chapterVisuals.A1.push(...leisureUnits.visuals);
+if(healthUnits)chapterVisuals.A1.push(...healthUnits.visuals);
 function renderVisual(){
  const box=$('lessonVisual');if(!box)return;
  box.replaceChildren();
