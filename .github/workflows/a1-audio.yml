@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -33,10 +35,10 @@ jobs:
           for f in hu_HU-imre-medium.onnx hu_HU-imre-medium.onnx.json; do
             curl --fail --location --retry 3 "$base/$f" -o "$RUNNER_TEMP/models/$f"
           done
-      - name: Generate next 40 queued phrases
+      - name: Generate remaining queued phrases (up to 500)
         run: |
-          python tools/generate-a1-audio.py "$RUNNER_TEMP/models" --queue audio/a1-pending-29-44.json --limit 40 --dry-run
-          python tools/generate-a1-audio.py "$RUNNER_TEMP/models" --queue audio/a1-pending-29-44.json --limit 40
+          python tools/generate-a1-audio.py "$RUNNER_TEMP/models" --queue audio/a1-pending-29-44.json --limit 500 --dry-run
+          python tools/generate-a1-audio.py "$RUNNER_TEMP/models" --queue audio/a1-pending-29-44.json --limit 500
       - name: Validate new manifest entries and MP3s
         run: |
           python - <<'PY'
@@ -49,7 +51,7 @@ jobs:
           new = parse(manifest.read_text(encoding='utf-8'))
           assert all(new.get(k) == v for k,v in old.items()), 'Existing mappings changed'
           added = {k:v for k,v in new.items() if k not in old}
-          assert len(added) <= 40
+          assert len(added) <= 500
           for name in added.values():
               p = Path(name)
               assert p.parent == Path('audio/a1-piper') and p.suffix == '.mp3'
@@ -57,10 +59,19 @@ jobs:
               duration = subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',name], text=True)
               assert float(duration) > 0.1
           print('Validated new recordings:', len(added))
+          if added:
+              import hashlib, re
+              version = hashlib.sha256(manifest.read_bytes()).hexdigest()[:16]
+              for page in Path('.').glob('*.html'):
+                  original = page.read_text(encoding='utf-8')
+                  updated = re.sub(r'(audio/a1-piper\.js)(?:\?v=[^\"\x27\s>]+)?', lambda m: m.group(1) + '?v=' + version, original)
+                  if updated != original:
+                      page.write_text(updated, encoding='utf-8')
           PY
       - name: Save generated audio
         run: |
           git add audio/a1-piper.js audio/a1-piper/
+          git add -u -- '*.html'
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
