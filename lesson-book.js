@@ -161,12 +161,14 @@ function grammarQuestion(){
    if(grammarReviewed)return;
    const good=i===c.ok,answerText=c.a[c.ok],ending=/[.!?…]$/.test(answerText)?'':'.';
    if(good){
+    if(level==='A1'&&wrongAttempts===0)window.TanmuhelySkillReview?.record('lessonGrammar',lessonKey(),true);
     grammarReviewed=true;saveCheckpoint();if(step===1)stepButton.disabled=!canAdvance();
     highlightAnswerButtons(box,btn,answerText);
     feedback.textContent='✓ Верно. '+c.why;
     box.querySelectorAll('button').forEach(button=>button.disabled=true);
     note('✓ Правильный ответ подтверждён. Продолжайте обучение.');
    }else{
+    if(level==='A1'&&wrongAttempts===0)window.TanmuhelySkillReview?.record('lessonGrammar',lessonKey(),false);
     wrongAttempts++;
     btn.disabled=true;
     btn.classList.add('wrong');
