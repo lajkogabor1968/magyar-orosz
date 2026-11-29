@@ -1,5 +1,4 @@
-(function(){
-'use strict';
+/* A1 29–32: editorial review. Existing lesson IDs and word order preserved. */
 window.TanmuhelyA1Units29to32={
   "lessons": [
     {
@@ -65,18 +64,19 @@ window.TanmuhelyA1Units29to32={
         ]
       ],
       "grammar": [
-        "Hol?",
-        "Для обозначения места используются -ban/-ben, -on/-en/-ön и другие формы. Запомните: a parkban, a téren, az utcán.",
+        "Hol? Местонахождение в городе",
+        "Вопрос Hol? — «где?». Места в городе употребляются с разными суффиксами: a parkban — в парке, a téren — на площади, az utcán — на улице. У слова tér меняется основа: tér → téren; utca → utcán (a удлиняется до á). Послелог mellett пишется отдельно после существительного: a bank mellett — рядом с банком. Hol van a posta? — Где почта? A bank mellett van. — Она рядом с банком. Запоминайте название места сразу с формой для ответа на Hol?.",
         "A posta a bank mellett van."
       ],
       "dialogue": [
         "Elnézést, hol van a posta?",
         "A bank mellett.",
-        "Köszönöm szépen!"
+        "Köszönöm szépen!",
+        "Szívesen!"
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз по теме урока.",
+        "Напишите пять разных фраз: опишите улицу, назовите место, где вы находитесь, сообщите, открыта ли почта, укажите ориентир и задайте вопрос о местонахождении.",
         "Ez egy hosszú utca. / A téren vagyok. / A posta nyitva van. / A bank mellett van a posta. / Hol van a gyógyszertár?"
       ],
       "min": 5,
@@ -232,17 +232,18 @@ window.TanmuhelyA1Units29to32={
       ],
       "grammar": [
         "Вежливые указания",
-        "Запомните готовые вежливые формы: menjen, forduljon.",
+        "Elnézést, hogyan jutok el a postára? — Извините, как мне пройти на почту? Запомните готовые вежливые формы для обращения к одному человеку: menjen — идите, forduljon — поверните. Jobbra — направо, balra — налево, egyenesen — прямо. A sarkon — на углу, a kereszteződésnél — у перекрёстка. Суффикс -nál/-nél обозначает положение у ориентира. Полезный вопрос: Messze van a posta? — Почта далеко? Öt perc gyalog. — Пять минут пешком.",
         "Menjen egyenesen, majd forduljon balra!"
       ],
       "dialogue": [
         "Elnézést, hogyan jutok el a postára?",
         "Menjen egyenesen, majd forduljon balra!",
-        "Köszönöm!"
+        "Köszönöm!",
+        "Szívesen!"
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз по теме урока.",
+        "Напишите пять разных фраз: два указания поворота, указание идти прямо, описание ориентира и время пешком.",
         "Forduljon jobbra! / Forduljon balra! / Menjen egyenesen! / A sarkon van. / Öt perc gyalog."
       ],
       "min": 5,
@@ -398,17 +399,18 @@ window.TanmuhelyA1Units29to32={
       ],
       "grammar": [
         "Mivel?",
-        "Суффикс -val/-vel обозначает средство передвижения. После согласной v обычно уподобляется последней согласной основы: busz → busszal.",
+        "Mivel? — На чём? Для обозначения средства передвижения используется -val/-vel. После согласного v уподобляется последнему согласному основы: busz → busszal, villamos → villamossal, vonat → vonattal. После гласной v сохраняется: metró → metróval. Сравните: Busszal megyek. — Я еду на автобусе. A pályaudvarra megyek. — Я еду на вокзал. Mivel? спрашивает о средстве, Hová? — о направлении. В кассе: Egy jegyet kérek. — Один билет, пожалуйста.",
         "Busszal megyek a pályaudvarra."
       ],
       "dialogue": [
         "Jó napot! Egy jegyet kérek.",
         "Tessék.",
-        "Köszönöm!"
+        "Köszönöm!",
+        "Szívesen!"
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз по теме урока.",
+        "Напишите четыре фразы с разными видами транспорта и одну просьбу о билете. Используйте -val/-vel.",
         "Busszal utazom. / Villamossal megyek. / Metróval utazom. / Vonattal megyek. / Egy jegyet kérek."
       ],
       "min": 5,
@@ -564,18 +566,18 @@ window.TanmuhelyA1Units29to32={
       ],
       "grammar": [
         "Mikor?",
-        "Для обозначения времени используется -kor: nyolckor, tízkor, három órakor.",
+        "Mikor? — Когда? Для обозначения времени действия используется неизменяемый суффикс -kor: nyolckor, tízkor, három órakor. Indul — отправляется, érkezik — прибывает. A vonat tíz percet késik. — Поезд опаздывает на десять минут; продолжительность здесь выражена винительным падежом percet. Melyik vágányról? — С какого пути? Vágány → vágányról: -ról/-ről обозначает отправление с места. A második vágányról — со второго пути. Van átszállás? — Есть пересадка?",
         "A vonat nyolc órakor indul."
       ],
       "dialogue": [
         "Mikor indul a vonat?",
         "Nyolc órakor.",
-        "Melyik vágányról?",
+        "Melyik vágányról indul?",
         "A második vágányról."
       ],
       "composition": [
         "Самостоятельная практика",
-        "Напишите пять простых фраз по теме урока.",
+        "Напишите пять фраз: спросите о расписании, укажите время отправления, время прибытия, задержку и путь отправления.",
         "Hol van a menetrend? / A vonat nyolckor indul. / A vonat tízkor érkezik. / A vonat tíz percet késik. / A második vágányról indul."
       ],
       "min": 5,
@@ -590,8 +592,8 @@ window.TanmuhelyA1Units29to32={
             "В восемь часов."
           ],
           [
-            "Melyik vágányról?",
-            "С какого пути?"
+            "Melyik vágányról indul?",
+            "С какого пути отправляется поезд?"
           ],
           [
             "A második vágányról.",
@@ -676,65 +678,68 @@ window.TanmuhelyA1Units29to32={
     "Город: где что находится?": [
       "Извините, где почта?",
       "Рядом с банком.",
-      "Большое спасибо!"
+      "Большое спасибо!",
+      "Не за что!"
     ],
     "Как спросить дорогу?": [
       "Извините, как мне пройти на почту?",
       "Идите прямо, затем поверните налево!",
-      "Спасибо!"
+      "Спасибо!",
+      "Не за что!"
     ],
     "Общественный транспорт": [
       "Добрый день! Один билет, пожалуйста.",
       "Вот, пожалуйста.",
-      "Спасибо!"
+      "Спасибо!",
+      "Не за что!"
     ],
     "Расписание и время отправления": [
       "Когда отправляется поезд?",
       "В восемь часов.",
-      "С какого пути?",
+      "С какого пути отправляется поезд?",
       "Со второго пути."
     ]
   },
   "checks": {
     "A1:28": {
-      "q": "Где почта?",
+      "q": "Как сказать «на площади»?",
       "a": [
-        "Рядом с банком.",
-        "В парке.",
-        "В больнице."
+        "a téren",
+        "a térre",
+        "a térről"
       ],
       "ok": 0,
-      "why": "Elnézést, hol van a posta? A bank mellett. Köszönöm szépen!"
+      "why": "Téren отвечает на Hol?; térre — куда?, térről — откуда?."
     },
     "A1:29": {
-      "q": "Куда нужно повернуть?",
+      "q": "Как вежливо сказать «Поверните налево!»?",
       "a": [
-        "Налево.",
-        "Направо.",
-        "Назад."
+        "Forduljon balra!",
+        "Forduljon jobbra!",
+        "Menjen egyenesen!"
       ],
       "ok": 0,
-      "why": "Elnézést, hogyan jutok el a postára? Menjen egyenesen, majd forduljon balra! Köszönöm!"
+      "why": "Balra — налево, forduljon — вежливая форма указания."
     },
     "A1:30": {
-      "q": "Что покупает пассажир?",
+      "q": "Как сказать «на автобусе»?",
       "a": [
-        "Билет.",
-        "Проездной.",
-        "Газету."
+        "busszal",
+        "buszban",
+        "buszra"
       ],
       "ok": 0,
-      "why": "Jó napot! Egy jegyet kérek. Tessék. Köszönöm!"
+      "why": "Busz + -val → busszal. Вопрос Mivel?; buszban — внутри автобуса, buszra — на автобус (направление)."
     },
     "A1:31": {
-      "q": "Когда отправляется поезд?",
+      "q": "Как сказать «Поезд отправляется в восемь»?",
       "a": [
-        "В восемь.",
-        "В десять.",
-        "В два."
+        "A vonat nyolckor indul.",
+        "A vonat nyolckor érkezik.",
+        "A vonat nyolc percet késik."
       ],
       "ok": 0,
-      "why": "Mikor indul a vonat? Nyolc órakor. Melyik vágányról? A második vágányról."
+      "why": "Nyolckor — в восемь, indul — отправляется, érkezik — прибывает."
     }
   },
   "visuals": [
@@ -828,4 +833,3 @@ window.TanmuhelyA1Units29to32={
     }
   ]
 };
-})();
