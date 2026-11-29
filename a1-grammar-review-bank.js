@@ -1,4 +1,4 @@
-/* Original 44 course checks plus two application variants per lesson. IDs preserve existing results. */
+/* 44 lessons, five review questions each; original IDs retained. */
 window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:0",
@@ -1583,5 +1583,888 @@ window.TanmuhelyGrammarReviewBank=[
     ],
     "ok": 0,
     "why": "Délben — в полдень; ebédelek — я обедаю."
+  },
+  {
+    "id": "A1:0:v3",
+    "title": "Первые десять знакомых слов",
+    "q": "Ez egy ___. (Это такси.)",
+    "type": "input",
+    "answers": [
+      "taxi"
+    ],
+    "why": "Taxi означает такси; после egy пишем существительное в единственном числе."
+  },
+  {
+    "id": "A1:0:v4",
+    "title": "Первые десять знакомых слов",
+    "q": "Ez ___ metró. (Это метро; неопределённый артикль.)",
+    "type": "input",
+    "answers": [
+      "egy"
+    ],
+    "why": "Egy вводит название предмета."
+  },
+  {
+    "id": "A1:1:v3",
+    "title": "Приветствия и знакомство",
+    "q": "Jól ___. (У меня всё хорошо.)",
+    "type": "input",
+    "answers": [
+      "vagyok"
+    ],
+    "why": "О себе говорим vagyok."
+  },
+  {
+    "id": "A1:1:v4",
+    "title": "Приветствия и знакомство",
+    "q": "Hogy ___? (Как у тебя дела?)",
+    "type": "input",
+    "answers": [
+      "vagy"
+    ],
+    "why": "Vagy — форма второго лица."
+  },
+  {
+    "id": "A1:2:v3",
+    "title": "Моя семья",
+    "q": "Ő a ___. (Это моя бабушка.)",
+    "type": "input",
+    "answers": [
+      "nagymamám"
+    ],
+    "why": "Nagymama → nagymamám, моя бабушка."
+  },
+  {
+    "id": "A1:2:v4",
+    "title": "Моя семья",
+    "q": "___ ez? — Az apukám. (Кто это?)",
+    "type": "input",
+    "answers": [
+      "Ki"
+    ],
+    "why": "Ki спрашивает о человеке."
+  },
+  {
+    "id": "A1:3:v3",
+    "title": "Мой дом",
+    "q": "___ van az ablak? (Где окно?)",
+    "type": "input",
+    "answers": [
+      "Hol"
+    ],
+    "why": "Hol — где."
+  },
+  {
+    "id": "A1:3:v4",
+    "title": "Мой дом",
+    "q": "___ asztal nagy. (Стол большой; определённый артикль.)",
+    "type": "input",
+    "answers": [
+      "A"
+    ],
+    "why": "Перед согласным — a."
+  },
+  {
+    "id": "A1:4:v3",
+    "title": "Еда и напитки",
+    "q": "Reggel ___ iszom. (Утром я пью молоко.)",
+    "type": "input",
+    "answers": [
+      "tejet"
+    ],
+    "why": "Tej → tejet в винительном падеже."
+  },
+  {
+    "id": "A1:4:v4",
+    "title": "Еда и напитки",
+    "q": "Kérek egy ___. (Мне кофе, пожалуйста.)",
+    "type": "input",
+    "answers": [
+      "kávét"
+    ],
+    "why": "Kávé → kávét."
+  },
+  {
+    "id": "A1:5:v3",
+    "title": "Мой день: сегодня и завтра",
+    "q": "Holnap ___. (Завтра я работаю; dolgozik.)",
+    "type": "input",
+    "answers": [
+      "dolgozom",
+      "dolgozok"
+    ],
+    "why": "Первое лицо: dolgozom."
+  },
+  {
+    "id": "A1:5:v4",
+    "title": "Мой день: сегодня и завтра",
+    "q": "Este könyvet ___. (Вечером я читаю книгу.)",
+    "type": "input",
+    "answers": [
+      "olvasok"
+    ],
+    "why": "Olvasok — я читаю."
+  },
+  {
+    "id": "A1:6:v3",
+    "title": "Вопросы и короткие ответы",
+    "q": "___ tanulsz? — Este. (Когда?)",
+    "type": "input",
+    "answers": [
+      "Mikor"
+    ],
+    "why": "Mikor — когда."
+  },
+  {
+    "id": "A1:6:v4",
+    "title": "Вопросы и короткие ответы",
+    "q": "___ kérsz? — Egy teát. (Что?)",
+    "type": "input",
+    "answers": [
+      "Mit"
+    ],
+    "why": "Mit — вопрос о прямом дополнении."
+  },
+  {
+    "id": "A1:7:v3",
+    "title": "Где? Местонахождение и -ban/-ben",
+    "q": "A könyv a táská___ van. (В сумке; допишите только окончание.)",
+    "type": "input",
+    "answers": [
+      "ban"
+    ],
+    "why": "Táskában — внутри сумки."
+  },
+  {
+    "id": "A1:7:v4",
+    "title": "Где? Местонахождение и -ban/-ben",
+    "q": "A tanár a ___ van. (В комнате; szoba.)",
+    "type": "input",
+    "answers": [
+      "szobában"
+    ],
+    "why": "Szoba → szobában."
+  },
+  {
+    "id": "A1:8:v3",
+    "title": "Имя, профессия и адрес",
+    "q": "Én Pécsen ___. (Я живу.)",
+    "type": "input",
+    "answers": [
+      "lakom"
+    ],
+    "why": "Lakom — первое лицо."
+  },
+  {
+    "id": "A1:8:v4",
+    "title": "Имя, профессия и адрес",
+    "q": "Te ___ vagy. (Ты студент / студентка; diák.)",
+    "type": "input",
+    "answers": [
+      "diák"
+    ],
+    "why": "Именная часть сказуемого: diák vagy."
+  },
+  {
+    "id": "A1:9:v3",
+    "title": "Страны и языки",
+    "q": "Anna ___ beszél. (По-французски.)",
+    "type": "input",
+    "answers": [
+      "franciául"
+    ],
+    "why": "Francia → franciául, язык общения."
+  },
+  {
+    "id": "A1:9:v4",
+    "title": "Страны и языки",
+    "q": "Én ___ beszélek. (По-английски.)",
+    "type": "input",
+    "answers": [
+      "angolul"
+    ],
+    "why": "Angolul — по-английски."
+  },
+  {
+    "id": "A1:10:v3",
+    "title": "Считаем от одного до десяти",
+    "q": "Hat ___. (Шесть столов; asztal.)",
+    "type": "input",
+    "answers": [
+      "asztal"
+    ],
+    "why": "После числительного — единственное число."
+  },
+  {
+    "id": "A1:10:v4",
+    "title": "Считаем от одного до десяти",
+    "q": "___ könyv. (Девять книг; напишите число буквами.)",
+    "type": "input",
+    "answers": [
+      "kilenc"
+    ],
+    "why": "Kilenc — девять."
+  },
+  {
+    "id": "A1:11:v3",
+    "title": "Числа 11–20 и рассказ о себе",
+    "q": "___ éves vagyok. (Мне 16 лет; число буквами.)",
+    "type": "input",
+    "answers": [
+      "Tizenhat"
+    ],
+    "why": "Tizenhat — шестнадцать."
+  },
+  {
+    "id": "A1:11:v4",
+    "title": "Числа 11–20 и рассказ о себе",
+    "q": "Tizenkét ___. (Двенадцать учеников; diák.)",
+    "type": "input",
+    "answers": [
+      "diák"
+    ],
+    "why": "После числительного — единственное число."
+  },
+  {
+    "id": "A1:12:v3",
+    "title": "Родные: кто кому приходится",
+    "q": "Az ___ otthon van. (Моя мама; anya.)",
+    "type": "input",
+    "answers": [
+      "anyám"
+    ],
+    "why": "Anyám — моя мама."
+  },
+  {
+    "id": "A1:12:v4",
+    "title": "Родные: кто кому приходится",
+    "q": "A ___ magas. (Твой старший брат; bátya.)",
+    "type": "input",
+    "answers": [
+      "bátyád"
+    ],
+    "why": "Bátyád — твой старший брат."
+  },
+  {
+    "id": "A1:13:v3",
+    "title": "Профессии и место работы",
+    "q": "Én az iskolában ___. (Работаю.)",
+    "type": "input",
+    "answers": [
+      "dolgozom",
+      "dolgozok"
+    ],
+    "why": "Dolgozom — первое лицо."
+  },
+  {
+    "id": "A1:13:v4",
+    "title": "Профессии и место работы",
+    "q": "Ő a boltban ___. (Работает.)",
+    "type": "input",
+    "answers": [
+      "dolgozik"
+    ],
+    "why": "Dolgozik — третье лицо."
+  },
+  {
+    "id": "A1:14:v3",
+    "title": "Описываем людей: какой он?",
+    "q": "Én nem magas ___. (Я невысокий / невысокая.)",
+    "type": "input",
+    "answers": [
+      "vagyok"
+    ],
+    "why": "В первом лице именное сказуемое требует vagyok."
+  },
+  {
+    "id": "A1:14:v4",
+    "title": "Описываем людей: какой он?",
+    "q": "A fiú ___ fáradt. (Мальчик не устал.)",
+    "type": "input",
+    "answers": [
+      "nem"
+    ],
+    "why": "Перед прилагательным — nem."
+  },
+  {
+    "id": "A1:15:v3",
+    "title": "У меня есть — у меня нет",
+    "q": "Van ___. (У меня есть книга; könyv.)",
+    "type": "input",
+    "answers": [
+      "könyvem"
+    ],
+    "why": "Könyvem — моя книга."
+  },
+  {
+    "id": "A1:15:v4",
+    "title": "У меня есть — у меня нет",
+    "q": "___ autóm. (У меня нет машины.)",
+    "type": "input",
+    "answers": [
+      "Nincs"
+    ],
+    "why": "Nincs выражает отсутствие."
+  },
+  {
+    "id": "A1:16:v3",
+    "title": "Комнаты дома: где находится?",
+    "q": "A kanapé a ___ van. (В гостиной; nappali.)",
+    "type": "input",
+    "answers": [
+      "nappaliban"
+    ],
+    "why": "Nappaliban — где?"
+  },
+  {
+    "id": "A1:16:v4",
+    "title": "Комнаты дома: где находится?",
+    "q": "A szék a ___ van. (В кухне; konyha.)",
+    "type": "input",
+    "answers": [
+      "konyhában"
+    ],
+    "why": "Konyhában — внутри кухни."
+  },
+  {
+    "id": "A1:17:v3",
+    "title": "Куда идём? Hová? и -ba/-be",
+    "q": "A gyerek a ___ megy. (В сад; kert.)",
+    "type": "input",
+    "answers": [
+      "kertbe"
+    ],
+    "why": "Куда? Kertbe."
+  },
+  {
+    "id": "A1:17:v4",
+    "title": "Куда идём? Hová? и -ba/-be",
+    "q": "A bolt___ megyek. (В магазин; только окончание.)",
+    "type": "input",
+    "answers": [
+      "ba"
+    ],
+    "why": "Boltba — направление внутрь."
+  },
+  {
+    "id": "A1:18:v3",
+    "title": "На столе или на стуле? -on/-en/-ön",
+    "q": "A pohár az ___ van. (На столе; asztal.)",
+    "type": "input",
+    "answers": [
+      "asztalon"
+    ],
+    "why": "На поверхности: asztalon."
+  },
+  {
+    "id": "A1:18:v4",
+    "title": "На столе или на стуле? -on/-en/-ön",
+    "q": "A kép a ___ van. (На стене; fal.)",
+    "type": "input",
+    "answers": [
+      "falon"
+    ],
+    "why": "Fal → falon."
+  },
+  {
+    "id": "A1:19:v3",
+    "title": "В классе: рядом, перед, за, под",
+    "q": "A cipő az ágy ___ van. (Под кроватью.)",
+    "type": "input",
+    "answers": [
+      "alatt"
+    ],
+    "why": "Alatt — под."
+  },
+  {
+    "id": "A1:19:v4",
+    "title": "В классе: рядом, перед, за, под",
+    "q": "A táska az ajtó ___ van. (За дверью.)",
+    "type": "input",
+    "answers": [
+      "mögött"
+    ],
+    "why": "Mögött — за."
+  },
+  {
+    "id": "A1:20:v3",
+    "title": "Что делаю? Настоящее время: tanulok, tanulsz",
+    "q": "Te könyvet ___. (Читаешь; olvas.)",
+    "type": "input",
+    "answers": [
+      "olvasol"
+    ],
+    "why": "Olvasol — второе лицо."
+  },
+  {
+    "id": "A1:20:v4",
+    "title": "Что делаю? Настоящее время: tanulok, tanulsz",
+    "q": "Ő az iskolában ___. (Учится; tanul.)",
+    "type": "input",
+    "answers": [
+      "tanul"
+    ],
+    "why": "Tanul — третье лицо."
+  },
+  {
+    "id": "A1:21:v3",
+    "title": "Что нравится делать? Szeretek и nem szeretek",
+    "q": "Én szeretek ___. (Я люблю читать; olvas.)",
+    "type": "input",
+    "answers": [
+      "olvasni"
+    ],
+    "why": "После szeretek используется инфинитив."
+  },
+  {
+    "id": "A1:21:v4",
+    "title": "Что нравится делать? Szeretek и nem szeretek",
+    "q": "Te ___ szeretsz futni. (Ты не любишь бегать.)",
+    "type": "input",
+    "answers": [
+      "nem"
+    ],
+    "why": "Nem перед личным глаголом."
+  },
+  {
+    "id": "A1:22:v3",
+    "title": "Когда? Дни недели и время: Mikor? -kor",
+    "q": "___ találkozunk. (В среду.)",
+    "type": "input",
+    "answers": [
+      "Szerdán"
+    ],
+    "why": "Szerdán — в среду."
+  },
+  {
+    "id": "A1:22:v4",
+    "title": "Когда? Дни недели и время: Mikor? -kor",
+    "q": "Nyolc___. (В восемь часов; только окончание.)",
+    "type": "input",
+    "answers": [
+      "kor"
+    ],
+    "why": "-kor обозначает время."
+  },
+  {
+    "id": "A1:23:v3",
+    "title": "В магазине: kérek и винительный падеж -t",
+    "q": "Kérek egy ___. (Мне одну грушу; körte.)",
+    "type": "input",
+    "answers": [
+      "körtét"
+    ],
+    "why": "Körte → körtét."
+  },
+  {
+    "id": "A1:23:v4",
+    "title": "В магазине: kérek и винительный падеж -t",
+    "q": "Kérek két ___. (Два помидора; paradicsom.)",
+    "type": "input",
+    "answers": [
+      "paradicsomot"
+    ],
+    "why": "После két — единственное число, здесь с винительным окончанием."
+  },
+  {
+    "id": "A1:24:v3",
+    "title": "Вежливо просим: szeretnék",
+    "q": "___ egy levest. (Я хотел(а) бы суп.)",
+    "type": "input",
+    "answers": [
+      "Szeretnék"
+    ],
+    "why": "Вежливое желание: szeretnék."
+  },
+  {
+    "id": "A1:24:v4",
+    "title": "Вежливо просим: szeretnék",
+    "q": "Szeretnék ___. (Я хотел(а) бы поесть; eszik.)",
+    "type": "input",
+    "answers": [
+      "enni"
+    ],
+    "why": "Enni — инфинитив глагола eszik."
+  },
+  {
+    "id": "A1:25:v3",
+    "title": "Сколько нужно? Hány? Mennyi? Кило и литры",
+    "q": "Két liter ___ kérek. (Два литра воды; víz.)",
+    "type": "input",
+    "answers": [
+      "vizet"
+    ],
+    "why": "Víz → vizet."
+  },
+  {
+    "id": "A1:25:v4",
+    "title": "Сколько нужно? Hány? Mennyi? Кило и литры",
+    "q": "Három ___ almát kérek. (Три килограмма; kiló.)",
+    "type": "input",
+    "answers": [
+      "kiló"
+    ],
+    "why": "После числительного единица измерения в единственном числе."
+  },
+  {
+    "id": "A1:26:v3",
+    "title": "В ресторане: меню, заказ и счёт",
+    "q": "Kérem a ___. (Счёт, пожалуйста; számla.)",
+    "type": "input",
+    "answers": [
+      "számlát"
+    ],
+    "why": "Определённое дополнение в винительном падеже."
+  },
+  {
+    "id": "A1:26:v4",
+    "title": "В ресторане: меню, заказ и счёт",
+    "q": "___ egy pohár vizet. (Стакан воды, пожалуйста; kér.)",
+    "type": "input",
+    "answers": [
+      "Kérek"
+    ],
+    "why": "Неопределённое дополнение требует kérek."
+  },
+  {
+    "id": "A1:27:v3",
+    "title": "На рынке: цена, количество и вежливый выбор",
+    "q": "Mennyibe ___? (Сколько стоит?)",
+    "type": "input",
+    "answers": [
+      "kerül"
+    ],
+    "why": "Mennyibe kerül — вопрос о цене."
+  },
+  {
+    "id": "A1:27:v4",
+    "title": "На рынке: цена, количество и вежливый выбор",
+    "q": "Összesen ezer ___. (Всего тысяча форинтов.)",
+    "type": "input",
+    "answers": [
+      "forint"
+    ],
+    "why": "После числительного — forint."
+  },
+  {
+    "id": "A1:28:v3",
+    "title": "Город: где что находится?",
+    "q": "A téren ___ egy posta. (На площади есть почта.)",
+    "type": "input",
+    "answers": [
+      "van"
+    ],
+    "why": "Van обозначает наличие."
+  },
+  {
+    "id": "A1:28:v4",
+    "title": "Город: где что находится?",
+    "q": "A bank a posta ___ van. (Рядом с почтой.)",
+    "type": "input",
+    "answers": [
+      "mellett"
+    ],
+    "why": "Mellett — рядом с."
+  },
+  {
+    "id": "A1:29:v3",
+    "title": "Как спросить дорогу?",
+    "q": "Forduljon ___! (Поверните налево.)",
+    "type": "input",
+    "answers": [
+      "balra"
+    ],
+    "why": "Balra — налево."
+  },
+  {
+    "id": "A1:29:v4",
+    "title": "Как спросить дорогу?",
+    "q": "Menjen ___! (Идите прямо.)",
+    "type": "input",
+    "answers": [
+      "egyenesen"
+    ],
+    "why": "Egyenesen — прямо."
+  },
+  {
+    "id": "A1:30:v3",
+    "title": "Общественный транспорт",
+    "q": "___ megyek. (Еду на автобусе; busz.)",
+    "type": "input",
+    "answers": [
+      "Busszal"
+    ],
+    "why": "Busz + -val → busszal."
+  },
+  {
+    "id": "A1:30:v4",
+    "title": "Общественный транспорт",
+    "q": "___ utazom. (Путешествую на поезде; vonat.)",
+    "type": "input",
+    "answers": [
+      "Vonattal"
+    ],
+    "why": "Vonat + -val → vonattal."
+  },
+  {
+    "id": "A1:31:v3",
+    "title": "Расписание и время отправления",
+    "q": "A vonat hétkor ___. (Отправляется.)",
+    "type": "input",
+    "answers": [
+      "indul"
+    ],
+    "why": "Indul — отправляться."
+  },
+  {
+    "id": "A1:31:v4",
+    "title": "Расписание и время отправления",
+    "q": "A busz tízkor ___. (Прибывает.)",
+    "type": "input",
+    "answers": [
+      "érkezik"
+    ],
+    "why": "Érkezik — прибывать."
+  },
+  {
+    "id": "A1:32:v3",
+    "title": "Свободное время",
+    "q": "Szeretek zenét ___. (Слушать музыку; hallgat.)",
+    "type": "input",
+    "answers": [
+      "hallgatni"
+    ],
+    "why": "После szeretek — инфинитив hallgatni."
+  },
+  {
+    "id": "A1:32:v4",
+    "title": "Свободное время",
+    "q": "Este filmet ___. (Я смотрю; néz.)",
+    "type": "input",
+    "answers": [
+      "nézek"
+    ],
+    "why": "Nézek — первое лицо."
+  },
+  {
+    "id": "A1:33:v3",
+    "title": "Спорт и способности",
+    "q": "Tudok ___. (Я умею плавать.)",
+    "type": "input",
+    "answers": [
+      "úszni"
+    ],
+    "why": "Tudok + инфинитив обозначает умение."
+  },
+  {
+    "id": "A1:33:v4",
+    "title": "Спорт и способности",
+    "q": "Te tudsz ___. (Ты умеешь бегать; fut.)",
+    "type": "input",
+    "answers": [
+      "futni"
+    ],
+    "why": "Futni — инфинитив."
+  },
+  {
+    "id": "A1:34:v3",
+    "title": "Погода и времена года",
+    "q": "Ma hideg ___. (Сегодня холодно.)",
+    "type": "input",
+    "answers": [
+      "van"
+    ],
+    "why": "О погоде: hideg van."
+  },
+  {
+    "id": "A1:34:v4",
+    "title": "Погода и времена года",
+    "q": "___ az eső. (Идёт дождь.)",
+    "type": "input",
+    "answers": [
+      "Esik"
+    ],
+    "why": "Esik az eső — идёт дождь."
+  },
+  {
+    "id": "A1:35:v3",
+    "title": "Планы на выходные",
+    "q": "Van ___ moziba menni? (Хочешь пойти в кино?)",
+    "type": "input",
+    "answers": [
+      "kedved"
+    ],
+    "why": "Van kedved + инфинитив — приглашение."
+  },
+  {
+    "id": "A1:35:v4",
+    "title": "Планы на выходные",
+    "q": "Holnap sétálni ___. (Я буду гулять; fog.)",
+    "type": "input",
+    "answers": [
+      "fogok"
+    ],
+    "why": "Fogok — первое лицо."
+  },
+  {
+    "id": "A1:36:v3",
+    "title": "Части тела",
+    "q": "Fáj a ___. (У меня болит голова; fej.)",
+    "type": "input",
+    "answers": [
+      "fejem"
+    ],
+    "why": "Fejem — моя голова."
+  },
+  {
+    "id": "A1:36:v4",
+    "title": "Части тела",
+    "q": "Fáj a ___? (У тебя болит горло; torok.)",
+    "type": "input",
+    "answers": [
+      "torkod"
+    ],
+    "why": "Torok → torkod, твоё горло."
+  },
+  {
+    "id": "A1:37:v3",
+    "title": "Симптомы",
+    "q": "Két nap___. (Уже два дня; только окончание.)",
+    "type": "input",
+    "answers": [
+      "ja"
+    ],
+    "why": "Napja — длительность до настоящего момента."
+  },
+  {
+    "id": "A1:37:v4",
+    "title": "Симптомы",
+    "q": "Én ___. (Я кашляю; köhög.)",
+    "type": "input",
+    "answers": [
+      "köhögök"
+    ],
+    "why": "Köhögök — первое лицо."
+  },
+  {
+    "id": "A1:38:v3",
+    "title": "У врача",
+    "q": "Időpontot szeretnék ___. (Я хотел(а) бы записаться; kér.)",
+    "type": "input",
+    "answers": [
+      "kérni"
+    ],
+    "why": "Kérni — инфинитив."
+  },
+  {
+    "id": "A1:38:v4",
+    "title": "У врача",
+    "q": "___ van szabad időpont? (Когда есть свободное время записи?)",
+    "type": "input",
+    "answers": [
+      "Mikor"
+    ],
+    "why": "Mikor — когда."
+  },
+  {
+    "id": "A1:39:v3",
+    "title": "В аптеке",
+    "q": "Van ___? (Есть лейкопластырь?)",
+    "type": "input",
+    "answers": [
+      "sebtapasz"
+    ],
+    "why": "Sebtapasz — лейкопластырь."
+  },
+  {
+    "id": "A1:39:v4",
+    "title": "В аптеке",
+    "q": "Hogyan ___ használni? (Как нужно использовать?)",
+    "type": "input",
+    "answers": [
+      "kell"
+    ],
+    "why": "Kell выражает необходимость; вопрос к специалисту."
+  },
+  {
+    "id": "A1:40:v3",
+    "title": "Повторение слов: повседневная жизнь",
+    "q": "___ kérek. (Воды, пожалуйста; víz.)",
+    "type": "input",
+    "answers": [
+      "Vizet"
+    ],
+    "why": "Víz → vizet."
+  },
+  {
+    "id": "A1:40:v4",
+    "title": "Повторение слов: повседневная жизнь",
+    "q": "Kártyá___ fizetek. (Плачу картой; только окончание.)",
+    "type": "input",
+    "answers": [
+      "val"
+    ],
+    "why": "Kártyával — средство действия."
+  },
+  {
+    "id": "A1:41:v3",
+    "title": "Грамматический марафон",
+    "q": "A kert___ jövök. (Из сада; только окончание.)",
+    "type": "input",
+    "answers": [
+      "ből"
+    ],
+    "why": "Kertből — откуда?"
+  },
+  {
+    "id": "A1:41:v4",
+    "title": "Грамматический марафон",
+    "q": "Olvas___ a könyvet. (Я читаю определённую книгу; только окончание.)",
+    "type": "input",
+    "answers": [
+      "om"
+    ],
+    "why": "Определённая форма: olvasom."
+  },
+  {
+    "id": "A1:42:v3",
+    "title": "Слушаем и повторяем",
+    "q": "Напишите венгерское слово «болезнь»: kor / kór.",
+    "type": "input",
+    "answers": [
+      "kór"
+    ],
+    "why": "Долгий ó отличает kór от kor."
+  },
+  {
+    "id": "A1:42:v4",
+    "title": "Слушаем и повторяем",
+    "q": "Напишите венгерское слово «кинжал»: tör / tőr.",
+    "type": "input",
+    "answers": [
+      "tőr"
+    ],
+    "why": "Долгий ő отличает tőr от tör."
+  },
+  {
+    "id": "A1:43:v3",
+    "title": "Один день в Венгрии",
+    "q": "Reggel nyolckor ___. (Я завтракаю; reggelizik.)",
+    "type": "input",
+    "answers": [
+      "reggelizem",
+      "reggelizek"
+    ],
+    "why": "Reggelizem — первое лицо; reggelizek также употребляется."
+  },
+  {
+    "id": "A1:43:v4",
+    "title": "Один день в Венгрии",
+    "q": "Este tizenegykor ___. (Я ложусь спать.)",
+    "type": "input",
+    "answers": [
+      "lefekszem"
+    ],
+    "why": "Lefekszem — первое лицо."
   }
 ];
