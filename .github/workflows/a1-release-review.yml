@@ -18,7 +18,7 @@ jobs:
         shell: bash
         run: |
           status=0
-          for test in audit-a1-release.mjs audit-a1-rendered-vocabulary.mjs verify-guided-coverage.mjs verify-a1-teach-before-test.mjs verify-a1-long-readings.mjs verify-a1-card-chunks.mjs verify-a1-card-meaning.mjs verify-a1-vocab-writing.mjs verify-a1-vocab-mistakes.mjs verify-a1-grammar-journal.mjs verify-a1-daily-plan.mjs; do
+          for test in audit-a1-release.mjs audit-a1-rendered-vocabulary.mjs verify-guided-coverage.mjs verify-a1-teach-before-test.mjs verify-a1-long-readings.mjs verify-a1-card-chunks.mjs verify-a1-card-meaning.mjs verify-a1-vocab-writing.mjs verify-a1-vocab-mistakes.mjs verify-a1-grammar-journal.mjs verify-a1-daily-plan.mjs verify-a1-load-guide.mjs; do
             echo "::group::$test"
             if node "$test"; then
               echo "PASS: $test"
