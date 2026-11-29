@@ -536,3 +536,23 @@ html:has(.course-dialog[open]) { overflow: hidden; }
 .listening-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
 .listening-tools button { min-height: 44px; }
 #listeningSlow[aria-pressed="true"] { background: #175b53; color: white; }
+
+/* Compact touch layout: keep learning controls within narrow phone viewports. */
+#integratedLessonView button, #integratedLessonView select { min-height: 44px; }
+#integratedLessonView :is(input[type="text"],textarea,select) { font-size: max(16px,1rem); max-width:100%; }
+#integratedLessonView :is(button,select,a):focus-visible { outline: 3px solid #175f9c; outline-offset: 3px; }
+#integratedLessonView :is(.integrated-word,.lesson-answer-options,.lesson-actions,.lesson-part,.lesson-reading) { min-width:0; overflow-wrap:anywhere; }
+@media (max-width: 600px) {
+  #integratedLessonView .lesson-free-navigation select { min-width:0; width:100%; }
+  #integratedLessonView .lesson-grammar-table { min-width:0; width:100%; table-layout:fixed; }
+  #integratedLessonView .lesson-grammar-table th,
+  #integratedLessonView .lesson-grammar-table td { padding:.45rem .3rem; overflow-wrap:anywhere; }
+  #integratedLessonView .lesson-grammar-table th { font-size:.8rem; }
+  #integratedLessonView .lesson-grammar-table td { font-size:.9rem; }
+  #integratedLessonView .lesson-actions > button { white-space:normal; max-width:100%; }
+  #integratedLessonView:focus-within .lesson-continue-bar:has(#integratedStepNext:not(:disabled)) { bottom: max(4px,env(safe-area-inset-bottom)); }
+  #integratedLessonView:has(:is(input[type="text"],textarea):focus) .lesson-continue-bar { position:static; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #integratedLessonView *, #integratedLessonView *::before, #integratedLessonView *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
+}
