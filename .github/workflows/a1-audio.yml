@@ -35,11 +35,12 @@ jobs:
           for f in hu_HU-imre-medium.onnx hu_HU-imre-medium.onnx.json; do
             curl --fail --location --retry 3 "$base/$f" -o "$RUNNER_TEMP/models/$f"
           done
-      - name: Generate remaining queued phrases (both lesson ranges)
+      - name: Generate remaining queued phrases (lessons and dictation)
         run: |
           python tools/generate-a1-audio.py "$RUNNER_TEMP/models" --queue audio/a1-pending-29-44.json --limit 500 --dry-run
           python tools/generate-a1-audio.py "$RUNNER_TEMP/models" --queue audio/a1-pending-29-44.json --limit 500
           python tools/generate-a1-audio.py "$RUNNER_TEMP/models" --queue audio/a1-pending-1-28.json --limit 500
+          python tools/generate-a1-audio.py "$RUNNER_TEMP/models" --queue audio/a1-pending-dictation.json --limit 20
       - name: Validate new manifest entries and MP3s
         run: |
           python - <<'PY'
