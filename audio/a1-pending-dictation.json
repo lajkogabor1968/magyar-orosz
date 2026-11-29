@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "scope": "Remaining A1 dictation game audio",
+  "entries": [
+    {
+      "text": "Az iskolában tanulok.",
+      "lessons": [
+        44
+      ],
+      "types": [
+        "dictation"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Kérek egy csésze teát.",
+      "lessons": [
+        44
+      ],
+      "types": [
+        "dictation"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Ma nagyon hideg van.",
+      "lessons": [
+        44
+      ],
+      "types": [
+        "dictation"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Busszal megyek dolgozni.",
+      "lessons": [
+        44
+      ],
+      "types": [
+        "dictation"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Reggel kávét iszom.",
+      "lessons": [
+        44
+      ],
+      "types": [
+        "dictation"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Nem értem ezt a kérdést.",
+      "lessons": [
+        44
+      ],
+      "types": [
+        "dictation"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Szeretnék időpontot kérni.",
+      "lessons": [
+        44
+      ],
+      "types": [
+        "dictation"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Szombaton moziba megyünk.",
+      "lessons": [
+        44
+      ],
+      "types": [
+        "dictation"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "A nővérem könyvet olvas.",
+      "lessons": [
+        44
+      ],
+      "types": [
+        "dictation"
+      ],
+      "priority": 1
+    },
+    {
+      "text": "Magyar nyelvet tanulok.",
+      "lessons": [
+        44
+      ],
+      "types": [
+        "dictation"
+      ],
+      "priority": 1
+    }
+  ]
+}
