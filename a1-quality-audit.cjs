@@ -161,7 +161,7 @@ if(!source.includes("current.bestScore=best.score")||
  errors.push('A1: best score may be overwritten by a weaker retake');
 // A previously solved grammar question must be rendered only after its checkpoint
 // is restored. Otherwise a completed lesson can show actionable answer buttons.
-if(!source.includes('restoreCheckpoint();grammarQuestion();renderDialogueUnderstanding();'))
+if(!source.includes('restoreCheckpoint();cardIndex=resumeWordCard();grammarQuestion();renderDialogueUnderstanding();'))
  errors.push('A1: grammar state rendered before restoring saved lesson progress');
 // Regression: accept short, well-formed beginner questions without treating
 // a single noun with punctuation as an independently written sentence.
@@ -182,7 +182,10 @@ const home=fs.readFileSync(path.join(dir,'index.html'),'utf8');
 const landing=fs.readFileSync(path.join(dir,'landing.js'),'utf8');
 const localVoice=fs.readFileSync(path.join(dir,'voice-compare.js'),'utf8');
 const localBackup=fs.readFileSync(path.join(dir,'progress-backup.js'),'utf8');
-if(!landing.includes("if(chosen==='A1')document.getElementById('lessonsPrimary')?.click()"))
+const directLessonEntry = landing.includes("start.addEventListener('click', () => enterLesson());") &&
+ /function enterLesson\(index\)\s*\{\s*showApp\(\);\s*window\.TanuloWorkbook\.openLesson\(index\);\s*\}/.test(landing) &&
+ source.includes("openLesson:index=>open('resume',index)");
+if(!directLessonEntry)
  errors.push('A1: landing no longer opens the guided lesson directly');
 if(!home.includes('<small>Начальный</small>')||!home.includes('<small>Выше среднего</small>')||
  home.includes('<small>Продвинутый</small>'))
@@ -243,8 +246,8 @@ if(!source.includes("level==='A1'&&writingMisses===1")||
 
 // Continue must open the saved guided A1 lesson, not bounce back to the hub.
 const studySource=fs.readFileSync(path.join(dir,'study.js'),'utf8');
-if(!landing.includes("if(chosen==='A1')document.getElementById('lessonsPrimary')?.click()")||
- !studySource.includes("if(level!=='A1')mode('study-menu')"))
+if(!directLessonEntry||
+ /landingStart[^\n]*mode\('study-menu'\)/.test(studySource))
  errors.push('A1: Continue button may return to menu instead of resumed lesson');
 // Optional modules remain available, but are collapsed for beginners.
 if(!home.includes('<details class="study-secondary-options"')||

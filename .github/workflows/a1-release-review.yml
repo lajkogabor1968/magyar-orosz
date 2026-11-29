@@ -1,0 +1,39 @@
+name: A1 release review
+on:
+  pull_request:
+    branches: [main, a1-audit-base-20261129]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: a1-checks-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  a1-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Run all release and browser checks
+        shell: bash
+        run: |
+          export CHROMIUM_EXECUTABLE="$(node -p "require('playwright').chromium.executablePath()")"
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/a1-http.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          status=0
+          for test in audit-*.mjs verify-*.mjs a1-quality-audit.cjs tools/a1-browser-smoke.mjs; do
+            echo "::group::$test"
+            if ! node "$test"; then
+              echo "::error::FAIL: $test"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$status"

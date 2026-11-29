@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
-function createSandbox(page, search) {
+function createSandbox(page, search, voices = [{lang:'hu-HU',localService:true}]) {
   const calls = { device: 0, files: [], events: {} };
   const links = ['a1.html', 'a2.html'].map(value => ({
     value,
@@ -18,7 +18,7 @@ function createSandbox(page, search) {
   const engine = {
     paused: false,
     speaking: false,
-    getVoices: () => [],
+    getVoices: () => voices,
     cancel: () => {},
     speak: () => { calls.device++; }
   };
@@ -92,6 +92,10 @@ for (const page of ['a1', 'a2']) {
   assert.equal(regular.calls.device, 1);
   assert.deepEqual(regular.calls.files, []);
 }
+
+const silent = createSandbox('a1', '', []);
+assert.equal(silent.window.TanuloTTS.sourceFor(silent.utterance), 'unavailable');
+assert.equal(silent.calls.device, 0);
 
 const pilot = createSandbox('a1', '?voicepilot=1');
 pilot.window.TanuloVoicePilotKeys = ['Szia!'];

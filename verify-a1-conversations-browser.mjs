@@ -29,9 +29,9 @@ try {
   assert.equal(data.length, 28);
   assert.equal(new Set(data.map(s => s.id)).size, data.length);
   assert.equal(await route(), null);
-  assert.equal(await text('homeProgressLabel'), 'Пройдено уроков: 0 из 28');
+  assert.equal(await text('homeProgressLabel'), 'Пройдено уроков: 0 из 46');
   await click('landingChooseLesson');
-  assert.equal(await page.locator('#courseCatalogList button').count(), data.length);
+  assert.equal(await page.locator('#courseCatalogList button').count(), 46);
   await pressClose();
   assert.equal(await route(), null, 'Browsing the catalog must not start a lesson.');
 
@@ -60,7 +60,7 @@ try {
   assert.equal(await route(), null, 'Optional practice must not mark a workbook lesson as started or completed.');
   const records = await page.evaluate(() => window.TanmuhelyConversation.progress());
   assert.ok(records.every(record => record.completed && record.review));
-  assert.equal(await text('homeProgressLabel'), 'Пройдено уроков: 0 из 28');
+  assert.equal(await text('homeProgressLabel'), 'Пройдено уроков: 0 из 46');
 
   const tea = data.find(s => s.id === 'ital');
   await page.goto(home+'?scene=ital');
@@ -91,8 +91,8 @@ try {
     A1:{lessonIndex:8, step:2}, completed:{'A1:0':{score:8,max:10}}
   })));
   await page.reload();
-  assert.match(await text('homeLessonPosition'), /Урок 10 из 28 · Разговор/);
-  assert.match(await text('homeProgressLabel'), /1 из 28/);
+  assert.match(await text('homeLessonPosition'), /Урок 10 из 46 · Разговор/);
+  assert.match(await text('homeProgressLabel'), /1 из 46/);
   const old = await route();
   await click('landingChooseLesson'); await pressClose();
   assert.equal(await route(),old);

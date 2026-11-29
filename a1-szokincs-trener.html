@@ -1,6 +1,147 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A1 — Словарный тренажёр</title><style>body{font:18px system-ui;max-width:700px;margin:auto;padding:18px;background:#f5f8f6;color:#18372a}main{background:white;border-radius:16px;padding:20px}button{font:inherit;padding:12px;border:1px solid #739283;border-radius:10px;background:white;margin:5px;cursor:pointer}button:disabled{opacity:.5}progress{width:100%}a{color:#185b43}/* Mobile and keyboard accessibility */
 *{box-sizing:border-box}button,select,textarea,input{max-width:100%;font-size:16px}button,select{min-height:44px;white-space:normal;overflow-wrap:anywhere}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #175f9c;outline-offset:3px}h1,h2,h3,p,label,td,th{overflow-wrap:anywhere}h1{font-size:clamp(1.5rem,5vw,2rem)}@media(max-width:480px){body{padding:0}main{padding:12px;margin:0}section{padding:12px}button,select{margin:4px 0}table{table-layout:fixed;font-size:.9rem}td,th{padding:6px 3px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-input[type=text]{width:100%;font:inherit;padding:12px;border:1px solid #739283;border-radius:10px} .accent-keys{display:flex;flex-wrap:wrap;gap:4px}.accent-keys button{min-width:44px;margin:0}button.correct{background:#d9f2e0}button.wrong{background:#fce6df}</style><main><a href="index.html">← На главную</a><h1>Словарный тренажёр A1</h1><p>Учите по 5 слов, затем проверяйте себя. Выберите вариант ответа или вводите венгерские слова самостоятельно. Ошибки остаются в очереди повторения.</p><div id="trainer"></div></main><script src="data.js?v=20261129-dict1"></script><script src="ecl-vocab.js?v=20261129-dict1"></script><script src="quizlet-reviewed.js"></script><script src="quizlet-reviewed-2.js"></script><script src="quizlet-reviewed-3.js?v=20261129-audit2"></script><script src="a1-topic-supplements.js?v=20261129-dict1"></script><script src="a1-rewards.js?v=1"></script><script src="audio/a1-piper.js?v=f3052837eb412379"></script><script src="speech.js?v=20261129-audio3"></script><script src="a1-game-context.js?v=20261129-dict1"></script><script src="a1-adaptive.js?v=2"></script><script>
+input[type=text]{width:100%;font:inherit;padding:12px;border:1px solid #739283;border-radius:10px} .accent-keys{display:flex;flex-wrap:wrap;gap:4px}.accent-keys button{min-width:44px;margin:0}button.correct{background:#d9f2e0}button.wrong{background:#fce6df}</style><main><a href="index.html">← На главную</a><h1>Словарный тренажёр A1</h1><p>Учите по 5 слов, затем проверяйте себя. Выберите вариант ответа или вводите венгерские слова самостоятельно. Ошибки остаются в очереди повторения.</p><a id="switchTrainer" href="?mode=route">Письменный маршрут по значениям</a><div id="trainer"></div></main><script src="data.js?v=20261129-dict1"></script><script src="ecl-vocab.js?v=20261129-dict1"></script><script src="quizlet-reviewed.js"></script><script src="quizlet-reviewed-2.js"></script><script src="quizlet-reviewed-3.js?v=20261129-audit2"></script><script src="a1-topic-supplements.js?v=20261129-dict1"></script><script src="a1-rewards.js?v=1"></script><script src="audio/a1-piper.js?v=f3052837eb412379"></script><script src="audio/hu-manifest.js"></script><script src="audio/dialogue-manifest.js"></script><script src="speech.js?v=20261129-audio3"></script><script src="a1-game-context.js?v=20261129-dict1"></script><script src="a1-vocab-route.js?v=1"></script><script src="a1-vocab-writing.js?v=1"></script><script src="a1-vocab-mistakes.js?v=1"></script><script src="a1-adaptive.js?v=2"></script><script>
+const writtenRoute = ['route','mistakes'].includes(new URLSearchParams(location.search).get('mode'));
+if (writtenRoute) {
+ const link=document.getElementById('switchTrainer');
+ link.href='?mode=all';
+ link.textContent='Интервальное повторение слов';
+ document.querySelector('main > p').textContent='Изучите пять значений, выберите перевод и напишите слово по-венгерски.';
+}
+</script><script>
+if (writtenRoute) {
+
+'use strict';
+const norm=s=>s.normalize('NFC').trim().toLocaleLowerCase('hu-HU');
+const legacyNorm=s=>norm(s).replace(/[.!?]+$/,'');
+const senseKey=r=>JSON.stringify([norm(r[0]),r[1].normalize('NFC').trim()]);
+const unique=new Map();
+for(const r of window.MAGYAR_OROSZ_DATA.A1)if(Array.isArray(r)&&r.length===4&&r.every(x=>typeof x==='string'&&x.trim())&&!unique.has(senseKey(r)))unique.set(senseKey(r),r);
+const words=[...unique.values()],route=window.TanmuhelyA1VocabularyRoute||[],groups=route.map((g,i)=>({id:String(i),title:(i+1)+'. '+g.title,rows:[]})),unassigned={id:'other',title:'Дополнительные слова и значения',rows:[]};
+const locations=new Map();
+route.forEach((g,i)=>g.words.forEach(w=>{const k=norm(w);if(!locations.has(k))locations.set(k,i)}));
+for(const r of words){const i=locations.get(norm(r[0]));(i===undefined?unassigned:groups[i]).rows.push(r)}
+const sections=[...groups,unassigned].filter(g=>g.rows.length);
+const ordered=sections.flatMap(g=>g.rows);
+const multiplicity=new Map();for(const r of words)multiplicity.set(legacyNorm(r[0]),(multiplicity.get(legacyNorm(r[0]))||0)+1);
+const oldKey='magyarorosz.a1-coverage-trainer.v1',key='magyarorosz.a1-coverage-trainer-senses.v1';
+function read(k){try{const d=JSON.parse(localStorage.getItem(k)||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{}}catch(_){return {}}}
+let saved=read(key),legacy=read(oldKey);const mistakeKey="magyarorosz.a1-vocab-mistakes.v1";let mistakes=read(mistakeKey);const mistakeEngine=window.TanmuhelyA1Mistakes;const mistakeFor=r=>mistakes[senseKey(r)];function saveMistakes(){try{localStorage.setItem(mistakeKey,JSON.stringify(mistakes));return true}catch(_){return false}}function noteMistake(r,kind){mistakes[senseKey(r)]=mistakeEngine.record(mistakeFor(r),kind,Date.now());return saveMistakes()}
+const progressFor=r=>saved[senseKey(r)]||(multiplicity.get(legacyNorm(r[0]))===1?legacy[legacyNorm(r[0])]:null)||{};
+const mastered=r=>progressFor(r).typedVerified===true;
+const root=document.getElementById('trainer');
+const el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
+const btn=(t,fn)=>{const b=el('button',t);b.type='button';b.onclick=fn;return b};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const picker=el('select');picker.setAttribute('aria-label','Учебный маршрут');picker.style.cssText='font:inherit;max-width:100%;padding:10px;margin:8px 0';
+for(const [id,name] of [['all','Рекомендуемый маршрут — все значения'],...sections.map(g=>[g.id,g.title])]){const o=el('option',name);o.value=id;picker.append(o)}
+root.before(picker);const tools=el('div');root.before(tools);const mistakeButton=btn('Мои трудные слова',()=>showMistakes());tools.append(mistakeButton);
+const pool=()=>picker.value==='all'?ordered:(sections.find(g=>g.id===picker.value)?.rows||[]);
+let batch=[],pos=0,phase='learn',revealed=false,recognition=[],recall=[],locked=false,mode='route';
+picker.onchange=()=>{window.TanuloTTS?.cancel();start()};
+function store(){try{localStorage.setItem(key,JSON.stringify(saved));return true}catch(_){return false}}
+function start(){mode='route';const all=pool(),now=Date.now();const pending=all.filter(r=>!mastered(r)||!Number.isFinite(progressFor(r).due)||progressFor(r).due<=now);begin(pending)}function begin(pending){window.TanuloTTS?.cancel();batch=pending.slice(0,5);pos=0;phase='learn';revealed=false;recognition=[];recall=[];locked=false;render()}function startMistakes(){mode='mistakes';begin(mistakeEngine.queue(ordered,mistakeFor,Date.now()))}
+function speak(text){const engine=window.TanuloTTS;const u={text,lang:'hu-HU',rate:.85};const source=engine?.sourceFor(u);if(!engine||source==='unavailable'||(source==='tts'&&!engine.getVoices().some(v=>/^hu(?:[-_]|$)/i.test(v.lang)))){alert('Венгерский голос недоступен.');return}engine.speak(u)}
+function optionsFor(r,reverse){
+ const target=reverse?r[0]:r[1],index=reverse?0:1;
+ const sameWord=x=>legacyNorm(x[0])===legacyNorm(r[0]);
+ const sameMeaning=x=>x[1].normalize('NFC').trim()===r[1].normalize('NFC').trim();
+ const candidates=[...shuffle(batch),...shuffle(words)].filter(x=>!sameWord(x)&&!sameMeaning(x)).map(x=>x[index]);
+ const out=[];for(const v of candidates){if(v!==target&&!out.includes(v))out.push(v);if(out.length===3)break}
+ return shuffle([target,...out]);
+}
+function verify(r,good){
+ const k=senseKey(r),old=progressFor(r),both=recognition[pos]===true&&good;
+ const streak=both?(Number.isInteger(old.streak)&&old.streak>0?old.streak:0)+1:0;
+ saved[k]={...old,correct:(Number.isFinite(old.correct)?old.correct:0)+(both?1:0),streak,dualVerified:old.dualVerified===true||both,typedVerified:old.typedVerified===true||both,due:Date.now()+(both?[1,3,7,14,30][Math.min(streak-1,4)]*86400000:0),lastResult:both?'both':'retry',...(both?{lastVerifiedAt:Date.now()}:{})};
+ recall[pos]=both;
+ const ok=store();let journalOK=true;if(both&&mistakeFor(r)?.active){mistakes[k]=mistakeEngine.complete(mistakeFor(r),true,Date.now());journalOK=saveMistakes()}if(ok&&both)window.TanmuhelyRewards?.record('word',r[0]);return ok&&journalOK;
+}
+function render(){
+ root.replaceChildren();locked=false;
+ const all=pool(),known=all.filter(mastered).length;
+ root.append(el('p','Проверено с самостоятельным написанием: '+known+' / '+all.length));
+ const progress=el('progress');progress.max=Math.max(1,all.length);progress.value=known;progress.setAttribute('aria-label','Проверенные значения');root.append(progress);
+ if(mode==='mistakes')root.append(el('h2','Мои трудные слова'),btn('К словарному маршруту',start));if(!batch.length){root.append(el('h2','На сегодня всё!'),el('p',mode==='mistakes'?'Нет трудных слов, которые нужно повторить сейчас.':'Все значения этого раздела проверены, повторение пока не требуется.'));return}
+ if(pos>=batch.length){
+  if(phase==='learn'){phase='recognize';pos=0;render();return}
+  if(phase==='recognize'){phase='recall';pos=0;render();return}
+  const good=recall.filter(Boolean).length;
+  root.append(el('h2','Блок завершён'),el('p','В обоих направлениях: '+good+' / '+batch.length),el('p',good===batch.length?'Отлично! Следующий блок готов.':'Ошибки вернутся в очередь повторения.'),btn(mode==='mistakes'?'Следующие трудные слова':'Продолжить маршрут',mode==='mistakes'?startMistakes:start));return
+ }
+ const r=batch[pos],reverse=phase==='recall';
+ root.append(el('p',({learn:'1/3 · Изучение',recognize:'2/3 · Венгерский → русский',recall:'3/3 · Напишите по-венгерски'})[phase]+' · '+(pos+1)+' / '+batch.length));
+ root.append(el('h2',reverse?r[1]:r[0]));
+ if(phase!=='recall'){root.append(btn('🔊 Слово',()=>speak(r[0])),btn('🔊 Пример',()=>speak(r[2])));}
+ if(phase==='learn'){
+  if(!revealed){root.append(btn('Показать перевод',()=>{revealed=true;render()}));return}
+  root.append(el('p',r[1]),el('p',r[2]),el('p',r[3]),btn('Далее',()=>{pos++;revealed=false;render()}));return
+ }
+ root.append(el('p',reverse?r[3]:r[2]));
+ if(reverse){renderWriting(r);return}
+ const target=reverse?r[0]:r[1],buttons=[];
+ const answer=option=>{
+  if(locked)return;locked=true;buttons.forEach(b=>b.disabled=true);
+  const good=option===target;
+  if(reverse){if(!verify(r,good))root.append(el('p','Не удалось сохранить результат.'))}else{recognition[pos]=good;if(!good&&!noteMistake(r,option===null?'unknown':'recognition'))root.append(el('p','Не удалось сохранить трудное слово.'));}
+  root.append(el('p',(good?'✓ Верно. ':'✗ Правильный ответ: ')+target),el('p',r[2]+' — '+r[3]));
+  if(reverse)root.append(btn('🔊 Прослушать правильный ответ',()=>speak(r[2])));
+  root.append(btn('Далее',()=>{pos++;render()}))
+ };
+ for(const opt of optionsFor(r,reverse)){const b=btn(opt,()=>answer(opt));b.style.cssText='display:block;width:100%;text-align:left;margin:8px 0';buttons.push(b);root.append(b)}
+ const skip=btn('Не знаю',()=>answer(null));buttons.push(skip);root.append(skip);
+}
+function renderWriting(r){
+ const grader=window.TanmuhelyA1Writing;
+ if(!grader){root.append(el('p','Не удалось загрузить проверку письма. Обновите страницу.'));return}
+ const hint=grader.promptHint(r);if(hint)root.append(el('p',hint));
+ root.append(el('p','Напишите изученное слово или выражение. Учитывайте значение и контекст.'));
+ const form=el('form'),field=el('input');field.type='text';field.autocomplete='off';field.spellcheck=false;field.autocapitalize='none';field.setAttribute('aria-label','Ответ по-венгерски');field.lang='hu';field.style.cssText='font:inherit;width:100%;box-sizing:border-box;padding:12px;border:1px solid #739283;border-radius:8px';form.append(field);
+ const keyboard=el('div');keyboard.setAttribute('aria-label','Венгерские буквы');const controls=[];
+ for(const letter of ['á','é','í','ó','ö','ő','ú','ü','ű']){
+  const b=btn(letter,()=>{if(locked)return;const a=field.selectionStart??field.value.length,z=field.selectionEnd??a;field.setRangeText(letter,a,z,'end');field.focus()});keyboard.append(b);controls.push(b);
+ }
+ form.append(keyboard);const submit=el('button','Проверить');submit.type='submit';form.append(submit);controls.push(submit);
+ const skip=btn('Не знаю',()=>finish(null));form.append(skip);controls.push(skip);root.append(form);
+ const feedback=el('p');feedback.setAttribute('role','status');root.append(feedback);
+ form.onsubmit=e=>{e.preventDefault();finish(field.value)};
+ function finish(value){
+  if(locked)return;
+  const result=value===null?{kind:'skip',correct:false}:grader.grade(value,r,words);
+  if(result.kind==='empty'){feedback.textContent='Введите ответ или выберите «Не знаю».';field.focus();return}
+  if(result.kind==='alternative'){
+   feedback.textContent='Такой перевод тоже возможен. Для этого задания напишите изученную форму: '+r[0]+'. Этот ответ не записан как ошибка.';
+   field.select();return;
+  }
+  locked=true;field.readOnly=true;controls.forEach(b=>b.disabled=true);
+  const messages={correct:'✓ Верно!',accent:'Проверьте венгерские диакритические знаки: они могут менять значение слова. Повторите правильное написание.',alternative:'Такой перевод тоже встречается в словаре. Сейчас закрепляем именно изученную форму.',retry:'Сравните свой ответ с изученной формой.',skip:'Повторим это слово.'};
+  feedback.textContent=messages[result.kind]||messages.retry;
+  root.append(el('p','Изученная форма: '+r[0]),el('p',r[2]+' — '+r[3]));
+  if(!result.correct&&!noteMistake(r,({accent:'accent',alternative:'alternative',skip:'unknown',retry:'writing'})[result.kind]||'writing'))root.append(el('p','Не удалось сохранить трудное слово.'));
+  if(!verify(r,result.correct))root.append(el('p','Не удалось сохранить результат.'));
+  root.append(btn('🔊 Прослушать правильный ответ',()=>speak(r[2])),btn('Далее',()=>{pos++;render()}));
+ }
+}
+function showMistakes(){
+ window.TanuloTTS?.cancel();mode='journal';root.replaceChildren();
+ const all=ordered.filter(r=>mistakeFor(r)),active=all.filter(r=>mistakeFor(r).active),due=mistakeEngine.queue(ordered,mistakeFor,Date.now());
+ root.append(el('h2','Мои трудные слова'),el('p','К повторению: '+due.length+' · В работе: '+active.length+' · Закреплено: '+(all.length-active.length)));
+ root.append(btn('К словарному маршруту',start));const practice=btn('Повторить до 5 трудных слов',startMistakes);practice.disabled=!due.length;root.append(practice);
+ root.append(el('p','Слово переносится в закреплённые после двух успешных проверок в обоих направлениях с интервалом не менее суток. Новая ошибка возвращает его в очередь.'));
+ const labels={recognition:'Значение',accent:'Диакритические знаки',writing:'Написание',unknown:'Не знаю',alternative:'Другой словарный вариант'};
+ for(const r of [...active,...all.filter(r=>!mistakeFor(r).active)]){
+  const x=mistakeFor(r),card=el('section');card.style.cssText='border:1px solid #c6d7cd;border-radius:10px;padding:12px;margin:10px 0';
+  card.append(el('h3',r[0]+' — '+r[1]),el('p',r[2]+' — '+r[3]),el('p',Object.entries(x.counts||{}).map(([k,v])=>(labels[k]||k)+': '+v).join(' · ')),el('p',x.active?'Успешные повторения: '+(x.consecutive||0)+'/2':'✓ Закреплено'),btn('🔊 Прослушать',()=>speak(r[2])));
+  root.append(card)
+ }
+ if(!all.length)root.append(el('p','Здесь появятся слова, которые вызвали трудности.'))
+}
+if(new URLSearchParams(location.search).get('mode')==='mistakes')startMistakes();else start();
+
+}
+</script><script>
+if (!writtenRoute) {
+
 
 const A=window.TanmuhelyAdaptive,norm=A.norm,unique=new Map();
 for(const r of window.MAGYAR_OROSZ_DATA.A1)if(!unique.has(norm(r[0])))unique.set(norm(r[0]),r);
@@ -31,4 +172,6 @@ function render(){window.TanuloTTS?.cancel();const token=++session;root.replaceC
  const skip=btn('Не знаю',()=>finish(false,true));buttons.push(skip);root.append(skip,feedback);
 }
 start();
+
+}
 </script></html>

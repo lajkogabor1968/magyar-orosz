@@ -1,6 +1,6 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-const browser=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+const browser=await chromium.launch({executablePath: process.env.CHROMIUM_EXECUTABLE, args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
 let passed=0;
 async function test(name,viewport,fn){const ctx=await browser.newContext({viewport});const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));try{await fn(p);assert.deepEqual(errors,[]);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');console.log('PASS',name,viewport.width);passed++}finally{await ctx.close()}}
 async function open(p,path){assert.ok((await p.goto('http://127.0.0.1:8765/'+path)).ok());await p.waitForLoadState('load')}

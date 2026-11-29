@@ -1,0 +1,26 @@
+// Run: node verify-a1-daily-plan.mjs
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext,Script} from 'node:vm';
+const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
+const data=new Map(),now=new Date(2026,10,29,12).getTime(),day=86400000;
+const row=['alma','яблоко','Az alma piros.','Яблоко красное.'],key=JSON.stringify(row.slice(0,2));
+const ctx={window:{MAGYAR_OROSZ_DATA:{A1:[row,row]}},localStorage:{getItem:k=>data.get(k)||null}};
+runInNewContext(read('a1-daily-plan.js'),ctx);
+const p=ctx.window.TanmuhelyA1DailyPlan;
+let x=p.summary(now);assert.equal(x.newWords,1);assert.equal(x.nextLesson,1);assert.equal(x.wordsToday,0);
+data.set('magyarorosz.a1-coverage-trainer-senses.v1',JSON.stringify({[key]:{typedVerified:true,lastVerifiedAt:now}}));
+data.set('magyarorosz.a1-vocab-mistakes.v1',JSON.stringify({[key]:{active:true,nextReview:now-1},unknown:{active:true,nextReview:0}}));
+data.set('magyarorosz.a1-grammar-journal.v1',JSON.stringify({place:{active:true,due:now-1,lastVerifiedAt:now-day},time:{active:false,lastVerifiedAt:now}}));
+data.set('magyarorosz.lesson-route.v1',JSON.stringify({completed:{'A1:0':{date:new Date(now).toISOString()},'A2:0':{date:new Date(now).toISOString()}}}));
+x=p.summary(now);assert.equal(x.newWords,0);assert.equal(x.wordDue,1);assert.equal(x.grammarDue,1);assert.equal(x.wordsToday,1);assert.equal(x.grammarToday,1);assert.equal(x.lessonsToday,1);assert.equal(x.nextLesson,2);
+let t=p.buildPlan(x);assert.equal(t[0].href,'a1-szokincs-trener.html?mode=mistakes');assert.equal(t[1].href,'a1-grammar-review.html?mode=due');assert.equal(t[0].done,false);assert.equal(t[1].done,true);assert.equal(t[2].done,true);
+assert.equal(t.reduce((n,v)=>n+v.minutes,0),15);
+assert.equal(p.buildPlan({wordsToday:5,grammarToday:1,lessonsToday:1}).every(t=>t.done),true);
+assert.equal(p.summary(now+day).wordsToday,0);
+const html=read('index.html'),coach=read('coach.js');
+assert.match(html,/a1-daily-plan\.js/);assert.match(coach,/lvl==='A1'&&window\.TanmuhelyA1DailyPlan/);
+assert.match(read('a1-szokincs-trener.html'),/lastVerifiedAt:Date\.now\(\)/);
+assert.match(read('a1-grammar-journal.js'),/lastVerifiedAt:now/);
+for(const f of ['a1-daily-plan.js','coach.js','a1-grammar-journal.js','a1-grammar-review-ui.js'])new Script(read(f));
+console.log('A1 daily plan: actual success evidence, date rollover, deduplication, links and A2 isolation checked.');
