@@ -9,11 +9,11 @@ function plan(words,data,route,rewards,now=Date.now(),skillDue=null){
  const goal=Number(rewards?.goal)||10, today=Number(rewards?.today?.count)||0;
  const index=Number.isInteger(route?.A1?.lessonIndex)?Math.max(0,Math.min(43,route.A1.lessonIndex)):0;
  let action,label,description,href;
- if(stats.due>0){action='review';label='Повторить '+Math.min(5,stats.due)+' слов';description=stats.weak?'Начните со слов, в которых были ошибки.':'Пора повторить ранее изученные слова.';href='a1-szokincs-trener.html?mode=review'}
+ if(stats.due>0){action='review';label='Повторить слова (до '+Math.min(5,stats.due)+')';description=stats.weak?'Начните со слов, в которых были ошибки.':'Пора повторить ранее изученные слова.';href='a1-szokincs-trener.html?mode=review'}
  else if(skillDue){action='skill';const titles={build:'Собрать фразы',hunt:'Вставить пропущенные слова',fix:'Исправить ошибки',dict:'Повторить диктант',dialog:'Повторить диалоги',lessonGrammar:'Повторить правила',reading:'Повторить чтение',listening:'Повторить аудирование'};label=titles[skillDue.kind]||'Повторить упражнения';description='Вернитесь к заданиям, которые пора повторить.';href=skillDue.kind==='listening'?'a1-hallasertes.html':skillDue.kind==='reading'?'a1-szovegertes.html':skillDue.kind==='lessonGrammar'?'a1-nyelvtani-ismetles.html':'a1-oktatokjatekok.html?mode='+encodeURIComponent(skillDue.kind)}
- else if(passed===44&&stats.unseen===0){action='exam';label='Пройти пробный экзамен';description='Все уроки проверены; оцените остальные языковые навыки.';href='a1-komplex-vizsga.html'}
- else if(today<goal&&stats.unseen>0&&passed>0){action='new';label='Изучить '+Math.min(5,stats.unseen)+' новых слов';description='Слова из основного словаря A1.';href='a1-szokincs-trener.html?mode=new'}
- else {action='lesson';label='Продолжить урок '+(index+1);description=passed===0?'Начните с учебного маршрута: слова, правила и речь.':'Продолжите учебный маршрут с сохранённого места.';href='index.html'}
+ else if(passed===44&&stats.total>0&&stats.seen===stats.total){action='exam';label='Пройти пробный экзамен';description='Все уроки проверены; оцените остальные языковые навыки.';href='a1-komplex-vizsga.html'}
+ else if(today<goal&&stats.unseen>0&&passed>0){action='new';label='Изучить новые слова (до '+Math.min(5,stats.unseen)+')';description='Слова из основного словаря A1.';href='a1-szokincs-trener.html?mode=new'}
+ else {action='lesson';label='Продолжить учебный маршрут';description=passed===0?'Начните с учебного маршрута: слова, правила и речь.':'Продолжите учебный маршрут с сохранённого места.';href='index.html'}
  return {stats,passed,goal,today,index,action,label,description,href}
 }
 function current(){return plan(dictionary(),A.read(),readRoute(),window.TanmuhelyRewards?.summary(),Date.now(),window.TanmuhelySkillReview?.next())}
