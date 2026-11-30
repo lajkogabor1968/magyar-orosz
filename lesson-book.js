@@ -644,12 +644,21 @@ function renderWords(){
  const w=rows();
  $('integratedWordCount').textContent=level==='A1'&&lessonIndex===0?'Теперь посмотрите знакомые слова и их венгерское написание.':'Теперь повторите слова и их переводы.';
  const shown=new Set();
- for(const v of w){
+ const core=level==='A1'?requiredCardCount():w.length;
+ const wordGroups=[],phraseGroups=[];
+ function optionalGroup(parent,groups,i,label){
+  if(i<core)return parent;
+  const batch=Math.floor((i-core)/10);
+  if(!groups[batch]){const d=el('details');d.append(el('summary',label+' '+(batch+1)+' · '+Math.min(10,w.length-core-batch*10)));parent.append(d);groups[batch]=d;}
+  return groups[batch];
+ }
+ if(level==='A1'&&w.length>core){$('integratedWordCount').textContent+=' Обязательные слова: '+core+'. Дополнительные: '+(w.length-core)+'. Учите их небольшими блоками; они не входят в обязательную проверку.';}
+ for(const [i,v] of w.entries()){
   const row=el('div',undefined,'integrated-word'),text=el('div');
   const hu=el('strong',v.hu);hu.lang='hu';
   text.append(hu,el('span',v.ru));
   const audio=el('button','🔊');audio.type='button';audio.onclick=()=>say(v.hu);audio.setAttribute('aria-label','Прослушать слово');
-  row.append(text,audio);box.append(row);
+  row.append(text,audio);optionalGroup(box,wordGroups,i,'Дополнительные слова · блок').append(row);
   const example=String(v.example||'').trim();
   if(!example||shown.has(example)||example===v.hu||example===v.hu+'.')continue;
   shown.add(example);
@@ -657,7 +666,7 @@ function renderWords(){
   const phraseText=el('div');const phraseHu=el('strong',example);phraseHu.lang='hu';
   phraseText.append(phraseHu,el('span',v.translation||''));
   const play=el('button','🔊');play.type='button';play.onclick=()=>say(example);play.setAttribute('aria-label','Прослушать выражение');
-  phrase.append(phraseText,play);phrases.append(phrase);
+  phrase.append(phraseText,play);optionalGroup(phrases,phraseGroups,i,'Дополнительные примеры · блок').append(phrase);
  }
  const prepared=lesson().preparation||[];
  for(const [hu,ru,explanation] of prepared){
