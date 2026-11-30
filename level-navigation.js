@@ -63,8 +63,9 @@ const deck=home.querySelector('.course-deck');if(!deck)return;
 const old=elem('details');old.className='level-directory-legacy';old.append(elem('summary','Дополнительные настройки и прежние инструменты / Korábbi eszközök és beállítások'));
 const heading=hub.querySelector('.study-hub-heading');for(const n of [...hub.children])if(n!==heading)old.append(n);hub.append(old);
 const renderHome=build(n=>deck.after(n),selected),renderHub=build(n=>hub.insertBefore(n,old),active);
-function sync(){renderHome();renderHub();old.open=false;old.dataset.level=active();if(heading){const h=heading.querySelector('h2'),p=heading.querySelector('p:last-child');if(h)h.textContent=active()+' · Выбор занятий / Tananyagválasztás';if(p)p.textContent='Выберите нужный раздел. / Válaszd ki a keresett témakört.'}}
+function sync(){if(home.hidden){const input=radio.querySelector('input[value="'+active()+'"]');if(input)input.checked=true;}renderHome();renderHub();old.open=false;old.dataset.level=active();const back=$('studyBack');if(back)back.textContent='← '+active()+' · К меню / Vissza a menühöz';if(heading){const h=heading.querySelector('h2'),p=heading.querySelector('p:last-child');if(h)h.textContent=active()+' · Выбор занятий / Tananyagválasztás';if(p)p.textContent='Выберите нужный раздел. / Válaszd ki a keresett témakört.'}}
 radio.addEventListener('change',()=>renderHome());document.querySelectorAll('.welcome .level').forEach(b=>b.addEventListener('click',sync));
 document.querySelector('.landing-back')?.addEventListener('click',sync);$('studyBack')?.addEventListener('click',sync);
 const requested=new URLSearchParams(location.search).get('level');if(levels.includes(requested)&&!home.hidden){activate(requested);radio.dispatchEvent(new Event('change'))}sync();
+const duplicate=home.querySelector('header a[href="a2-b1-uj-helyzetek.html"]');if(duplicate){duplicate.hidden=true;duplicate.style.display='none';}
 })();
