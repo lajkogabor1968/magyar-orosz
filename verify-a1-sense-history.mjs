@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const context={window:{}};
+runInNewContext(readFileSync('a1-sense-history.js','utf8'),context);
+const restore=context.window.TanmuhelyA1SenseHistory;
+const old=JSON.stringify(['anyuka','мамочка, мама']);
+const current=JSON.stringify(['anyuka','мама, мамочка (ласкательное)']);
+const previous={typedVerified:true, correct:3};
+const input={[old]:previous};
+assert.deepEqual(restore(input)[current],previous);
+assert.deepEqual(Object.keys(input),[old]);
+const newer={typedVerified:true, correct:6};
+assert.equal(restore({...input,[current]:newer})[current],newer);
+const error={active:true,errors:2};
+assert.equal(restore({[old]:error})[current],error);
+assert.equal(restore(input)[JSON.stringify(['anya','мама'])],undefined);
+console.log('Gloss changes preserve verified writing and mistake records without replacing newer results.');

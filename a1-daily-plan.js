@@ -40,7 +40,8 @@ function buildPlan(input){
 function read(k){try{const d=JSON.parse(localStorage.getItem(k)||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{}}catch(_){return {}}}
 function dateKey(t){const d=new Date(t);return Number.isFinite(d.getTime())?[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-'):''}
 function summary(now=Date.now()){
- const today=dateKey(now),v=read('magyarorosz.a1-coverage-trainer-senses.v1'),errors=read('magyarorosz.a1-vocab-mistakes.v1'),g=read('magyarorosz.a1-grammar-journal.v1'),l=read('magyarorosz.lesson-route.v1');
+ const withHistory=window.TanmuhelyA1SenseHistory || (records=>records);
+ const today=dateKey(now),v=withHistory(read('magyarorosz.a1-coverage-trainer-senses.v1')),errors=withHistory(read('magyarorosz.a1-vocab-mistakes.v1')),g=read('magyarorosz.a1-grammar-journal.v1'),l=read('magyarorosz.lesson-route.v1');
  const senseKey=r=>JSON.stringify([r[0].normalize('NFC').trim().toLocaleLowerCase('hu-HU'),r[1].normalize('NFC').trim()]);
  const keys=[...new Set((window.MAGYAR_OROSZ_DATA?.A1||[]).filter(r=>Array.isArray(r)&&r.length===4&&r.every(x=>typeof x==='string'&&x.trim())).map(senseKey))];
  const active=(x,field)=>x?.active&&(!Number.isFinite(x[field])||x[field]<=now);

@@ -3,6 +3,7 @@
 function describe(lessons,index,cards,required,verified={}){
  const norm=s=>String(s).normalize('NFC').trim().toLocaleLowerCase('hu-HU');
  const prior=new Set(lessons.slice(0,index).flatMap(l=>(l.words||[]).map(norm)));
+ if(window.TanmuhelyA1SenseHistory)verified=window.TanmuhelyA1SenseHistory(verified);
  const core=cards.slice(0,required),listed=lessons[index]?.words||[];
  const newListed=listed.filter(w=>!prior.has(norm(w))).length;
  const status=core.map(r=>{
