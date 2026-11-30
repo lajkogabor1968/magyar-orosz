@@ -668,6 +668,11 @@ function renderWords(){
   const play=el('button','🔊');play.type='button';play.onclick=()=>say(example);play.setAttribute('aria-label','Прослушать выражение');
   phrase.append(phraseText,play);optionalGroup(phrases,phraseGroups,i,'Дополнительные примеры · блок').append(phrase);
  }
+ // Optional active recall is independent of the required lesson checkpoint.
+ if(level==='A1')for(const [batch,group] of wordGroups.entries()){
+  const items=w.slice(core+batch*10,core+(batch+1)*10);
+  if(group&&items.length)renderOptionalRecall(group,items,lessonIndex);
+ }
  const prepared=lesson().preparation||[];
  for(const [hu,ru,explanation] of prepared){
    const phrase=el('div',undefined,'integrated-word');
@@ -678,6 +683,23 @@ function renderWords(){
    phrase.append(content,replay);expressions.append(phrase);
  }
  renderAlphabet()
+}
+function renderOptionalRecall(parent,items,index){
+ const key='magyarorosz.a1-optional-recall.v1:'+index;
+ const wordKey=v=>v.hu.normalize('NFC').trim().toLocaleLowerCase('hu-HU');
+ let marks={};try{const saved=JSON.parse(localStorage.getItem(key)||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))marks=saved}catch(_){}
+ const panel=el('section',undefined,'lesson-card-checkpoint'),status=el('p'),area=el('div');
+ status.setAttribute('role','status');panel.append(el('h4','Активное повторение: русский → венгерский'),el('p','Вспомните венгерское слово, затем откройте ответ и честно оцените себя. Это дополнительная практика, а не обязательный тест.'),status,area);parent.append(panel);
+ function count(){return items.filter(v=>marks[wordKey(v)]==='recalled').length}
+ function overview(message=''){area.replaceChildren();status.textContent='Самооценка: '+count()+' / '+items.length+' слов удалось вспомнить. '+message;const start=el('button','Повторить весь блок','lesson-primary');start.type='button';start.onclick=()=>begin(items);area.append(start);const missed=items.filter(v=>marks[wordKey(v)]!=='recalled');if(missed.length){const retry=el('button','Повторить ещё не закреплённые слова ('+missed.length+')');retry.type='button';retry.onclick=()=>begin(missed);area.append(retry)}}
+ function begin(pool){const queue=randomOrder(pool);let pos=0,score=0,stored=true;
+  function show(){area.replaceChildren();if(pos===queue.length){overview('В этой попытке: '+score+' / '+queue.length+'. '+(stored?'Результат сохранён на устройстве.':'Не удалось сохранить результат на устройстве.'));return}
+   const v=queue[pos];status.textContent=(pos+1)+' / '+queue.length;const prompt=el('h4',v.ru);prompt.lang='ru';const label=el('label','Напишите или произнесите ответ по-венгерски.');const input=el('input');input.type='text';input.lang='hu';input.autocomplete='off';label.append(input);const reveal=el('button','Показать ответ','lesson-primary');reveal.type='button';area.append(prompt,label,reveal);let revealed=false;
+   reveal.onclick=()=>{if(revealed)return;revealed=true;reveal.disabled=true;input.readOnly=true;const solution=el('strong',v.hu);solution.lang='hu';const example=el('p',v.example||'');example.lang='hu';const play=el('button','🔊 Прослушать');play.type='button';play.onclick=()=>say(v.hu);area.append(solution,example,el('p',v.translation||''),play,el('p','Совпадает ли ваш ответ по смыслу и форме?'));
+    let rated=false;for(const [caption,ok] of [['Вспомнил(а) без подсказки',true],['Нужно повторить',false]]){const b=el('button',caption);b.type='button';b.onclick=()=>{if(rated)return;rated=true;marks[wordKey(v)]=ok?'recalled':'repeat';if(ok)score++;try{const current=JSON.parse(localStorage.getItem(key)||'{}');const merged=current&&typeof current==='object'&&!Array.isArray(current)?current:{};merged[wordKey(v)]=marks[wordKey(v)];localStorage.setItem(key,JSON.stringify(merged));marks=merged}catch(_){stored=false}pos++;show()};area.append(b)}
+   };
+  }show();
+ }overview();
 }
 function updateCardProgress(){
  const flash=$('integratedFlashcard');let meter=flash.querySelector('.lesson-card-mastery');
