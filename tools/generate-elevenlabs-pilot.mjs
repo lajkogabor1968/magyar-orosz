@@ -10,6 +10,8 @@ const output = 'audio/elevenlabs';
 const ledgerPath = 'audio/elevenlabs-pilot-usage.json';
 const manifestPath = 'audio/elevenlabs-pilot.js';
 const outputFormat = 'mp3_44100_64';
+const trialFormat = 'mp3_44100_128';
+const trialKeys = new Set(tracks.find(t => t.id === 'vet').lines.filter(([role]) => role === 'male').map(([role,text]) => JSON.stringify([role,clean(text)])));
 const command = process.argv[2] || 'estimate';
 if (!['estimate', 'generate', 'level'].includes(command) || process.argv.length > 3) {
   throw new Error('Használat: node tools/generate-elevenlabs-pilot.mjs [estimate|generate|level]');
@@ -32,14 +34,16 @@ const phrases = [
 ];
 for (const [role, text] of phrases) {
   const phrase = clean(text);
-  const original = { text: phrase, model_id: model, language_code: 'hu', voice_settings: role === 'male' ? { ...voiceSettings, speed: 0.8 } : voiceSettings };
+  const trial = trialKeys.has(key(role, phrase));
+  const format = trial ? trialFormat : outputFormat;
+  const original = { text: phrase, model_id: trial ? 'eleven_multilingual_v2' : model, language_code: 'hu', voice_settings: trial ? { stability: 0.5, similarity_boost: 0.75, speed: 1, style: 0, use_speaker_boost: true } : role === 'male' ? { ...voiceSettings, speed: 0.8 } : voiceSettings };
   const request = { ...original, text: spokenAliases.get(phrase) ?? phrase };
-  const path = pathFor([voices[role], outputFormat, request]);
+  const path = pathFor([voices[role], format, request]);
   const previous = [oldManifest.clips?.[key(role, phrase)], request.text === phrase ? null : pathFor([voices[role], outputFormat, original]), ...(role === 'male' ? [pathFor([legacyMaleVoice, outputFormat, request]), pathFor([legacyMaleVoice, outputFormat, original])] : [])].filter(p => typeof p === 'string' && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(p)).find(existsSync) ?? null;
-  clips.set(key(role, phrase), { role, request, path, previous, cost: request.text.length });
+  clips.set(key(role, phrase), { role, request, path, previous, format, trial, cost: request.text.length });
 }
 // Replace previously published male clips before producing unrelated new material.
-const missing = [...clips.values()].filter(({ path }) => !existsSync(path)).sort((a,b)=> Number(b.role==='male' && !!b.previous)-Number(a.role==='male' && !!a.previous));
+const missing = [...clips.values()].filter(({ path, trial }) => trial && !existsSync(path)).sort((a,b)=> Number(b.role==='male' && !!b.previous)-Number(a.role==='male' && !!a.previous));
 const characters = missing.reduce((sum, { cost }) => sum + cost, 0);
 const lowerEstimate = missing.reduce((sum, { cost }) => sum + Math.ceil(cost / 2), 0);
 const estimate = [
@@ -49,7 +53,7 @@ const estimate = [
   '- A szószedetek egyedi magyar elemei: ' + words.size,
   '- Olvasmányok, hallásértési szövegek és diktált mondatok: ' + narration.length,
   '- Új hangkérések: ' + missing.length + ' / ' + clips.size,
-  '- Új hangkérések becslése: ' + lowerEstimate + '–' + characters + ' kredit (Flash v2.5, hangfelár nélkül).',
+  '- Állatorvosi férfihang-próba: ' + characters + ' karakter (Multilingual v2; hangfelár nélkül becsült kredit).',
   '- A gyártásban már elszámolt vagy fenntartott keret: ' + ledger.reservedCredits + ' / ' + cap + ' kredit.',
   '- A korábban elkészült hangok és a mondatok összefűzése: 0 új kredit.',
 ].join('\n');
@@ -82,7 +86,7 @@ function checkMp3(path) {
   mediaCommand('ffmpeg', ['-v', 'error', '-xerror', '-i', path, '-f', 'null', '-']);
 }
 
-function normalizeVolume(path, destination) {
+function normalizeVolume(path, destination, bitrate = '64k') {
   const report = mediaCommand('ffmpeg', ['-hide_banner', '-nostats', '-i', path,
     '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], 'stderr');
   const data = report.match(/\{\s*"input_i"[^{}]+\}/u);
@@ -95,7 +99,7 @@ function normalizeVolume(path, destination) {
   const gain = Math.min(targetGain, -2 - peak, 24);
   if (Math.abs(gain) < 0.5) copyFileSync(path, destination);
   else mediaCommand('ffmpeg', ['-v', 'error', '-y', '-i', path, '-af',
-    'volume=' + gain.toFixed(2) + 'dB', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '64k', destination]);
+    'volume=' + gain.toFixed(2) + 'dB', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', bitrate, destination]);
   checkMp3(destination);
 }
 
@@ -111,11 +115,11 @@ function levelExistingClips() {
 }
 
 async function generate(clip) {
-  const { role, request, cost, path } = clip;
+  const { role, request, cost, path, format } = clip;
   ledger.reservedCredits += cost;
   saveLedger();
   const response = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + voices[role]
-    + '?output_format=' + outputFormat, {
+    + '?output_format=' + format, {
     method: 'POST',
     redirect: 'error',
     headers: { 'xi-api-key': apiKey, 'content-type': 'application/json', accept: 'audio/mpeg' },
@@ -142,7 +146,7 @@ async function generate(clip) {
   const temp = path + '.tmp.mp3';
   writeFileSync(temp, Buffer.from(await response.arrayBuffer()));
   const leveled = path + '.level.tmp.mp3';
-  normalizeVolume(temp, leveled);
+  normalizeVolume(temp, leveled, format === trialFormat ? '128k' : '64k');
   renameSync(leveled, path);
   rmSync(temp);
   if (ledger.reservedCredits > cap) throw new Error('A szolgáltató a vártnál több kreditet jelzett.');
