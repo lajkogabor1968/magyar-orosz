@@ -36,7 +36,7 @@ for (const [role, text] of phrases) {
   const phrase = clean(text);
   const trial = trialKeys.has(key(role, phrase));
   const format = trial ? trialFormat : outputFormat;
-  const original = { text: phrase, model_id: trial ? 'eleven_multilingual_v2' : model, language_code: 'hu', voice_settings: trial ? { stability: 0.5, similarity_boost: 0.75, speed: 1, style: 0, use_speaker_boost: true } : role === 'male' ? { ...voiceSettings, speed: 0.8 } : voiceSettings };
+  const original = { text: phrase, model_id: trial ? 'eleven_multilingual_v2' : model, ...(!trial ? { language_code: 'hu' } : {}), voice_settings: trial ? { stability: 0.5, similarity_boost: 0.75, speed: 1, style: 0, use_speaker_boost: true } : role === 'male' ? { ...voiceSettings, speed: 0.8 } : voiceSettings };
   const request = { ...original, text: spokenAliases.get(phrase) ?? phrase };
   const path = pathFor([voices[role], format, request]);
   const previous = [oldManifest.clips?.[key(role, phrase)], request.text === phrase ? null : pathFor([voices[role], outputFormat, original]), ...(role === 'male' ? [pathFor([legacyMaleVoice, outputFormat, request]), pathFor([legacyMaleVoice, outputFormat, original])] : [])].filter(p => typeof p === 'string' && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(p)).find(existsSync) ?? null;
@@ -132,7 +132,9 @@ async function generate(clip) {
       ledger.reservedCredits -= cost;
       saveLedger();
     }
-    throw new Error('ElevenLabs ' + role + ': HTTP ' + response.status + '. A gyártás leállt.');
+    const detail = await response.json().catch(() => ({}));
+    const code = typeof detail.detail?.status === 'string' ? detail.detail.status.replace(/[^a-zA-Z0-9_-]/g, '').slice(0,100) : 'unknown';
+    throw new Error('ElevenLabs ' + role + ': HTTP ' + response.status + ' (' + code + '). A gyártás leállt.');
   }
   // Prefer the provider's cost when returned; otherwise keep the full-character reservation.
   const reported = response.headers.get('character-cost');
