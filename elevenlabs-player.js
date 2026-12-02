@@ -18,6 +18,24 @@
   let generation = 0;
   let pauseTimer = null;
   const maleRate = 0.8;
+  let audioContext = null;
+  function amplifyVocabulary(player) {
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      audioContext ||= new Context();
+      audioContext.resume().catch(()=>{});
+      const input = audioContext.createMediaElementSource(player);
+      const gain = audioContext.createGain();
+      gain.gain.value = 1.8;
+      const limiter = audioContext.createDynamicsCompressor();
+      limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.003; limiter.release.value = 0.12;
+      input.connect(gain).connect(limiter).connect(audioContext.destination);
+      const release = () => { input.disconnect(); gain.disconnect(); limiter.disconnect(); };
+      player.addEventListener('ended',release,{once:true});
+      player.addEventListener('pause',release,{once:true});
+    } catch (_) { /* Native playback remains available. */ }
+  }
 
   function stop() {
     generation++;
@@ -55,15 +73,18 @@
     engine.speak(speech);
   }
 
-  function play(path, text, status, rate = 1, done) {
+  function play(path, text, status, rate = 1, done, vocabulary = false) {
     stop();
     if (!path) {
+      if (vocabulary) { status.textContent = 'Запись ElevenLabs пока недоступна.'; return; }
       deviceSpeech(text, status, rate, done);
       return;
     }
     const token = generation;
     const player = new Audio(path);
     playing = player;
+    player.volume = 1;
+    if (vocabulary) amplifyVocabulary(player);
     player.preservesPitch = true;
     player.defaultPlaybackRate = rate;
     player.playbackRate = rate;
@@ -73,6 +94,7 @@
       if (token !== generation || playing !== player) return;
       playing = null;
       player.pause();
+      if (vocabulary) { status.textContent = 'Не удалось загрузить запись ElevenLabs. Повторите попытку.'; return; }
       deviceSpeech(text, status, rate, done);
     }
     player.onended = () => {
@@ -106,6 +128,7 @@
   window.addEventListener('pagehide', stop);
   window.TanuloPilotPlayer = {
     stop, line, track, linesFor,
+    word(text,status) { play(source(manifest.clips[JSON.stringify(['female',clean(text)])]), text, status, 0.8, undefined, true); },
     liveTopic(title, texts) {
       const [id, first, second] = Object.hasOwn(liveTopics, title) ? liveTopics[title] : [];
       return { id, lines: linesFor(texts, first, second) };
