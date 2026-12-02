@@ -1,0 +1,149 @@
+import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { clean, model, tracks, voices, voiceSettings, words } from './elevenlabs-pilot-catalog.mjs';
+
+process.chdir(fileURLToPath(new URL('../', import.meta.url)));
+const cap = 5000;
+const output = 'audio/elevenlabs';
+const ledgerPath = 'audio/elevenlabs-pilot-usage.json';
+const manifestPath = 'audio/elevenlabs-pilot.js';
+const outputFormat = 'mp3_44100_64';
+const command = process.argv[2] || 'estimate';
+if (!['estimate', 'generate'].includes(command) || process.argv.length > 3) {
+  throw new Error('Használat: node tools/generate-elevenlabs-pilot.mjs [estimate|generate]');
+}
+const emptyLedger = { reservedCredits: 0 };
+const ledger = existsSync(ledgerPath) ? JSON.parse(readFileSync(ledgerPath, 'utf8')) : emptyLedger;
+if (!Number.isSafeInteger(ledger.reservedCredits) || ledger.reservedCredits < 0) {
+  throw new Error('Érvénytelen kreditnapló.');
+}
+const key = (role, text) => JSON.stringify([role, text]);
+const digest = (data) => createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0, 32);
+const pathFor = (data) => output + '/' + digest(data) + '.mp3';
+const clips = new Map();
+for (const [role, text] of [...tracks.flatMap(({ lines }) => lines), ...[...words].map((word) => ['female', word])]) {
+  const request = { text: clean(text), model_id: model, language_code: 'hu', voice_settings: voiceSettings };
+  const path = pathFor([voices[role], outputFormat, request]);
+  clips.set(key(role, request.text), { role, request, path, cost: request.text.length });
+}
+const missing = [...clips.values()].filter(({ path }) => !existsSync(path));
+const characters = missing.reduce((sum, { cost }) => sum + cost, 0);
+const lowerEstimate = missing.reduce((sum, { cost }) => sum + Math.ceil(cost / 2), 0);
+const estimate = [
+  '### ElevenLabs – állatorvos, kutyatartás és karácsony',
+  '',
+  '- Párbeszédek: ' + tracks.length,
+  '- A szószedetek egyedi magyar elemei: ' + words.size,
+  '- Új hangkérések: ' + missing.length + ' / ' + clips.size,
+  '- Új hangkérések becslése: ' + lowerEstimate + '–' + characters + ' kredit (Flash v2.5, hangfelár nélkül).',
+  '- A gyártásban már elszámolt vagy fenntartott keret: ' + ledger.reservedCredits + ' / ' + cap + ' kredit.',
+  '- A korábban elkészült hangok és a mondatok összefűzése: 0 új kredit.',
+].join('\n');
+console.log(estimate);
+if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, estimate + '\n', { flag: 'a' });
+if (command === 'estimate') process.exit(0);
+
+const apiKey = process.env.ELEVENLABS_API_KEY;
+if (missing.length && !apiKey) throw new Error('A GitHub Actions ELEVENLABS_API_KEY titka hiányzik.');
+mkdirSync(output, { recursive: true });
+
+function saveLedger() {
+  writeFileSync(ledgerPath + '.tmp', JSON.stringify(ledger, null, 2) + '\n');
+  renameSync(ledgerPath + '.tmp', ledgerPath);
+}
+
+function mediaCommand(program, args) {
+  const result = spawnSync(program, args, { encoding: 'utf8' });
+  if (result.status !== 0) throw new Error(program + ' hiba: ' + (result.stderr || result.error?.message));
+  return result.stdout.trim();
+}
+
+function checkMp3(path) {
+  const report = mediaCommand('ffprobe', ['-v', 'error', '-select_streams', 'a:0',
+    '-show_entries', 'stream=codec_name:format=duration', '-of', 'json', path]);
+  const { streams, format } = JSON.parse(report);
+  if (streams[0]?.codec_name !== 'mp3' || !(Number(format?.duration) > 0.1)) {
+    throw new Error('Érvénytelen MP3: ' + path);
+  }
+  mediaCommand('ffmpeg', ['-v', 'error', '-xerror', '-i', path, '-f', 'null', '-']);
+}
+
+async function generate(clip) {
+  const { role, request, cost, path } = clip;
+  ledger.reservedCredits += cost;
+  saveLedger();
+  const response = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + voices[role]
+    + '?output_format=' + outputFormat, {
+    method: 'POST',
+    redirect: 'error',
+    headers: { 'xi-api-key': apiKey, 'content-type': 'application/json', accept: 'audio/mpeg' },
+    body: JSON.stringify(request),
+    signal: AbortSignal.timeout(45_000),
+  });
+  if (!response.ok) {
+    // Definitive refusals did not generate audio. Keep the reservation for ambiguous failures.
+    if ([400, 401, 403, 404, 422, 429].includes(response.status)) {
+      ledger.reservedCredits -= cost;
+      saveLedger();
+    }
+    throw new Error('ElevenLabs ' + role + ': HTTP ' + response.status + '. A gyártás leállt.');
+  }
+  // Prefer the provider's cost when returned; otherwise keep the full-character reservation.
+  const reported = response.headers.get('character-cost');
+  if (reported && /^\d+$/.test(reported) && Number.isSafeInteger(Number(reported))) {
+    ledger.reservedCredits += Number(reported) - cost;
+    saveLedger();
+  }
+  if (!response.headers.get('content-type')?.toLowerCase().startsWith('audio/')) {
+    throw new Error('Az ElevenLabs válasza nem hangfájl.');
+  }
+  const temp = path + '.tmp.mp3';
+  writeFileSync(temp, Buffer.from(await response.arrayBuffer()));
+  checkMp3(temp);
+  renameSync(temp, path);
+  if (ledger.reservedCredits > cap) throw new Error('A szolgáltató a vártnál több kreditet jelzett.');
+}
+
+function compileTrack(paths, path) {
+  const filter = paths.slice(0, -1).map((_, index) =>
+    '[' + index + ':a]apad=pad_dur=0.28[p' + index + '];').join('')
+    + paths.map((_, index) => index === paths.length - 1 ? '[' + index + ':a]' : '[p' + index + ']').join('')
+    + 'concat=n=' + paths.length + ':v=0:a=1[a]';
+  const temp = path + '.tmp.mp3';
+  mediaCommand('ffmpeg', ['-v', 'error', '-y', ...paths.flatMap((source) => ['-i', source]),
+    '-filter_complex', filter, '-map', '[a]', '-c:a', 'libmp3lame', '-b:a', '64k', temp]);
+  checkMp3(temp);
+  renameSync(temp, path);
+}
+
+function publishManifest() {
+  const manifest = { clips: {}, tracks: {} };
+  for (const [name, { path }] of clips) {
+    if (existsSync(path)) manifest.clips[name] = path;
+  }
+  for (const { id, lines } of tracks) {
+    const paths = lines.map(([role, text]) => manifest.clips[key(role, text)]);
+    if (!paths.every(Boolean)) continue;
+    const path = pathFor(['dialogue', 1, paths]);
+    if (!existsSync(path)) compileTrack(paths, path);
+    manifest.tracks[id] = { path, lines: JSON.stringify(lines) };
+  }
+  writeFileSync(manifestPath, 'window.TanuloElevenLabsPilot = ' + JSON.stringify(manifest) + ';\n');
+  console.log('Elérhető mondatok és szavak:', Object.keys(manifest.clips).length,
+    '| Összefűzött párbeszédek:', Object.keys(manifest.tracks).length);
+}
+
+try {
+  for (const clip of missing) {
+    if (ledger.reservedCredits + clip.cost > cap) {
+      console.log('Elértük a gyártási keretet. A hátralévő tételekhez új becslés szükséges.');
+      break;
+    }
+    await generate(clip);
+  }
+} finally {
+  publishManifest();
+  console.log('Elszámolt vagy fenntartott kreditek:', ledger.reservedCredits, '/', cap);
+}

@@ -1,0 +1,80 @@
+name: ElevenLabs – Tanműhely hanganyag
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Művelet
+        type: choice
+        required: true
+        default: estimate
+        options:
+          - estimate
+          - generate
+
+concurrency:
+  group: elevenlabs-pilot
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  estimate:
+    if: github.ref == 'refs/heads/main' && inputs.task == 'estimate'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: node tools/generate-elevenlabs-pilot.mjs estimate
+
+  generate:
+    if: github.ref == 'refs/heads/main' && inputs.task == 'generate'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Check media tools
+        run: |
+          ffmpeg -version
+          ffprobe -version
+          node --version
+      - name: Generate and verify MP3s
+        id: audio
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: node tools/generate-elevenlabs-pilot.mjs generate
+      - name: Save finished audio and credit ledger
+        id: save
+        if: ${{ !cancelled() && (steps.audio.outcome == 'success' || steps.audio.outcome == 'failure') }}
+        run: |
+          git add audio/elevenlabs-pilot.js
+          if test -f audio/elevenlabs-pilot-usage.json; then git add audio/elevenlabs-pilot-usage.json; fi
+          if test -d audio/elevenlabs; then
+            find audio/elevenlabs -type f -name '*.mp3' ! -name '*.tmp.mp3' -print0 | xargs -0 -r git add --
+          fi
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Save the ElevenLabs pilot recordings and credit ledger"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
+      - name: Request GitHub Pages rebuild
+        if: ${{ !cancelled() && steps.save.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! grep -q '"path":"audio/elevenlabs/' audio/elevenlabs-pilot.js; then exit 0; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
