@@ -122,7 +122,8 @@
     const phrase = String(utterance?.text || '').normalize('NFC').replace(/\s+/g, ' ').trim();
     const clips = window.TanuloElevenLabsPilot?.clips;
     const role = utterance.voiceRole === 'male' ? 'male' : 'female';
-    const source = clips?.[JSON.stringify([role, phrase])];
+    const alternateRole = role === 'male' ? 'female' : 'male';
+    const source = clips?.[JSON.stringify([role, phrase])] ?? (utterance.voiceRole === 'male' || utterance.voiceRole === 'female' ? null : clips?.[JSON.stringify([alternateRole, phrase])]);
     return typeof source === 'string' && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(source) ? source : null;
   }
 
