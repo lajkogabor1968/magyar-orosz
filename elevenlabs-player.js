@@ -73,10 +73,10 @@
     engine.speak(speech);
   }
 
-  function play(path, text, status, rate = 1, done, vocabulary = false) {
+  function play(path, text, status, rate = 1, done, vocabulary = false, recordedOnly = false) {
     stop();
     if (!path) {
-      if (vocabulary) { status.textContent = 'Запись ElevenLabs пока недоступна.'; return; }
+      if (vocabulary || recordedOnly) { status.textContent = 'Запись ElevenLabs пока недоступна.'; return; }
       deviceSpeech(text, status, rate, done);
       return;
     }
@@ -94,7 +94,7 @@
       if (token !== generation || playing !== player) return;
       playing = null;
       player.pause();
-      if (vocabulary) { status.textContent = 'Не удалось загрузить запись ElevenLabs. Повторите попытку.'; return; }
+      if (vocabulary || recordedOnly) { status.textContent = 'Не удалось загрузить запись ElevenLabs. Повторите попытку.'; return; }
       deviceSpeech(text, status, rate, done);
     }
     player.onended = () => {
@@ -108,7 +108,7 @@
   }
 
   function line(text, role, status, rate = 1, done) {
-    play(source(manifest.clips[JSON.stringify([role, clean(text)])]), text, status, rate * (role === 'male' ? maleRate : 1), done);
+    play(source(manifest.clips[JSON.stringify([role, clean(text)])]), text, status, rate * (role === 'male' ? maleRate : 1), done, false, role === 'male');
   }
 
   function track(id, lines, status, rate = 1, playEachLine = false) {
