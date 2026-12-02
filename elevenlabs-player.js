@@ -16,9 +16,13 @@
     typeof path === 'string' && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(path) ? path : null;
   let playing = null;
   let generation = 0;
+  let pauseTimer = null;
+  const maleRate = 0.8;
 
   function stop() {
     generation++;
+    clearTimeout(pauseTimer);
+    pauseTimer = null;
     if (playing) {
       playing.pause();
       playing = null;
@@ -60,6 +64,7 @@
     const token = generation;
     const player = new Audio(path);
     playing = player;
+    player.preservesPitch = true;
     player.playbackRate = rate;
     status.textContent = 'ElevenLabs — естественная венгерская речь…';
     function failed() {
@@ -78,17 +83,17 @@
     player.play().catch(failed);
   }
 
-  function line(text, role, status, rate, done) {
-    play(source(manifest.clips[JSON.stringify([role, clean(text)])]), text, status, rate, done);
+  function line(text, role, status, rate = 1, done) {
+    play(source(manifest.clips[JSON.stringify([role, clean(text)])]), text, status, rate * (role === 'male' ? maleRate : 1), done);
   }
 
   function track(id, lines, status, rate = 1, playEachLine = false) {
     const entry = manifest.tracks[id];
     const path = entry?.lines === JSON.stringify(lines) ? source(entry.path) : null;
-    if (playEachLine && !path) {
+    if (playEachLine) {
       function next(index) {
         const [role, text] = lines[index];
-        line(text, role, status, rate, index + 1 < lines.length ? () => next(index + 1) : undefined);
+        line(text, role, status, rate, index + 1 < lines.length ? () => { const token = generation; pauseTimer = setTimeout(() => { if (token === generation) next(index + 1); }, 450); } : undefined);
       }
       if (lines.length) next(0);
     } else {
