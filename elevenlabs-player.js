@@ -108,20 +108,22 @@
   }
 
   function line(text, role, status, rate = 1, done) {
-    play(source(manifest.clips[JSON.stringify([role, clean(text)])]), text, status, rate * (role === 'male' ? maleRate : 1), done, false, role === 'male');
+    const phrase = clean(text);
+    const path = manifest.clips[JSON.stringify(['female', phrase])] || (manifest.voiceMode === 'female-only' ? manifest.clips[JSON.stringify([role, phrase])] : null);
+    play(source(path), text, status, rate, done, false, true);
   }
 
   function track(id, lines, status, rate = 1, playEachLine = false) {
     const entry = manifest.tracks[id];
     const path = entry?.lines === JSON.stringify(lines) ? source(entry.path) : null;
-    if (playEachLine) {
+    if (playEachLine || manifest.voiceMode !== 'female-only') {
       function next(index) {
         const [role, text] = lines[index];
         line(text, role, status, rate, index + 1 < lines.length ? () => { const token = generation; pauseTimer = setTimeout(() => { if (token === generation) next(index + 1); }, 700); } : undefined);
       }
       if (lines.length) next(0);
     } else {
-      play(path, lines.map(([, text]) => text).join(' '), status, rate);
+      play(path, lines.map(([, text]) => text).join(' '), status, rate, undefined, false, true);
     }
   }
 
