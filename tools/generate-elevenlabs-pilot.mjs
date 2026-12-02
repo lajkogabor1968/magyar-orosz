@@ -23,6 +23,7 @@ const key = (role, text) => JSON.stringify([role, text]);
 const digest = (data) => createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0, 32);
 const pathFor = (data) => output + '/' + digest(data) + '.mp3';
 const clips = new Map();
+const oldManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath,'utf8').replace(/^window\.TanuloElevenLabsPilot\s*=\s*/, '').trim().replace(/;$/, '')) : { clips: {}, tracks: {} };
 const legacyMaleVoice = 'NIS6mYGxVFNZaeq5OSC1';
 const phrases = [
   ...tracks.flatMap(({ lines }) => lines),
@@ -37,7 +38,8 @@ for (const [role, text] of phrases) {
   const previous = [request.text === phrase ? null : pathFor([voices[role], outputFormat, original]), ...(role === 'male' ? [pathFor([legacyMaleVoice, outputFormat, request]), pathFor([legacyMaleVoice, outputFormat, original])] : [])].filter(Boolean).find(existsSync) ?? null;
   clips.set(key(role, phrase), { role, request, path, previous, cost: request.text.length });
 }
-const missing = [...clips.values()].filter(({ path }) => !existsSync(path));
+// Replace previously published male clips before producing unrelated new material.
+const missing = [...clips.values()].filter(({ path }) => !existsSync(path)).sort((a,b)=> Number(b.role==='male' && !!b.previous)-Number(a.role==='male' && !!a.previous));
 const characters = missing.reduce((sum, { cost }) => sum + cost, 0);
 const lowerEstimate = missing.reduce((sum, { cost }) => sum + Math.ceil(cost / 2), 0);
 const estimate = [
@@ -165,6 +167,10 @@ function publishManifest() {
     else if (previous && existsSync(previous)) manifest.clips[name] = previous;
   }
   for (const { id, lines } of tracks) {
+    // Keep an intact old dialogue until all of its male turns use the new voice.
+    const pendingMale = lines.some(([role,text]) => role === 'male' && !existsSync(clips.get(key(role,text)).path));
+    const oldTrack = oldManifest.tracks?.[id];
+    if (pendingMale && oldTrack?.lines === JSON.stringify(lines) && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(oldTrack.path) && existsSync(oldTrack.path)) { manifest.tracks[id] = oldTrack; continue; }
     const paths = lines.map(([role, text]) => manifest.clips[key(role, text)]);
     if (!paths.every(Boolean)) continue;
     const path = pathFor(['dialogue', ledger.clipVolumeVersion === 1 ? 2 : 1, paths]);
