@@ -5,6 +5,66 @@
   "groups": {
     "janos": [
       {
+        "lesson": 1,
+        "stanza": 1,
+        "text": "Jancsi juhokat őriz a forró nyári napon."
+      },
+      {
+        "lesson": 1,
+        "stanza": 2,
+        "text": "Jancsi szerelmes; nyája a faluvégen legel."
+      },
+      {
+        "lesson": 1,
+        "stanza": 3,
+        "text": "Jancsit nem a virágok érdeklik: a közeli patakot nézi."
+      },
+      {
+        "lesson": 1,
+        "stanza": 4,
+        "text": "Jancsi valójában a patakban álló szőke lányt figyeli."
+      },
+      {
+        "lesson": 1,
+        "stanza": 5,
+        "text": "Iluska a patakban ruhát mos. Régen nem volt mosógép."
+      },
+      {
+        "lesson": 1,
+        "stanza": 6,
+        "text": "A juhász Kukorica Jancsi, a lány Iluska. Szeretik egymást."
+      },
+      {
+        "lesson": 1,
+        "stanza": 7,
+        "text": "Jancsi szerelmes szavakkal hívja Iluskát."
+      },
+      {
+        "lesson": 1,
+        "stanza": 8,
+        "text": "Jancsi azt szeretné, ha Iluska kijönne hozzá."
+      },
+      {
+        "lesson": 1,
+        "stanza": 9,
+        "text": "A lány szívesen kimenne, de fél a mostohájától, ha elkésik a munkával."
+      },
+      {
+        "lesson": 1,
+        "stanza": 10,
+        "text": "Iluska tovább dolgozik, Jancsi a patakhoz közelít."
+      },
+      {
+        "lesson": 1,
+        "stanza": 11,
+        "text": "Jancsi galambomnak és gerlicémnek nevezi Iluskát."
+      },
+      {
+        "lesson": 1,
+        "stanza": 12,
+        "text": "Iluska kijön, a két szerelmes megöleli és megcsókolja egymást."
+      },
+      {
         "lesson": 2,
         "text": "Esteledik. A mostoha keresi Iluskát, és dühösen meglepi a szerelmeseket."
       },
