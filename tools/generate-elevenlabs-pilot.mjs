@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { clean, model, narration, spokenAliases, tracks, voices, voiceSettings, words } from './elevenlabs-pilot-catalog.mjs';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
-const cap = 5000;
+const cap = 100000;
 const output = 'audio/elevenlabs';
 const ledgerPath = 'audio/elevenlabs-pilot-usage.json';
 const manifestPath = 'audio/elevenlabs-pilot.js';
