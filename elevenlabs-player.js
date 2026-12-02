@@ -17,7 +17,7 @@
   let playing = null;
   let generation = 0;
   let pauseTimer = null;
-  const maleRate = 0.8;
+  const maleRate = 0.65;
 
   function stop() {
     generation++;
@@ -93,7 +93,7 @@
     if (playEachLine) {
       function next(index) {
         const [role, text] = lines[index];
-        line(text, role, status, rate, index + 1 < lines.length ? () => { const token = generation; pauseTimer = setTimeout(() => { if (token === generation) next(index + 1); }, 450); } : undefined);
+        line(text, role, status, rate, index + 1 < lines.length ? () => { const token = generation; pauseTimer = setTimeout(() => { if (token === generation) next(index + 1); }, 700); } : undefined);
       }
       if (lines.length) next(0);
     } else {
