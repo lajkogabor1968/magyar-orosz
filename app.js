@@ -173,8 +173,14 @@ function initExercise(type,onlyMistakes=false,onlyDue=false,newOnly=false){const
 function startNewExercise(type){if(!newItems(type).length){showNotice(type==='sentences'?'Ezen a szinten már minden mondatot gyakoroltál. / На этом уровне все предложения уже изучены.':'Ezen a szinten már minden szót gyakoroltál. / На этом уровне все слова уже изучены.');return}reviewOnly=false;initExercise(type,false,false,true);setView(type==='sentences'?'sentences':'quiz')}
 function startDueExercise(type){if(!dueCount(type)){showNotice(type==='sentences'?'Ma nincs esedékes mondat ezen a szinten. / Сегодня нет предложений для повторения.':'Ma nincs esedékes szó ezen a szinten. / Сегодня нет слов для повторения.');return}reviewOnly=false;initExercise(type,false,true);setView(type==='sentences'?'sentences':'quiz')}
 function restartExercise(type){const old=session[type]||{};if(old.daily&&level==='A1'){startA1Daily(type);return}if(old.onlyDue&&!dueCount(type)){showNotice('Minden mára esedékes feladatot megoldottál! / Все задания на сегодня выполнены!');return}if(old.newOnly&&!newItems(type).length){showNotice('Minden új feladatot megoldottál ezen a szinten! / Все новые задания на этом уровне выполнены!');return}initExercise(type,!!old.onlyMistakes,!!old.onlyDue,!!old.newOnly)}
-function localGrade(score,max,limits=[40,60,75,90]){const pct=max?100*score/max:0;return {pct,grade:1+limits.filter(x=>pct>=x).length}}
-function exerciseStatus(s){const n=s.deck.length,done=Math.min(n,s.index+(s.answered?1:0)),g=localGrade(s.score,n,s.limits);return s.score+'/'+n+' pont / баллов · '+g.pct.toFixed(1)+'% · '+done+'/'+n+' kész / готово ('+(n?100*done/n:0).toFixed(0)+'%) · Jegyjavaslat / Оценка: '+(n?g.grade:'—')+' · Ponthatárok / Пороги: '+(s.limits||[40,60,75,90]).join('/')+'% · Oldalelhagyás / Выходы: '+(s.leaves||0)}
+function validLimits(a){return Array.isArray(a)&&a.length===4&&a.every((x,i)=>Number.isFinite(x)&&x>0&&x<=100&&(!i||x>a[i-1]))}
+function localGrade(score,max,limits=[40,60,75,90]){if(!validLimits(limits))limits=[40,60,75,90];const pct=max?100*score/max:0,grade=1+limits.filter(x=>pct>=x).length;return {pct,grade,lower:grade===1?0:limits[grade-2],next:grade===5?null:limits[grade-1]}}
+function extraEligible(s){return s.deck.length>0&&s.index+(s.answered?1:0)>=s.deck.length&&s.score/s.deck.length>=.75}
+function exerciseSupplement(type,s,prefix){let root=$(prefix+'Supplement');if(!root){root=el('div','');root.id=prefix+'Supplement';$(prefix+'Score').after(root)}root.replaceChildren();const material=el('details','');material.append(el('summary','','Elsajátítandó tananyag / Учебный материал'),el('p','','Olvasd el a magyar szót és az orosz jelentését, majd a példamondatot. Figyeld meg a mondatban a szó alakját és a toldalékokat. / Прочитайте слово, перевод и пример; обратите внимание на форму слова и окончания.'));for(const e of s.deck)material.append(el('p','',e.hu+' — '+e.ru+' · '+e.huS+' — '+e.ruS));root.append(material);
+if(!s.closed&&s.index===0&&!s.attempts&&!s.answered){const l=el('label','','Tanári ponthatárok / Пороги оценок (%): '),input=el('input','');input.value=(s.limits||[40,60,75,90]).join(',');const b=el('button','secondary','Mentés / Сохранить');b.type='button';b.onclick=()=>{if(s.closed||s.index||s.attempts||s.answered)return;const a=input.value.split(',').map(x=>Number(x.trim()));if(!validLimits(a)){alert('Négy növekvő ponthatár szükséges / Четыре возрастающих порога');return}s.limits=a;persistExercise(type);$(prefix+'Score').textContent=exerciseStatus(s)};l.append(input,b);root.append(l)}
+if(extraEligible(s)){const l=el('label','','Extra: alkoss három új, összefüggő magyar mondatot három tanult kifejezéssel; az egyik legyen kérdés. / Составьте три связанных предложения с изученными выражениями, одно из них — вопрос.');const a=el('textarea','');a.value=s.extraAnswer||'';const m=el('select','');for(let i=0;i<=4;i++){const o=el('option','',String(i));o.value=String(i);m.append(o)}m.value=String(s.extraMark||0);const ml=el('label','','Tanári kézi pont / Баллы преподавателя: 0–4. Egy pont mondatonként a helyes használatért, egy pont az összefüggésért. Az alapjegy változatlan.');a.oninput=()=>{s.extraAnswer=a.value;s.extraMark=0;m.value='0';persistExercise(type)};m.onchange=()=>{s.extraMark=a.value.trim()?Number(m.value):0;m.value=String(s.extraMark);persistExercise(type)};l.append(a);ml.append(m);root.append(l,ml)}}
+
+function exerciseStatus(s){const n=s.deck.length,done=Math.min(n,s.index+(s.answered?1:0)),g=localGrade(s.score,n,s.limits);return s.score+'/'+n+' pont / баллов · '+g.pct.toFixed(1)+'% · '+done+'/'+n+' kész / готово ('+(n?100*done/n:0).toFixed(0)+'%) · Jegyjavaslat / Оценка: '+(n?g.grade:'—')+' · Elért küszöb / Порог: '+g.lower+'%'+(g.next===null?'':' · Következő / Следующий: '+g.next+'%')+' · Ponthatárok / Пороги: '+(s.limits||[40,60,75,90]).join('/')+'% · Oldalelhagyás / Выходы: '+(s.leaves||0)}
 function persistExercise(type){try{sessionStorage.setItem('mo.practice.v2.'+level+'.'+type,JSON.stringify(session[type]))}catch{}}
 function recoverExercise(type){try{const s=JSON.parse(sessionStorage.getItem('mo.practice.v2.'+level+'.'+type));return s&&Array.isArray(s.deck)&&s.deck.length&&s.deck.every(e=>e.level===level)&&Number.isInteger(s.index)&&s.index>=0&&s.index<=s.deck.length?s:null}catch{return null}}
 function canAdvance(s){return !!s&&!s.closed&&s.answered&&s.index<s.deck.length}
@@ -184,15 +190,16 @@ function renderExercise(type){
  if(!s)return;
  persistExercise(type);
  const n=s.deck.length;
+ exerciseSupplement(type,s,prefix);
  $(`${prefix}Counter`).textContent=`${Math.min(s.index+1,n)} / ${n}`;
  $(`${prefix}Score`).textContent=exerciseStatus(s);
- $(`${prefix}Bar`).style.width=(s.index/n*100)+'%';
+ $(`${prefix}Bar`).style.width=(n?100*Math.min(n,s.index+(s.answered?1:0))/n:0)+'%';
  const options=$(`${prefix}Options`);options.replaceChildren();
  $(`${prefix}Feedback`).textContent='';
  $(`${prefix}Next`).classList.add('hidden');
  refreshDailyContinue(type);
  const closeId=prefix+'LocalClose';let close=$(closeId);if(!close){close=el('button','secondary','Órai munka lezárása / Завершить');close.id=closeId;close.type='button';$(prefix+'Score').after(close)}close.hidden=!!s.closed||s.index>=n||!n;close.onclick=()=>{if(confirm('Lezárod? / Завершить?')){s.closed=true;persistExercise(type);renderExercise(type)}};
- if(!isSentence)$('quizSpeak').classList.toggle('hidden',s.index>=n);
+ if(!isSentence)$('quizSpeak').classList.toggle('hidden',s.closed||s.index>=n);
  if(s.closed||s.index>=n){
   $(`${prefix}Prompt`).textContent=`A teszt véget ért / Тест завершён: ${s.score} / ${n} pont / баллов`;
   $(`${prefix}Counter`).textContent=`${Math.min(n,s.index+(s.answered?1:0))} / ${n}`;
@@ -206,11 +213,11 @@ function renderExercise(type){
  for(const item of candidates){
   const btn=el('button','',item[key]);options.append(btn);
   btn.addEventListener('click',()=>{
-   if(s.answered)return;
+   if(s.answered||s.closed||session[type]!==s||s.deck[s.index]!==e)return;
    const ok=item[key]===e[key];
    const first=!s.attempts;s.attempts=(s.attempts||0)+1;
    if(first){if(ok)s.score++;else if(s.daily&&Array.isArray(s.wrongIds))s.wrongIds.push(e.id);logTodayAnswer(type,e.level,s);record(ok,type,e.level);trackMistake(e,ok,type)}
-   s.answered=ok;persistExercise(type);
+   s.answered=ok;persistExercise(type);exerciseSupplement(type,s,prefix);
    if(!ok){btn.classList.add('wrong');$(`${prefix}Feedback`).textContent='Próbáld újra! / Попробуйте ещё раз. '+e.huS+' — '+e.ruS;$(`${prefix}Score`).textContent=exerciseStatus(s);return}
    if(s.index===n-1){saveCompletedSet(type,s);finishA1Daily(type);persistExercise(type)}
    for(const b of options.children){
