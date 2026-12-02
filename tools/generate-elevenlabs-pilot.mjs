@@ -11,7 +11,6 @@ const ledgerPath = 'audio/elevenlabs-pilot-usage.json';
 const manifestPath = 'audio/elevenlabs-pilot.js';
 const outputFormat = 'mp3_44100_64';
 const trialFormat = 'mp3_44100_128';
-const trialKeys = new Set(tracks.find(t => t.id === 'vet').lines.filter(([role]) => role === 'male').map(([role,text]) => JSON.stringify([role,clean(text)])));
 const command = process.argv[2] || 'estimate';
 if (!['estimate', 'generate', 'level'].includes(command) || process.argv.length > 3) {
   throw new Error('Használat: node tools/generate-elevenlabs-pilot.mjs [estimate|generate|level]');
@@ -26,7 +25,6 @@ const digest = (data) => createHash('sha256').update(JSON.stringify(data)).diges
 const pathFor = (data) => output + '/' + digest(data) + '.mp3';
 const clips = new Map();
 const oldManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath,'utf8').replace(/^window\.TanuloElevenLabsPilot\s*=\s*/, '').trim().replace(/;$/, '')) : { clips: {}, tracks: {} };
-const legacyMaleVoice = 'NIS6mYGxVFNZaeq5OSC1';
 const phrases = [
   ...tracks.flatMap(({ lines }) => lines),
   ...[...words].map((word) => ['female', word]),
@@ -34,16 +32,15 @@ const phrases = [
 ];
 for (const [role, text] of phrases) {
   const phrase = clean(text);
-  const trial = trialKeys.has(key(role, phrase));
-  const format = trial ? trialFormat : outputFormat;
-  const original = { text: phrase, model_id: trial ? 'eleven_multilingual_v2' : model, ...(!trial ? { language_code: 'hu' } : {}), voice_settings: trial ? { stability: 0.5, similarity_boost: 0.75, speed: 1, style: 0, use_speaker_boost: true } : role === 'male' ? { ...voiceSettings, speed: 0.8 } : voiceSettings };
+  const format = outputFormat;
+  const original = { text: phrase, model_id: model, language_code: 'hu', voice_settings: voiceSettings };
   const request = { ...original, text: spokenAliases.get(phrase) ?? phrase };
-  const path = pathFor([voices[role], format, request]);
-  const previous = [oldManifest.clips?.[key(role, phrase)], request.text === phrase ? null : pathFor([voices[role], outputFormat, original]), ...(role === 'male' ? [pathFor([legacyMaleVoice, outputFormat, request]), pathFor([legacyMaleVoice, outputFormat, original])] : [])].filter(p => typeof p === 'string' && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(p)).find(existsSync) ?? null;
-  clips.set(key(role, phrase), { role, request, path, previous, format, trial, cost: request.text.length });
+  const path = pathFor([voices.female, format, request]);
+  const previous = [oldManifest.clips?.[key('female', phrase)], request.text === phrase ? null : pathFor([voices.female, format, original])].filter(p => typeof p === 'string' && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(p)).find(existsSync) ?? null;
+  clips.set(key(role, phrase), { role: 'female', request, path, previous, format, cost: request.text.length });
 }
 // Replace previously published male clips before producing unrelated new material.
-const missing = [...clips.values()].filter(({ path, trial }) => trial && !existsSync(path)).sort((a,b)=> Number(b.role==='male' && !!b.previous)-Number(a.role==='male' && !!a.previous));
+const missing = [...new Map([...clips.values()].filter(({ path, previous }) => !existsSync(path) && !previous).map(c => [c.path,c])).values()];
 const characters = missing.reduce((sum, { cost }) => sum + cost, 0);
 const lowerEstimate = missing.reduce((sum, { cost }) => sum + Math.ceil(cost / 2), 0);
 const estimate = [
@@ -53,7 +50,7 @@ const estimate = [
   '- A szószedetek egyedi magyar elemei: ' + words.size,
   '- Olvasmányok, hallásértési szövegek és diktált mondatok: ' + narration.length,
   '- Új hangkérések: ' + missing.length + ' / ' + clips.size,
-  '- Állatorvosi férfihang-próba: ' + characters + ' karakter (Multilingual v2; hangfelár nélkül becsült kredit).',
+  '- Új női felvételek: ' + lowerEstimate + '–' + characters + ' becsült kredit (Flash v2.5, hangfelár nélkül).',
   '- A gyártásban már elszámolt vagy fenntartott keret: ' + ledger.reservedCredits + ' / ' + cap + ' kredit.',
   '- A korábban elkészült hangok és a mondatok összefűzése: 0 új kredit.',
 ].join('\n');
@@ -167,16 +164,13 @@ function compileTrack(paths, path) {
 }
 
 function publishManifest() {
-  const manifest = { clips: {}, tracks: {} };
+  const manifest = { voiceMode: 'female-only', clips: {}, tracks: {} };
   for (const [name, { path, previous }] of clips) {
     if (existsSync(path)) manifest.clips[name] = path;
     else if (previous && existsSync(previous)) manifest.clips[name] = previous;
   }
   for (const { id, lines } of tracks) {
     // Keep an intact old dialogue until all of its male turns use the new voice.
-    const pendingMale = lines.some(([role,text]) => role === 'male' && !existsSync(clips.get(key(role,text)).path));
-    const oldTrack = oldManifest.tracks?.[id];
-    if (pendingMale && oldTrack?.lines === JSON.stringify(lines) && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(oldTrack.path) && existsSync(oldTrack.path)) { manifest.tracks[id] = oldTrack; continue; }
     const paths = lines.map(([role, text]) => manifest.clips[key(role, text)]);
     if (!paths.every(Boolean)) continue;
     const path = pathFor(['dialogue', ledger.clipVolumeVersion === 1 ? 2 : 1, paths]);
