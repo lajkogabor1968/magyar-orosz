@@ -71,4 +71,10 @@ addWords(glossary.map(([, hu]) => hu));
 addWords(fair.words.map(([hu]) => hu));
 addWords(traditions.words.map(([hu]) => hu));
 
+// A1: first five thematic groups, following the existing learning route.
+// Keep ambiguous parenthesized variants on the existing fallback voice until reviewed.
+const a1RouteSource = read('a1-vocab-route.js');
+const a1Route = JSON.parse(a1RouteSource.split('window.TanmuhelyA1VocabularyRoute=')[1].trim().replace(/;$/, ''));
+addWords(a1Route.slice(0, 5).flatMap(group => group.words).filter(word => !/[()/]/u.test(word)));
+
 export { tracks, words, narration };
