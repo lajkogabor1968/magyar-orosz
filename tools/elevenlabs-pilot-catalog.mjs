@@ -98,4 +98,6 @@ const schoolNarration = [
 ];
 narration.push(...schoolNarration.map(text => ['male', clean(text)]));
 
+// School pilot: punctuation and Baroque revision.
+narration.push(...["A mondatot nagybetűvel kezdjük.","A mondat belsejében a közneveket kisbetűvel, a személyneveket, állatneveket és településneveket nagybetűvel írjuk.","A kijelentő mondat végére pontot (.), a kérdő mondat végére kérdőjelet (?) teszünk.","A felkiáltó, felszólító és óhajtó mondat végére általában felkiáltójel (!) kerül.","Új mondat előtt lezárjuk az előzőt, szóközt hagyunk, és nagybetűvel folytatjuk.","Barokk (hazánkban kb. 1600–1770): Pompa, vallásosság, ellenreformáció.","Zrínyi Miklós (1620–1664): Szigeti veszedelem – eposz, 15 ének, 1566 versszak; eposzi kellékek: propozíció (témamegjelölés), invokáció (segélykérés); pátosz.","Mikes Kelemen (1690–1761): Törökországi levelek – 207 fiktív levél, emlékirat; hűség, honvágy.","Kuruc költészet: Rákóczi-szabadságharc (1703–1711); táncdal, bujdosóének, gyászdal; szabadságvágy."].map(text => ['male', clean(text)]));
 export { tracks, words, narration };
