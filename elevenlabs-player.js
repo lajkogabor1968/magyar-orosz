@@ -17,7 +17,7 @@
   let playing = null;
   let generation = 0;
   let pauseTimer = null;
-  const maleRate = 0.8;
+  const maleRate = 1; // Play generated male recordings at their original speed.
   let audioContext = null;
   function amplifyVocabulary(player) {
     try {
