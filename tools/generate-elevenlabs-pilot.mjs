@@ -23,6 +23,7 @@ const key = (role, text) => JSON.stringify([role, text]);
 const digest = (data) => createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0, 32);
 const pathFor = (data) => output + '/' + digest(data) + '.mp3';
 const clips = new Map();
+const legacyMaleVoice = 'NIS6mYGxVFNZaeq5OSC1';
 const phrases = [
   ...tracks.flatMap(({ lines }) => lines),
   ...[...words].map((word) => ['female', word]),
@@ -33,7 +34,7 @@ for (const [role, text] of phrases) {
   const original = { text: phrase, model_id: model, language_code: 'hu', voice_settings: voiceSettings };
   const request = { ...original, text: spokenAliases.get(phrase) ?? phrase };
   const path = pathFor([voices[role], outputFormat, request]);
-  const previous = request.text === phrase ? null : pathFor([voices[role], outputFormat, original]);
+  const previous = [request.text === phrase ? null : pathFor([voices[role], outputFormat, original]), ...(role === 'male' ? [pathFor([legacyMaleVoice, outputFormat, request]), pathFor([legacyMaleVoice, outputFormat, original])] : [])].filter(Boolean).find(existsSync) ?? null;
   clips.set(key(role, phrase), { role, request, path, previous, cost: request.text.length });
 }
 const missing = [...clips.values()].filter(({ path }) => !existsSync(path));
