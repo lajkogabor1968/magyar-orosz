@@ -30,7 +30,7 @@
     const engine = window.speechSynthesis;
     const voice = engine?.getVoices().find((item) => item.lang.toLowerCase().startsWith('hu'));
     const availableVoices = engine?.getVoices() || [];
-    if (!engine || !window.SpeechSynthesisUtterance || (availableVoices.length && !voice)) {
+    if (!engine || !window.SpeechSynthesisUtterance || !voice) {
       status.textContent = 'Для озвучивания нужен венгерский голос на устройстве.';
       return;
     }
@@ -39,10 +39,10 @@
     speech.lang = 'hu-HU';
     if (voice) speech.voice = voice;
     speech.rate = rate < 1 ? 0.65 : 0.88;
-    status.textContent = 'Венгерское озвучивание устройства…';
+    status.textContent = 'Запись недоступна: используется синтезированный голос устройства.';
     speech.onend = () => {
       if (token !== generation) return;
-      status.textContent = 'Готово.';
+      status.textContent = 'Готово. Использован голос устройства.';
       done?.();
     };
     speech.onerror = () => {
@@ -61,7 +61,7 @@
     const player = new Audio(path);
     playing = player;
     player.playbackRate = rate;
-    status.textContent = 'Воспроизведение…';
+    status.textContent = 'ElevenLabs — естественная венгерская речь…';
     function failed() {
       if (token !== generation || playing !== player) return;
       playing = null;
