@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { clean, model, spokenAliases, tracks, voices, voiceSettings, words } from './elevenlabs-pilot-catalog.mjs';
+import { clean, model, narration, spokenAliases, tracks, voices, voiceSettings, words } from './elevenlabs-pilot-catalog.mjs';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const cap = 5000;
@@ -23,7 +23,12 @@ const key = (role, text) => JSON.stringify([role, text]);
 const digest = (data) => createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0, 32);
 const pathFor = (data) => output + '/' + digest(data) + '.mp3';
 const clips = new Map();
-for (const [role, text] of [...tracks.flatMap(({ lines }) => lines), ...[...words].map((word) => ['female', word])]) {
+const phrases = [
+  ...tracks.flatMap(({ lines }) => lines),
+  ...[...words].map((word) => ['female', word]),
+  ...narration,
+];
+for (const [role, text] of phrases) {
   const phrase = clean(text);
   const original = { text: phrase, model_id: model, language_code: 'hu', voice_settings: voiceSettings };
   const request = { ...original, text: spokenAliases.get(phrase) ?? phrase };
@@ -39,6 +44,7 @@ const estimate = [
   '',
   '- Párbeszédek: ' + tracks.length,
   '- A szószedetek egyedi magyar elemei: ' + words.size,
+  '- Olvasmányok, hallásértési szövegek és diktált mondatok: ' + narration.length,
   '- Új hangkérések: ' + missing.length + ' / ' + clips.size,
   '- Új hangkérések becslése: ' + lowerEstimate + '–' + characters + ' kredit (Flash v2.5, hangfelár nélkül).',
   '- A gyártásban már elszámolt vagy fenntartott keret: ' + ledger.reservedCredits + ' / ' + cap + ' kredit.',

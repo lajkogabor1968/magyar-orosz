@@ -24,11 +24,13 @@ const adventPage = read('advent.html');
 const adventMain = adventPage.match(/^const DATA=(.+), WORDS=(.+);$/m);
 if (!adventMain) throw new Error('Hiányzó adventi tananyagadat.');
 const [advent, glossary] = adventMain.slice(1).map((text) => JSON.parse(text));
+const extraAdvent = readConstant(adventPage, 'EXTRA');
 const fair = readConstant(adventPage, 'ADVENT2');
 const traditions = readConstant(adventPage, 'ADVENT3');
 
 const tracks = [];
 const words = new Set();
+const narration = [];
 const addWords = (items) => items.forEach((text) => words.add(clean(text)));
 function addTrack(id, texts, first, second) {
   tracks.push({
@@ -56,9 +58,17 @@ for (const level of ['A1', 'A2']) {
   addTrack('advent-fair-' + level, fair[level], 'female', 'male');
   addTrack('advent-short-' + level,
     advent[level].dialogue.map((line) => line.replace(/^–\s*/u, '')), 'female', 'male');
+  const voice = level === 'A1' ? 'female' : 'male';
+  const passages = [
+    advent[level].text.join(' '),
+    advent[level].audio,
+    ...extraAdvent[level].dict,
+    extraAdvent[level].read.join(' '),
+  ];
+  narration.push(...passages.map((text) => [voice, text]));
 }
 addWords(glossary.map(([, hu]) => hu));
 addWords(fair.words.map(([hu]) => hu));
 addWords(traditions.words.map(([hu]) => hu));
 
-export { tracks, words };
+export { tracks, words, narration };
