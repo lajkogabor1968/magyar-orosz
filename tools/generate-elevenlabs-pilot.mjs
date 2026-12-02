@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { clean, model, tracks, voices, voiceSettings, words } from './elevenlabs-pilot-catalog.mjs';
+import { clean, model, spokenAliases, tracks, voices, voiceSettings, words } from './elevenlabs-pilot-catalog.mjs';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const cap = 5000;
@@ -24,9 +24,12 @@ const digest = (data) => createHash('sha256').update(JSON.stringify(data)).diges
 const pathFor = (data) => output + '/' + digest(data) + '.mp3';
 const clips = new Map();
 for (const [role, text] of [...tracks.flatMap(({ lines }) => lines), ...[...words].map((word) => ['female', word])]) {
-  const request = { text: clean(text), model_id: model, language_code: 'hu', voice_settings: voiceSettings };
+  const phrase = clean(text);
+  const original = { text: phrase, model_id: model, language_code: 'hu', voice_settings: voiceSettings };
+  const request = { ...original, text: spokenAliases.get(phrase) ?? phrase };
   const path = pathFor([voices[role], outputFormat, request]);
-  clips.set(key(role, request.text), { role, request, path, cost: request.text.length });
+  const previous = request.text === phrase ? null : pathFor([voices[role], outputFormat, original]);
+  clips.set(key(role, phrase), { role, request, path, previous, cost: request.text.length });
 }
 const missing = [...clips.values()].filter(({ path }) => !existsSync(path));
 const characters = missing.reduce((sum, { cost }) => sum + cost, 0);
@@ -150,8 +153,9 @@ function compileTrack(paths, path) {
 
 function publishManifest() {
   const manifest = { clips: {}, tracks: {} };
-  for (const [name, { path }] of clips) {
+  for (const [name, { path, previous }] of clips) {
     if (existsSync(path)) manifest.clips[name] = path;
+    else if (previous && existsSync(previous)) manifest.clips[name] = previous;
   }
   for (const { id, lines } of tracks) {
     const paths = lines.map(([role, text]) => manifest.clips[key(role, text)]);

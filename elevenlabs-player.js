@@ -5,6 +5,7 @@
   const liveTopics = {
     'Állatorvosnál': ['vet', 'male', 'female'],
     'Állatorvosnál – oltás és megelőzés': ['dog-care', 'female', 'male'],
+    'Kutyasétáltatás a mindennapokban': ['kutyasetaltatas', 'female', 'male'],
     'Karácsonyi menü – a boltban': ['christmas-menu', 'female', 'male'],
     'Ajándékvásárlás': ['christmas-gifts', 'male', 'female'],
     'Vendégség karácsonykor': ['christmas-visit', 'female', 'male'],

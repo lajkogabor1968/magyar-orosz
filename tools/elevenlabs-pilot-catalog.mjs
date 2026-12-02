@@ -13,6 +13,10 @@ export const voices = {
 };
 export const model = 'eleven_flash_v2_5';
 export const voiceSettings = { stability: 0.6, similarity_boost: 0.75, speed: 0.94 };
+// Keep the spelling used in the lesson and speak the Hungarian form once.
+export const spokenAliases = new Map([
+  ['mikrochip (chip)', 'mikrocsip'],
+]);
 export const clean = (text) => text.normalize('NFC').replace(/\s+/gu, ' ').trim();
 
 const live = readConstant(read('elo-magyar-parbeszedek.html'), 'data');
@@ -36,6 +40,7 @@ function addTrack(id, texts, first, second) {
 const liveTracks = [
   ['Állatorvosnál', 'vet', 'male', 'female'],
   ['Állatorvosnál – oltás és megelőzés', 'dog-care', 'female', 'male'],
+  ['Kutyasétáltatás a mindennapokban', 'kutyasetaltatas', 'female', 'male'],
   ['Karácsonyi menü – a boltban', 'christmas-menu', 'female', 'male'],
   ['Ajándékvásárlás', 'christmas-gifts', 'male', 'female'],
   ['Vendégség karácsonykor', 'christmas-visit', 'female', 'male'],
