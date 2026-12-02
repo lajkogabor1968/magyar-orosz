@@ -8,7 +8,7 @@ const readConstant = (page, name) => {
 };
 
 export const voices = {
-  male: 'NIS6mYGxVFNZaeq5OSC1',
+  male: '7P8qiN6f5tPfhCRmJe81',
   female: '3w3wekuD5gl2p2VY6XPZ',
 };
 export const model = 'eleven_flash_v2_5';
