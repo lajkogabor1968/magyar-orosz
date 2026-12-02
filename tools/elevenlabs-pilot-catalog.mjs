@@ -77,4 +77,25 @@ const a1RouteSource = read('a1-vocab-route.js');
 const a1Route = JSON.parse(a1RouteSource.split('window.TanmuhelyA1VocabularyRoute=')[1].trim().replace(/;$/, ''));
 addWords(a1Route.slice(0, 5).flatMap(group => group.words).filter(word => !/[()/]/u.test(word)));
 
+
+// School pilot: exact existing lesson summaries; no new API calls in student browsers.
+const schoolNarration = [
+  "Az állítmány a mondat egyik fő mondatrésze. Azt fejezi ki, amit az alanyról állítunk: cselekvést, történést, létezést, tulajdonságot vagy más jellemzőt.",
+  "Az állítmányra az alany ismeretében kérdezünk. Például: Mit csinál? Mi történik vele? Milyen? Mi? Mennyi? A kérdést a mondat jelentéséhez igazítjuk.",
+  "Kijelentő módban, jelen időben, harmadik személyben a névszói állítmány mellett nincs kimondott létige. A névszói rész lehet például főnév, melléknév vagy számnév.",
+  "A szófaj a szó nyelvtani fajtája; a mondatrész a mondatban betöltött szerepe. Ugyanaz a melléknév lehet jelző és állítmány is.",
+  "A névszói és az igei rész együtt alkotja az állítmányt. A segédige jelzi többek között a személyt, számot, időt vagy módot.",
+  "Igei: önálló ige. Névszói: névszó kimondott segédige nélkül. Névszói-igei: névszói rész és segédige együtt. A van önmagában is lehet igei állítmány.",
+  "A névszói állítmány múlt vagy jövő időben, illetve első vagy második személyben segédigével egészül ki. Az igei állítmány múlt idejét az ige múlt idejű alakja fejezi ki.",
+  "Olvasd el a teljes mondatot. Keresd az alanyt, kérdezz rá az állítmányra, jelöld minden tagját, majd nevezd meg a típust és a szófajt. A füzetben az állítmányt két vonallal húzd alá.",
+  "A Biblia történetében Noé bárkát épít Isten útmutatása szerint. Családja és állatok menekülnek meg a vízözöntől. A víz visszahúzódása után a szivárvány a szövetség jele. A történet a bizalomról, felelősségről és újrakezdésről is szól.",
+  "A népmese szájhagyomány útján terjedt. Szerzője általában ismeretlen. Gyakoriak a csodás események, próbák, meseszámok és ismétlődő fordulatok. A jó gyakran elnyeri jutalmát.",
+  "Az igekötő módosíthatja az ige jelentését. Ha közvetlenül az ige előtt áll, egybeírjuk vele. Ha utána áll, különírjuk. Ha más szó kerül közéjük, mindhárom szót különírjuk.",
+  "A görög mítoszban Daidalosz és fia, Ikarosz Kréta szigetéről szárnyakkal menekülnek. Daidalosz figyelmezteti fiát, hogy ne repüljön túl magasra. Ikarosz a Nap közelébe repül, a viasz megolvad, és a fiú a tengerbe zuhan.",
+  "Hunor és Magyar vadászat közben egy különleges szarvast üldöznek. Új vidékre jutnak, ahol letelepednek. A monda a hunok és a magyarok eredetét magyarázza. A monda történelmi elemeket és csodás eseményeket kapcsol össze.",
+  "Arany János elbeszélő költeményének főhőse Toldi Miklós. Az első énekben a nagy erejű Miklós a mezőn találkozik Laczfi Endre katonáival. Egy nehéz rúddal mutatja meg a Budára vezető utat. Miklós vitézi életre vágyik.",
+  "Janus Pannonius (1434–1472) humanista költő, pécsi püspök. Itáliában tanult, latin nyelven írt. Költészetében fontos az antik műveltség és az egyéni élmény. Ismert versei: Pannónia dicsérete, Egy dunántúli mandulafáról."
+];
+narration.push(...schoolNarration.map(text => ['male', clean(text)]));
+
 export { tracks, words, narration };
