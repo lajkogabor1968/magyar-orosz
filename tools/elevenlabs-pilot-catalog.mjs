@@ -54,6 +54,9 @@ for (const [title, id, first, second] of liveTracks) {
   addWords(topic[3].map(([hu]) => hu));
 }
 
+// Cover every glossary, including topics without a recorded dialogue.
+for (const topic of live) addWords(topic[3].map(([hu]) => hu));
+
 for (const level of ['A1', 'A2']) {
   addTrack('advent-fair-' + level, fair[level], 'female', 'male');
   addTrack('advent-short-' + level,
