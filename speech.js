@@ -117,9 +117,19 @@
     return typeof url === 'string' ? url : null;
   }
 
+  function elevenLabsClipFor(utterance) {
+    if (!String(utterance?.lang || 'hu-HU').toLowerCase().startsWith('hu')) return null;
+    const phrase = String(utterance?.text || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+    const clips = window.TanuloElevenLabsPilot?.clips;
+    const role = utterance.voiceRole === 'male' ? 'male' : 'female';
+    const source = clips?.[JSON.stringify([role, phrase])];
+    return typeof source === 'string' && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(source) ? source : null;
+  }
+
   function sourceFor(utterance) {
     if (approvedClipFor(utterance)) return 'gabor';
     if (pilotClipFor(utterance)) return 'pilot';
+    if (elevenLabsClipFor(utterance)) return 'elevenlabs';
     if (a1ClipFor(utterance)) return 'piper';
     return available && (!String(utterance?.lang || 'hu-HU').toLowerCase().startsWith('hu') || voiceFor(utterance.lang || 'hu-HU')) ? 'tts' : 'unavailable';
   }
@@ -132,7 +142,8 @@
     const approvedClip = skipRecording ? null : approvedClipFor(utterance);
     const pilotClip = !skipRecording && !approvedClip ? pilotClipFor(utterance) : null;
     const syntheticClip = !skipPiper && a1ClipFor(utterance);
-    const clip = approvedClip || pilotClip || syntheticClip;
+    const elevenClip = !skipRecording && elevenLabsClipFor(utterance);
+    const clip = approvedClip || pilotClip || elevenClip || syntheticClip;
     if (utterance.requireRecording && !clip) return false;
     if (clip) {
       cancel();
@@ -161,7 +172,7 @@
         player.onended = null;
         player.pause();
         activeAudio = null;
-        if (!skipRecording && (approvedClip || pilotClip) && syntheticClip) {
+        if (!skipRecording && (approvedClip || pilotClip || elevenClip) && syntheticClip) {
           if (!speak(utterance, true, false)) utterance.onerror?.(event);
         } else if (available && !utterance.requireRecording) {
           message('Запись недоступна. Пробуем венгерский компьютерный голос. / A felvétel nem érhető el. A készülék magyar géphangjával próbálkozunk.');
