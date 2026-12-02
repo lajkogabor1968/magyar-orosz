@@ -104,4 +104,8 @@ narration.push(...["A mondatot nagybetűvel kezdjük.","A mondat belsejében a k
 const literaturePilotBatch = JSON.parse(read('tools/school-literature-audio-queue.json'));
 const culturePilotBatch = ["A zászlón három szín van.","Felül piros, középen fehér, alul zöld.","A piros az erőt, a fehér a hűséget, a zöld a reményt jelképezi."];
 narration.push(...[...literaturePilotBatch.groups.janos.filter(x=>x.lesson===1).map(x=>x.text), ...literaturePilotBatch.groups.pal.map(x=>x.text), ...culturePilotBatch].map(text=>['male',clean(text)]));
+// Full A1 listening passages: continuous natural speech, not sentence-by-sentence device TTS.
+const listeningBankSource = read('a1-reading-review-bank.js');
+const listeningQualityBatch = JSON.parse(listeningBankSource.slice(listeningBankSource.indexOf('=')+1).trim().replace(/;$/, '')).filter(l=>l.kind==='extended' && [44,45,46,47,48,49].includes(l.index));
+narration.push(...listeningQualityBatch.map(l=>['female',clean(l.lines.map(([hu])=>hu).join(' '))]));
 export { tracks, words, narration };
