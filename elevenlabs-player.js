@@ -17,7 +17,7 @@
   let playing = null;
   let generation = 0;
   let pauseTimer = null;
-  const maleRate = 0.65;
+  let maleRate = 0.55;
 
   function stop() {
     generation++;
@@ -42,7 +42,7 @@
     const speech = new SpeechSynthesisUtterance(text);
     speech.lang = 'hu-HU';
     if (voice) speech.voice = voice;
-    speech.rate = rate < 1 ? 0.65 : 0.88;
+    speech.rate = Math.max(0.35, Math.min(0.88, rate * 0.88));
     status.textContent = 'Запись недоступна: используется синтезированный голос устройства.';
     speech.onend = () => {
       if (token !== generation) return;
@@ -65,8 +65,10 @@
     const player = new Audio(path);
     playing = player;
     player.preservesPitch = true;
+    player.defaultPlaybackRate = rate;
     player.playbackRate = rate;
-    status.textContent = 'ElevenLabs — естественная венгерская речь…';
+    player.addEventListener('loadedmetadata', () => { player.playbackRate = rate; }, { once: true });
+    status.textContent = 'ElevenLabs · Скорость: ' + Math.round(rate * 100) + '%';
     function failed() {
       if (token !== generation || playing !== player) return;
       playing = null;
@@ -104,6 +106,7 @@
   window.addEventListener('pagehide', stop);
   window.TanuloPilotPlayer = {
     stop, line, track, linesFor,
+    setMaleRate(value) { maleRate = Math.max(0.4, Math.min(1, Number(value) || 0.55)); },
     liveTopic(title, texts) {
       const [id, first, second] = Object.hasOwn(liveTopics, title) ? liveTopics[title] : [];
       return { id, lines: linesFor(texts, first, second) };
