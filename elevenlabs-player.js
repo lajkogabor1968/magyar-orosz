@@ -17,7 +17,7 @@
   let playing = null;
   let generation = 0;
   let pauseTimer = null;
-  let maleRate = 0.55;
+  const maleRate = 0.8;
 
   function stop() {
     generation++;
@@ -106,7 +106,6 @@
   window.addEventListener('pagehide', stop);
   window.TanuloPilotPlayer = {
     stop, line, track, linesFor,
-    setMaleRate(value) { maleRate = Math.max(0.4, Math.min(1, Number(value) || 0.55)); },
     liveTopic(title, texts) {
       const [id, first, second] = Object.hasOwn(liveTopics, title) ? liveTopics[title] : [];
       return { id, lines: linesFor(texts, first, second) };
