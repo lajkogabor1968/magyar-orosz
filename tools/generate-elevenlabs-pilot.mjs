@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { clean, model, tracks, voices, voiceSettings, words } from './elevenlabs-pilot-catalog.mjs';
 
@@ -11,8 +11,8 @@ const ledgerPath = 'audio/elevenlabs-pilot-usage.json';
 const manifestPath = 'audio/elevenlabs-pilot.js';
 const outputFormat = 'mp3_44100_64';
 const command = process.argv[2] || 'estimate';
-if (!['estimate', 'generate'].includes(command) || process.argv.length > 3) {
-  throw new Error('Használat: node tools/generate-elevenlabs-pilot.mjs [estimate|generate]');
+if (!['estimate', 'generate', 'level'].includes(command) || process.argv.length > 3) {
+  throw new Error('Használat: node tools/generate-elevenlabs-pilot.mjs [estimate|generate|level]');
 }
 const emptyLedger = { reservedCredits: 0 };
 const ledger = existsSync(ledgerPath) ? JSON.parse(readFileSync(ledgerPath, 'utf8')) : emptyLedger;
@@ -46,7 +46,7 @@ if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMA
 if (command === 'estimate') process.exit(0);
 
 const apiKey = process.env.ELEVENLABS_API_KEY;
-if (missing.length && !apiKey) throw new Error('A GitHub Actions ELEVENLABS_API_KEY titka hiányzik.');
+if (command === 'generate' && missing.length && !apiKey) throw new Error('A GitHub Actions ELEVENLABS_API_KEY titka hiányzik.');
 mkdirSync(output, { recursive: true });
 
 function saveLedger() {
@@ -54,10 +54,10 @@ function saveLedger() {
   renameSync(ledgerPath + '.tmp', ledgerPath);
 }
 
-function mediaCommand(program, args) {
+function mediaCommand(program, args, stream = 'stdout') {
   const result = spawnSync(program, args, { encoding: 'utf8' });
   if (result.status !== 0) throw new Error(program + ' hiba: ' + (result.stderr || result.error?.message));
-  return result.stdout.trim();
+  return result[stream].trim();
 }
 
 function checkMp3(path) {
@@ -68,6 +68,34 @@ function checkMp3(path) {
     throw new Error('Érvénytelen MP3: ' + path);
   }
   mediaCommand('ffmpeg', ['-v', 'error', '-xerror', '-i', path, '-f', 'null', '-']);
+}
+
+function normalizeVolume(path, destination) {
+  const report = mediaCommand('ffmpeg', ['-hide_banner', '-nostats', '-i', path,
+    '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], 'stderr');
+  const data = report.match(/\{\s*"input_i"[^{}]+\}/u);
+  if (!data) throw new Error('Nem mérhető az MP3 hangereje: ' + path);
+  const levels = JSON.parse(data[0]);
+  const peak = Number(levels.input_tp);
+  if (!Number.isFinite(peak)) throw new Error('Az MP3 nem tartalmaz hallható jelet: ' + path);
+  const loudness = Number(levels.input_i);
+  const targetGain = Number.isFinite(loudness) ? -21 - loudness : -9 - peak;
+  const gain = Math.min(targetGain, -2 - peak, 24);
+  if (Math.abs(gain) < 0.5) copyFileSync(path, destination);
+  else mediaCommand('ffmpeg', ['-v', 'error', '-y', '-i', path, '-af',
+    'volume=' + gain.toFixed(2) + 'dB', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '64k', destination]);
+  checkMp3(destination);
+}
+
+function levelExistingClips() {
+  if (ledger.clipVolumeVersion === 1) return;
+  const paths = [...new Set([...clips.values()].map(({ path }) => path))].filter(existsSync);
+  if (!paths.length) return;
+  for (const path of paths) normalizeVolume(path, path + '.level.tmp.mp3');
+  for (const path of paths) renameSync(path + '.level.tmp.mp3', path);
+  ledger.clipVolumeVersion = 1;
+  saveLedger();
+  console.log('Kiegyenlített hangerejű MP3-ak:', paths.length);
 }
 
 async function generate(clip) {
@@ -101,8 +129,10 @@ async function generate(clip) {
   }
   const temp = path + '.tmp.mp3';
   writeFileSync(temp, Buffer.from(await response.arrayBuffer()));
-  checkMp3(temp);
-  renameSync(temp, path);
+  const leveled = path + '.level.tmp.mp3';
+  normalizeVolume(temp, leveled);
+  renameSync(leveled, path);
+  rmSync(temp);
   if (ledger.reservedCredits > cap) throw new Error('A szolgáltató a vártnál több kreditet jelzett.');
 }
 
@@ -126,13 +156,19 @@ function publishManifest() {
   for (const { id, lines } of tracks) {
     const paths = lines.map(([role, text]) => manifest.clips[key(role, text)]);
     if (!paths.every(Boolean)) continue;
-    const path = pathFor(['dialogue', 1, paths]);
+    const path = pathFor(['dialogue', ledger.clipVolumeVersion === 1 ? 2 : 1, paths]);
     if (!existsSync(path)) compileTrack(paths, path);
     manifest.tracks[id] = { path, lines: JSON.stringify(lines) };
   }
   writeFileSync(manifestPath, 'window.TanuloElevenLabsPilot = ' + JSON.stringify(manifest) + ';\n');
   console.log('Elérhető mondatok és szavak:', Object.keys(manifest.clips).length,
     '| Összefűzött párbeszédek:', Object.keys(manifest.tracks).length);
+}
+
+if (command === 'level') {
+  levelExistingClips();
+  publishManifest();
+  process.exit(0);
 }
 
 try {

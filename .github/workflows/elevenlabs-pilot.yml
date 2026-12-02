@@ -11,6 +11,7 @@ on:
         options:
           - estimate
           - generate
+          - level
 
 concurrency:
   group: elevenlabs-pilot
@@ -31,7 +32,7 @@ jobs:
       - run: node tools/generate-elevenlabs-pilot.mjs estimate
 
   generate:
-    if: github.ref == 'refs/heads/main' && inputs.task == 'generate'
+    if: github.ref == 'refs/heads/main' && (inputs.task == 'generate' || inputs.task == 'level')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -51,11 +52,12 @@ jobs:
           ffmpeg -version
           ffprobe -version
           node --version
-      - name: Generate and verify MP3s
+      - name: Generate or level and verify MP3s
         id: audio
         env:
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-        run: node tools/generate-elevenlabs-pilot.mjs generate
+          ELEVENLABS_API_KEY: ${{ inputs.task == 'generate' && secrets.ELEVENLABS_API_KEY || '' }}
+          PILOT_TASK: ${{ inputs.task }}
+        run: node tools/generate-elevenlabs-pilot.mjs "$PILOT_TASK"
       - name: Save finished audio and credit ledger
         id: save
         if: ${{ !cancelled() && (steps.audio.outcome == 'success' || steps.audio.outcome == 'failure') }}
