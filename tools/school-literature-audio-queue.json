@@ -1,0 +1,475 @@
+{
+  "version": 1,
+  "voice": "male",
+  "status": "queued-not-generated",
+  "groups": {
+    "janos": [
+      {
+        "lesson": 2,
+        "text": "Esteledik. A mostoha keresi Iluskát, és dühösen meglepi a szerelmeseket."
+      },
+      {
+        "lesson": 2,
+        "text": "A mostoha szidalmazza Iluskát, Jancsi pedig védelmébe veszi."
+      },
+      {
+        "lesson": 2,
+        "text": "Jancsi elmondja, hogyan bánnak Iluskával, majd keresni kezdi a szétszéledt nyájat."
+      },
+      {
+        "lesson": 3,
+        "text": "Jancsi a nyáj felét összeszedi, majd szomorúan hazafelé indul."
+      },
+      {
+        "lesson": 3,
+        "text": "A gazda megszámolná a juhokat. Jancsi bevallja, hogy sok hiányzik."
+      },
+      {
+        "lesson": 3,
+        "text": "A gazda dühbe gurul, elkergeti Jancsit és petrencés rúddal üldözi."
+      },
+      {
+        "lesson": 3,
+        "text": "Jancsi nem gyávaságból fut el: nem akar bántani azt, aki felnevelte. Tanácstalanul bolyong."
+      },
+      {
+        "lesson": 4,
+        "text": "Éjszaka Jancsi Iluskáék kertjéhez ér, furulyázni kezd. Iluska felismeri a dallamot."
+      },
+      {
+        "lesson": 4,
+        "text": "Jancsi elmondja, hogy el kell mennie. A két fiatal fájdalmasan búcsúzik."
+      },
+      {
+        "lesson": 4,
+        "text": "Jancsi a száraz kóróhoz, Iluska a tört virághoz kapcsolja emlékét."
+      },
+      {
+        "lesson": 4,
+        "text": "Jancsi útnak indul. A szíve nehéz a bánattól."
+      },
+      {
+        "lesson": 5,
+        "text": "Hajnalban Jancsi a végtelennek látszó pusztán vándorol. A világ napfényes, ő azonban szomorú."
+      },
+      {
+        "lesson": 5,
+        "text": "Jancsi megeszi maradék szalonnáját, iszik a tóból, majd elalszik a parton."
+      },
+      {
+        "lesson": 5,
+        "text": "Iluskáról álmodik, de mennydörgés ébreszti fel. Hirtelen zivatar támad."
+      },
+      {
+        "lesson": 5,
+        "text": "A vihar elvonul, szivárvány jelenik meg. Jancsi estére sötét erdőbe ér."
+      },
+      {
+        "lesson": 6,
+        "text": "Éjfél körül Jancsi fényt lát az erdőben. Csárdának hiszi a házat, de tizenkét zsivány tanyája."
+      },
+      {
+        "lesson": 6,
+        "text": "A zsiványok megfenyegetik. Jancsi nem retten meg, mert Iluskától elszakadva elkeseredett."
+      },
+      {
+        "lesson": 6,
+        "text": "A kapitány bátornak tartja Jancsit és társuknak hívja. Jancsi csak színleli, hogy elfogadja az ajánlatot."
+      },
+      {
+        "lesson": 6,
+        "text": "A zsiványok lerészegednek és elalszanak. Jancsi mértéket tart, és szembefordul velük."
+      },
+      {
+        "lesson": 6,
+        "text": "Jancsi arra gondol, hogy a kincsből boldog életet teremthetne Iluskával. Lelkiismerete azonban tiltakozik: nem akar mások szenvedéséből gazdagodni."
+      },
+      {
+        "lesson": 6,
+        "text": "A zsiványtanya leég, a rablók odavesznek. Jancsi nem viszi el a kincseket. A költemény erőszakos megoldása nem követendő példa a valós életben."
+      },
+      {
+        "lesson": 7,
+        "text": "Jancsi huszárokkal találkozik, és szeretne közéjük állni."
+      },
+      {
+        "lesson": 7,
+        "text": "A vezér elmondja útjuk célját, majd közlegénynek fogadja Jancsit."
+      },
+      {
+        "lesson": 7,
+        "text": "Jancsi örül az új ruhának és lónak, társai csodálják, de Iluskához hű marad."
+      },
+      {
+        "lesson": 8,
+        "text": "A sereg a mesei Tatárországban veszélybe kerül."
+      },
+      {
+        "lesson": 8,
+        "text": "A korábban megvendégelt király közbenjár a magyarokért. A fejedelem úti levelet ad."
+      },
+      {
+        "lesson": 8,
+        "text": "A magyarok sértetlenül elérik a határt. A helyszín és népek leírása mesei túlzás, nem földrajzi vagy néprajzi tény."
+      },
+      {
+        "lesson": 9,
+        "text": "A huszárok a mesei Taljánországban örökös télben járnak. A lovak cipelése humoros túlzás, nem valós földrajzi ismeret."
+      },
+      {
+        "lesson": 10,
+        "text": "Lengyelország után a mesei Indiába érnek, ahol a hegyek az égig magasodnak. A forróság és a felhőből facsart víz túlzás."
+      },
+      {
+        "lesson": 10,
+        "text": "A hegytetőn csillagok között járnak, Jancsi Iluskára és a mostohára gondol. Leereszkedve elérik Franciaországot."
+      },
+      {
+        "lesson": 11,
+        "text": "A magyar huszárok feldúlt országot és bujdosó királyt találnak."
+      },
+      {
+        "lesson": 11,
+        "text": "A király elmondja veszteségeit, a vezér segítséget ígér. A király leányát is elrabolták."
+      },
+      {
+        "lesson": 11,
+        "text": "A huszárok lelkesednek, Jancsi pedig Iluskára emlékezik."
+      },
+      {
+        "lesson": 12,
+        "text": "A huszárok készülődnek, a vezér a királyt hátramaradásra kéri."
+      },
+      {
+        "lesson": 12,
+        "text": "Megkezdődik a csata. A költő erőteljes túlzásokkal ábrázolja a küzdelmet."
+      },
+      {
+        "lesson": 12,
+        "text": "Jancsi megmenti az elrabolt királylányt, és megkíméli a kegyelemért könyörgő ellenfél életét."
+      },
+      {
+        "lesson": 12,
+        "text": "A királylány hálából házasságot ajánl. Jancsi Iluskára gondol és az apjához vezeti a lányt."
+      },
+      {
+        "lesson": 13,
+        "text": "A csata után a király visszatér várába és örömmel találkozik leányával."
+      },
+      {
+        "lesson": 13,
+        "text": "Lakoma következik. A király megtudja Jancsi nevét, és János vitéznek nevezi el."
+      },
+      {
+        "lesson": 13,
+        "text": "A király leányát és trónját ajánlja Jánosnak, aki nem fogadhatja el. Elkezdi elmondani történetét."
+      },
+      {
+        "lesson": 14,
+        "text": "Jánost csecsemőként a kukoricaföldön találja egy jólelkű asszony. Férje nehezen fogadja be."
+      },
+      {
+        "lesson": 14,
+        "text": "Jancsi és Iluska árvaságban nőnek fel; egymásban találják meg az örömöt."
+      },
+      {
+        "lesson": 14,
+        "text": "A nevelőanya meghal. A fiatalok közös reménye megrendül, de szerelmük megmarad."
+      },
+      {
+        "lesson": 14,
+        "text": "János felidézi elűzetését és hűségét. Ezért nem veheti feleségül a királylányt."
+      },
+      {
+        "lesson": 15,
+        "text": "A király megérti János döntését, és egy zsák arannyal jutalmazza."
+      },
+      {
+        "lesson": 15,
+        "text": "János elbúcsúzik és hajóra száll, mert hazavágyik."
+      },
+      {
+        "lesson": 16,
+        "text": "János a hajón Iluskával közös jövőjéről álmodozik, és még a gazdának is megbocsátana."
+      },
+      {
+        "lesson": 16,
+        "text": "A kormányos a piros ég alapján szelet jósol. János gólyákat lát, melyek hazájára emlékeztetik."
+      },
+      {
+        "lesson": 17,
+        "text": "A vihar elpusztítja a hajót, János mesei módon megmenekül. Kincsét elveszíti, életben marad."
+      },
+      {
+        "lesson": 17,
+        "text": "Griffmadár hátán eljut falujához. Már nem hoz aranyat, csak hűséges szívét."
+      },
+      {
+        "lesson": 17,
+        "text": "Iluska házában egykori szomszédjuk közli a tragikus hírt: Iluska meghalt."
+      },
+      {
+        "lesson": 18,
+        "text": "János kétségbeesik. A menyecske elmondja, hogy Iluska sokat szenvedett a mostohától, és Jánost emlegette."
+      },
+      {
+        "lesson": 18,
+        "text": "János meglátogatja Iluska sírját, rózsát szakít róla és továbbindul. A rózsa az emlékezés és a hűség jelképe."
+      },
+      {
+        "lesson": 19,
+        "text": "János hosszú ideje vándorol és gyászol. Egy erdőbe ér."
+      },
+      {
+        "lesson": 19,
+        "text": "Találkozik a sárba ragadt szekerű fazekassal, és segít neki. A fazekas figyelmezteti Óriásország veszélyére."
+      },
+      {
+        "lesson": 19,
+        "text": "Az óriások határán János találkozik a félelmetes csősszel és továbbjut. A jelenet mesei túlzás."
+      },
+      {
+        "lesson": 20,
+        "text": "Óriásországban minden hatalmas. János meglátja az óriáskirály várát."
+      },
+      {
+        "lesson": 20,
+        "text": "Az óriások kősziklákat esznek. A mesei összecsapásban elpusztul a király."
+      },
+      {
+        "lesson": 20,
+        "text": "Az óriások Jánost királyukká fogadnák, ő azonban továbbindul. Szükség esetére sípot kap."
+      },
+      {
+        "lesson": 21,
+        "text": "János egy örökké sötét tájra ér. A boszorkányok egy barlangban gyülekeznek."
+      },
+      {
+        "lesson": 21,
+        "text": "János felismeri a boszorkánytanyát, és segítségül hívja az óriásokat."
+      },
+      {
+        "lesson": 21,
+        "text": "A mesei gonosz hatalma megszűnik, a táj kivilágosodik. János felismeri Iluska mostoháját, majd elbúcsúzik az óriásoktól."
+      },
+      {
+        "lesson": 22,
+        "text": "Jánost megvigasztalja a rózsa emléke. Fáradtan megpihen, nem tudva, hogy temetőben van."
+      },
+      {
+        "lesson": 22,
+        "text": "Éjfélkor kísértetek jelennek meg, de a kakasszóra eltűnnek. János felébred és továbbmegy."
+      },
+      {
+        "lesson": 23,
+        "text": "Hajnalban János megpillantja a végtelen tengert és egy halászt."
+      },
+      {
+        "lesson": 23,
+        "text": "A jólelkű halász nem kér pénzt, de nem tud átvinni a végtelen Óperenciás-tengeren."
+      },
+      {
+        "lesson": 23,
+        "text": "János sípjával óriást hív, aki a vállára veszi és elindul vele."
+      },
+      {
+        "lesson": 24,
+        "text": "Az óriás három hétig viszi Jánost a tengeren, majd megpillantják Tündérország szigetét."
+      },
+      {
+        "lesson": 24,
+        "text": "Az óriás veszélyre figyelmeztet, de János kíváncsi és a partra érkezik."
+      },
+      {
+        "lesson": 25,
+        "text": "Az első kaput három medve őrzi; János továbbjut és megpihen."
+      },
+      {
+        "lesson": 25,
+        "text": "A második kapu őrei oroszlánok. János elér a harmadikhoz."
+      },
+      {
+        "lesson": 25,
+        "text": "A harmadik kapunál sárkánykígyó áll. János bátorsággal és leleménnyel jut be Tündérországba. A kapuk mesei próbák."
+      },
+      {
+        "lesson": 26,
+        "text": "Tündérországban örökös tavasz és hajnal van, lakói nem ismerik a halált."
+      },
+      {
+        "lesson": 26,
+        "text": "A tündérek könnye gyémánttá válik, hajukból aranyérc lesz, szemsugarukból szivárvány készül."
+      },
+      {
+        "lesson": 26,
+        "text": "A tündérek virágágyon pihennek. Az ország a boldogság mesei képe."
+      },
+      {
+        "lesson": 27,
+        "text": "János elámul Tündérország szépségén, de Iluska hiánya miatt szomorú."
+      },
+      {
+        "lesson": 27,
+        "text": "A sírról hozott rózsát a tóba dobja. A mese csodája: az élet vize feltámasztja Iluskát."
+      },
+      {
+        "lesson": 27,
+        "text": "A szerelmesek egymásra találnak, és Tündérország uralkodói lesznek. A mű mesei befejezése a hűség és boldogság beteljesülése."
+      }
+    ],
+    "pal": [
+      {
+        "lesson": 1,
+        "text": "A Pásztorok erővel elveszik Nemecsekék golyóit. Boka a történteket meg akarja beszélni a társasággal."
+      },
+      {
+        "lesson": 2,
+        "text": "Áts Feri elviszi a zászlót. A fiúk Bokát választják elnöknek, Geréb kevesebb szavazatot kap. Nemecsek az egyetlen közlegény."
+      },
+      {
+        "lesson": 3,
+        "text": "Boka, Csónakos és Nemecsek felkeresik a vörösingesek táborát. Boka felismeri Gerébet az ellenfél oldalán. Nemecsek vizes lesz."
+      },
+      {
+        "lesson": 4,
+        "text": "Rácz tanár úr feloszlatja a gittegyletet. A fiúk mégis folytatják működését. Nemecsek Geréb nyomába ered, Boka pedig szembesül a grundot fenyegető veszéllyel."
+      },
+      {
+        "lesson": 5,
+        "text": "Nemecsek egyedül megy a vörösingesekhez. Nem áll át hozzájuk, és vízbe küldik. Áts Feri a Pásztorokat is megbünteti az einstand miatt."
+      },
+      {
+        "lesson": 6,
+        "text": "Boka megszervezi a védekezést. Geréb apja az árulásról kérdezi Nemecseket. A beteg kisfiút mélyen bántja, hogy kisbetűvel írták be a nevét."
+      },
+      {
+        "lesson": 7,
+        "text": "Geréb levélben bánja meg tettét, és információt ad Bokának. A fiúk visszafogadják, Boka óvatosságból Richter mellé rendeli."
+      },
+      {
+        "lesson": 8,
+        "text": "A két csapat megvívja a csatát. A beteg Nemecsek megjelenik, és döntő szerepet játszik a Pál utcaiak győzelmében. Állapota súlyosbodik."
+      },
+      {
+        "lesson": 9,
+        "text": "A gittegylet jegyzőkönyve megmutatja a tagok tanácskozását és vitáját. Felismerik, hogy Nemecsekkel igazságtalanul bántak."
+      },
+      {
+        "lesson": 10,
+        "text": "Nemecsek meghal. Boka megtudja, hogy a grundon házat építenek. A győzelem öröme helyett a veszteséggel kell szembenéznie."
+      }
+    ],
+    "koppany": [
+      {
+        "lesson": 1,
+        "text": "1586-ban, a török hódoltság idején járunk. Fonód a végvári vitézek otthona, Bézseny a Babocsai-birtok, Koppány az aga székhelye. Fekete István kitalált szereplőkkel eleveníti meg a korszakot."
+      },
+      {
+        "lesson": 2,
+        "text": "Babocsai László apja halála miatt elégtételt keres. A párviadal után megígéri a haldokló Oglunak, hogy gondoskodik lányáról. Dusmátát, magyar nevén Zsuzsát Bézsenybe viszi."
+      },
+      {
+        "lesson": 3,
+        "text": "Kales Dusmáta örökségére tör. Egy levél leleplezi szándékát. Bogics Markó a család és a helyiek segítségével megerősíti az udvarházat. László a környék lakóinak is menedéket ígér."
+      },
+      {
+        "lesson": 4,
+        "text": "László és Szahin Kales fogságába kerülnek. Bogics kiszabadítja őket. Szahin apja, Szinán megérti a magyar vitézek segítségét. A beteg Lászlót családja Koppányban ápolja."
+      },
+      {
+        "lesson": 5,
+        "text": "László Aisába, Szinán lányába szeret bele. Dusmátára testvéreként tekint. László és Aisa, valamint Szahin és Dusmáta házasságot köt. Bogics kapitány lesz."
+      },
+      {
+        "lesson": 6,
+        "text": "László megtartja ígéretét, Bogics segít barátain, Szinán családja ápolja a beteget. Kales a kapzsiság ellenpéldája. A tisztesség összekötheti a különböző közösségeket."
+      }
+    ],
+    "esernyo": [
+      {
+        "lesson": 62,
+        "text": "A kis árva Veronka Glogovára kerül bátyjához, Bélyi János paphoz. A szegény pap vállalja húga gondozását."
+      },
+      {
+        "lesson": 62,
+        "text": "A piros esernyő megóvja az esőtől a gyermeket; a falusiak Szent Péterhez kapcsolják megjelenését. A legenda a közösségi értelmezés során erősödik meg."
+      },
+      {
+        "lesson": 62,
+        "text": "Az elbeszélő humorral és együttérzéssel mutatja be a falut. Különítsd el a történetben megfigyelhető eseményt és a szereplők magyarázatát."
+      },
+      {
+        "lesson": 63,
+        "text": "Gregorics Pál különös, a rokonságától eltérő alak. Wibra Gyuri a fia; Pál gondoskodni akar jövőjéről."
+      },
+      {
+        "lesson": 63,
+        "text": "Az örökség keresésekor a rokonok önérdeke és kapzsisága kerül előtérbe. Az esernyő a hagyaték rejtélyének fontos tárgya."
+      },
+      {
+        "lesson": 63,
+        "text": "A családi kapcsolatok és a szereplők indítékai nem azonosak. Figyeld meg, ki mit akar és milyen bizonyíték alapján következtet."
+      },
+      {
+        "lesson": 64,
+        "text": "Wibra Gyuri az örökség nyomába ered. Az esernyő útját követve a történet Glogova felé vezet."
+      },
+      {
+        "lesson": 64,
+        "text": "A tanúktól szerzett információk és a különös találkozások fokozatosan közelítik egymáshoz a két cselekményszálat."
+      },
+      {
+        "lesson": 64,
+        "text": "A fülbevaló és a találkozás új kapcsolatot teremt Gyuri és Veronka között. Az olvasó figyelje, mi biztos adat, mi következtetés és mi még nyitott kérdés."
+      },
+      {
+        "lesson": 65,
+        "text": "A bábaszéki társaság életét az elbeszélő humorral és iróniával ábrázolja. A vacsora Mravucsánéknál információkat és személyes kapcsolatokat hoz felszínre."
+      },
+      {
+        "lesson": 65,
+        "text": "Gyuri eredetileg az örökséget keresi, de Veronka egyre fontosabb számára. A két cél közötti feszültség a regény fordulatát készíti elő."
+      },
+      {
+        "lesson": 65,
+        "text": "A megszólalásokból következtethetünk a szereplők céljaira, de a szövegben ki nem mondott gondolatokat nem kezeljük biztos tényként."
+      },
+      {
+        "lesson": 66,
+        "text": "A regény vége az esernyőhöz és a keresett örökséghez kapcsolódó nyomokat tisztázza. Az anyagi kincs megszerzésének reménye szertefoszlik."
+      },
+      {
+        "lesson": 66,
+        "text": "Gyuri és Veronka kapcsolata kerül előtérbe. A regény visszatér Veronka elvitelének motívumához, de más élethelyzetben."
+      },
+      {
+        "lesson": 66,
+        "text": "A lezárás az anyagi érdek és az emberi kapcsolat értékét állítja szembe. A címadó tárgy jelentősége a történet végére átalakul."
+      },
+      {
+        "lesson": 67,
+        "text": "Az egyik nagy történetszál Veronka és Bélyi János életével, a glogovai legendával kezdődik. A másik Gregorics Pál hagyatékához és Wibra Gyuri örökségkereséséhez kapcsolódik."
+      },
+      {
+        "lesson": 67,
+        "text": "A két szálat a piros esernyő kapcsolja össze. A találkozások és az információk fokozatosan egy történetbe rendezik a szálakat."
+      },
+      {
+        "lesson": 67,
+        "text": "A regény elbeszélésének sorrendje nem mindig azonos az események időrendjével. A múlt felidézése és a késleltetés a rejtély kibontásának eszköze."
+      },
+      {
+        "lesson": 68,
+        "text": "Mikszáth regényében a legenda, az örökségkeresés, a véletlen és a szerelem összekapcsolódik. A humor és az irónia a közösségek és az egyének hibáit árnyaltan mutatja be."
+      },
+      {
+        "lesson": 68,
+        "text": "A szereplők indítékait konkrét cselekvések és megszólalások alapján értelmezzük. Az esernyő különböző szereplőknek mást jelent: oltalmat, szent tárgyat vagy anyagi reményt."
+      },
+      {
+        "lesson": 68,
+        "text": "A 17 fejezet tudáspróbája után a külön regénymodul záró nyomozása is megnyílik. Az óravégi feladat ettől külön összefoglaló."
+      }
+    ]
+  }
+}
