@@ -3303,4 +3303,24 @@ narration.push(...[
   "Mikes Kelemen (1690–1761): Törökországi levelek – 207 fiktív levél, emlékirat; hűség, honvágy.",
   "Kuruc költészet: Rákóczi-szabadságharc (1703–1711); táncdal, bujdosóének, gyászdal; szabadságvágy."
 ].map(text => ['female', clean(text)]));
+
+// Grade 5 writing history: exact gallery captions and observation instructions.
+narration.push(...[
+  "A nap, a hal és a fa rajza tárgyakat, fogalmakat idéz fel. Ezek mai képi jelek, nem eredeti ókori írásjelek. A barlangrajzok nem feltétlenül számítanak írásnak.",
+  "Mit rajzolnál, ha szavak nélkül akarnád jelezni, hogy süt a nap?",
+  "A sumerek nedves agyagba nyomták az íróvesszőt. Az ék alakú jelek többek között áruk és mennyiségek feljegyzését segítették.",
+  "Keresd meg az ék alakú benyomódásokat!",
+  "A hieroglifák nem csupán képek: hangokat és szavakat is jelölhettek. Egyiptomban kőbe vésték őket és papiruszra is írtak.",
+  "Milyen élőlényre emlékeztető jeleket fedezel fel?",
+  "Az ókori kínaiak csontokra is véstek jeleket. Mai példák: 山 hegy, 木 fa, 日 nap. A mai kínai írás jelei gyakran egy szótagot és egy szóelemet jelölnek.",
+  "Hasonlítsd össze a csontba vésett jeleket a mai kínai jelekkel!",
+  "A japán írás kínai eredetű kandzsikat és kana jeleket is használ. A fenti hiragana jelek olvasata: a, ka, sa. Ezek a példák egy-egy szótagot jelölnek.",
+  "Miben különböznek ezek a jelek a kínai példáktól?",
+  "A föníciai ábécé 22 mássalhangzójelet használt. A képen Ahiram szarkofágja feliratának lerajzolt sora látható. A görög ábécé kialakulásában fontos szerepe volt.",
+  "Miért könnyebb 22 jelet megtanulni, mint több százat?",
+  "A görögök a föníciai jelekből is kialakították ábécéjüket, magánhangzójelöléssel. A latin ábécé közvetve a görögből ered; a cirill ábécé is jelentősen támaszkodott a görögre. Magyarul latin alapú betűkkel írunk.",
+  "Keresd meg a hasonló alakú betűket a három csoportban!",
+  "A székely írás jeleit rendszerint jobbról balra írták. A fényképen a fennmaradt nikolsburgi ábécé látható. Az egyenes vonalakból álló betűket könnyű volt fába rovni.",
+  "Figyeld meg a betűk szögletes alakját!"
+].map(text => ['female', clean(text)]));
 export { tracks, words, narration };
