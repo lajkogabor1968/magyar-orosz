@@ -256,4 +256,6 @@ narration.push(...[
   "kegyelem Irgalom, könyörület.",
   "küldöttség Egy közösség képviseletében érkező csoport."
 ].map(text => ['female', clean(text)]));
+// Koppany exact lesson summaries
+narration.push(...literaturePilotBatch.groups.koppany.map(x => ['female', clean(x.text)]));
 export { tracks, words, narration };
