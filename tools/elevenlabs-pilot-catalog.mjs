@@ -258,4 +258,6 @@ narration.push(...[
 ].map(text => ['female', clean(text)]));
 // Koppany exact lesson summaries
 narration.push(...literaturePilotBatch.groups.koppany.map(x => ['female', clean(x.text)]));
+// Szent Peter esernyoje exact lesson summaries
+narration.push(...literaturePilotBatch.groups.esernyo.map(x => ['female', clean(x.text)]));
 export { tracks, words, narration };
