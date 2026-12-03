@@ -3323,4 +3323,6 @@ narration.push(...[
   "A székely írás jeleit rendszerint jobbról balra írták. A fényképen a fennmaradt nikolsburgi ábécé látható. Az egyenes vonalakból álló betűket könnyű volt fába rovni.",
   "Figyeld meg a betűk szögletes alakját!"
 ].map(text => ['female', clean(text)]));
+// OlvasásKaland: auditory stimuli, shared recordings across grades.
+addWords(["kapu","tér","tél","malom","kép","gép","szél","tál","tár","hal","hall","kar","kár","por","pára","sár","szár","tör","tőr","térkép","kulacs","füzet","toll","vonat","híd","állomás","jegy","labda","pálya","cipő","mez","könyv","polc","lámpa","szék","film","hang","zene","alma","kenyér","sajt","víz","Tedd a füzetet a könyv mellé!","A próba nem kedden, hanem szerdán lesz.","Előbb nyisd ki a füzetet, aztán keresd meg a tegnapi feladatot!","A csapat a kapu előtt vár, nem az udvaron.","A könyvtár délután nyit ki, mert délelőtt rendezvény van.","A rövidebb utat lezárták, ezért a csoport kerülőúton ment."]);
 export { tracks, words, narration };
