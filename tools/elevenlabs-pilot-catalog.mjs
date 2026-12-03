@@ -54,6 +54,13 @@ for (const [title, id, first, second] of liveTracks) {
   addWords(topic[3].map(([hu]) => hu));
 }
 
+// A1 standalone dialogues: female voice for every turn, plus glossary.
+const liveA1 = readConstant(read('elo-magyar-a1-parbeszedek.html'), 'data');
+for (const [index, topic] of liveA1.entries()) {
+  addTrack('a1-' + index, topic[2].map(([hu]) => hu), 'female', 'female');
+  addWords(topic[3].map(([hu]) => hu));
+}
+
 // Cover every glossary, including topics without a recorded dialogue.
 for (const topic of live) addWords(topic[3].map(([hu]) => hu));
 
