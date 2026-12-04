@@ -200,7 +200,11 @@
     if (!window.TanuloWorkbook.overview(level)) {
       showApp();
       $('studyBack').click();
-      $('lessonsPrimary').focus();
+      const heading = document.querySelector('#studyHub .level-directory h2') || $('studyHubTitle');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus();
+      }
       return;
     }
     $('catalogMode').hidden = level !== 'A1';

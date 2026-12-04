@@ -116,7 +116,13 @@ try {
     await chooseLevel(level);
     await click('landingChooseLesson');
     assert.equal(await page.locator('#studyHub').isVisible(),true);
-    await click('lessonsPrimary');
+    const directory = page.locator('#studyHub .level-directory');
+    assert.equal(await directory.locator('h2').evaluate(h => h === document.activeElement), true);
+    const lessons = directory.locator('details').filter({ has: page.getByText('Уроки курса', { exact:true }) });
+    await lessons.locator('summary').click();
+    const dialogueRoute = lessons.getByRole('link', { name:/Диалоги по темам/ });
+    assert.equal(await dialogueRoute.getAttribute('href'), level.toLowerCase()+'.html');
+    await dialogueRoute.click();
     assert.equal(new URL(page.url()).pathname.split('/').at(-1), level.toLowerCase()+'.html');
     await page.goto(home);
     assert.equal(await page.locator('#landingLevelMenu input:checked').inputValue(),level);
