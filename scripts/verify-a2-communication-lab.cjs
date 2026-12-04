@@ -1,0 +1,64 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const script=fs.readFileSync(process.argv[2]||'a2-communication-lab.js','utf8');
+let total=0;
+function launch(search,voice=true){
+ let document, lastAudio;
+ class Node {
+  constructor(tag){this.tagName=tag.toUpperCase();this.nodes=[];this._text='';this.value='';this.disabled=false;this.attrs={};this.className='';
+   this.classList={add:(c)=>{this.className+=' '+c}};
+  }
+  set textContent(value){this._text=String(value);this.nodes=[];}
+  get textContent(){return this._text+this.nodes.map(n=>n.textContent).join('');}
+  append(n){this.nodes.push(n);}
+  replaceChildren(){this.nodes=[];}
+  setAttribute(k,v){this.attrs[k]=String(v);}
+  addEventListener(k,f){this['on'+k]=f;}
+  focus(){document.activeElement=this;}
+  click(){assert(!this.disabled,'Disabled: '+this._text);this.onclick?.();}
+  querySelectorAll(tag){return this.nodes.flatMap(x=>[...(x.tagName===tag.toUpperCase()?[x]:[]),...x.querySelectorAll(tag)]);}
+  setRangeText(value,from,to){this.value=this.value.slice(0,from)+value+this.value.slice(to);this.selectionStart=this.selectionEnd=from+value.length;}
+ }
+ const root=new Node('div');
+ document={getElementById:()=>root,createElement:n=>new Node(n)};
+ const speechSynthesis={cancel(){},getVoices:()=>voice?[{lang:'hu-HU'}]:[{lang:'ru-RU'}],speak:u=>{lastAudio=u;}};
+ const window={speechSynthesis,SpeechSynthesisUtterance:class{constructor(t){this.text=t;}},confirm:()=>true};
+ const ctx=vm.createContext({document,window,URLSearchParams,location:{search}});
+ vm.runInContext(script,ctx);
+ const b=label=>{const n=root.querySelectorAll('button').find(x=>x._text===label);assert(n,'Missing button '+label+' in '+root.textContent.slice(0,240));return n;};
+ const click=label=>b(label).click();
+ const expect=value=>{assert(root.textContent.includes(value),'Missing: '+value);total++;};
+ return {root,click,expect,ctx,played:()=>lastAudio,eval:x=>vm.runInContext(x,ctx)};
+}
+const ids=['appointment','order','rental','transfer'];
+for(const id of ids){
+ const page=launch('?scene='+id),scene=page.eval('scene');
+ page.expect('Шаг 1 из 4');
+ page.click('Темп: обычный');page.click('🔊 Прослушать');
+ assert.equal(page.played().rate,.8);assert.equal(page.played().text,scene.transcript);assert.equal(page.played().voice.lang,'hu-HU');
+ page.click(scene.listen[1]);page.expect(scene.listen[4]);page.click('Дальше →');
+ page.expect('Шаг 2 из 4');page.click(scene.choose[2]);page.expect('Пока не подходит');page.click(scene.choose[1]);page.expect(scene.choose[4]);page.click('Дальше →');
+ page.expect('Шаг 3 из 4');page.click('Проверить фразу');page.expect('Используйте все карточки');
+ const order=scene.build.orders[1];
+ page.click(scene.build.tiles[order[0]]);page.click('Убрать последнюю карточку');
+ for(const item of order)page.click(scene.build.tiles[item]);
+ page.click('Проверить фразу');page.expect('Подходит.');
+ assert.equal(page.eval('stats.filter(Boolean).length'),2);
+ page.click('Дальше →');page.click('Сравнить с образцом');page.expect('Сначала попробуйте');
+ const area=page.root.querySelectorAll('textarea')[0];area.value='Köszön';page.click('ö');assert.equal(area.value,'Köszönö');
+ page.click('Сравнить с образцом');page.expect(scene.write[2]);for(const c of scene.write[1])page.expect(c);
+ page.click('Результат');page.expect('2 / 3');page.expect('вы сравнили свой ответ');page.expect('не оценивается автоматически');
+ page.click('Выбрать другую ситуацию');page.expect('Выберите ситуацию');
+}
+const noVoice=launch('?scene=appointment',false);
+noVoice.click('🔊 Прослушать');noVoice.expect('нет венгерского голоса');
+noVoice.root.querySelectorAll('details')[0].open=true;
+noVoice.click(noVoice.eval('scene.listen[1]'));noVoice.expect('с опорой на текст');
+noVoice.click('Дальше →');noVoice.click(noVoice.eval('scene.choose[1]'));noVoice.click('Дальше →');
+noVoice.click('Показать образец');noVoice.click('Дальше →');noVoice.click('Пока только посмотреть образец');noVoice.click('Результат');
+noVoice.expect('1 / 3');noVoice.expect('без своего ответа');
+const menu=launch('?scene=constructor');
+menu.expect('Выберите ситуацию');
+for(const title of menu.eval('SCENES.map(s=>s.ru)'))menu.expect(title);
+menu.click('Перенести запись');menu.click('Выбрать другую ситуацию');menu.expect('Выберите ситуацию');
+console.log('PASS: all four scenarios, alternative word orders, first attempts, audio fallback, model and self-check ('+total+' assertions)');
