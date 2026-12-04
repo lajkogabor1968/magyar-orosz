@@ -257,8 +257,8 @@
   const initial = menu.querySelector('input[value="' + activeLevel() + '"]');
   if (initial) initial.checked = true;
   const params = new URLSearchParams(location.search);
-  const lessonParam=params.get('lesson');
-  const a1DeepLink=params.get('level')==='A1'&&/^[1-9]\d?$/.test(lessonParam||'')?Number(lessonParam):0;
+  const lessonParam=params.get('a1lesson');
+  const a1DeepLink=params.get('level')==='A1'&&params.get('review')!=='1'&&/^[1-9]\d?$/.test(lessonParam||'')?Number(lessonParam):0;
 
   if (location.hash === '#tanulas' || params.get('open') === 'app' || params.get('review') === '1') showApp();
   document.addEventListener('DOMContentLoaded', () => {

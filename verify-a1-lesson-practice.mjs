@@ -27,7 +27,7 @@ const data=ctx.window.TanmuhelyLessonPracticeData;
 assert.equal(data.length,46);
 for(const unit of data){
  boot('?lesson='+unit.id);see(unit.title);
- assert.ok(nodes(app).some(x=>x.href==='./?level=A1&lesson='+unit.id));
+ assert.ok(nodes(app).some(x=>x.href==='./?level=A1&a1lesson='+unit.id));
  click('Начать 5 заданий');
  if(unit.id===1){click(unit.tasks[0].options[1]);see('Пока неверно.');}
  else click(unit.tasks[0].options[0]);
@@ -59,5 +59,6 @@ const index=read('index.html'),landing=read('landing.js'),book=read('lesson-book
 assert.match(index,/id="integratedShortPractice"[^>]+hidden/);
 assert.match(book,/shortPractice\.hidden=level!=='A1'/);
 assert.match(book,/a1-lesson-practice\.html\?lesson='\+\(lessonIndex\+1\)/);
+assert.match(landing,/params.get\('a1lesson'\)/);
 assert.match(landing,/enterLesson\(a1DeepLink-1\)/);
 console.log('46 complete rounds and deep links; listening gate, pending-result resume, phonetic fallback and retry verified.');

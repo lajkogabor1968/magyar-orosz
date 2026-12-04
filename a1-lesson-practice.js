@@ -13,7 +13,7 @@ const requested=qparams.get('lesson');
 const validId=n=>Number.isInteger(n)&&n>=1&&n<=bank.length;
 const selected=validId(Number(requested))?Number(requested):0;
 const practice=id=>'a1-lesson-practice.html'+(id?'?lesson='+id:'');
-const textbook=id=>'./?level=A1&lesson='+id;
+const textbook=id=>'./?level=A1&a1lesson='+id;
 const el=(tag,txt,c)=>{const a=document.createElement(tag);if(txt!==undefined)a.textContent=txt;if(c)a.className=c;return a;};
 const append=(p,tag,txt,c)=>{const a=el(tag,txt,c);p.append(a);return a;};
 const link=(p,txt,href,c='btn')=>{const a=append(p,'a',txt,c);a.href=href;return a;};
