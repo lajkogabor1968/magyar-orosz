@@ -12,8 +12,8 @@ const manifestPath = 'audio/elevenlabs-pilot.js';
 const outputFormat = 'mp3_44100_64';
 const trialFormat = 'mp3_44100_128';
 const command = process.argv[2] || 'estimate';
-if (!['estimate', 'generate', 'level'].includes(command) || process.argv.length > 3) {
-  throw new Error('Használat: node tools/generate-elevenlabs-pilot.mjs [estimate|generate|level]');
+if (!['estimate', 'generate', 'level', 'culture', 'culture-estimate'].includes(command) || process.argv.length > 3) {
+  throw new Error('Használat: node tools/generate-elevenlabs-pilot.mjs [estimate|generate|level|culture|culture-estimate]');
 }
 const emptyLedger = { reservedCredits: 0 };
 const ledger = existsSync(ledgerPath) ? JSON.parse(readFileSync(ledgerPath, 'utf8')) : emptyLedger;
@@ -25,7 +25,13 @@ const digest = (data) => createHash('sha256').update(JSON.stringify(data)).diges
 const pathFor = (data) => output + '/' + digest(data) + '.mp3';
 const clips = new Map();
 const oldManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath,'utf8').replace(/^window\.TanuloElevenLabsPilot\s*=\s*/, '').trim().replace(/;$/, '')) : { clips: {}, tracks: {} };
-const phrases = [
+const culture = command.startsWith('culture');
+const cultureTexts = culture ? JSON.parse(readFileSync('tools/culture-audio-queue.json','utf8')) : null;
+if (culture && (!Array.isArray(cultureTexts?.texts) || cultureTexts.texts.length < 1 ||
+    cultureTexts.texts.length > 1500 || cultureTexts.texts.some(t => typeof t !== 'string' || !t.trim() || t.length > 2000))) {
+  throw new Error('Érvénytelen kulturális hanglista.');
+}
+const phrases = culture ? cultureTexts.texts.map(t => ['female',t]) : [
   ...tracks.flatMap(({ lines }) => lines),
   ...[...words].map((word) => ['female', word]),
   ...narration,
@@ -44,7 +50,7 @@ const missing = [...new Map([...clips.values()].filter(({ path, previous }) => !
 const characters = missing.reduce((sum, { cost }) => sum + cost, 0);
 const lowerEstimate = missing.reduce((sum, { cost }) => sum + Math.ceil(cost / 2), 0);
 const estimate = [
-  '### ElevenLabs – állatorvos, kutyatartás és karácsony',
+  culture ? '### ElevenLabs – Magyar kulturális ismeretek' : '### ElevenLabs – Tanműhely hanganyag',
   '',
   '- Párbeszédek: ' + tracks.length,
   '- A szószedetek egyedi magyar elemei: ' + words.size,
@@ -56,10 +62,10 @@ const estimate = [
 ].join('\n');
 console.log(estimate);
 if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, estimate + '\n', { flag: 'a' });
-if (command === 'estimate') process.exit(0);
+if (command === 'estimate' || command === 'culture-estimate') process.exit(0);
 
 const apiKey = process.env.ELEVENLABS_API_KEY;
-if (command === 'generate' && missing.length && !apiKey) throw new Error('A GitHub Actions ELEVENLABS_API_KEY titka hiányzik.');
+if ((command === 'generate' || command === 'culture') && missing.length && !apiKey) throw new Error('A GitHub Actions ELEVENLABS_API_KEY titka hiányzik.');
 mkdirSync(output, { recursive: true });
 
 function saveLedger() {
@@ -164,12 +170,12 @@ function compileTrack(paths, path) {
 }
 
 function publishManifest() {
-  const manifest = { voiceMode: 'female-only', clips: {}, tracks: {} };
+  const manifest = { voiceMode: 'female-only', clips: {...oldManifest.clips}, tracks: {...oldManifest.tracks} };
   for (const [name, { path, previous }] of clips) {
     if (existsSync(path)) manifest.clips[name] = path;
     else if (previous && existsSync(previous)) manifest.clips[name] = previous;
   }
-  for (const { id, lines } of tracks) {
+  for (const { id, lines } of (culture ? [] : tracks)) {
     // Keep an intact old dialogue until all of its male turns use the new voice.
     const paths = lines.map(([role, text]) => manifest.clips[key(role, text)]);
     if (!paths.every(Boolean)) continue;
@@ -189,12 +195,27 @@ if (command === 'level') {
 }
 
 try {
-  for (const clip of missing) {
-    if (ledger.reservedCredits + clip.cost > cap) {
-      console.log('Elértük a gyártási keretet. A hátralévő tételekhez új becslés szükséges.');
-      break;
+  if (culture) {
+    let next = 0;
+    while (next < missing.length) {
+      const batch = [];
+      while (batch.length < 2 && next < missing.length && ledger.reservedCredits + missing[next].cost <= cap) {
+        batch.push(generate(missing[next++]));
+      }
+      if (!batch.length) break;
+      const settled = await Promise.allSettled(batch);
+      const failure = settled.find(x => x.status === 'rejected');
+      if (failure) throw failure.reason;
     }
-    await generate(clip);
+    if (next < missing.length) throw new Error('A fennmaradó tételekhez már nincs keret: ' + (missing.length - next));
+  } else {
+    for (const clip of missing) {
+      if (ledger.reservedCredits + clip.cost > cap) {
+        console.log('Elértük a gyártási keretet. A hátralévő tételekhez új becslés szükséges.');
+        break;
+      }
+      await generate(clip);
+    }
   }
 } finally {
   publishManifest();
