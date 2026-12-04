@@ -4,6 +4,13 @@
 const KEY='magyarorosz.a1-daily-mission.v1', DAY=86400000;
 const scenarios=[["bureau","Бюро находок","Вы уточняете, что находится на стойке.",[["Вам показывают ключ. Спросите: «Что это?»",null,["Mi ez?","Ki ő?","Hogy van?"],0,"Mi ez? — «Что это?» О человеке спросили бы Ki ő?"],["Что означает реплика сотрудника?","Ez egy kulcs.",["Это ключ.","Это телефон.","Где ключ?"],0,"Kulcs — ключ. Ez egy … — «Это …»."],["Вы узнаёте свой телефон. Скажите: «Это мой телефон».",null,["Ez a telefonom.","Ez egy kulcs.","Ez a telefonod."],0,"Telefonom — «мой телефон», telefonod — «твой телефон»."],["Что ответить, если телефон не ваш?","Ez a telefonod?",["Nem, nem az enyém.","Igen, az enyém.","Jó reggelt!"],0,"Az enyém — «мой». Nem, nem az enyém. — «Нет, не мой»."],["Сотрудник вернул ваш телефон. Поблагодарите.",null,["Köszönöm szépen!","Elnézést!","Nem értem."],0,"Köszönöm szépen! — «Большое спасибо!»"]]],["neighbor","Встреча с соседом","Вы знакомитесь с соседом в подъезде.",[["Вечером вы встречаете незнакомого соседа. Поздоровайтесь вежливо.",null,["Jó estét kívánok!","Jó reggelt kívánok!","Viszontlátásra!"],0,"Jó estét kívánok! — «Добрый вечер!»"],["Что вас спрашивают?","Hogy hívják?",["Как вас зовут?","Как вы себя чувствуете?","Где вы живёте?"],0,"Hogy hívják? — вежливый вопрос об имени."],["Назовите своё имя: «Меня зовут Анна».",null,["Annának hívnak.","Annával megyek.","Anna itt lakik."],0,"Annának hívnak. — «Меня зовут Анна»."],["Сосед представился. Скажите: «Очень приятно!»",null,["Örülök, hogy megismerhetem.","Most hazamegyek.","Jó étvágyat!"],0,"Örülök, hogy megismerhetem. — вежливое «Рад(а) познакомиться»."],["Вы прощаетесь с соседом на «вы».",null,["Viszontlátásra!","Jó étvágyat!","Hogy hívják?"],0,"Viszontlátásra! — «До свидания!»"]]],["bakery","В пекарне","Вы покупаете одну булочку и уточняете цену.",[["Попросите одну булочку.",null,["Egy zsemlét kérek.","Egy kiflit kérek.","Két zsemlét kérek."],0,"Zsemle — круглая булочка; kérek — «я прошу». Здесь zsemle → zsemlét."],["Что спрашивает продавец?","Mást is kér?",["Хотите что-нибудь ещё?","Как вас зовут?","Сколько это стоит?"],0,"Mást is kér? — «Ещё что-нибудь?»"],["Больше ничего не нужно. Ответьте: «Нет, спасибо».",null,["Nem, köszönöm.","Igen, kérem.","Két zsemlét kérek."],0,"Nem, köszönöm. — «Нет, спасибо»."],["Уточните цену.",null,["Mennyibe kerül?","Mikor nyitnak?","Hol van a pékség?"],0,"Mennyibe kerül? — «Сколько это стоит?»"],["Что отвечает продавец?","Háromszáz forint.",["Триста форинтов.","Тридцать форинтов.","Три тысячи форинтов."],0,"Háromszáz — 300, harminc — 30, háromezer — 3000."]]],["bus","Поездка на автобусе","Вы ищете остановку и узнаёте, когда отправляется автобус.",[["Спросите, где автобусная остановка.",null,["Hol van a buszmegálló?","Hol van a mosdó?","Mikor indul a busz?"],0,"Buszmegálló — автобусная остановка. Hol van …? — «Где находится …?»"],["Что вас просят сделать?","Menjen egyenesen!",["Идите прямо!","Поверните направо!","Подождите здесь!"],0,"Egyenesen — «прямо». Menjen — вежливое «идите»."],["Спросите: «Когда отправляется автобус?»",null,["Mikor indul a busz?","Hol áll meg a busz?","Mennyibe kerül a jegy?"],0,"Mikor? — «когда?». Indul — «отправляется»."],["Что вам ответили?","A busz nyolckor indul.",["Автобус отправляется в восемь.","Автобус отправляется в девять.","Автобус уже ушёл."],0,"Nyolc — восемь, nyolckor — в восемь часов."],["Попросите один билет.",null,["Egy jegyet kérek.","Egy kávét kérek.","Két jegyet kérek."],0,"Jegy — билет. Egy jegyet kérek. — «Один билет, пожалуйста»."]]],["cafe","В кафе","Вы заказываете кофе и просите счёт.",[["Закажите один кофе.",null,["Egy kávét kérek.","Egy teát kérek.","Két kávét kérek."],0,"Kávé — кофе; egy — один. В этой фразе kávé → kávét."],["Что вас спрашивают?","Tejjel vagy tej nélkül?",["С молоком или без молока?","С сахаром или без сахара?","Здесь или с собой?"],0,"Tej — молоко. Tejjel — с молоком; tej nélkül — без молока."],["Отметьте, что хотите кофе без молока.",null,["Tej nélkül kérem.","Tejjel kérem.","Két kávét kérek."],0,"Nélkül — «без». Tej nélkül kérem. — «Без молока, пожалуйста»."],["Попросите счёт.",null,["A számlát kérem.","Egy pohár vizet kérek.","Hol van a bejárat?"],0,"Számla — счёт. A számlát kérem. — «Счёт, пожалуйста»."],["Спросите, можно ли оплатить картой.",null,["Lehet kártyával fizetni?","Mikor nyitnak?","Hol van az állomás?"],0,"Kártyával — «картой», fizetni — «платить»."]]],["market","На рынке","Вы покупаете яблоки и проверяете количество.",[["Что вы услышали?","Egy kiló almát kérek.",["Килограмм яблок, пожалуйста.","Килограмм груш, пожалуйста.","Два килограмма яблок, пожалуйста."],0,"Alma — яблоко; egy kiló — один килограмм."],["Попросите два килограмма яблок.",null,["Két kiló almát kérek.","Egy kiló almát kérek.","Két kiló körtét kérek."],0,"Перед существительным «два» — két; körte — груша."],["Что говорит продавец?","Van zöld alma.",["Есть зелёные яблоки.","Есть красные яблоки.","Зелёных яблок нет."],0,"Van — «есть», zöld — «зелёный»."],["Спросите о цене яблок за килограмм.",null,["Mennyibe kerül egy kiló alma?","Hol van egy kiló alma?","Mikor jön a busz?"],0,"Mennyibe kerül …? — «Сколько стоит …?»"],["Яблок достаточно. Скажите: «Больше ничего не нужно, спасибо».",null,["Mást nem kérek, köszönöm.","Még egy kilót kérek.","Köszönöm, de nem értem."],0,"Mást nem kérek. — «Больше ничего не нужно»."]]],["appointment","Запись на приём","Вы согласовываете день и время приёма.",[["Попросите назначить приём.",null,["Időpontot szeretnék kérni.","Egy jegyet szeretnék kérni.","Egy kávét szeretnék kérni."],0,"Időpont — назначенные дата и время; szeretnék — «я хотел(а) бы»."],["Что вам предлагают?","Hétfőn tízkor jó?",["В понедельник в десять подходит?","Во вторник в десять подходит?","В понедельник в два подходит?"],0,"Hétfőn — в понедельник; tízkor — в десять часов."],["Подтвердите, что время подходит.",null,["Igen, jó.","Nem, nem jó.","Hol van a rendelő?"],0,"Igen, jó. — «Да, подходит»."],["Уточните, где находится кабинет врача.",null,["Hol van a rendelő?","Mikor indul a busz?","Mennyibe kerül a kenyér?"],0,"Rendelő — кабинет или амбулатория."],["Что вам ответили?","A rendelő a földszinten van.",["Кабинет на первом этаже, на уровне входа.","Кабинет этажом выше.","Кабинет на улице."],0,"Földszint — этаж на уровне земли. Первый этаж над ним называется első emelet."]]],["work","Первый день на работе","Вы знакомитесь с коллегой и узнаёте расписание.",[["Скажите коллеге: «Я здесь работаю».",null,["Itt dolgozom.","Itt lakom.","Most hazamegyek."],0,"Itt — здесь; dolgozom — я работаю."],["Что о себе говорит коллега?","Reggel nyolckor kezdek.",["Я начинаю утром в восемь.","Я начинаю утром в семь.","Я заканчиваю в восемь."],0,"Kezdek — я начинаю; nyolckor — в восемь."],["Спросите, когда будет перерыв.",null,["Mikor van a szünet?","Hol van a szünet?","Mikor indul a busz?"],0,"Szünet — перерыв; mikor — когда."],["Скажите: «Я не понимаю».",null,["Nem értem.","Nem kérem.","Nem dolgozom."],0,"Értem — «понимаю». Nem értem. — «Не понимаю»."],["Вежливо попросите повторить фразу.",null,["Megismételné, kérem?","Hogy hívják?","Jó étvágyat kívánok!"],0,"Megismételné, kérem? — «Не могли бы вы повторить, пожалуйста?»"]]]];
 const items=new Map(scenarios.flatMap(([id,title,goal,questions])=>questions.map(([cue,source,options,correct,note],i)=>{const key=id+':'+(i+1);return [key,{key,title,cue,source,options,correct,note}]})));
+const rich={"bureau:5":{"type":"listen","cue":"Что сказал посетитель, когда ему вернули телефон?","source":"Köszönöm szépen!","options":["Большое спасибо!","Где мой телефон?","Извините!"],"correct":0,"note":"Köszönöm szépen! — «Большое спасибо!»","file":"audio/elevenlabs/ceb16f983c913812cc83a7324e4e669b.mp3"},"neighbor:5":{"type":"listen","cue":"Как сосед попрощался?","source":"Viszontlátásra!","options":["До свидания!","Доброе утро!","Приятного аппетита!"],"correct":0,"note":"Viszontlátásra! — вежливое «До свидания!».","file":"audio/elevenlabs/f68f6d65f5763a12973a8f258bdfb791.mp3"},"bakery:4":{"type":"listen","cue":"Что спрашивает покупатель у кассы?","source":"Mennyibe kerül?","options":["Сколько это стоит?","Когда вы открываетесь?","Где пекарня?"],"correct":0,"note":"Mennyibe kerül? — «Сколько это стоит?»","file":"audio/elevenlabs/790eeef32c257127694bd74b05270634.mp3"},"bus:4":{"type":"listen","cue":"Во сколько отправляется автобус № 7?","source":"A hetes busz nyolckor indul.","options":["В восемь.","В девять.","В семь."],"correct":0,"note":"Hetes — автобус № 7. Nyolckor — в восемь часов.","file":"audio/a1-piper/36ec718c0806470fb7b90974.mp3"},"cafe:1":{"type":"listen","cue":"Что заказал человек за соседним столиком?","source":"Egy kávét kérek.","options":["Один кофе.","Один чай.","Два кофе."],"correct":0,"note":"Kávé — кофе; egy — один. В этой фразе kávé → kávét.","file":"audio/a1-piper/5164bdf45ab710.mp3"},"market:1":{"type":"listen","cue":"Сколько товара покупатель просит взвесить?","source":"Egy kilót kérek.","options":["Один килограмм.","Два килограмма.","Полкилограмма."],"correct":0,"note":"Egy kiló — один килограмм. Egy kilót kérek. — «Один килограмм, пожалуйста».","file":"audio/elevenlabs/da7d0fd59edbc3a56fb015e0f6dd53ee.mp3"},"appointment:2":{"type":"listen","cue":"На какое время есть свободная запись?","source":"Holnap reggel kilenckor is van szabad időpont.","options":["Завтра утром в девять.","Сегодня утром в девять.","Завтра утром в десять."],"correct":0,"note":"Holnap reggel — завтра утром; kilenckor — в девять. Is — здесь «тоже».","file":"audio/a1-piper/e625ca1421084a66b4b80e29.mp3"},"work:2":{"type":"listen","cue":"Во сколько начинается работа?","source":"Reggel nyolckor kezdődik a munka.","options":["Утром в восемь.","Утром в семь.","Вечером в восемь."],"correct":0,"note":"Reggel — утром; nyolckor — в восемь часов; kezdődik — начинается.","file":"audio/a1-piper/24034f4e4d1fbf.mp3"},"bureau:3":{"type":"write","cue":"Вы узнаёте свой телефон. Напишите: «Это мой телефон».","source":null,"options":["Ez a telefonom",null],"correct":0,"accept":["Ez a telefonom","Ez az én telefonom","Ez itt a telefonom","Ez itt az én telefonom"],"note":"Telefonom — мой телефон. Местоимение én можно добавить, если хотите подчеркнуть «мой»."},"neighbor:3":{"type":"write","cue":"Представьтесь по-венгерски: «Меня зовут Анна».","source":null,"options":["Annának hívnak",null],"correct":0,"accept":["Annának hívnak","A nevem Anna","Anna a nevem","Anna vagyok","Engem Annának hívnak","Annának hívnak engem"],"note":"Нужна фраза с именем Anna. Подойдут, например, Annának hívnak и A nevem Anna."},"bakery:1":{"type":"write","cue":"Напишите по-венгерски: «Одну булочку, пожалуйста». Подсказка: zsemle — круглая булочка.","source":null,"options":["Egy zsemlét kérek",null],"correct":0,"accept":["Egy zsemlét kérek","Kérek egy zsemlét","Egy zsemlét szeretnék","Szeretnék egy zsemlét","Egy zsemlét kérek szépen","Szépen kérek egy zsemlét","Egy zsemlét kérnék","Kérnék egy zsemlét"],"note":"После kérek и szeretnék: zsemle → zsemlét. Допустимо начать с просьбы или с названия товара."},"bus:5":{"type":"write","cue":"Напишите по-венгерски: «Один билет, пожалуйста». Подсказка: jegy — билет.","source":null,"options":["Egy jegyet kérek",null],"correct":0,"accept":["Egy jegyet kérek","Kérek egy jegyet","Egy jegyet szeretnék","Szeretnék egy jegyet","Egy jegyet kérnék","Kérnék egy jegyet","Egy jegyet kérek szépen","Szépen kérek egy jegyet"],"note":"После kérek и szeretnék: jegy → jegyet."},"cafe:4":{"type":"write","cue":"Попросите счёт по-венгерски. Подсказка: számla — счёт.","source":null,"options":["A számlát kérem",null],"correct":0,"accept":["A számlát kérem","Kérem a számlát","A számlát kérném","Kérném a számlát","A számlát szeretném kérni","Szeretném kérni a számlát","A számlát kérem szépen","Szépen kérem a számlát"],"note":"В просьбе нужен винительный падеж: számla → számlát. Оба порядка возможны: A számlát kérem и Kérem a számlát."},"market:2":{"type":"write","cue":"Напишите: «Два килограмма яблок, пожалуйста». Подсказка: alma — яблоко.","source":null,"options":["Két kiló almát kérek",null],"correct":0,"accept":["Két kiló almát kérek","Kérek két kiló almát","Két kiló almát szeretnék","Szeretnék két kiló almát","Két kiló almát kérnék","Kérnék két kiló almát","Két kiló almát kérek szépen"],"note":"Két kiló — два килограмма; после kiló не нужно множественное число: almát, не almákat."},"appointment:4":{"type":"write","cue":"Напишите: «Где находится кабинет врача?» Подсказка: rendelő — кабинет.","source":null,"options":["Hol van a rendelő",null],"correct":0,"accept":["Hol van a rendelő","Merre van a rendelő","Hol találom a rendelőt","Hol található a rendelő","Hol van az orvosi rendelő","Merre van az orvosi rendelő","Hol találom az orvosi rendelőt","Hol található az orvosi rendelő"],"note":"Hol van a rendelő? — «Где кабинет?». В варианте Hol találom …? нужно rendelőt."},"work:4":{"type":"write","cue":"Напишите по-венгерски: «Я не понимаю».","source":null,"options":["Nem értem",null],"correct":0,"accept":["Nem értem","Én nem értem","Nem értem ezt","Ezt nem értem","Én ezt nem értem","Én nem értem ezt"],"note":"Nem ставится перед глаголом értem. Местоимение én обычно опускают, но его можно добавить для акцента."}};
+for(const [id,q] of Object.entries(rich))items.set(id+':v2',{...q,key:id+':v2',title:items.get(id).title});
+function selectedQuestion(index,cursor,variant){const id=scenarios[index][0]+':'+(cursor+1);return items.get(variant===2&&rich[id]?id+':v2':id);}
+function validAnswer(q,value){return Number.isInteger(value)&&value>=0&&value<(q.type==='listen'?q.options.length*2:q.options.length);}
+function textAnswer(value){return String(value??'').normalize('NFC').trim().toLocaleLowerCase('hu-HU').replace(/[.!?…]+$/u,'').replace(/[,;]\s*/gu,' ').replace(/\s+/gu,' ').trim();}
+function typedAnswer(q,value){const check=textAnswer(value);if(!check)return null;return q.accept.some(a=>textAnswer(a)===check)?0:1;}
+function textAlternative(q,ch){return q.type==='listen'&&ch>=q.options.length;}
 function days(){const d=new Date();return Math.trunc(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY);}
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const fresh=()=>({version:1,next:0,mission:null,mistakes:{},doneDays:0});
@@ -14,10 +21,10 @@ function repair(input){
  validState.next=Number.isSafeInteger(next)&&next>=0?next%scenarios.length:0;
  validState.doneDays=Number.isSafeInteger(doneDays)&&doneDays>=0?doneDays:0;
  if(plain(mission)&&Number.isSafeInteger(mission.day)&&Number.isInteger(mission.index)&&scenarios[mission.index]){
-  const answers=[];
-  if(Array.isArray(mission.answers))for(const a of mission.answers.slice(0,5)){const count=scenarios[mission.index][3][answers.length][2].length;if(!Number.isInteger(a)||a<0||a>=count)break;answers.push(a);}
+  const answers=[],variant=mission.variant===2?2:1;
+  if(Array.isArray(mission.answers))for(const a of mission.answers.slice(0,5)){if(!validAnswer(selectedQuestion(mission.index,answers.length,variant),a))break;answers.push(a);}
   const cursor=Number.isInteger(mission.cursor)?Math.max(0,Math.min(mission.cursor,answers.length,5)):0;
-  validState.mission={day:mission.day,index:mission.index,cursor,answers};
+  validState.mission={day:mission.day,index:mission.index,cursor,answers,variant};
  }
  if(plain(mistakes))for(const [id,m] of Object.entries(mistakes)){
   if(!items.has(id)||!plain(m)||!Number.isSafeInteger(m.due))continue;
@@ -27,8 +34,8 @@ function repair(input){
 }
 function ensure(data,day){
  if(data.mission?.day===day || (data.mission && data.mission.day>day))return false;
- if(data.mission&&data.mission.cursor<5){data.mission={day,index:data.mission.index,cursor:data.mission.cursor,answers:data.mission.answers.slice()};return true;}
- data.mission={day,index:data.next,cursor:0,answers:[]};return true;
+ if(data.mission&&data.mission.cursor<5){data.mission={day,index:data.mission.index,variant:data.mission.variant,cursor:data.mission.cursor,answers:data.mission.answers.slice()};return true;}
+ data.mission={day,index:data.next,cursor:0,answers:[],variant:2};return true;
 }
 function recordError(data,id,day){
  data.mistakes[id]={due:day,weak:true,streak:0,lastError:day};
@@ -42,11 +49,11 @@ function reviewResult(data,id,chosen,day){
  data.mistakes[id]={...m,due:day+[3,7,14,30][streak-1],weak:false,streak};
  return true;
 }
-function question(m){const id=scenarios[m.index][0];return items.get(id+':'+(m.cursor+1));}
+function question(m){return m.cursor<scenarios[m.index][3].length?selectedQuestion(m.index,m.cursor,m.variant):null;}
 function answer(data,id,chosen,day){
  const m=data.mission,q=m&&question(m);
- if(!q||q.key!==id||m.answers.length!==m.cursor||!Number.isInteger(chosen)||chosen<0||chosen>=q.options.length)return false;
- m.answers.push(chosen);if(chosen!==q.correct)recordError(data,id,day);return true;
+ if(!q||q.key!==id||m.answers.length!==m.cursor||!validAnswer(q,chosen))return false;
+ m.answers.push(chosen);if(chosen!==q.correct&&!textAlternative(q,chosen))recordError(data,id,day);return true;
 }
 function advance(data,id){
  const m=data.mission,q=m&&question(m);
@@ -69,24 +76,86 @@ function link(txt,href){const a=el('a',txt);a.href=href;return a;}
 function h(text){const n=el('h2',text);n.tabIndex=-1;root.append(n);return n;}
 function focus(n){n.focus({preventScroll:true});root.scrollIntoView({block:'nearest'});}
 function actionBox(...children){const p=el('div',null,'actions');p.append(...children);return p;}
+let stopPlayback=()=>{};
+function audioControls(q,area,status,onPlayed,onText){
+ let live=null,generation=0,timer=null,ready=false,deviceOnly=false;
+ const buttons=[];
+ function state(busy){for(const b of buttons)b.disabled=busy;}
+ function halt(){generation++;clearTimeout(timer);if(live){live.onended=null;live.onerror=null;live.pause();live=null;}try{window.speechSynthesis?.cancel();}catch{}state(false);}
+ stopPlayback=halt;
+ function play(rate){
+  halt();const current=generation;state(true);status.textContent='Готовим запись…';
+  let ended=false,triedDevice=false;
+  function match(){return current===generation&&area.isConnected&&!ended;}
+  function success(){if(!match())return;ended=true;clearTimeout(timer);state(false);ready=true;status.textContent='Запись прослушана. Выберите ответ.';onPlayed();}
+  function fail(){if(!match())return;halt();deviceOnly=true;status.textContent='Венгерский звук недоступен. Попробуйте ещё раз или выберите вариант с текстом.';}
+  function device(){
+   if(!match()||triedDevice)return;triedDevice=true;clearTimeout(timer);
+   if(live){live.onerror=null;live.onended=null;live.pause();live=null;}
+   try{
+    const voice=window.speechSynthesis?.getVoices().find(v=>/^hu(?:[-_]|$)/i.test(v.lang)&&v.localService);
+    if(!voice||!window.SpeechSynthesisUtterance){fail();return;}
+    const u=new window.SpeechSynthesisUtterance(q.source);u.lang='hu-HU';u.voice=voice;u.rate=rate;
+    u.onstart=()=>{if(match())status.textContent='Звучит венгерский голос устройства…';};u.onend=success;u.onerror=fail;
+    timer=setTimeout(fail,18000);window.speechSynthesis.speak(u);
+   }catch{fail();}
+  }
+  if(deviceOnly){device();return;}
+  try{
+   live=new window.Audio(q.file);live.preload='auto';live.playbackRate=rate;live.preservesPitch=true;
+   live.onplaying=()=>{if(match())status.textContent='Идёт запись…';};live.onended=success;live.onerror=device;
+   timer=setTimeout(device,12000);Promise.resolve(live.play()).catch(device);
+  }catch{device();}
+ }
+ const normal=btn('🔊 Слушать',()=>play(1)),slow=btn('Слушать медленнее',()=>play(.8));buttons.push(normal,slow);
+ const text=btn('Без звука: прочитать',()=>{halt();onText();});
+ area.append(actionBox(normal,slow,text),status);
+ return ()=>ready;
+}
 function feedback(q,chosen){
- const group=el('div',null,'feedback '+(chosen===q.correct?'correct':'bad'));group.setAttribute('role','status');group.tabIndex=-1;
+ const fallback=textAlternative(q,chosen),actual=fallback?chosen-q.options.length:chosen,right=actual===q.correct;
+ const group=el('div',null,'feedback '+(right?'correct':'bad'));group.setAttribute('role','status');group.tabIndex=-1;
  const hint=el('p',null);
- hint.append(el('strong',chosen===q.correct?'Верно!':'Правильный ответ: '),el('span',q.options[q.correct]));
+ hint.append(el('strong',right?'Верно!':q.type==='write'?'Подходит, например: ':'Правильный ответ: '),el('span',right?'':q.options[q.correct]));
  hint.lastChild.lang=q.source?'ru':'hu';
- group.append(hint,el('p',q.note));return group;
+ group.append(hint);if(q.type==='listen'){const transcript=el('p',q.source);transcript.lang='hu';group.append(transcript);}
+ if(fallback)group.append(el('p','Это было чтение. Аудирование не оценивалось.'));
+ group.append(el('p',q.note));return group;
 }
 function drawQuestion(q,chosen,respond,go,nextText,day){
+ const locked=Number.isInteger(chosen),listen=q.type==='listen';
  root.append(el('p',q.cue));
- if(q.source){const phrase=el('p',q.source,'prompt');phrase.lang='hu';root.append(phrase);}
- const options=el('div',null,'options');options.setAttribute('role','group');options.setAttribute('aria-label','Варианты ответа');
- const locked=Number.isInteger(chosen);
- for(const i of ordered(q,day)){
-  const b=btn(q.options[i],()=>respond(i));b.lang=q.source?'ru':'hu';b.disabled=locked;
-  if(locked&&i===q.correct)b.className='correct';else if(locked&&i===chosen)b.className='bad';
-  options.append(b);
+ if(q.source&&!listen){const phrase=el('p',q.source,'prompt');phrase.lang='hu';root.append(phrase);}
+ if(q.type==='write'){
+  if(!locked){
+   const form=el('form'),label=el('label','Ответ по-венгерски'),input=el('input');input.type='text';input.lang='hu';input.autocomplete='off';input.spellcheck=false;input.maxLength=180;
+   const note=el('p',null,'meta');note.setAttribute('role','status');label.append(input);
+   const accent=el('div',null,'accent');accent.setAttribute('role','group');accent.setAttribute('aria-label','Буквы с венгерскими знаками');
+   for(const a of 'áéíóöőúüű')accent.append(btn(a,()=>{const from=input.selectionStart,to=input.selectionEnd;input.setRangeText(a,from,to,'end');input.focus();}));
+   const check=btn('Проверить ответ',()=>{},'primary');check.type='submit';form.append(label,accent,check,note);
+   form.onsubmit=e=>{e.preventDefault();const answer=typedAnswer(q,input.value);if(answer===null){note.textContent='Сначала напишите фразу.';input.focus();return;}respond(answer);};
+   root.append(form);
+  }
+ }else{
+  const fallback=textAlternative(q,chosen);
+  let reading=fallback;
+  const options=el('div',null,'options');options.setAttribute('role','group');options.setAttribute('aria-label','Варианты ответа');
+  const actual=fallback?chosen-q.options.length:chosen;
+  function reveal(){for(const b of options.children)b.disabled=false;}
+  if(listen&&!locked){
+   const area=el('div'),audioStatus=el('p', 'Сначала прослушайте запись.','meta');audioStatus.setAttribute('role','status');
+   audioControls(q,area,audioStatus,reveal,()=>{
+    reading=true;area.replaceChildren();const phrase=el('p',q.source,'prompt');phrase.lang='hu';
+    area.append(el('p','Вариант с текстом. Аудирование не будет оцениваться.','meta'),phrase);reveal();focus(options.children[0]);
+   });root.append(area);
+  }
+  for(const i of ordered(q,day)){
+   const b=btn(q.options[i],()=>respond(reading?i+q.options.length:i));b.lang=q.source?'ru':'hu';b.disabled=locked||listen;
+   if(locked&&i===q.correct)b.className='correct';else if(locked&&i===actual)b.className='bad';
+   options.append(b);
+  }
+  root.append(options);
  }
- root.append(options);
  if(locked){const report=feedback(q,chosen);root.append(report,btn(nextText,go,'primary'));return report;}
  return null;
 }
@@ -99,7 +168,10 @@ function showReview(jump){
  const {keys,pos,answers,only}=review, day=days();const quit=()=>{review=null;render(true);};
  if(pos===keys.length){
   const n=h('Повторение закончено');const recovered=answers.filter((value,i)=>value===items.get(keys[i]).correct).length;
-  root.append(el('p','Верно: '+recovered+' из '+keys.length+'. '+(recovered===keys.length?'Удачные ответы появятся позже, когда придёт время повторить.':'Неверные ответы остались в списке.')));
+  const textCount=answers.filter((value,i)=>textAlternative(items.get(keys[i]),value)).length;
+  const checked=keys.length-textCount;
+  root.append(el('p',checked?'Верно: '+recovered+' из '+checked+'. '+(recovered===keys.length?'Удачные ответы появятся позже, когда придёт время повторить.':'Неверные и непроверенные ответы остались в списке.'):'Нет оценённых ответов: вместо записи использован текст.'));
+  if(textCount)root.append(el('p','По тексту: '+textCount+'. Аудирование не оценивалось.'));
   const again=reviewQueue(current(),day).some(id=>!only||only.includes(id));
   root.append(actionBox(...(again?[btn('Ещё раз повторить ошибки',()=>beginReview(only),'primary')]:[]),btn('К заданию дня',quit)));
   if(jump)focus(n);return;
@@ -108,24 +180,28 @@ function showReview(jump){
  root.append(el('p',q.title,'meta'));
  const next=drawQuestion(q,chosen,i=>{
   if(review?.keys[review.pos]!==q.key||Number.isInteger(review.answers[review.pos]))return;
-  const d=current();if(!reviewResult(d,q.key,i,day)){review=null;render(true);return;}
+  const d=current();if(!textAlternative(q,i)&&!reviewResult(d,q.key,i,day)){review=null;render(true);return;}
   review.answers[review.pos]=i;save(d);render(true,'feedback');
  },()=>{review.pos++;render(true);},pos===keys.length-1?'Посмотреть результат →':'Дальше →',day+17*review.run);
  root.append(actionBox(btn('К заданию дня',quit)));
  if(jump)focus(jump==='feedback'&&next?next:n);
 }
 function render(jump=false,part=''){
- const d=current(),m=d.mission,day=days(),[id,title,goal,questions]=scenarios[m.index],due=reviewQueue(d,day);
+ stopPlayback();stopPlayback=()=>{};
+ const d=current(),m=d.mission,day=days(),[,title,goal,questions]=scenarios[m.index],due=reviewQueue(d,day);
  root.replaceChildren();
  if(review){showReview(part||jump);return;}
  if(m.cursor===5){
   const n=h('На сегодня готово!');
-  const first=m.answers.reduce((n,a,i)=>n+Number(a===questions[i][3]),0);
-  root.append(el('p',title,'meta'),el('p','С первого раза: '+first+' из '+questions.length+'.'));
-  const missed=m.answers.flatMap((v,i)=>v===questions[i][3]?[]:[id+':'+(i+1)]);
+  const performed=m.answers.map((value,i)=>({value,q:selectedQuestion(m.index,i,m.variant)}));
+  const textCount=performed.filter(({value,q})=>textAlternative(q,value)).length;
+  const first=performed.filter(({value,q})=>value===q.correct).length;
+  root.append(el('p',title,'meta'),el('p','С первого раза: '+first+' из '+(questions.length-textCount)+'.'));
+  if(textCount)root.append(el('p','Одно задание выполнено по тексту. Аудирование не оценивалось.'));
+  const missed=performed.flatMap(({value,q})=>value===q.correct||textAlternative(q,value)?[]:[q.key]);
   const need=due.filter(k=>missed.includes(k));
   if(need.length)root.append(btn('Разобрать ошибки ('+need.length+')',()=>beginReview(need),'primary'));
-  else root.append(el('p',missed.length?'Ошибки сегодняшнего задания разобраны.':'Все ответы верны!'));
+  else root.append(el('p',missed.length?'Ошибки сегодняшнего задания разобраны.':textCount?'Все оценённые ответы верны!':'Все ответы верны!'));
   if(due.some(k=>!missed.includes(k)))root.append(actionBox(btn('Другие задания к повторению',()=>beginReview())));
   root.append(el('p','Следующее задание откроется завтра.'),actionBox(link('Продолжить курс A1','./?level=A1')));
   if(jump)focus(n);return;
@@ -152,5 +228,6 @@ function render(jump=false,part=''){
  if(jump)focus(part==='feedback'&&next?next:n);
 }
 render();
+window.addEventListener('pagehide',()=>stopPlayback());
 window.addEventListener('pageshow',e=>{if(e.persisted&&!review)render();});
 })();
