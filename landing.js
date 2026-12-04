@@ -29,11 +29,21 @@
   quickStart.setAttribute('aria-haspopup', 'dialog');
   quickPractice.append(quickTitle, quickGoal, quickStart);
   $('homeProgress').closest('.course-next').append(quickPractice);
+  const dailyMission = document.createElement('div');
+  dailyMission.className = 'a1-daily-mission-entry';
+  dailyMission.hidden = true;
+  const dailyLink = document.createElement('a');
+  dailyLink.href = 'a1-mission.html';
+  dailyLink.textContent = '🎯 Задание дня';
+  const dailyHint = document.createElement('p');
+  dailyHint.textContent = '5 вопросов в бытовой ситуации. Ошибки можно разобрать сразу.';
+  dailyMission.append(dailyLink, dailyHint);
+  $('homeProgress').before(dailyMission);
   const description = document.createElement('span');
   description.style.cssText = 'display:block;line-height:1.45;font-size:.95rem;font-weight:500';
   $('homeConversationAction').before(description);
   const layout = document.createElement('style');
-  layout.textContent = '.course-deck{grid-template-columns:minmax(0,1fr)} #homeConversation:not([hidden]){align-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:.65rem;padding:1.25rem} #homeConversation .conversation-invite-action{margin-top:0;padding:.65rem .9rem;background:#164b40;color:white;border-radius:.7rem} #homeConversationQuestion{max-width:100%} .a1-quick-practice:not([hidden]){display:grid;justify-items:start;gap:.45rem;margin-top:1rem;padding-top:1rem;border-top:1px solid currentColor}.a1-quick-practice h3,.a1-quick-practice p{margin:0}.a1-quick-practice h3{line-height:1.35;font-size:1.05rem}.a1-quick-practice button{min-height:44px;text-align:left}';
+  layout.textContent = '.course-deck{grid-template-columns:minmax(0,1fr)} #homeConversation:not([hidden]){align-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:.65rem;padding:1.25rem} #homeConversation .conversation-invite-action{margin-top:0;padding:.65rem .9rem;background:#164b40;color:white;border-radius:.7rem} #homeConversationQuestion{max-width:100%} .a1-quick-practice:not([hidden]){display:grid;justify-items:start;gap:.45rem;margin-top:1rem;padding-top:1rem;border-top:1px solid currentColor}.a1-quick-practice h3,.a1-quick-practice p{margin:0}.a1-quick-practice h3{line-height:1.35;font-size:1.05rem}.a1-quick-practice button{min-height:44px;text-align:left}.a1-daily-mission-entry:not([hidden]){margin:.65rem 0 .85rem}.a1-daily-mission-entry a{display:inline-flex;align-items:center;min-height:44px;padding:.35rem .7rem;border:1px solid currentColor;border-radius:.65rem;color:inherit;font-weight:700}.a1-daily-mission-entry p{margin:.35rem 0 0;font-size:.95rem}';
   document.head.append(layout);
 
   function showApp() {
@@ -55,6 +65,7 @@
     const recommendation = level === 'A1' && window.TanmuhelyConversation.recommendation(course.index);
     $('homeConversation').hidden = true;
     quickPractice.hidden = true;
+    dailyMission.hidden = level !== 'A1';
     if (course) {
       const { index, started, stageName, lessons } = course;
       const completed = lessons.filter(lesson => lesson.completed).length;
