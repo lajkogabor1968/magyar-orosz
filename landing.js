@@ -15,11 +15,25 @@
   };
   let recommendedIndex, recommendRecall = false;
   const invite = $('homeConversation');
+  // A1 learners can try the recommended everyday situation without opening the catalogue.
+  const quickPractice = document.createElement('section');
+  quickPractice.className = 'a1-quick-practice';
+  quickPractice.hidden = true;
+  quickPractice.setAttribute('aria-labelledby', 'a1QuickPracticeTitle');
+  const quickTitle = document.createElement('h3');
+  quickTitle.id = 'a1QuickPracticeTitle';
+  const quickGoal = document.createElement('p');
+  const quickStart = document.createElement('button');
+  quickStart.type = 'button';
+  quickStart.className = 'secondary';
+  quickStart.setAttribute('aria-haspopup', 'dialog');
+  quickPractice.append(quickTitle, quickGoal, quickStart);
+  $('homeProgress').closest('.course-next').append(quickPractice);
   const description = document.createElement('span');
   description.style.cssText = 'display:block;line-height:1.45;font-size:.95rem;font-weight:500';
   $('homeConversationAction').before(description);
   const layout = document.createElement('style');
-  layout.textContent = '.course-deck{grid-template-columns:minmax(0,1fr)} #homeConversation:not([hidden]){align-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:.65rem;padding:1.25rem} #homeConversation .conversation-invite-action{margin-top:0;padding:.65rem .9rem;background:#164b40;color:white;border-radius:.7rem} #homeConversationQuestion{max-width:100%}';
+  layout.textContent = '.course-deck{grid-template-columns:minmax(0,1fr)} #homeConversation:not([hidden]){align-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:.65rem;padding:1.25rem} #homeConversation .conversation-invite-action{margin-top:0;padding:.65rem .9rem;background:#164b40;color:white;border-radius:.7rem} #homeConversationQuestion{max-width:100%} .a1-quick-practice:not([hidden]){display:grid;justify-items:start;gap:.45rem;margin-top:1rem;padding-top:1rem;border-top:1px solid currentColor}.a1-quick-practice h3,.a1-quick-practice p{margin:0}.a1-quick-practice h3{line-height:1.35;font-size:1.05rem}.a1-quick-practice button{min-height:44px;text-align:left}';
   document.head.append(layout);
 
   function showApp() {
@@ -40,6 +54,7 @@
     $('homeProgress').hidden = !course;
     const recommendation = level === 'A1' && window.TanmuhelyConversation.recommendation(course.index);
     $('homeConversation').hidden = true;
+    quickPractice.hidden = true;
     if (course) {
       const { index, started, stageName, lessons } = course;
       const completed = lessons.filter(lesson => lesson.completed).length;
@@ -66,6 +81,16 @@
       const recall = !unfinished && window.TanmuhelyRecall.recommendation(course.index, window.TanmuhelyConversation.progress());
       recommendRecall = !!recall;
       recommendedIndex = recall ? recall.index : index;
+      quickTitle.textContent = 'Практика по желанию: ' + (recall ? recall.scene.title : scene.title);
+      quickGoal.textContent = recall
+        ? 'Вспомните и напишите фразу по-венгерски. Если трудно, откройте подсказку.'
+        : state.phase === 'write'
+          ? 'Дополните одну венгерскую фразу. Можно открыть подсказку.'
+          : 'Посмотрите пример, выберите реплику и дополните фразу. Перевод можно открыть.';
+      quickStart.textContent = recall
+        ? (recall.kind === 'resume' ? 'Продолжить ответ' : 'Вспомнить фразу')
+        : (unfinished ? 'Продолжить диалог' : state.completed ? 'Повторить диалог' : 'Попробовать диалог');
+      quickPractice.hidden = false;
       $('homeConversationTitle').textContent = recall ? recall.scene.title : scene.title;
       $('homeConversationQuestion').hidden = !!recall;
       if (recall) {
@@ -178,12 +203,15 @@
   start.addEventListener('click', () => enterLesson());
   picker.addEventListener('click', () => openCatalog());
   catalog.querySelector('.dialog-close').onclick = () => catalog.close();
-  $('homeConversation').onclick = () => {
+  function launchRecommended() {
+    if (selected() !== 'A1' || !Number.isInteger(recommendedIndex)) return;
     if (catalog.open) catalog.close();
     const index = recommendedIndex;
     if (recommendRecall) window.TanmuhelyRecall.open(index, () => enterLesson(index));
     else launchConversation(index);
-  };
+  }
+  $('homeConversation').onclick = launchRecommended;
+  quickStart.onclick = launchRecommended;
   for (const [id,param] of [['conversationDialog','scene'],['a1RecallDialog','recall'],['a1ListeningDialog','listen']]) {
     $(id).addEventListener('close', () => {
       if (!screen.hidden) refreshLanding();
