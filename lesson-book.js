@@ -1092,6 +1092,9 @@ function renderDialogueUnderstanding(){
  });
 }
 function render(){window.TanuloVoiceCompareReset?.();$('integratedAdvanceAdvice').hidden=true;note('');const l=lesson();reviewPreviousErrors();
+ const shortPractice=$('integratedShortPractice');
+ if(shortPractice){shortPractice.hidden=level!=='A1';if(level==='A1')shortPractice.href='a1-lesson-practice.html?lesson='+(lessonIndex+1);}
+
 const conversation=level==='A1'?window.TanmuhelyA1Conversations?.[lessonIndex]:null;
  const listeningButton=$('lessonListenOnly');
  listeningButton.hidden=!conversation||!window.TanmuhelyListening.items.some(item=>item.id===conversation.id);

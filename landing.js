@@ -37,7 +37,12 @@
   dailyLink.textContent = '🎯 Задание дня';
   const dailyHint = document.createElement('p');
   dailyHint.textContent = '5 вопросов в бытовой ситуации. Ошибки можно разобрать сразу.';
-  dailyMission.append(dailyLink, dailyHint);
+  const coursePath = document.createElement('a');
+  coursePath.href = 'a1-lesson-practice.html';
+  coursePath.textContent = '📚 Маршрут A1 · 46 уроков';
+  coursePath.style.marginInlineEnd = '.55rem';
+  coursePath.style.marginBottom = '.45rem';
+  dailyMission.append(coursePath, dailyLink, dailyHint);
   $('homeProgress').before(dailyMission);
   const description = document.createElement('span');
   description.style.cssText = 'display:block;line-height:1.45;font-size:.95rem;font-weight:500';
@@ -252,8 +257,16 @@
   const initial = menu.querySelector('input[value="' + activeLevel() + '"]');
   if (initial) initial.checked = true;
   const params = new URLSearchParams(location.search);
+  const lessonParam=params.get('lesson');
+  const a1DeepLink=params.get('level')==='A1'&&/^[1-9]\d?$/.test(lessonParam||'')?Number(lessonParam):0;
+
   if (location.hash === '#tanulas' || params.get('open') === 'app' || params.get('review') === '1') showApp();
   document.addEventListener('DOMContentLoaded', () => {
+    const known=window.TanuloWorkbook.overview('A1')?.lessons.length||0;
+    if(a1DeepLink>=1&&a1DeepLink<=known){
+      const radio=menu.querySelector('input[value="A1"]');
+      if(radio){radio.checked=true;enterLesson(a1DeepLink-1);refreshLanding();return;}
+    }
     for (const type of ['listen','recall','scene']) {
       const id = params.get(type);
       if (!id || screen.hidden) continue;
