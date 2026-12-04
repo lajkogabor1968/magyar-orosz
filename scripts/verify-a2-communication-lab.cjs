@@ -36,6 +36,7 @@ for(const id of ids){
  page.expect('Шаг 1 из 4');
  page.click('Темп: обычный');page.click('🔊 Прослушать');
  assert.equal(page.played().rate,.8);assert.equal(page.played().text,scene.transcript);assert.equal(page.played().voice.lang,'hu-HU');
+ page.played().onend();page.expect('Запись прозвучала до конца.');
  page.click(scene.listen[1]);page.expect(scene.listen[4]);page.click('Дальше →');
  page.expect('Шаг 2 из 4');page.click(scene.choose[2]);page.expect('Пока не подходит');page.click(scene.choose[1]);page.expect(scene.choose[4]);page.click('Дальше →');
  page.expect('Шаг 3 из 4');page.click('Проверить фразу');page.expect('Используйте все карточки');
@@ -47,7 +48,7 @@ for(const id of ids){
  page.click('Дальше →');page.click('Сравнить с образцом');page.expect('Сначала попробуйте');
  const area=page.root.querySelectorAll('textarea')[0];area.value='Köszön';page.click('ö');assert.equal(area.value,'Köszönö');
  page.click('Сравнить с образцом');page.expect(scene.write[2]);for(const c of scene.write[1])page.expect(c);
- page.click('Результат');page.expect('2 / 3');page.expect('вы сравнили свой ответ');page.expect('не оценивается автоматически');
+ page.click('Результат');page.expect('Аудирование: 1 / 1');page.expect('1 / 2');page.expect('вы сравнили свой ответ');page.expect('не оценивается автоматически');
  page.click('Выбрать другую ситуацию');page.expect('Выберите ситуацию');
 }
 const noVoice=launch('?scene=appointment',false);
@@ -56,9 +57,38 @@ noVoice.root.querySelectorAll('details')[0].open=true;
 noVoice.click(noVoice.eval('scene.listen[1]'));noVoice.expect('с опорой на текст');
 noVoice.click('Дальше →');noVoice.click(noVoice.eval('scene.choose[1]'));noVoice.click('Дальше →');
 noVoice.click('Показать образец');noVoice.click('Дальше →');noVoice.click('Пока только посмотреть образец');noVoice.click('Результат');
-noVoice.expect('1 / 3');noVoice.expect('без своего ответа');
+noVoice.expect('Аудирование: 0 / 1. Первый ответ: с опорой на текст');noVoice.expect('1 / 2');noVoice.expect('без своего ответа');
 const menu=launch('?scene=constructor');
 menu.expect('Выберите ситуацию');
 for(const title of menu.eval('SCENES.map(s=>s.ru)'))menu.expect(title);
 menu.click('Перенести запись');menu.click('Выбрать другую ситуацию');menu.expect('Выберите ситуацию');
+for(const [state,tune] of [
+ ['unplayed',()=>{}],
+ ['unconfirmed',p=>p.click('🔊 Прослушать')],
+ ['unavailable',p=>{p.click('🔊 Прослушать');p.played().onerror();}],
+ ['text',p=>{p.click('🔊 Прослушать');p.played().onend();const d=p.root.querySelectorAll('details')[0];d.open=true;d.ontoggle();d.open=false;d.ontoggle();}],
+ ['audio',p=>{p.click('🔊 Прослушать');p.played().onend();p.click('🔊 Прослушать');}]
+]){
+ const p=launch('');
+ p.click(p.eval('SCENES[0].ru'));
+ tune(p);
+ p.click(p.eval('scene.listen[1]'));
+ assert.equal(p.eval('listeningResult.source'),state);
+ assert.equal(p.eval('listeningResult.point'),state==='audio');
+ if(state==='unconfirmed'){
+  p.played().onend();
+  assert.equal(p.eval('listeningResult.point'),false);
+ }
+}
+const retry=launch('');
+retry.click(retry.eval('SCENES[0].ru'));
+retry.click('🔊 Прослушать');retry.played().onend();
+retry.click(retry.eval('scene.listen[2]'));retry.click(retry.eval('scene.listen[1]'));
+assert.equal(retry.eval('listeningResult.retry'),true);
+assert.equal(retry.eval('listeningResult.point'),false);
+const unavailable=launch('',false);
+unavailable.click(unavailable.eval('SCENES[0].ru'));
+unavailable.click('🔊 Прослушать');unavailable.click(unavailable.eval('scene.listen[1]'));
+assert.equal(unavailable.eval('listeningResult.source'),'unavailable');
+assert.equal(unavailable.eval('listeningResult.point'),false);
 console.log('PASS: all four scenarios, alternative word orders, first attempts, audio fallback, model and self-check ('+total+' assertions)');

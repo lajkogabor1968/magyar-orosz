@@ -297,7 +297,14 @@ const SCENES=[
 
 const root=document.getElementById('lab'), steps=['Понимаю на слух','Выбираю ответ','Составляю фразу','Пишу сам(а)'];
 let scene=null, step=0, stats=[], messageAccepted=false, slow=false;
-let playing=null;
+let playing=null, listeningResult=null;
+const listeningLabels={
+ audio:'после полного воспроизведения',
+ text:'с опорой на текст',
+ unavailable:'звук недоступен, полного воспроизведения не было',
+ unconfirmed:'до окончания воспроизведения',
+ unplayed:'без прослушивания'
+};
 function el(tag, label='', parent=root, className=''){
  const e=document.createElement(tag);e.textContent=label;if(className)e.className=className;parent.append(e);return e;
 }
@@ -310,21 +317,22 @@ function clear(){
 }
 function focus(n){n.tabIndex=-1;n.focus();}
 function stopSpeech(){playing=null;if('speechSynthesis' in window)window.speechSynthesis.cancel();}
-function audioFor(text,parent){
+function audioFor(text,parent,onPlayback=()=>{}){
  const row=el('div','',parent,'actions');
  const feedback=el('p','',parent,'muted');feedback.setAttribute('role','status');
  const button=btn('🔊 Прослушать',()=>{
   if(!('speechSynthesis' in window)||typeof window.SpeechSynthesisUtterance!=='function'){
-   feedback.textContent='На этом устройстве озвучка недоступна. Ниже можно прочитать текст.';return;
+   onPlayback('unavailable');feedback.textContent='На этом устройстве озвучка недоступна. Ниже можно прочитать текст.';return;
   }
   const voice=window.speechSynthesis.getVoices().find(v=>/^hu(?:[-_]|$)/i.test(v.lang));
-  if(!voice){feedback.textContent='На устройстве пока нет венгерского голоса. Откройте текст или включите венгерский голос в настройках устройства.';return;}
+  if(!voice){onPlayback('unavailable');feedback.textContent='На устройстве пока нет венгерского голоса. Откройте текст или включите венгерский голос в настройках устройства.';return;}
   stopSpeech();const u=new window.SpeechSynthesisUtterance(text);playing=u;
   u.lang='hu-HU';u.voice=voice;u.rate=slow ? 0.8 : 1;
-  u.onend=()=>{if(playing===u){feedback.textContent='';playing=null;}};
-  u.onerror=()=>{if(playing===u){feedback.textContent='Не удалось включить звук. Можно прочитать текст.';playing=null;}};
+  u.onend=()=>{if(playing===u){feedback.textContent='Запись прозвучала до конца.';playing=null;onPlayback('audio');}};
+  u.onerror=()=>{if(playing===u){feedback.textContent='Не удалось воспроизвести звук. Можно прочитать текст.';playing=null;onPlayback('unavailable');}};
   feedback.textContent=slow?'Воспроизведение: медленно…':'Воспроизведение…';
-  window.speechSynthesis.speak(u);
+  onPlayback('unconfirmed');
+  try{window.speechSynthesis.speak(u);}catch{u.onerror();}
  },row);
  const tempo=btn(slow?'Темп: медленный':'Темп: обычный',()=>{
   slow=!slow;tempo.textContent=slow?'Темп: медленный':'Темп: обычный';
@@ -354,7 +362,7 @@ function showMenu(){
  el('p','Четыре задания на ситуацию. Регистрация не нужна. Текст сообщения не отправляется и не сохраняется после выхода.',root,'muted');
  focus(h);
 }
-function start(s){scene=s;step=0;stats=[];messageAccepted=false;showStep();}
+function start(s){scene=s;step=0;stats=[];listeningResult=null;messageAccepted=false;showStep();}
 function next(parent){
  const b=btn(step===3?'Результат':'Дальше →',()=>{step++;if(step===4)showResult();else showStep();},parent,true);
  focus(b);
@@ -372,9 +380,12 @@ function showStep(){
  focus(h);
 }
 function askChoice(card,listen){
- const [question,answer,w1,w2,note]=card;let errors=0,done=false,usedText=false;
+ const [question,answer,w1,w2,note]=card;let errors=0,done=false,usedText=false,playback='unplayed',firstSource=null;
  const prompt=el('h3',question);prompt.id='task-question';
- if(listen)audioFor(scene.transcript,root);
+ if(listen){
+  el('p','Чтобы получить балл за аудирование, дослушайте запись до конца и ответьте с первого раза, не открывая текст.',root,'muted');
+  audioFor(scene.transcript,root,state=>{if(!done&&playback!=='audio')playback=state;});
+ }
  const d=el('details');el('summary',listen?'Открыть текст и перевод':'Вспомнить реплику собеседника',d);
  hungarian('p',scene.transcript,d);el('p',scene.tr,d);
  if(listen)d.addEventListener('toggle',()=>{if(d.open&&!done)usedText=true;});
@@ -384,10 +395,19 @@ function askChoice(card,listen){
  for(const text of shuffled([answer,w1,w2])){
   const b=btn(text,()=>{
    if(done)return;
+   if(listen&&firstSource===null)firstSource=usedText||d.open?'text':playback;
    if(text===answer){
-    if(listen&&d.open)usedText=true;
-    done=true;stats.push(!errors&&!usedText);
-    feedback.textContent=(usedText?'Верно, с опорой на текст. ':'Верно. ')+note;
+    done=true;
+    if(listen){
+     const point=!errors&&firstSource==='audio';
+     listeningResult={source:firstSource,point,retry:errors>0};
+     stats.push(point);
+     feedback.textContent='Верно. '+(errors?'После подсказки: балл за аудирование не начислен. ':
+      'Первый ответ: '+listeningLabels[firstSource]+'. ')+note;
+    }else{
+     stats.push(!errors);
+     feedback.textContent='Верно. '+note;
+    }
     b.classList.add('correct');choices.forEach(x=>x.disabled=true);
     next(root);
    }else{
@@ -471,7 +491,11 @@ function showResult(){
  clear();
  const h=el('h2','Ситуация завершена');
  el('p',scene.ru,root,'muted');
- el('p','С первого раза, без текста в задании на слух: '+stats.filter(Boolean).length+' / 3.');
+ if(listeningResult){
+  const {source,point,retry}=listeningResult;
+  el('p','Аудирование: '+(point?'1 / 1':'0 / 1')+'. Первый ответ: '+listeningLabels[source]+(retry?'; задание завершено после подсказки.':'.'));
+ }
+ el('p','Остальные задания, решённые с первого раза: '+stats.slice(1).filter(Boolean).length+' / 2.');
  el('p',messageAccepted?'Свободное сообщение: вы сравнили свой ответ с образцом.':'Свободное сообщение: вы посмотрели образец без своего ответа.');
  el('p','Свободное сообщение не оценивается автоматически. Можно также произнести фразы вслух для тренировки.');
  const row=el('div','',root,'actions');const current=scene;
