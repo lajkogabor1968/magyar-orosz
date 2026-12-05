@@ -269,6 +269,141 @@ const SCENES=[
       "Péntek délután a barátnője mégsem tud jönni.",
       "Подруга всё-таки не сможет прийти в пятницу днём. Вежливо попросите продлить срок и уточните, до какого времени это нужно сделать."
     ]
+  },
+  {
+    "id": "delivery",
+    "title": "Kiszállítás új egyeztetése",
+    "ru": "Согласовать новую доставку",
+    "context": "Вам должны доставить мебель в пятницу. Утром вы работаете, после 15:00 будете дома. В субботу вы можете принять доставку до полудня. Уточните условия и не соглашайтесь на непроверенное время.",
+    "transcript": "Jó napot kívánok! A pénteki szállítással kapcsolatban keresem. A sofőr előreláthatólag délelőtt tíz és dél között érkezne. Délutáni időpontot péntekre már nem tudunk biztosítani. Szombaton lenne egy szabad időpont, de a pontos időt csak péntek délután tudjuk megmondani. Ha önnek megfelel, addig fenntartjuk a szombati lehetőséget. A szállítás díja nem változik.",
+    "tr": "Добрый день! Звоню по поводу доставки в пятницу. Водитель предположительно приедет с десяти до двенадцати утра. На пятницу после обеда свободного времени уже нет. В субботу есть свободное время, но точный час мы сможем назвать только в пятницу после обеда. Если вам подходит, до тех пор сохраним за вами возможность доставки в субботу. Стоимость доставки не изменится.",
+    "listen": [
+      "Почему пятничная доставка не подходит?",
+      "Доставка ожидается утром, а клиент работает.",
+      "Стоимость доставки увеличится.",
+      "В пятницу доставка отменена для всех.",
+      "Délelőtt tíz és dél között — с 10:00 до 12:00."
+    ],
+    "infer": [
+      "Что пока остаётся неизвестным?",
+      "Точный час доставки в субботу.",
+      "Стоимость доставки.",
+      "Возможность доставки в пятницу после обеда.",
+      "Csak péntek délután tudjuk megmondani — точную информацию сообщат позднее."
+    ],
+    "choose": [
+      "Как сохранить возможность доставки в субботу, не соглашаясь на любое время?",
+      "A szombati időpont érdekelne, de csak délig vagyok otthon. Kérem, péntek délután jelezzenek vissza.",
+      "Szombaton egész nap otthon leszek, bármikor jöhetnek.",
+      "Péntek délután biztosan várom a sofőrt.",
+      "A de csak délig világosan megadja az időkorlátot: только до полудня."
+    ],
+    "build": {
+      "cue": "Соберите фразу: «Я смогу принять мебель, если водитель приедет до полудня».",
+      "tiles": [
+        "át tudom venni a bútort",
+        ", ha",
+        "a sofőr",
+        "délig",
+        "megérkezik"
+      ],
+      "orders": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          0,
+          1,
+          3,
+          2,
+          4
+        ]
+      ],
+      "note": "Délig — до полудня; megérkezik — приедет."
+    },
+    "write": [
+      "Напишите службе доставки 50–70 слов: объясните, почему пятница не подходит, предложите субботу до полудня и попросите подтвердить время и неизменную цену.",
+      [
+        "Объяснена причина отказа от пятницы.",
+        "Указана суббота до 12:00.",
+        "Есть просьба подтвердить точное время.",
+        "Есть вопрос о стоимости."
+      ],
+      "Jó napot kívánok! A péntek délelőtti szállítás sajnos nem felel meg, mert akkor dolgozom, és csak délután három után érek haza. Szombaton szívesen átveszem a bútort, ha a sofőr legkésőbb délig megérkezik. Kérem, péntek délután erősítsék meg a pontos időpontot, hogy meg tudjam szervezni a napomat. Szeretném azt is megerősíteni, hogy a szállítás díja változatlan marad. Köszönöm!",
+      "Добрый день! К сожалению, доставка в пятницу утром мне не подходит, потому что я работаю и вернусь домой только после трёх. В субботу с удовольствием приму мебель, если водитель приедет не позднее полудня. Пожалуйста, подтвердите точное время в пятницу после обеда, чтобы я мог(ла) спланировать день. Хотелось бы также убедиться, что стоимость доставки останется прежней. Спасибо!"
+    ],
+    "follow": [
+      "Szombaton csak délután kettőkor tudunk szállítani.",
+      "В субботу доставка возможна только в 14:00. Предложите другое решение."
+    ]
+  },
+  {
+    "id": "course-refund",
+    "title": "Tanfolyami változás és megoldás",
+    "ru": "Изменение условий курса",
+    "context": "Вы оплатили очный вечерний курс. Организатор предлагает онлайн-занятия. Для вас важно практиковать разговор вживую, но вы готовы посещать занятия в другой группе по вторникам.",
+    "transcript": "A terem felújítása miatt a következő négy csütörtöki órát online tartanánk meg. Az órák időpontja és a tanár nem változik. Akinek ez nem megfelelő, átjelentkezhet a keddi csoportba, amennyiben van szabad hely. A keddi csoport létszámáról hétfőn kapunk pontos információt. Kérjük, vasárnap estig jelezze, melyik megoldást részesítené előnyben.",
+    "tr": "Из-за ремонта помещения следующие четыре четверговых занятия мы планируем провести онлайн. Время и преподаватель не меняются. Тот, кому это не подходит, может перейти в группу по вторникам при наличии свободных мест. Точную информацию о численности вторничной группы получим в понедельник. Просим до вечера воскресенья сообщить, какой вариант вы предпочитаете.",
+    "listen": [
+      "Почему меняют формат занятий?",
+      "Помещение ремонтируют.",
+      "Преподаватель увольняется.",
+      "Курс полностью отменён.",
+      "A terem felújítása miatt — из-за ремонта помещения."
+    ],
+    "infer": [
+      "Что ещё не гарантировано?",
+      "Свободное место в группе по вторникам.",
+      "Сохранение преподавателя на онлайн-занятиях.",
+      "Время ответа: до воскресенья.",
+      "Amennyiben van szabad hely — при условии наличия свободного места."
+    ],
+    "choose": [
+      "Как сообщить о предпочтении, учитывая неопределённость?",
+      "Elsősorban a keddi csoportba szeretnék átjelentkezni, ha lesz szabad hely. Kérem, hétfőn jelezzenek vissza.",
+      "Biztosan átkerültem a keddi csoportba, ezért csütörtökön nem jelentkezem be.",
+      "Inkább lemondom az összes órát, mert másik csoport nincs.",
+      "Elsősorban — в первую очередь; ha lesz szabad hely — если будет свободное место."
+    ],
+    "build": {
+      "cue": "Соберите: «Для меня важно, чтобы я мог(ла) лично участвовать в занятиях».",
+      "tiles": [
+        "fontos számomra",
+        ", hogy",
+        "személyesen",
+        "vehessek részt",
+        "az órákon"
+      ],
+      "orders": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "note": "Fontos számomra, hogy + felszólító mód: vehessek részt."
+    },
+    "write": [
+      "Напишите организатору 50–70 слов: объясните, почему предпочитаете очные занятия, попросите о переходе во вторничную группу и предложите запасной вариант, если мест не будет.",
+      [
+        "Объяснено предпочтение очного формата.",
+        "Есть просьба о переходе во вторник.",
+        "Учтено условие наличия мест.",
+        "Предложено запасное решение."
+      ],
+      "Tisztelt Szervezők! Köszönöm a tájékoztatást. Számomra fontos, hogy személyesen vehessek részt az órákon, mert így könnyebben tudom gyakorolni a beszédet. Ha a keddi csoportban lesz szabad hely, szeretnék átjelentkezni. Kérem, hétfőn jelezzenek vissza. Ha nem tudnak helyet biztosítani, szívesen részt vennék az online órákon, de érdeklődnék, van-e lehetőség külön személyes beszédgyakorlásra. Üdvözlettel: Anna",
+      "Уважаемые организаторы! Спасибо за информацию. Для меня важно лично присутствовать на занятиях, поскольку так мне проще практиковать разговорную речь. Если во вторничной группе будет свободное место, хотелось бы перейти в неё. Пожалуйста, сообщите мне в понедельник. Если места не будет, я готов(а) посещать онлайн-занятия, но хотел(а) бы узнать, возможна ли дополнительная очная разговорная практика. С уважением, Анна."
+    ],
+    "follow": [
+      "A keddi csoport betelt, de pénteken van egy beszédgyakorló óra.",
+      "Группа по вторникам заполнена, но в пятницу есть разговорное занятие. Уточните условия участия."
+    ]
   }
 ];
 const root=document.getElementById('lab'), steps=['Улавливаю главное','Проверяю условия','Выбираю ответ','Составляю фразу','Пишу сам(а)'];
