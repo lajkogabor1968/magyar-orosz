@@ -1,5 +1,5 @@
 /* Shared speech playback for the Magyar–orosz Tanulóműhely.
-   Prefer approved Gábor recordings; use the device's Hungarian TTS if missing. */
+   Prefer the selected ElevenLabs female recordings, with clearly labeled legacy fallback. */
 (() => {
   'use strict';
   if (window.TanuloTTS) return;
@@ -120,17 +120,17 @@
   function elevenLabsClipFor(utterance) {
     if (!String(utterance?.lang || 'hu-HU').toLowerCase().startsWith('hu')) return null;
     const phrase = String(utterance?.text || '').normalize('NFC').replace(/\s+/g, ' ').trim();
-    const clips = window.TanuloElevenLabsPilot?.clips;
-    const role = utterance.voiceRole === 'male' ? 'male' : 'female';
-    const alternateRole = role === 'male' ? 'female' : 'male';
-    const source = clips?.[JSON.stringify([role, phrase])] ?? (utterance.voiceRole === 'male' || utterance.voiceRole === 'female' ? null : clips?.[JSON.stringify([alternateRole, phrase])]);
+    const manifest = window.TanuloElevenLabsPilot;
+    const clips = manifest?.clips;
+    const source = clips?.[JSON.stringify(['female', phrase])]
+      ?? (manifest?.voiceMode === 'female-only' ? clips?.[JSON.stringify(['male', phrase])] : null);
     return typeof source === 'string' && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(source) ? source : null;
   }
 
   function sourceFor(utterance) {
+    if (elevenLabsClipFor(utterance)) return 'elevenlabs';
     if (approvedClipFor(utterance)) return 'gabor';
     if (pilotClipFor(utterance)) return 'pilot';
-    if (elevenLabsClipFor(utterance)) return 'elevenlabs';
     if (a1ClipFor(utterance)) return 'piper';
     return available && (!String(utterance?.lang || 'hu-HU').toLowerCase().startsWith('hu') || voiceFor(utterance.lang || 'hu-HU')) ? 'tts' : 'unavailable';
   }
@@ -144,7 +144,7 @@
     const pilotClip = !skipRecording && !approvedClip ? pilotClipFor(utterance) : null;
     const syntheticClip = !skipPiper && a1ClipFor(utterance);
     const elevenClip = !skipRecording && elevenLabsClipFor(utterance);
-    const clip = approvedClip || pilotClip || elevenClip || syntheticClip;
+    const clip = elevenClip || approvedClip || pilotClip || syntheticClip;
     if (utterance.requireRecording && !clip) return false;
     if (clip) {
       cancel();
@@ -155,9 +155,12 @@
       player.playbackRate = Math.max(0.5, Math.min(2, Number(utterance.rate) || 1));
       player.onplaying = event => {
         if (token !== generation) return;
-        if (approvedClip || pilotClip) message(pilotClip
-          ?'Звучит пробная запись голоса Габора. / Gábor kísérleti hangpróbája szól.'
-          :'Звучит запись голосом Габора. / Gábor saját felvétele szól.');
+        if (elevenClip) {
+          // The selected voice is the normal case: avoid an overlay on every flashcard.
+        } else if (approvedClip || pilotClip) message(pilotClip
+          ?'Запись ElevenLabs пока недоступна. Звучит пробная запись Габора. / Ehhez még nincs ElevenLabs-hang. Gábor kísérleti hangpróbája szól.'
+          :'Запись ElevenLabs пока недоступна. Звучит запись Габора. / Ehhez még nincs ElevenLabs-hang. Gábor saját felvétele szól.');
+        else if (syntheticClip) message('Запись ElevenLabs пока недоступна. Звучит запасная запись. / Ehhez még nincs ElevenLabs-hang. Tartalékfelvétel szól.');
         if (typeof utterance.onstart === 'function') utterance.onstart(event);
       };
       player.onended = event => {
@@ -204,7 +207,7 @@
     }
     if (!ttsNoticeShown && lang.startsWith('hu')) {
       ttsNoticeShown = true;
-      message('Для этой фразы используется венгерский компьютерный голос. Запись Габора всегда имеет приоритет. / Ehhez a szöveghez magyar géphangot használunk. Gábor felvétele mindig elsőbbséget élvez.');
+      message('Запись ElevenLabs пока недоступна. Используется голос устройства. / Ehhez még nincs ElevenLabs-hang. A készülék géphangja szól.');
     }
     let index = 0;
 
