@@ -22,6 +22,14 @@ on:
           - youngstars
           - grade68
           - level
+          - thematic-estimate
+          - thematic
+      thematic_batch:
+        description: A1–A2 hangcsomag (1–8)
+        type: choice
+        required: false
+        default: '1'
+        options: ['1', '2', '3', '4', '5', '6', '7', '8']
 
 concurrency:
   group: elevenlabs-pilot
@@ -32,17 +40,26 @@ permissions:
 
 jobs:
   estimate:
-    if: github.ref == 'refs/heads/main' && inputs.task == 'estimate'
+    if: github.ref == 'refs/heads/main' && (inputs.task == 'estimate' || inputs.task == 'thematic-estimate')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - run: node tools/generate-elevenlabs-pilot.mjs estimate
+      - name: Estimate credits without API requests
+        env:
+          TASK: ${{ inputs.task }}
+          BATCH: ${{ inputs.thematic_batch }}
+        run: |
+          if [[ "$TASK" == thematic-estimate ]]; then
+            node tools/generate-elevenlabs-pilot.mjs thematic-estimate "$BATCH"
+          else
+            node tools/generate-elevenlabs-pilot.mjs estimate
+          fi
 
   generate:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'labs' || inputs.task == 'reading' || inputs.task == 'grammar7' || (inputs.task == 'mondatmento' || inputs.task == 'youngstars' || inputs.task == 'grade68') || inputs.task == 'level')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'labs' || inputs.task == 'reading' || inputs.task == 'grammar7' || (inputs.task == 'mondatmento' || inputs.task == 'youngstars' || inputs.task == 'grade68') || inputs.task == 'level' || inputs.task == 'thematic')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -75,8 +92,9 @@ jobs:
       - name: Generate or level and verify MP3s
         id: audio
         env:
-          ELEVENLABS_API_KEY: ${{ (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'labs' || inputs.task == 'reading' || inputs.task == 'grammar7' || (inputs.task == 'mondatmento' || inputs.task == 'youngstars' || inputs.task == 'grade68')) && secrets.ELEVENLABS_API_KEY || '' }}
+          ELEVENLABS_API_KEY: ${{ (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'labs' || inputs.task == 'reading' || inputs.task == 'grammar7' || (inputs.task == 'mondatmento' || inputs.task == 'youngstars' || inputs.task == 'grade68') || inputs.task == 'thematic') && secrets.ELEVENLABS_API_KEY || '' }}
           PILOT_TASK: ${{ inputs.task }}
+          THEMATIC_BATCH: ${{ inputs.thematic_batch }}
           EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before }}
           PUSH_SHA: ${{ github.sha }}
@@ -94,7 +112,11 @@ jobs:
               *) echo "Pontosan egy hanglista változhat futásonként."; exit 1 ;;
             esac
           fi
-          node tools/generate-elevenlabs-pilot.mjs "$PILOT_TASK"
+          if [[ "$PILOT_TASK" == thematic ]]; then
+            node tools/generate-elevenlabs-pilot.mjs thematic "$THEMATIC_BATCH"
+          else
+            node tools/generate-elevenlabs-pilot.mjs "$PILOT_TASK"
+          fi
       - name: Save finished audio and credit ledger
         id: save
         if: ${{ !cancelled() && (steps.audio.outcome == 'success' || steps.audio.outcome == 'failure') }}
