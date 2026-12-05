@@ -292,11 +292,126 @@ const SCENES=[
       "Szia! A győri vonat húsz percet késik. Még nem tudom, pontosan mikor érkezem. Írok, ha már tudom.",
       "Привет! Поезд в Дьёр задерживается на двадцать минут. Пока не знаю, когда точно приеду. Напишу, когда узнаю."
     ]
+  },
+  {
+    "id": "pharmacy",
+    "title": "A gyógyszertárban",
+    "ru": "В аптеке",
+    "context": "Вам нужен пластырь. Вы хотите купить небольшую упаковку и узнать цену.",
+    "transcript": "Jó napot kívánok! Van kisebb és nagyobb csomag sebtapaszunk. A kisebb csomagban tíz darab van, az ára nyolcszáz forint. A nagyobb csomag húsz darabos, ezerkétszáz forintba kerül.",
+    "tr": "Добрый день! У нас есть маленькая и большая упаковки пластырей. В маленькой десять штук, она стоит восемьсот форинтов. В большой двадцать штук, она стоит тысячу двести форинтов.",
+    "listen": [
+      "Сколько пластырей в маленькой упаковке?",
+      "Десять.",
+      "Двадцать.",
+      "Восемь.",
+      "Tíz darab — десять штук."
+    ],
+    "choose": [
+      "Как вежливо попросить маленькую упаковку?",
+      "A kisebb csomagot kérem.",
+      "A nagyobb csomagot kérem.",
+      "Nem kérek sebtapaszt.",
+      "Kisebb — меньший; kérem — пожалуйста, мне (при выборе товара)."
+    ],
+    "build": {
+      "cue": "Соберите фразу: «Я хотел(а) бы купить маленькую упаковку».",
+      "tiles": [
+        "szeretnék",
+        "egy kisebb csomagot",
+        "venni"
+      ],
+      "orders": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          2,
+          1
+        ]
+      ],
+      "note": "Szeretnék egy kisebb csomagot venni. / Szeretnék venni egy kisebb csomagot."
+    },
+    "write": [
+      "Напишите короткое сообщение в аптеку. Спросите, есть ли маленькая упаковка пластырей, сколько она стоит и когда открывается аптека.",
+      [
+        "Есть вопрос о наличии.",
+        "Есть вопрос о цене.",
+        "Есть вопрос о времени открытия."
+      ],
+      "Jó napot kívánok! Van kisebb csomag sebtapaszuk? Mennyibe kerül? Hány órakor nyitnak? Köszönöm szépen!",
+      "Добрый день! У вас есть маленькая упаковка пластырей? Сколько она стоит? Во сколько вы открываетесь? Большое спасибо!"
+    ]
+  },
+  {
+    "id": "library",
+    "title": "Könyvet hosszabbítok",
+    "ru": "Продлить срок возврата книги",
+    "context": "Вы взяли книгу в библиотеке. Завтра нужно вернуть её, но вы ещё не дочитали. Хотите продлить срок на неделю.",
+    "transcript": "A könyvet holnap kell visszahoznia. Ha még senki sem vár rá, egy héttel meghosszabbíthatjuk a határidőt. Ehhez szükségem van az olvasójegye számára.",
+    "tr": "Книгу нужно вернуть завтра. Если её ещё никто не ждёт, мы можем продлить срок на неделю. Для этого мне нужен номер вашего читательского билета.",
+    "listen": [
+      "Что нужно сообщить для продления срока?",
+      "Номер читательского билета.",
+      "Номер телефона.",
+      "Адрес библиотеки.",
+      "Az olvasójegy száma — номер читательского билета."
+    ],
+    "choose": [
+      "Вы ещё не дочитали книгу. Как об этом сказать?",
+      "Még nem olvastam végig a könyvet.",
+      "Már visszahoztam a könyvet.",
+      "Holnap veszek egy könyvet.",
+      "Még nem + múlt idő: действие ещё не завершено."
+    ],
+    "build": {
+      "cue": "Соберите: «Я хотел(а) бы продлить срок на неделю».",
+      "tiles": [
+        "egy héttel",
+        "szeretném",
+        "meghosszabbítani",
+        "a határidőt"
+      ],
+      "orders": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          3,
+          0
+        ],
+        [
+          1,
+          0,
+          2,
+          3
+        ]
+      ],
+      "note": "Egy héttel szeretném meghosszabbítani a határidőt. / Szeretném meghosszabbítani a határidőt egy héttel."
+    },
+    "write": [
+      "Напишите в библиотеку: книгу нужно вернуть завтра, вы ещё не дочитали её и хотите продлить срок на неделю.",
+      [
+        "Назван срок возврата.",
+        "Объяснена причина.",
+        "Есть просьба о продлении на неделю."
+      ],
+      "Jó napot kívánok! Holnap kell visszavinnem a könyvet, de még nem olvastam végig. Szeretném egy héttel meghosszabbítani a határidőt. Lehetséges? Köszönöm!",
+      "Добрый день! Завтра мне нужно вернуть книгу, но я ещё не дочитал(а) её. Хотелось бы продлить срок на неделю. Это возможно? Спасибо!"
+    ]
   }
 ];
 
 const root=document.getElementById('lab'), steps=['Понимаю на слух','Выбираю ответ','Составляю фразу','Пишу сам(а)'];
-let scene=null, step=0, stats=[], messageAccepted=false, slow=false;
+let scene=null, step=0, stats=[], messageAccepted=false, draft='', slow=false;
 let playing=null, listeningResult=null;
 const listeningLabels={
  audio:'после полного воспроизведения',
@@ -392,7 +507,7 @@ function showMenu(){
  el('p','Четыре задания на ситуацию. Регистрация не нужна. Текст сообщения не отправляется и не сохраняется после выхода.',root,'muted');
  focus(h);
 }
-function start(s){scene=s;step=0;stats=[];listeningResult=null;messageAccepted=false;showStep();}
+function start(s){scene=s;step=0;stats=[];listeningResult=null;messageAccepted=false;draft='';showStep();}
 function next(parent){
  const b=btn(step===3?'Результат':'Дальше →',()=>{step++;if(step===4)showResult();else showStep();},parent,true);
  focus(b);
@@ -506,7 +621,7 @@ function askMessage(){
  const skip=btn('Пока только посмотреть образец',()=>reveal(false));
  function reveal(attempted){
   if(check.disabled)return;
-  messageAccepted=attempted;input.readOnly=true;check.disabled=skip.disabled=true;
+  messageAccepted=attempted;draft=attempted?input.value.trim():'';input.readOnly=true;check.disabled=skip.disabled=true;
   for(const b of accents.querySelectorAll('button'))b.disabled=true;
   feedback.textContent='Открыт образец. Ваш вариант может отличаться. Проверьте, все ли детали вы передали.';
   const group=el('div','',root,'checklist');group.setAttribute('aria-label','Самопроверка');
@@ -528,6 +643,7 @@ function showResult(){
  el('p','Остальные задания, решённые с первого раза: '+stats.slice(1).filter(Boolean).length+' / 2.');
  el('p',messageAccepted?'Свободное сообщение: вы сравнили свой ответ с образцом.':'Свободное сообщение: вы посмотрели образец без своего ответа.');
  el('p','Свободное сообщение не оценивается автоматически. Можно также произнести фразы вслух для тренировки.');
+ if(draft){const review=el('details');el('summary','Снова посмотреть свой текст и образец',review);el('h3','Ваш текст',review);hungarian('p',draft,review);el('h3','Один из возможных вариантов',review);hungarian('p',scene.write[2],review);}
  const row=el('div','',root,'actions');const current=scene;
  btn('Выбрать другую ситуацию',showMenu,row,true);btn('Повторить эту ситуацию',()=>start(current),row);focus(h);
 }
