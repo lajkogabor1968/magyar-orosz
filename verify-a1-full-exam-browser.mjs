@@ -51,7 +51,8 @@ try {
     await button('Завершить и посмотреть результат').click();
     await page.getByRole('spinbutton').nth(0).fill('20');
     await page.getByRole('spinbutton').nth(1).fill('20');
-    assert.match(await page.getByRole('status').innerText(), /100\/100/);
+    // The shared audio notice is intentionally a separate live region outside the exam.
+    assert.match(await page.locator('#root').getByRole('status').innerText(), /100\/100/);
     await button('Сохранить результат').click();
     await page.reload();
     await page.getByText(/100\/100 \(предварительно\)/).waitFor();
