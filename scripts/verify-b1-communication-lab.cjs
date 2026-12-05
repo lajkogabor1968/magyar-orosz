@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const script=fs.readFileSync(process.argv[2]||'b1-communication-lab.js','utf8');
 let total=0;
-function launch(search,voice=true){
+function launch(search,voice=true,recorded={}){
  let document, lastAudio;
  class Node {
   constructor(tag){this.tagName=tag.toUpperCase();this.nodes=[];this._text='';this.value='';this.disabled=false;this.attrs={};this.className='';
@@ -22,7 +22,7 @@ function launch(search,voice=true){
  const root=new Node('div');
  document={getElementById:()=>root,createElement:n=>new Node(n)};
  const speechSynthesis={cancel(){},getVoices:()=>voice?[{lang:'hu-HU'}]:[{lang:'ru-RU'}],speak:u=>{lastAudio=u;}};
- const window={speechSynthesis,SpeechSynthesisUtterance:class{constructor(t){this.text=t;}},confirm:()=>true};
+ const window={TanuloElevenLabsPilot:{voiceMode:'female-only',clips:recorded},Audio:class{constructor(path){this.path=path;lastAudio=this;}pause(){this.paused=true;}play(){return Promise.resolve();}},speechSynthesis,SpeechSynthesisUtterance:class{constructor(t){this.text=t;}},confirm:()=>true};
  const ctx=vm.createContext({document,window,URLSearchParams,location:{search}});
  vm.runInContext(script,ctx);
  const b=label=>{const n=root.querySelectorAll('button').find(x=>x._text===label);assert(n,'Missing button '+label+' in '+root.textContent.slice(0,240));return n;};
@@ -100,4 +100,14 @@ unavailable.click(unavailable.eval('SCENES[0].ru'));
 unavailable.click('🔊 Прослушать');unavailable.click(unavailable.eval('scene.listen[1]'));
 assert.equal(unavailable.eval('listeningResult.source'),'unavailable');
 assert.equal(unavailable.eval('listeningResult.point'),false);
+const recScene=launch('').eval('SCENES[0]');
+const recPath='audio/elevenlabs/'+'1'.repeat(32)+'.mp3';
+const rec=launch('?scene='+recScene.id,false,{[JSON.stringify(['female',recScene.transcript])]:recPath});
+rec.click('Темп: обычный');rec.click('🔊 Прослушать');
+assert.equal(rec.played().path,recPath);assert.equal(rec.played().playbackRate,.8);
+rec.expect('ElevenLabs');rec.played().onended();
+rec.click(recScene.listen[1]);assert.equal(rec.eval('listeningResult.point'),true);
+const fault=launch('?scene='+recScene.id,true,{[JSON.stringify(['female',recScene.transcript])]:recPath});
+fault.click('🔊 Прослушать');fault.played().onerror();fault.expect('Не удалось загрузить запись ElevenLabs');
+fault.click(recScene.listen[1]);assert.equal(fault.eval('listeningResult.point'),false);
 console.log('PASS: all four B1 scenarios; inference, register, accepted order, audio fallback, word count, writing and speaking extension ('+total+' assertions)');

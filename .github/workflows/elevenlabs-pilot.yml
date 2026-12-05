@@ -1,6 +1,9 @@
 name: ElevenLabs – Tanműhely hanganyag
 
 on:
+  push:
+    branches: [main]
+    paths: ['tools/communication-audio-queue.json']
   workflow_dispatch:
     inputs:
       task:
@@ -12,6 +15,7 @@ on:
           - estimate
           - generate
           - culture
+          - labs
           - level
 
 concurrency:
@@ -33,7 +37,7 @@ jobs:
       - run: node tools/generate-elevenlabs-pilot.mjs estimate
 
   generate:
-    if: github.ref == 'refs/heads/main' && (inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'level')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'labs' || inputs.task == 'level')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -66,8 +70,8 @@ jobs:
       - name: Generate or level and verify MP3s
         id: audio
         env:
-          ELEVENLABS_API_KEY: ${{ (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture') && secrets.ELEVENLABS_API_KEY || '' }}
-          PILOT_TASK: ${{ inputs.task }}
+          ELEVENLABS_API_KEY: ${{ (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'labs') && secrets.ELEVENLABS_API_KEY || '' }}
+          PILOT_TASK: ${{ github.event_name == 'push' && 'labs' || inputs.task }}
         run: node tools/generate-elevenlabs-pilot.mjs "$PILOT_TASK"
       - name: Save finished audio and credit ledger
         id: save

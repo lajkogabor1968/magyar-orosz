@@ -292,11 +292,41 @@ function clear(){
  stopSpeech();root.replaceChildren();
 }
 function focus(n){n.tabIndex=-1;n.focus();}
-function stopSpeech(){playing=null;if('speechSynthesis' in window)window.speechSynthesis.cancel();}
+function stopSpeech(){
+ const old=playing;playing=null;
+ if(old&&typeof old.pause==='function')old.pause();
+ window.speechSynthesis?.cancel();
+}
+function femaleClip(text){
+ const phrase=text.normalize('NFC').replace(/\s+/gu,' ').trim();
+ const m=window.TanuloElevenLabsPilot;
+ const path=m?.clips?.[JSON.stringify(['female',phrase])]
+  ??(m?.voiceMode==='female-only'?m.clips?.[JSON.stringify(['male',phrase])]:null);
+ return typeof path==='string'&&/^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(path)?path:null;
+}
 function audioFor(text,parent,onPlayback=()=>{}){
  const row=el('div','',parent,'actions');
  const feedback=el('p','',parent,'muted');feedback.setAttribute('role','status');
  const button=btn('🔊 Прослушать',()=>{
+  const path=femaleClip(text);
+  if(path&&typeof window.Audio==='function'){
+   stopSpeech();
+   const a=new window.Audio(path);playing=a;a.playbackRate=slow?0.8:1;
+   const fail=()=>{
+    if(playing!==a)return;
+    playing=null;a.pause();onPlayback('unavailable');
+    feedback.textContent='Не удалось загрузить запись ElevenLabs. Повторите попытку или откройте текст.';
+   };
+   a.onerror=fail;
+   a.onended=()=>{
+    if(playing!==a)return;
+    playing=null;feedback.textContent='Запись ElevenLabs прозвучала до конца.';onPlayback('audio');
+   };
+   feedback.textContent=slow?'ElevenLabs · медленно…':'ElevenLabs · воспроизведение…';
+   onPlayback('unconfirmed');
+   try{a.play()?.catch(fail);}catch{fail();}
+   return;
+  }
   if(!('speechSynthesis' in window)||typeof window.SpeechSynthesisUtterance!=='function'){
    onPlayback('unavailable');feedback.textContent='На этом устройстве озвучка недоступна. Ниже можно прочитать текст.';return;
   }
@@ -306,7 +336,7 @@ function audioFor(text,parent,onPlayback=()=>{}){
   u.lang='hu-HU';u.voice=voice;u.rate=slow ? 0.8 : 1;
   u.onend=()=>{if(playing===u){feedback.textContent='Запись прозвучала до конца.';playing=null;onPlayback('audio');}};
   u.onerror=()=>{if(playing===u){feedback.textContent='Не удалось воспроизвести звук. Можно прочитать текст.';playing=null;onPlayback('unavailable');}};
-  feedback.textContent=slow?'Воспроизведение: медленно…':'Воспроизведение…';
+  feedback.textContent=slow?'Запись ElevenLabs пока недоступна. Голос устройства: медленно…':'Запись ElevenLabs пока недоступна. Используется голос устройства…';
   onPlayback('unconfirmed');
   try{window.speechSynthesis.speak(u);}catch{u.onerror();}
  },row);
