@@ -3,7 +3,7 @@ name: ElevenLabs – Tanműhely hanganyag
 on:
   push:
     branches: [main]
-    paths: ['tools/communication-audio-queue.json']
+    paths: ['tools/communication-audio-queue.json', 'tools/long-reading-audio-queue.json']
   workflow_dispatch:
     inputs:
       task:
@@ -16,6 +16,7 @@ on:
           - generate
           - culture
           - labs
+          - reading
           - level
 
 concurrency:
@@ -37,7 +38,7 @@ jobs:
       - run: node tools/generate-elevenlabs-pilot.mjs estimate
 
   generate:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'labs' || inputs.task == 'level')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'labs' || inputs.task == 'reading' || inputs.task == 'level')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -70,9 +71,22 @@ jobs:
       - name: Generate or level and verify MP3s
         id: audio
         env:
-          ELEVENLABS_API_KEY: ${{ (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'labs') && secrets.ELEVENLABS_API_KEY || '' }}
-          PILOT_TASK: ${{ github.event_name == 'push' && 'labs' || inputs.task }}
-        run: node tools/generate-elevenlabs-pilot.mjs "$PILOT_TASK"
+          ELEVENLABS_API_KEY: ${{ (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'labs' || inputs.task == 'reading') && secrets.ELEVENLABS_API_KEY || '' }}
+          PILOT_TASK: ${{ inputs.task }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          PUSH_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == push ]]; then
+            changed=$(git diff --name-only "$BEFORE_SHA" "$PUSH_SHA" -- tools/communication-audio-queue.json tools/long-reading-audio-queue.json)
+            case "$changed" in
+              tools/communication-audio-queue.json) PILOT_TASK=labs ;;
+              tools/long-reading-audio-queue.json) PILOT_TASK=reading ;;
+              *) echo "Pontosan egy hanglista változhat futásonként."; exit 1 ;;
+            esac
+          fi
+          node tools/generate-elevenlabs-pilot.mjs "$PILOT_TASK"
       - name: Save finished audio and credit ledger
         id: save
         if: ${{ !cancelled() && (steps.audio.outcome == 'success' || steps.audio.outcome == 'failure') }}

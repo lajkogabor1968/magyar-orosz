@@ -12,8 +12,8 @@ const manifestPath = 'audio/elevenlabs-pilot.js';
 const outputFormat = 'mp3_44100_64';
 const trialFormat = 'mp3_44100_128';
 const command = process.argv[2] || 'estimate';
-if (!['estimate', 'generate', 'level', 'culture', 'culture-estimate', 'labs', 'labs-estimate'].includes(command) || process.argv.length > 3) {
-  throw new Error('Használat: node tools/generate-elevenlabs-pilot.mjs [estimate|generate|level|culture|culture-estimate|labs|labs-estimate]');
+if (!['estimate', 'generate', 'level', 'culture', 'culture-estimate', 'labs', 'labs-estimate', 'reading', 'reading-estimate'].includes(command) || process.argv.length > 3) {
+  throw new Error('Használat: node tools/generate-elevenlabs-pilot.mjs [estimate|generate|level|culture|culture-estimate|labs|labs-estimate|reading|reading-estimate]');
 }
 const emptyLedger = { reservedCredits: 0 };
 const ledger = existsSync(ledgerPath) ? JSON.parse(readFileSync(ledgerPath, 'utf8')) : emptyLedger;
@@ -27,6 +27,7 @@ const clips = new Map();
 const oldManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath,'utf8').replace(/^window\.TanuloElevenLabsPilot\s*=\s*/, '').trim().replace(/;$/, '')) : { clips: {}, tracks: {} };
 const culture = command.startsWith('culture');
 const labs = command.startsWith('labs');
+const reading = command.startsWith('reading');
 const cultureTexts = culture ? JSON.parse(readFileSync('tools/culture-audio-queue.json','utf8')) : null;
 if (culture && (!Array.isArray(cultureTexts?.texts) || cultureTexts.texts.length < 1 ||
     cultureTexts.texts.length > 1500 || cultureTexts.texts.some(t => typeof t !== 'string' || !t.trim() || t.length > 2000))) {
@@ -36,7 +37,11 @@ const labTexts=labs?JSON.parse(readFileSync('tools/communication-audio-queue.jso
 if(labs&&(!Array.isArray(labTexts)||labTexts.length<1||labTexts.length>85||
   labTexts.some(t=>typeof t!=='string'||!t.trim()||t.length>1500||/[\u0400-\u04ff]/u.test(t))||
   labTexts.reduce((total,t)=>total+t.length,0)>8000))throw new Error('Érvénytelen magyar A2/B1 hanglista.');
-const phrases = labs ? labTexts.map(t=>['female',t]) : culture ? cultureTexts.texts.map(t => ['female',t]) : [
+const readingTexts=reading?JSON.parse(readFileSync('tools/long-reading-audio-queue.json','utf8')).texts:null;
+if(reading&&(!Array.isArray(readingTexts)||readingTexts.length<1||readingTexts.length>85||
+  readingTexts.some(t=>typeof t!=='string'||!t.trim()||t.length>1500||/[\u0400-\u04ff]/u.test(t))||
+  readingTexts.reduce((total,t)=>total+t.length,0)>14500))throw new Error('Érvénytelen magyar olvasáskaland-hanglista.');
+const phrases = reading ? readingTexts.map(t=>['female',t]) : labs ? labTexts.map(t=>['female',t]) : culture ? cultureTexts.texts.map(t => ['female',t]) : [
   ...tracks.flatMap(({ lines }) => lines),
   ...[...words].map((word) => ['female', word]),
   ...narration,
@@ -67,11 +72,11 @@ const estimate = [
 ].join('\n');
 console.log(estimate);
 if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, estimate + '\n', { flag: 'a' });
-if (command === 'estimate' || command === 'culture-estimate' || command === 'labs-estimate') process.exit(0);
-if(labs&&ledger.reservedCredits+characters>cap)throw new Error('A teljes csomaghoz nincs elég a jóváhagyott keretből.');
+if (command === 'estimate' || command === 'culture-estimate' || command === 'labs-estimate' || command === 'reading-estimate') process.exit(0);
+if((labs||reading)&&ledger.reservedCredits+characters>cap)throw new Error('A teljes csomaghoz nincs elég a jóváhagyott keretből.');
 
 const apiKey = process.env.ELEVENLABS_API_KEY;
-if ((command === 'generate' || command === 'culture' || command === 'labs') && missing.length && !apiKey) throw new Error('A GitHub Actions ELEVENLABS_API_KEY titka hiányzik.');
+if ((command === 'generate' || command === 'culture' || command === 'labs' || command === 'reading') && missing.length && !apiKey) throw new Error('A GitHub Actions ELEVENLABS_API_KEY titka hiányzik.');
 mkdirSync(output, { recursive: true });
 
 function saveLedger() {
@@ -181,7 +186,7 @@ function publishManifest() {
     if (existsSync(path)) manifest.clips[name] = path;
     else if (previous && existsSync(previous)) manifest.clips[name] = previous;
   }
-  for (const { id, lines } of (culture || labs ? [] : tracks)) {
+  for (const { id, lines } of (culture || labs || reading ? [] : tracks)) {
     // Keep an intact old dialogue until all of its male turns use the new voice.
     const paths = lines.map(([role, text]) => manifest.clips[key(role, text)]);
     if (!paths.every(Boolean)) continue;
