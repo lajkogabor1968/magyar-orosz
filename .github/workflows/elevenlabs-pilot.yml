@@ -3,7 +3,7 @@ name: ElevenLabs – Tanműhely hanganyag
 on:
   push:
     branches: [main]
-    paths: ['tools/communication-audio-queue.json', 'tools/long-reading-audio-queue.json', 'tools/grammar7-audio-queue.json', 'tools/mondatmento-audio-queue.json', 'tools/young-stars-audio-queue.json']
+    paths: ['tools/communication-audio-queue.json', 'tools/long-reading-audio-queue.json', 'tools/grammar7-audio-queue.json', 'tools/mondatmento-audio-queue.json', 'tools/young-stars-audio-queue.json', 'tools/grade68-audio-queue.json']
   workflow_dispatch:
     inputs:
       task:
@@ -20,6 +20,7 @@ on:
           - grammar7
           - mondatmento
           - youngstars
+          - grade68
           - level
 
 concurrency:
@@ -41,7 +42,7 @@ jobs:
       - run: node tools/generate-elevenlabs-pilot.mjs estimate
 
   generate:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'labs' || inputs.task == 'reading' || inputs.task == 'grammar7' || (inputs.task == 'mondatmento' || inputs.task == 'youngstars') || inputs.task == 'level')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'labs' || inputs.task == 'reading' || inputs.task == 'grammar7' || (inputs.task == 'mondatmento' || inputs.task == 'youngstars' || inputs.task == 'grade68') || inputs.task == 'level')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -74,7 +75,7 @@ jobs:
       - name: Generate or level and verify MP3s
         id: audio
         env:
-          ELEVENLABS_API_KEY: ${{ (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'labs' || inputs.task == 'reading' || inputs.task == 'grammar7' || (inputs.task == 'mondatmento' || inputs.task == 'youngstars')) && secrets.ELEVENLABS_API_KEY || '' }}
+          ELEVENLABS_API_KEY: ${{ (github.event_name == 'push' || inputs.task == 'generate' || inputs.task == 'culture' || inputs.task == 'labs' || inputs.task == 'reading' || inputs.task == 'grammar7' || (inputs.task == 'mondatmento' || inputs.task == 'youngstars' || inputs.task == 'grade68')) && secrets.ELEVENLABS_API_KEY || '' }}
           PILOT_TASK: ${{ inputs.task }}
           EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before }}
@@ -82,13 +83,14 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$EVENT_NAME" == push ]]; then
-            changed=$(git diff --name-only "$BEFORE_SHA" "$PUSH_SHA" -- tools/communication-audio-queue.json tools/long-reading-audio-queue.json tools/grammar7-audio-queue.json tools/mondatmento-audio-queue.json tools/young-stars-audio-queue.json)
+            changed=$(git diff --name-only "$BEFORE_SHA" "$PUSH_SHA" -- tools/communication-audio-queue.json tools/long-reading-audio-queue.json tools/grammar7-audio-queue.json tools/mondatmento-audio-queue.json tools/young-stars-audio-queue.json tools/grade68-audio-queue.json)
             case "$changed" in
               tools/communication-audio-queue.json) PILOT_TASK=labs ;;
               tools/long-reading-audio-queue.json) PILOT_TASK=reading ;;
               tools/grammar7-audio-queue.json) PILOT_TASK=grammar7 ;;
               tools/mondatmento-audio-queue.json) PILOT_TASK=mondatmento ;;
               tools/young-stars-audio-queue.json) PILOT_TASK=youngstars ;;
+              tools/grade68-audio-queue.json) PILOT_TASK=grade68 ;;
               *) echo "Pontosan egy hanglista változhat futásonként."; exit 1 ;;
             esac
           fi

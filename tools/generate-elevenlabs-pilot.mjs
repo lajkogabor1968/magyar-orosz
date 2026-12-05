@@ -12,8 +12,8 @@ const manifestPath = 'audio/elevenlabs-pilot.js';
 const outputFormat = 'mp3_44100_64';
 const trialFormat = 'mp3_44100_128';
 const command = process.argv[2] || 'estimate';
-if (!['estimate', 'generate', 'level', 'culture', 'culture-estimate', 'labs', 'labs-estimate', 'reading', 'reading-estimate', 'grammar7', 'grammar7-estimate', 'mondatmento', 'mondatmento-estimate', 'youngstars', 'youngstars-estimate'].includes(command) || process.argv.length > 3) {
-  throw new Error('Használat: node tools/generate-elevenlabs-pilot.mjs [estimate|generate|level|culture|culture-estimate|labs|labs-estimate|reading|reading-estimate|grammar7|grammar7-estimate|mondatmento|mondatmento-estimate|youngstars|youngstars-estimate]');
+if (!['estimate', 'generate', 'level', 'culture', 'culture-estimate', 'labs', 'labs-estimate', 'reading', 'reading-estimate', 'grammar7', 'grammar7-estimate', 'mondatmento', 'mondatmento-estimate', 'youngstars', 'youngstars-estimate', 'grade68', 'grade68-estimate'].includes(command) || process.argv.length > 3) {
+  throw new Error('Használat: node tools/generate-elevenlabs-pilot.mjs [estimate|generate|level|culture|culture-estimate|labs|labs-estimate|reading|reading-estimate|grammar7|grammar7-estimate|mondatmento|mondatmento-estimate|youngstars|youngstars-estimate|grade68|grade68-estimate]');
 }
 const emptyLedger = { reservedCredits: 0 };
 const ledger = existsSync(ledgerPath) ? JSON.parse(readFileSync(ledgerPath, 'utf8')) : emptyLedger;
@@ -30,6 +30,7 @@ const labs = command.startsWith('labs');
 const reading = command.startsWith('reading');
 const mondatmento = command.startsWith('mondatmento');
 const youngstars = command.startsWith('youngstars');
+const grade68 = command.startsWith('grade68');
 const grammar7 = command.startsWith('grammar7');
 const cultureTexts = culture ? JSON.parse(readFileSync('tools/culture-audio-queue.json','utf8')) : null;
 if (culture && (!Array.isArray(cultureTexts?.texts) || cultureTexts.texts.length < 1 ||
@@ -56,7 +57,11 @@ const youngstarsTexts=youngstars?JSON.parse(readFileSync('tools/young-stars-audi
 if(youngstars&&(!Array.isArray(youngstarsTexts)||youngstarsTexts.length<1||youngstarsTexts.length>90||
   youngstarsTexts.some(t=>typeof t!=='string'||!t.trim()||t.length>1500||/[\u0400-\u04ff]/u.test(t))||
   youngstarsTexts.reduce((total,t)=>total+t.length,0)>4000))throw new Error('Érvénytelen magyar Young Stars-hanglista.');
-const phrases = youngstars ? youngstarsTexts.map(t=>['female',t]) : mondatmento ? mondatmentoTexts.map(t=>['female',t]) : grammar7 ? grammar7Texts.map(t=>['female',t]) : reading ? readingTexts.map(t=>['female',t]) : labs ? labTexts.map(t=>['female',t]) : culture ? cultureTexts.texts.map(t => ['female',t]) : [
+const grade68Texts=grade68?JSON.parse(readFileSync('tools/grade68-audio-queue.json','utf8')).texts:null;
+if(grade68&&(!Array.isArray(grade68Texts)||grade68Texts.length<1||grade68Texts.length>135||
+  grade68Texts.some(t=>typeof t!=='string'||!t.trim()||t.length>1500||/[\u0400-\u04ff]/u.test(t))||
+  grade68Texts.reduce((total,t)=>total+t.length,0)>12000))throw new Error('Érvénytelen magyar hatodikos és nyolcadikos-hanglista.');
+const phrases = grade68 ? grade68Texts.map(t=>['female',t]) : youngstars ? youngstarsTexts.map(t=>['female',t]) : mondatmento ? mondatmentoTexts.map(t=>['female',t]) : grammar7 ? grammar7Texts.map(t=>['female',t]) : reading ? readingTexts.map(t=>['female',t]) : labs ? labTexts.map(t=>['female',t]) : culture ? cultureTexts.texts.map(t => ['female',t]) : [
   ...tracks.flatMap(({ lines }) => lines),
   ...[...words].map((word) => ['female', word]),
   ...narration,
@@ -87,11 +92,11 @@ const estimate = [
 ].join('\n');
 console.log(estimate);
 if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, estimate + '\n', { flag: 'a' });
-if (command === 'estimate' || command === 'culture-estimate' || command === 'labs-estimate' || command === 'reading-estimate' || command === 'grammar7-estimate' || command === 'mondatmento-estimate' || command === 'youngstars-estimate') process.exit(0);
-if((labs||reading||grammar7||mondatmento||youngstars)&&ledger.reservedCredits+characters>cap)throw new Error('A teljes csomaghoz nincs elég a jóváhagyott keretből.');
+if (command === 'estimate' || command === 'culture-estimate' || command === 'labs-estimate' || command === 'reading-estimate' || command === 'grammar7-estimate' || command === 'mondatmento-estimate' || command === 'youngstars-estimate' || command === 'grade68-estimate') process.exit(0);
+if((labs||reading||grammar7||mondatmento||youngstars||grade68)&&ledger.reservedCredits+characters>cap)throw new Error('A teljes csomaghoz nincs elég a jóváhagyott keretből.');
 
 const apiKey = process.env.ELEVENLABS_API_KEY;
-if ((command === 'generate' || command === 'culture' || command === 'labs' || command === 'reading' || command === 'grammar7' || command === 'mondatmento' || command === 'youngstars') && missing.length && !apiKey) throw new Error('A GitHub Actions ELEVENLABS_API_KEY titka hiányzik.');
+if ((command === 'generate' || command === 'culture' || command === 'labs' || command === 'reading' || command === 'grammar7' || command === 'mondatmento' || command === 'youngstars' || command === 'grade68') && missing.length && !apiKey) throw new Error('A GitHub Actions ELEVENLABS_API_KEY titka hiányzik.');
 mkdirSync(output, { recursive: true });
 
 function saveLedger() {
@@ -201,7 +206,7 @@ function publishManifest() {
     if (existsSync(path)) manifest.clips[name] = path;
     else if (previous && existsSync(previous)) manifest.clips[name] = previous;
   }
-  for (const { id, lines } of (culture || labs || reading || grammar7 || mondatmento || youngstars ? [] : tracks)) {
+  for (const { id, lines } of (culture || labs || reading || grammar7 || mondatmento || youngstars || grade68 ? [] : tracks)) {
     // Keep an intact old dialogue until all of its male turns use the new voice.
     const paths = lines.map(([role, text]) => manifest.clips[key(role, text)]);
     if (!paths.every(Boolean)) continue;
