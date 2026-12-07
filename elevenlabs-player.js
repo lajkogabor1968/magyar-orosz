@@ -89,7 +89,7 @@
   function play(path, text, status, rate = 1, done, vocabulary = false, recordedOnly = false) {
     stop();
     if (!path) {
-      if (vocabulary || recordedOnly) { status.textContent = 'Запись ElevenLabs пока недоступна.'; return; }
+      if (vocabulary || recordedOnly) { status.textContent = 'Женская запись ElevenLabs ещё не готова. / A női hangfelvétel még nem készült el.'; return; }
       deviceSpeech(text, status, rate, done);
       return;
     }
@@ -125,16 +125,16 @@
 
   function line(text, role, status, rate = 1, done) {
     const phrase = clean(text);
-    const path = manifest.clips[JSON.stringify(['female', phrase])] || (manifest.voiceMode === 'female-only' ? manifest.clips[JSON.stringify([role, phrase])] : null);
+    const path = manifest.clips[JSON.stringify(['female', phrase])];
     play(source(path), text, status, rate, done, false, true);
   }
 
   // Study mode: never substitute a longer recording for the requested sentence.
-  // Missing individual clips may use clearly labelled device speech.
+  // Missing individual clips are not replaced with an unverified voice.
   function studyLine(text, role, status, rate=1, done) {
     const phrase=clean(text);
-    const path=manifest.clips[JSON.stringify(['female',phrase])] || (manifest.voiceMode==='female-only'?manifest.clips[JSON.stringify([role,phrase])]:null);
-    play(source(path),text,status,rate,done,false,false);
+    const path=manifest.clips[JSON.stringify(['female',phrase])];
+    play(source(path),text,status,rate,done,false,true);
   }
   function track(id, lines, status, rate = 1, playEachLine = false) {
     const entry = manifest.tracks[id];
