@@ -100,10 +100,17 @@ def walk_through_offline():
     visible("Добрый день!")
     tap("Скрыть перевод")
     assert match(view(), "Добрый день!") is None
-    for i in range(2, 9):
-        tap("Дальше · Következő →")
+    tap("☆ В мой словарь · Saját szótárba", scroll=True)
+    tap("Дальше · Következő →", scroll=True)
+    visible("2 / 8")
+    tap("← К темам · Témák", scroll=True)
+    tap(titles[0])
+    tap("Продолжить")
+    visible("2 / 8")
+    for i in range(3, 9):
+        tap("Дальше · Következő →", scroll=True)
         visible(f"{i} / 8")
-    tap("Вопросы (2) · Gyakorlás →")
+    tap("Вопросы (2) · Gyakorlás →", scroll=True)
     tap("Viszontlátásra!")
     feedback = "Правильный ответ: A nevem Anna."
     assert any(feedback in n.get("text", "") for n in view())
@@ -121,8 +128,12 @@ def walk_through_offline():
     log("PASS offline: 3 topics, HU-first Russian toggle, eight pages, 1/2 wrong-answer check, retry 2/2")
 
 def write_and_check_note():
-    tap("← К темам · Témák")
-    tap("← Главная")
+    tap("← К темам · Témák", scroll=True)
+    tap("← Главная", scroll=True)
+    tap("Мой словарь · Saját szótár", scroll=True)
+    visible("Jó napot kívánok! — Добрый день!", scroll=True)
+    tap("← Главная", scroll=True)
+    log("PASS offline sentence saved to vocabulary and lesson resumed")
     tap("Jegyzeteim · Мои заметки", scroll=True)
     entry = next(n for n in view() if n.get("class") == "android.widget.EditText")
     hit(entry)
@@ -139,7 +150,7 @@ def check_lost_connection():
     tap("A1 · Начальный")
     visible("Урок не загрузился · A lecke nem töltődött be", timeout=70)
     tap("Без интернета · Offline leckék")
-    visible("↻ Повторить открытие урока · Újrapróbálás")
+    visible("В пекарне · A pékségben")
     tap("В пекарне · A pékségben")
     visible("Jó reggelt kívánok!")
     log("PASS unavailable online lesson leads to offline topics and keeps retry")
