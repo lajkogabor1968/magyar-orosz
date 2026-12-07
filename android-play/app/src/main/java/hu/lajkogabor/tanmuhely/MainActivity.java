@@ -79,7 +79,7 @@ public class MainActivity extends ComponentActivity {
   root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
   LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setBackgroundColor(GREEN);
   tool(bar,"‹","Назад",()->back());tool(bar,"⌂","Главная",()->home());
-  TextView title=new TextView(this);title.setText("Tanműhely");title.setTextColor(Color.WHITE);title.setTextSize(20);title.setGravity(Gravity.CENTER);
+  TextView title=new TextView(this);title.setText(R.string.toolbar_title);title.setTextColor(Color.WHITE);title.setTextSize(20);title.setGravity(Gravity.CENTER);
   bar.addView(title,new LinearLayout.LayoutParams(0,dp(52),1));
   tool(bar,"↻","Обновить",()->{if(!home&&web!=null){if(!failedUrl.isEmpty())open(failedUrl);else web.reload();}});tool(bar,"☆","Закладка",()->saveBookmark());
   root.addView(bar);loading=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);loading.setMax(100);loading.setVisibility(View.GONE);root.addView(loading,new LinearLayout.LayoutParams(-1,dp(3)));body=new FrameLayout(this);root.addView(body,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);root.requestApplyInsets();
