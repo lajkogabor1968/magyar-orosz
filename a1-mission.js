@@ -72,6 +72,16 @@ function load(){if(!storage)return local;try{const raw=localStorage.getItem(KEY)
 function save(data){local=data;if(!storage)return;try{localStorage.setItem(KEY,JSON.stringify(data));}catch(_){storage=false;warn();}}
 function current(){local=load();if(ensure(local,days()))save(local);return local;}
 function el(tag,txt,cls){const n=document.createElement(tag);if(txt!==null&&txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;}
+const sentenceRussian={"Ez egy kulcs.":"Это ключ.","Ez a telefonod?":"Это твой телефон?","Hogy hívják?":"Как вас зовут?","Mást is kér?":"Ещё что-нибудь?","Háromszáz forint.":"Триста форинтов.","Menjen egyenesen!":"Идите прямо!","A busz nyolckor indul.":"Автобус отправляется в восемь.","Tejjel vagy tej nélkül?":"С молоком или без?","Egy kiló almát kérek.":"Килограмм яблок, пожалуйста.","Van zöld alma.":"Есть зелёные яблоки.","Hétfőn tízkor jó?":"В понедельник в десять подойдёт?","A rendelő a földszinten van.":"Кабинет врача находится на этаже на уровне земли.","Reggel nyolckor kezdek.":"Я начинаю в восемь утра.","Köszönöm szépen!":"Большое спасибо!","Viszontlátásra!":"До свидания!","Mennyibe kerül?":"Сколько это стоит?","A hetes busz nyolckor indul.":"Автобус номер семь отправляется в восемь.","Egy kávét kérek.":"Один кофе, пожалуйста.","Egy kilót kérek.":"Один килограмм, пожалуйста.","Holnap reggel kilenckor is van szabad időpont.":"Завтра утром в девять тоже есть свободное время для записи.","Reggel nyolckor kezdődik a munka.":"Работа начинается в восемь утра."};
+function bilingualSentence(hu,ru){
+ const row=el('div',null,'sentence-pair'),p=el('p',hu);p.lang='hu';row.append(p);
+ if(ru){
+  const details=el('details',null,'sentence-disclosure'),label=el('summary','Показать перевод'),target=el('p',ru);
+  target.lang='ru';details.ontoggle=()=>label.textContent=details.open?'Скрыть перевод':'Показать перевод';
+  details.append(label,target);row.append(details);
+ }
+ return row;
+}
 function btn(txt,f,cls){const b=el('button',txt,cls);b.type='button';b.onclick=f;return b;}
 function link(txt,href){const a=el('a',txt);a.href=href;return a;}
 function h(text){const n=el('h2',text);n.tabIndex=-1;root.append(n);return n;}
@@ -122,7 +132,7 @@ function feedback(q,chosen){
  const hint=el('p',null);
  hint.append(el('strong',right?'Верно!':q.type==='write'?'Подходит, например: ':'Правильный ответ: '),el('span',right?'':q.options[q.correct]));
  hint.lastChild.lang=optionLang(q.options[q.correct]);
- group.append(hint);if(q.type==='listen'){const transcript=el('p',q.source);transcript.lang='hu';group.append(transcript);}
+ group.append(hint);if(q.source)group.append(bilingualSentence(q.source,sentenceRussian[q.source]));
  if(fallback)group.append(el('p','Это было чтение. Аудирование не оценивалось.'));
  group.append(el('p',q.note));return group;
 }
@@ -216,8 +226,8 @@ function render(jump=false,part=''){
   if(due.length)chips.append(el('span','К повторению: '+due.length));root.append(chips);
   if(!m.answers.length){
    const example=el('details',null,'sample');example.append(el('summary','Перед стартом: 3 полезные фразы (по желанию)'));
-   const list=el('dl');
-   for(const [hu,ru] of prep[scenarios[m.index][0]]){const term=el('dt',hu);term.lang='hu';list.append(term,el('dd',ru));}
+   const list=el('div');
+   for(const [hu,ru] of prep[scenarios[m.index][0]])list.append(bilingualSentence(hu,ru));
    example.append(list);root.append(example);
   }
   const a=actionBox(btn(m.answers.length?'Продолжить задание →':'Начать задание →',()=>{started=true;render(true);},'primary'));
