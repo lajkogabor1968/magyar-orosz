@@ -102,37 +102,66 @@ public class MainActivity extends ComponentActivity {
  void home(){
   stopStudy();stopAudio();failedUrl="";if(web!=null){web.stopLoading();web.onPause();} home=true;panel="home";loading.setVisibility(View.GONE);
   LinearLayout l=screen();l.addView(label("Magyarul tanulok",30));l.addView(label("Венгерский язык и культура",20));
-  String last=prefs.getString("last","");if(safe(Uri.parse(last)))button(l,"Продолжить обучение · Folytatás",()->open(last));
-  l.addView(label("Выберите, что хотите изучать сегодня.",16));
-  l.addView(label("Сегодня: "+studySeconds(today())/60+" / "+goal()+" мин.",17));ProgressBar daily=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);daily.setMax(goal()*60);daily.setProgress((int)Math.min(goal()*60,studySeconds(today())));l.addView(daily);button(l,"Моя практика · Napi cél",()->studyMenu());
-  button(l,"Мои результаты · Fejlődési napló",()->progressMenu());
+  l.addView(label("Сегодня: "+studySeconds(today())/60+" / "+goal()+" мин.",17));ProgressBar daily=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);daily.setMax(goal()*60);daily.setProgress((int)Math.min(goal()*60,studySeconds(today())));l.addView(daily);
   button(l,"Что учить сегодня? · Mai ajánlás",()->dailyPlan());
-  int errors=mistakeCount();if(errors>0)button(l,"Работа над ошибками ("+errors+") · Hibajavítás",()->mistakeMenu());
+  String last=prefs.getString("last","");if(safe(Uri.parse(last)))button(l,"Продолжить обучение · Folytatás",()->open(last));
+  l.addView(label("Учебные материалы · Tananyag",19));
   button(l,"Magyar nyelv · Венгерский язык A1–B2",()->languageMenu());
   button(l,"Kulturális ismeretek · Культура Венгрии",()->cultureMenu());
-  button(l,"Szintfelmérő · Определение уровня",()->open(LANG+"szintfelmero.html"));
-  button(l,"Párbeszédek · Диалоги A1",()->open(LANG+"elo-magyar-a1-parbeszedek.html"));
-  button(l,"Párbeszédek · Диалоги A2–B1",()->open(LANG+"elo-magyar-parbeszedek.html"));
-  
-  l.addView(label("Мои инструменты · Eszközeim",20));button(l,"Мой словарь · Saját szótár",()->vocabMenu());button(l,"Kedvencek · Закладки",()->bookmarks());button(l,"Jegyzeteim · Мои заметки",()->notes());button(l,"Помощь · Súgó",()->help());
+  l.addView(label("Практика и личные материалы · Gyakorlás",19));
+  button(l,"Тренировка навыков · Készségfejlesztés",()->skillsMenu());
+  button(l,"Мои результаты · Fejlődési napló",()->progressMenu());
+  button(l,"Мои материалы · Saját eszközeim",()->personalMenu());
+  button(l,"Помощь и настройки · Súgó és beállítások",()->settingsMenu());
+ }
+ void skillsMenu(){
+  stopStudy();stopAudio();home=true;panel="skills";LinearLayout l=screen();
+  l.addView(label("Тренировка навыков · Készségfejlesztés",25));
+  l.addView(label("Выберите навык, который хотите потренировать. Эти упражнения можно выполнять без сети, если установлен офлайн-голос для озвучивания.",16));
   button(l,"Без интернета · Offline leckék",()->offlineMenu(""));
   button(l,"Аудирование · Hallásértés",()->listeningMenu());
   button(l,"Составление предложений · Mondatalkotás",()->sentenceMenu());
   button(l,"Разговорная практика · Beszédgyakorlás",()->speakingMenu());
+  button(l,"Мой словарь · Saját szótár",()->vocabMenu());
+  button(l,"Работа над ошибками ("+mistakeCount()+") · Hibajavítás",()->mistakeMenu());
+  button(l,"← Главная",()->home());
+ }
+ void personalMenu(){
+  stopStudy();stopAudio();home=true;panel="personal";LinearLayout l=screen();
+  l.addView(label("Мои материалы · Saját eszközeim",25));
+  button(l,"Мой словарь · Saját szótár",()->vocabMenu());
+  button(l,"Kedvencek · Закладки",()->bookmarks());
+  button(l,"Jegyzeteim · Мои заметки",()->notes());
+  button(l,"Моя практика · Napi cél",()->studyMenu());
+  button(l,"Мои результаты · Fejlődési napló",()->progressMenu());
+  button(l,"← Главная",()->home());
+ }
+ void settingsMenu(){
+  stopStudy();stopAudio();home=true;panel="settings";LinearLayout l=screen();
+  l.addView(label("Помощь и настройки · Súgó és beállítások",25));
+  button(l,"Помощь · Súgó",()->help());
+  button(l,"Конфиденциальность · Adatvédelem",()->privacy());
+  button(l,"Сообщить о проблеме · Hibabejelentés",()->feedbackMenu());
   button(l,"Резервная копия · Biztonsági mentés",()->backupMenu());
-  l.addView(label("Актуальные уроки загружаются из интернета. Заметки и закладки хранятся на устройстве.",14));
+  l.addView(label("Данные на устройстве · Helyi adatok",19));
+  l.addView(label("Удаление необратимо. Сначала сохраните резервную копию личных материалов.",16));
   button(l,"Adatok törlése · Удалить локальные данные",()->new AlertDialog.Builder(this).setMessage("Удалить прогресс, заметки и закладки на этом устройстве?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(d,w)->{stopStudy();prefs.edit().clear().apply();WebStorage.getInstance().deleteAllData();CookieManager.getInstance().removeAllCookies(null);if(web!=null){web.clearCache(true);web.clearHistory();body.removeView(web);web.destroy();web=null;}home();}).show());
+  button(l,"← Главная",()->home());
  }
  void languageMenu(){
   stopStudy();if(web!=null){web.stopLoading();web.onPause();} home=true;panel="language";loading.setVisibility(View.GONE);
   LinearLayout l=screen();l.addView(label("Magyar nyelv · Венгерский язык",25));
   String previous=prefs.getString("last-language","");if(safe(Uri.parse(previous)))button(l,"Folytatás · Продолжить урок",()->open(previous));
   button(l,"Все уроки · A1–B2",()->open(LANG));
+  button(l,"Szintfelmérő · Определение уровня",()->open(LANG+"szintfelmero.html"));
   button(l,"A1 · Начальный",()->open(LANG+"?level=A1"));
   button(l,"A2 · Базовый",()->open(LANG+"?level=A2"));
   button(l,"B1 · Средний",()->open(LANG+"?level=B1"));
   button(l,"B2 · Выше среднего",()->open(LANG+"?level=B2"));
   button(l,"B2 · Чтение / Olvasmányok",()->open(LANG+"b2-olvasmanyok.html"));
+  l.addView(label("Диалоги · Párbeszédek",20));
+  button(l,"Párbeszédek · Диалоги A1",()->open(LANG+"elo-magyar-a1-parbeszedek.html"));
+  button(l,"Párbeszédek · Диалоги A2–B1",()->open(LANG+"elo-magyar-parbeszedek.html"));
   button(l,"Праздники и традиции · Magyar szokások",()->open(LANG+"magyar-szokasok.html?level=A1"));
   button(l,"← Главная",()->home());
  }
@@ -176,8 +205,8 @@ public class MainActivity extends ComponentActivity {
  }
  void privacy(){
   panel="privacy";LinearLayout l=screen();l.addView(label("Конфиденциальность · Adatvédelem",24));
-  l.addView(label("Заметки, словарь, закладки, цель и время занятий хранятся на устройстве. Для обучения не требуется аккаунт в приложении. Онлайн-уроки и некоторые аудиофайлы загружаются с веб-сайтов, которым для соединения передаются технические данные, например IP-адрес. В пользовательском словаре используется выбранный в Android голосовой сервис. Файл резервной копии сохраняется только туда, куда вы его поместили. Локальные данные можно удалить через главное меню.",16));
-  l.addView(label("A jegyzetek, a szótár, a könyvjelzők, a napi cél és a tanulási idő a készüléken maradnak. A tanuláshoz nem kell alkalmazásfiók. Az online leckék és egyes hanganyagok szolgáltatói a kapcsolódáshoz technikai adatokat, például IP-címet kapnak. A saját szótár az Androidban választott felolvasót használja. A mentés a kiválasztott helyre kerül. A helyi adatok a főmenüben törölhetők.",16));
+  l.addView(label("Заметки, словарь, закладки, цель и время занятий хранятся на устройстве. Для обучения не требуется аккаунт в приложении. Онлайн-уроки и некоторые аудиофайлы загружаются с веб-сайтов, которым для соединения передаются технические данные, например IP-адрес. В пользовательском словаре используется выбранный в Android голосовой сервис. Файл резервной копии сохраняется только туда, куда вы его поместили. Локальные данные можно удалить в разделе «Помощь и настройки».",16));
+  l.addView(label("A jegyzetek, a szótár, a könyvjelzők, a napi cél és a tanulási idő a készüléken maradnak. A tanuláshoz nem kell alkalmazásfiók. Az online leckék és egyes hanganyagok szolgáltatói a kapcsolódáshoz technikai adatokat, például IP-címet kapnak. A saját szótár az Androidban választott felolvasót használja. A mentés a kiválasztott helyre kerül. A helyi adatok a Súgó és beállítások menüben törölhetők.",16));
   button(l,"← Помощь · Súgó",()->help());
  }
  static final class OfflineTopic {
