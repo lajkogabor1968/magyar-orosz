@@ -89,7 +89,7 @@ try {
   });
   await click('listeningCue');
   await page.waitForFunction(() => window.testCuePlayer?.currentTime > 0.05);
-  assert.match(await page.evaluate(() => window.testCuePlayer.src), /audio\/a1-piper\//);
+  assert.match(await page.evaluate(() => window.testCuePlayer.src), /audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/);
   await click('listeningNext');
   assert.equal(await el('listeningCue').isVisible(),false);
   await chooseListening('Хлеб.');
