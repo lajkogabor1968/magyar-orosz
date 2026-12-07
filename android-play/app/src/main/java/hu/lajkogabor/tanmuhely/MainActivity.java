@@ -78,7 +78,7 @@ public class MainActivity extends ComponentActivity {
  String today(){return dayKey(Calendar.getInstance());}
  long studySeconds(String day){return prefs.getLong("study-ms-"+day,0L)/1000L;}
  int goal(){return prefs.getInt("daily-goal",15);}
- boolean isOfflineStudy(){return panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("review")||panel.equals("writing")||panel.equals("mistake-practice")||panel.equals("listening")||panel.equals("sentence-practice")||panel.equals("speaking-practice");}
+ boolean isOfflineStudy(){return panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("review")||panel.equals("writing")||panel.equals("mistake-practice")||panel.equals("listening")||panel.equals("sentence-practice")||panel.equals("speaking-practice")||panel.equals("dialogue-practice");}
  void startStudy(){if(!foreground||started>0||(!isOfflineStudy()&&(home||!failedUrl.isEmpty())))return;activeDate=today();started=SystemClock.elapsedRealtime();timer.postDelayed(tick,15000);}
  void flushStudy(){if(started==0)return;long now=SystemClock.elapsedRealtime();long delta=Math.max(0,now-started);String key="study-ms-"+activeDate;prefs.edit().putLong(key,prefs.getLong(key,0L)+delta).apply();started=now;activeDate=today();}
  void stopStudy(){flushStudy();started=0;timer.removeCallbacks(tick);}
@@ -430,6 +430,8 @@ public class MainActivity extends ComponentActivity {
   stopStudy();stopAudio();home=true;panel="speaking-menu";LinearLayout l=screen();
   l.addView(label("Разговорная практика · Beszédgyakorlás",25));
   l.addView(label("Скажите ответ вслух. Затем откройте образец, прослушайте его и сравните со своим ответом. Микрофон не используется. Это самооценка, а не автоматическая проверка произношения.",16));
+  button(l,"Диалоги по ролям · Szerepjáték",()->roleplayMenu());
+  l.addView(label("Короткие задания · Rövid gyakorlatok",19));
   for(int i=0;i<SPEAKING.length;i++){final int topic=i;button(l,OFFLINE[i].title,()->speakingCard(topic,0,0,false));}
   button(l,"← Главная",()->home());
  }
@@ -443,6 +445,33 @@ public class MainActivity extends ComponentActivity {
   else{l.addView(label(task[1],23));l.addView(label(task[2],18));pronunciation(l,task[1]);l.addView(label("Удалось передать смысл самостоятельно? Другие верные формулировки тоже подходят.",16));
    button(l,"Да, самостоятельно · Önállóan ment",()->speakingCard(topic,pos+1,confident+1,false));button(l,"Нужно повторить · Még gyakorlom",()->speakingCard(topic,pos+1,confident,false));}
   button(l,"Закончить · Befejezés",()->speakingMenu());
+ }
+ static final String[] ROLE_TITLES={"Időpontfoglalás · Запись на приём","Jegyvásárlás · Покупка билета","Csomagátvétel · Получение посылки","Új munkahely · Новое рабочее место"};
+ static final String[][][] ROLE_TURNS={
+  {{"Jó napot kívánok! Miben segíthetek?","Добрый день! Чем могу помочь?","Попросите записать вас на приём.","Szeretnék időpontot kérni.","Я хотел бы записаться на приём."},{"Melyik nap lenne jó önnek?","Какой день вам удобен?","Предложите вторник.","A kedd jó lenne.","Вторник подошёл бы."},{"Kedden délelőtt tízre tudok időpontot adni.","Во вторник могу записать вас на десять утра.","Скажите, что утром вы работаете, и попросите записать вас на вторую половину дня.","Délelőtt dolgozom. Délutánra lehetne?","Утром я работаю. Можно на вторую половину дня?"},{"Délután háromkor megfelel?","В три часа дня вам подходит?","Согласитесь и поблагодарите.","Igen, az megfelel. Köszönöm szépen!","Да, мне подходит. Большое спасибо!"}},
+  {{"Jó napot! Hová szeretne utazni?","Добрый день! Куда вы хотите поехать?","Попросите билет в Сегед.","Egy jegyet szeretnék Szegedre.","Я хотел бы купить билет в Сегед."},{"Oda-vissza kéri?","Туда и обратно?","Скажите, что билет нужен только в одну сторону.","Nem, csak oda kérem.","Нет, только в одну сторону, пожалуйста."},{"A következő vonat fél tizenegykor indul.","Следующий поезд отправляется в половине одиннадцатого.","Спросите, с какого пути отправляется поезд.","Hányadik vágányról indul?","С какого пути отправляется поезд?"},{"A kettes vágányról. Készpénzzel vagy kártyával fizet?","Со второго пути. Наличными или картой?","Скажите, что платите картой, и поблагодарите.","Kártyával fizetek, köszönöm.","Я плачу картой, спасибо."}},
+  {{"Jó napot kívánok! Mit szeretne?","Добрый день! Что вы хотели бы?","Скажите, что пришли за посылкой.","Egy csomagért jöttem.","Я пришёл за посылкой."},{"Megmutatná az értesítőt?","Не могли бы вы показать извещение?","Скажите, что оно у вас в телефоне.","Igen, itt van a telefonomon.","Да, вот оно на моём телефоне."},{"Kérem a személyi igazolványát is!","Покажите, пожалуйста, также удостоверение личности!","Передайте удостоверение и спросите, где расписаться.","Tessék. Hol kell aláírnom?","Вот, пожалуйста. Где мне расписаться?"},{"Itt, kérem. A csomagot már kifizették.","Здесь, пожалуйста. Посылка уже оплачена.","Поблагодарите и попрощайтесь.","Köszönöm szépen! Viszontlátásra!","Большое спасибо! До свидания!"}},
+  {{"Üdvözlöm! Ma kezd nálunk?","Здравствуйте! Вы сегодня начинаете у нас работать?","Ответьте утвердительно и представьтесь.","Igen, ma kezdek. A nevem Anna.","Да, сегодня начинаю. Меня зовут Анна."},{"Örülök, hogy megismerhetem. Itt van az első feladat.","Приятно познакомиться. Вот первое задание.","Скажите, что не всё понятно, и попросите помощи.","Nem értek mindent. Segítene, kérem?","Я не всё понимаю. Не могли бы вы помочь?"},{"Persze. Először ezt a lapot kell kitölteni.","Конечно. Сначала нужно заполнить этот лист.","Спросите, где найти ручку.","Hol találok tollat?","Где я могу найти ручку?"},{"Az asztalon van egy toll. Szóljon, ha elkészült!","На столе есть ручка. Скажите, когда закончите!","Скажите, что поняли, и поблагодарите.","Rendben, értem. Köszönöm a segítséget!","Хорошо, понимаю. Спасибо за помощь!"}}
+ };
+ void roleplayMenu(){
+  stopStudy();stopAudio();home=true;panel="dialogue-menu";LinearLayout l=screen();
+  l.addView(label("Диалоги по ролям · Szerepjáték",25));
+  l.addView(label("Ведите разговор по-венгерски. Собеседник говорит первым. При необходимости откройте русский перевод и подсказку. Скажите ответ вслух и сравните с образцом. Микрофон не используется.",16));
+  for(int i=0;i<ROLE_TITLES.length;i++){final int topic=i;button(l,ROLE_TITLES[i],()->roleplayTurn(topic,0,0,false));}
+  button(l,"← Beszédgyakorlás",()->speakingMenu());
+ }
+ void roleplayTurn(int topic,int pos,int confident,boolean reveal){
+  boolean done=pos>=ROLE_TURNS[topic].length;panel=done?"dialogue-result":"dialogue-practice";if(done)stopStudy();else startStudy();
+  LinearLayout l=screen();l.addView(label(ROLE_TITLES[topic],24));
+  if(done){l.addView(label("Диалог завершён · A párbeszéd véget ért",23));l.addView(label("Самостоятельные ответы (самооценка): "+confident+" / "+ROLE_TURNS[topic].length,18));l.addView(label("Попробуйте ещё раз без подсказок. Это самооценка, не автоматическая проверка речи.",16));button(l,"Ещё раз · Újra",()->roleplayTurn(topic,0,0,false));button(l,"← Диалоги · Párbeszédek",()->roleplayMenu());return;}
+  String[] turn=ROLE_TURNS[topic][pos];l.addView(label((pos+1)+" / "+ROLE_TURNS[topic].length,16));
+  l.addView(label("Собеседник · Beszélgetőpartner",16));l.addView(label(turn[0],23));pronunciation(l,turn[0]);
+  TextView translation=label(turn[1],18);translation.setVisibility(View.GONE);
+  final Button[] toggle=new Button[1];toggle[0]=button(l,"Показать перевод",()->{boolean show=translation.getVisibility()!=View.VISIBLE;translation.setVisibility(show?View.VISIBLE:View.GONE);toggle[0].setText(show?"Скрыть перевод":"Показать перевод");});l.addView(translation);
+  l.addView(label("Ваш ответ · Te következel",19));l.addView(label(turn[2],19));l.addView(label("Скажите ответ вслух по-венгерски.",16));
+  if(!reveal)button(l,"Показать образец · Mintamondat",()->roleplayTurn(topic,pos,confident,true));
+  else{l.addView(label(turn[3],23));l.addView(label(turn[4],18));button(l,"▶ Слушать образец · Mintamondat",()->speakHungarian(turn[3],1f));l.addView(label("Другие правильные формулировки тоже подходят.",15));button(l,"Да, самостоятельно · Önállóan ment",()->roleplayTurn(topic,pos+1,confident+1,false));button(l,"Нужно повторить · Még gyakorlom",()->roleplayTurn(topic,pos+1,confident,false));}
+  button(l,"Закончить · Befejezés",()->roleplayMenu());
  }
  void backupMenu(){
   panel="backup";LinearLayout l=screen();l.addView(label("Резервная копия · Biztonsági mentés",24));
@@ -643,7 +672,7 @@ public class MainActivity extends ComponentActivity {
   stopStudy();home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();web.loadUrl(url);
  }
  boolean nav(Uri u,boolean main){if(safe(u))return false;if(main&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
- void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("speaking-practice")||panel.equals("speaking-result"))speakingMenu();else if(panel.equals("sentence-practice")||panel.equals("sentence-result"))sentenceMenu();else if(panel.equals("listening")||panel.equals("listening-result"))listeningMenu();else if(panel.equals("mistake-practice")||panel.equals("mistake-result"))mistakeMenu();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
+ void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("dialogue-practice")||panel.equals("dialogue-result"))roleplayMenu();else if(panel.equals("dialogue-menu")||panel.equals("speaking-practice")||panel.equals("speaking-result"))speakingMenu();else if(panel.equals("sentence-practice")||panel.equals("sentence-result"))sentenceMenu();else if(panel.equals("listening")||panel.equals("listening-result"))listeningMenu();else if(panel.equals("mistake-practice")||panel.equals("mistake-result"))mistakeMenu();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
  
  JSONArray marks(){try{return new JSONArray(prefs.getString("marks","[]"));}catch(Exception e){return new JSONArray();}}
  void saveBookmark(){if(home||web==null||!safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;JSONArray a=marks();String url=web.getUrl();for(int i=0;i<a.length();i++){JSONObject item=a.optJSONObject(i);if(item!=null&&url.equals(item.optString("url"))){Toast.makeText(this,"Уже сохранено",Toast.LENGTH_SHORT).show();return;}}try{a.put(new JSONObject().put("url",url).put("title",web.getTitle()==null?url:web.getTitle()));prefs.edit().putString("marks",a.toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();}catch(Exception ignored){}}
