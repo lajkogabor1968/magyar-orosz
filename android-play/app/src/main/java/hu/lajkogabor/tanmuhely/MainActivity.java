@@ -50,7 +50,7 @@ public class MainActivity extends ComponentActivity {
  final ActivityResultLauncher<String[]> chooseBackup=registerForActivityResult(new ActivityResultContracts.OpenDocument(),uri->{if(uri!=null)importBackup(uri);});
 
  void initSpeech(){
-  tts=new TextToSpeech(this,status->{if(isFinishing()||isDestroyed()||tts==null)return;speechReady=status==TextToSpeech.SUCCESS;});
+  tts=new TextToSpeech(this,status->timer.post(()->{if(isFinishing()||isDestroyed()||tts==null)return;speechReady=status==TextToSpeech.SUCCESS;}));
  }
  void speakHungarian(String value,float rate){
   if(value.trim().isEmpty())return;
@@ -60,9 +60,16 @@ public class MainActivity extends ComponentActivity {
   tts.setSpeechRate(rate);int result=tts.speak(value,TextToSpeech.QUEUE_FLUSH,null,"hu-"+SystemClock.elapsedRealtime());
   if(result==TextToSpeech.ERROR)Toast.makeText(this,"Не удалось воспроизвести звук.",Toast.LENGTH_LONG).show();
  }
+ void stopAudio(){
+  if(tts!=null)tts.stop();
+  if(web!=null&&web.getParent()==body){
+   web.evaluateJavascript("(function(){document.querySelectorAll('audio,video').forEach(function(e){e.pause();});if(window.speechSynthesis)window.speechSynthesis.cancel();})()",null);
+  }
+ }
  void pronunciation(LinearLayout l,String hu){
   button(l,"▶ Слушать · Meghallgatás",()->speakHungarian(hu,1f));
   button(l,"▶ Медленнее · Lassabban",()->speakHungarian(hu,0.8f));
+  button(l,"■ Остановить · Leállítás",()->stopAudio());
  }
  final Handler timer=new Handler(Looper.getMainLooper());
  long started=0; String activeDate=""; boolean foreground=false;
@@ -82,18 +89,18 @@ public class MainActivity extends ComponentActivity {
   root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
   LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setBackgroundColor(GREEN);
   tool(bar,"‹","Назад",()->back());tool(bar,"⌂","Главная",()->home());
-  TextView title=new TextView(this);title.setText(R.string.toolbar_title);title.setTextColor(Color.WHITE);title.setTextSize(20);title.setGravity(Gravity.CENTER);
+  TextView title=new TextView(this);title.setText(R.string.toolbar_title);title.setTextColor(Color.WHITE);title.setTextSize(18);title.setSingleLine(true);title.setEllipsize(android.text.TextUtils.TruncateAt.END);title.setGravity(Gravity.CENTER);
   bar.addView(title,new LinearLayout.LayoutParams(0,dp(52),1));
-  tool(bar,"↻","Обновить",()->{if(!home){if(!failedUrl.isEmpty())open(failedUrl);else if(web!=null)web.reload();}});tool(bar,"☆","Закладка",()->saveBookmark());
+  tool(bar,"↻","Обновить",()->{if(!home){if(!failedUrl.isEmpty())open(failedUrl);else if(web!=null)web.reload();}});tool(bar,"☆","Закладка",()->saveBookmark());tool(bar,"■","Остановить звук · Hang leállítása",()->stopAudio());
   root.addView(bar);loading=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);loading.setMax(100);loading.setVisibility(View.GONE);root.addView(loading,new LinearLayout.LayoutParams(-1,dp(3)));body=new FrameLayout(this);root.addView(body,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);root.requestApplyInsets();
   if(b!=null && safe(Uri.parse(b.getString("url",""))))open(b.getString("url"));else home();
  }
- void tool(LinearLayout bar,String t,String d,Runnable r){Button x=new Button(this);x.setText(t);x.setTextSize(24);x.setTextColor(Color.WHITE);x.setBackgroundColor(Color.TRANSPARENT);x.setContentDescription(d);x.setOnClickListener(v->r.run());bar.addView(x,new LinearLayout.LayoutParams(dp(48),dp(52)));}
+ void tool(LinearLayout bar,String t,String d,Runnable r){Button x=new Button(this);x.setText(t);x.setTextSize(24);x.setTextColor(Color.WHITE);x.setBackgroundColor(Color.TRANSPARENT);x.setContentDescription(d);x.setOnClickListener(v->r.run());bar.addView(x,new LinearLayout.LayoutParams(dp(44),dp(52)));}
  TextView label(String t,int size){TextView x=new TextView(this);x.setText(t);x.setTextSize(size);x.setTextColor(Color.rgb(28,53,49));x.setPadding(0,dp(8),0,dp(8));return x;}
  Button button(LinearLayout l,String t,Runnable r){Button x=new Button(this);x.setText(t);x.setAllCaps(false);x.setTextSize(17);x.setMinHeight(dp(58));x.setTextColor(Color.rgb(23,78,69));x.setPadding(dp(16),dp(12),dp(16),dp(12));GradientDrawable bg=new GradientDrawable();bg.setColor(Color.rgb(235,246,241));bg.setCornerRadius(dp(14));bg.setStroke(dp(1),Color.rgb(197,220,210));x.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33176e61),bg,null));x.setOnClickListener(v->r.run());LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(10);l.addView(x,lp);return x;}
  LinearLayout screen(){if(tts!=null)tts.stop();body.removeAllViews();ScrollView s=new ScrollView(this);LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(20),dp(18),dp(20),dp(24));s.addView(l);body.addView(s);return l;}
  void home(){
-  stopStudy();failedUrl="";if(web!=null){web.stopLoading();web.onPause();} home=true;panel="home";loading.setVisibility(View.GONE);
+  stopStudy();stopAudio();failedUrl="";if(web!=null){web.stopLoading();web.onPause();} home=true;panel="home";loading.setVisibility(View.GONE);
   LinearLayout l=screen();l.addView(label("Magyarul tanulok",30));l.addView(label("Венгерский язык и культура",20));
   String last=prefs.getString("last","");if(safe(Uri.parse(last)))button(l,"Продолжить обучение · Folytatás",()->open(last));
   l.addView(label("Выберите, что хотите изучать сегодня.",16));
@@ -340,7 +347,7 @@ public class MainActivity extends ComponentActivity {
  }
  void reviewCard(ArrayList<JSONObject> cards,int index,int known,boolean reveal){
   panel="review";if(index<cards.size())startStudy();else stopStudy();LinearLayout l=screen();l.addView(label("Повторение · Ismétlés",24));
-  if(index>=cards.size()){l.addView(label("Готово! Знали: "+known+" / "+cards.size(),23));l.addView(label("Трудные слова вернутся к повторению раньше.",16));button(l,"← Словарь",()->vocabMenu());return;}
+  if(index>=cards.size()){panel="review-result";l.addView(label("Готово! Знали: "+known+" / "+cards.size(),23));l.addView(label("Трудные слова вернутся к повторению раньше.",16));button(l,"← Словарь",()->vocabMenu());return;}
   JSONObject o=cards.get(index);l.addView(label((index+1)+" / "+cards.size(),16));l.addView(label(o.optString("hu"),32));pronunciation(l,o.optString("hu"));
   if(!reveal)button(l,"Показать перевод · Fordítás",()->reviewCard(cards,index,known,true));
   else{l.addView(label(o.optString("ru"),25));if(!o.optString("example").isEmpty()){l.addView(label(o.optString("example"),17));button(l,"▶ Слушать пример · Példamondat",()->speakHungarian(o.optString("example"),1f));}button(l,"Не помню · Nem tudtam",()->{rateWord(o,false);reviewCard(cards,index+1,known,false);});button(l,"Знаю · Tudtam",()->{rateWord(o,true);reviewCard(cards,index+1,known+1,false);});}
@@ -354,7 +361,7 @@ public class MainActivity extends ComponentActivity {
  String normalized(String text){return Normalizer.normalize(text.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+"," "),Normalizer.Form.NFC);}
  void writingCard(ArrayList<JSONObject> cards,int index,int score){
   panel="writing";if(index<cards.size())startStudy();else stopStudy();LinearLayout l=screen();l.addView(label("Írásgyakorlás · Письмо",24));
-  if(index>=cards.size()){l.addView(label("Результат: "+score+" / "+cards.size(),25));button(l,"← Словарь",()->vocabMenu());return;}
+  if(index>=cards.size()){panel="writing-result";l.addView(label("Результат: "+score+" / "+cards.size(),25));button(l,"← Словарь",()->vocabMenu());return;}
   JSONObject o=cards.get(index);l.addView(label((index+1)+" / "+cards.size(),16));l.addView(label("Напишите по-венгерски:",17));l.addView(label(o.optString("ru"),25));
   EditText input=wordInput(l,"Magyarul…","");input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
   LinearLayout keys=new LinearLayout(this);keys.setOrientation(LinearLayout.HORIZONTAL);HorizontalScrollView scroll=new HorizontalScrollView(this);scroll.addView(keys);l.addView(scroll);
@@ -405,7 +412,7 @@ public class MainActivity extends ComponentActivity {
  }
  boolean safe(Uri u){if(u==null||!"https".equals(u.getScheme())||!HOST.equalsIgnoreCase(u.getHost())||u.getUserInfo()!=null||(u.getPort()!=-1&&u.getPort()!=443))return false;String p=u.getPath();return p!=null&&!p.contains("..")&&!p.contains("\\")&&(p.equals("/magyar-orosz")||p.startsWith("/magyar-orosz/")||p.equals("/magyar-kulturalis-ismeretek")||p.startsWith("/magyar-kulturalis-ismeretek/"));}
  void open(String url){
-  if(tts!=null)tts.stop();if(!safe(Uri.parse(url)))return;
+  if(!safe(Uri.parse(url)))return;stopAudio();
   requestedLesson=url;
   if(web==null){
    web=new WebView(this);WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(true);s.setCacheMode(WebSettings.LOAD_DEFAULT);s.setSupportMultipleWindows(false);
@@ -431,14 +438,14 @@ public class MainActivity extends ComponentActivity {
   stopStudy();home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();web.loadUrl(url);
  }
  boolean nav(Uri u,boolean main){if(safe(u))return false;if(main&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
- void back(){if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
+ void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
  
  JSONArray marks(){try{return new JSONArray(prefs.getString("marks","[]"));}catch(Exception e){return new JSONArray();}}
  void saveBookmark(){if(home||web==null||!safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;JSONArray a=marks();String url=web.getUrl();for(int i=0;i<a.length();i++){JSONObject item=a.optJSONObject(i);if(item!=null&&url.equals(item.optString("url"))){Toast.makeText(this,"Уже сохранено",Toast.LENGTH_SHORT).show();return;}}try{a.put(new JSONObject().put("url",url).put("title",web.getTitle()==null?url:web.getTitle()));prefs.edit().putString("marks",a.toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();}catch(Exception ignored){}}
  void bookmarks(){panel="bookmarks";LinearLayout l=screen();l.addView(label("Kedvencek · Закладки",24));JSONArray a=marks();if(a.length()==0)l.addView(label("Нет закладок. Нажмите ☆ на странице урока.",16));for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o==null)continue;String u=o.optString("url");if(safe(Uri.parse(u))){button(l,o.optString("title",u),()->open(u));button(l,"Удалить закладку · Törlés",()->{JSONArray remaining=new JSONArray();JSONArray old=marks();for(int k=0;k<old.length();k++){JSONObject m=old.optJSONObject(k);if(m!=null&&!u.equals(m.optString("url")))remaining.put(m);}prefs.edit().putString("marks",remaining.toString()).apply();bookmarks();});}}button(l,"← Главная",()->home());}
  void notes(){panel="notes";LinearLayout l=screen();l.addView(label("Jegyzeteim · Мои заметки",24));EditText e=new EditText(this);e.setGravity(Gravity.TOP);e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);e.setHint("Мои слова и примеры");e.setMinLines(6);e.setText(prefs.getString("notes",""));l.addView(e);button(l,"Mentés · Сохранить",()->{prefs.edit().putString("notes",e.getText().toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();});e.setSelectAllOnFocus(false);e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){prefs.edit().putString("notes",s.toString()).apply();}public void afterTextChanged(android.text.Editable s){}});button(l,"← Главная",()->home());}
  @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);if(!home){String url=!failedUrl.isEmpty()?failedUrl:web==null?requestedLesson:web.getUrl();if(url!=null&&safe(Uri.parse(url)))b.putString("url",url);}}
- @Override protected void onPause(){foreground=false;stopStudy();if(tts!=null)tts.stop();super.onPause();if(web!=null)web.onPause();}
+ @Override protected void onPause(){foreground=false;stopStudy();stopAudio();super.onPause();if(web!=null)web.onPause();}
  @Override protected void onResume(){super.onResume();foreground=true;if(isOfflineStudy())startStudy();if(web!=null&&!home){web.onResume();if(web.getProgress()==100&&safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))startStudy();}}
  @Override protected void onDestroy(){io.shutdown();stopStudy();if(tts!=null){tts.stop();tts.shutdown();tts=null;}if(web!=null){body.removeView(web);web.destroy();}super.onDestroy();}
 }
