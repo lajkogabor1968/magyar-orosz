@@ -3,7 +3,7 @@
  'use strict';
  const valid=v=>['A1','A2','B1','B2'].includes(v);
  const page=location.pathname.split('/').pop()||'';
- const fixed=/^a1(?:[-.]|plus)/.test(page)||page==='pekseg.html'||page==='elo-magyar-a1-parbeszedek.html'?'A1':/^a2(?:[-.]|$)/.test(page)&&page!=='a2-b1-uj-helyzetek.html'?'A2':null;
+ const fixed=(/^a1(?:[-.]|plus)/.test(page)&&page!=='a1-a2-tematikus-olvasmanyok.html')||page==='pekseg.html'||page==='elo-magyar-a1-parbeszedek.html'?'A1':/^a2(?:[-.]|$)/.test(page)&&page!=='a2-b1-uj-helyzetek.html'?'A2':null;
  const shared=['elo-magyar-parbeszedek.html','a2-b1-uj-helyzetek.html'].includes(page);
  let selectedAdvent=null;
  const session=()=>{try{return sessionStorage.getItem('tanmuhely-nav-level')}catch(_){return null}};
@@ -30,8 +30,9 @@
    const href=a.getAttribute('href');
    if(!/^(?:\.\/)?index\.html(?:\?level=(?:A1|A2|B1|B2))?$|^\.\/\?level=(?:A1|A2|B1|B2)$/.test(href))continue;
    if(/ежеднев|napi A1-kalandhoz/i.test(a.textContent))continue;
-   a.href='index.html?level='+l;
-   a.textContent='← '+l+' · К меню / Vissza a menühöz';
+   const target='index.html?level='+l,label='← '+l+' · К меню / Vissza a menühöz';
+   if(href!==target)a.setAttribute('href',target);
+   if(a.textContent!==label)a.textContent=label;
    a.classList.add('study-return-link');
   }
   return l;
