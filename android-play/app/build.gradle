@@ -6,11 +6,24 @@ android {
   applicationId 'hu.lajkogabor.tanmuhely'
   minSdk 23
   targetSdk 36
-  versionCode Integer.parseInt(System.getenv('APP_VERSION_CODE') ?: '1')
+  versionCode Integer.parseInt(System.getenv('APP_VERSION_CODE') ?: System.getenv('GITHUB_RUN_NUMBER') ?: '1')
   versionName System.getenv('APP_VERSION_NAME') ?: '1.0.0'
  }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
- buildTypes { release { minifyEnabled false } }
+ def uploadFile = System.getenv('APP_UPLOAD_KEYSTORE')
+ if (uploadFile) {
+  def required = ['APP_UPLOAD_STORE_PASSWORD', 'APP_UPLOAD_KEY_ALIAS', 'APP_UPLOAD_KEY_PASSWORD']
+  if (required.any { !System.getenv(it) }) throw new GradleException('Fill in all upload-key settings before building a signed release.')
+  signingConfigs {
+   upload {
+    storeFile rootProject.file(uploadFile)
+    storePassword System.getenv('APP_UPLOAD_STORE_PASSWORD')
+    keyAlias System.getenv('APP_UPLOAD_KEY_ALIAS')
+    keyPassword System.getenv('APP_UPLOAD_KEY_PASSWORD')
+   }
+  }
+ }
+ buildTypes { release { minifyEnabled false; if (uploadFile) signingConfig signingConfigs.upload } }
 }
 
 dependencies { implementation 'androidx.activity:activity:1.10.1' }

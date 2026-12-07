@@ -16,6 +16,15 @@ import java.util.Collections;
 import java.util.UUID;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import android.graphics.drawable.GradientDrawable;
 import android.text.InputType;
 import android.speech.tts.TextToSpeech;
@@ -32,6 +41,12 @@ public class MainActivity extends ComponentActivity {
  static final int GREEN=Color.rgb(23,110,97);
  LinearLayout root; FrameLayout body; WebView web; SharedPreferences prefs; boolean home=true; String failedUrl=""; String panel="home"; ProgressBar loading; LinearLayout errorPanel;
  TextToSpeech tts; boolean speechReady=false;
+ static final String BACKUP_SCHEMA="hu.lajkogabor.tanmuhely.backup";
+ static final int BACKUP_LIMIT=2*1024*1024;
+ final ExecutorService io=Executors.newSingleThreadExecutor();
+ final ActivityResultLauncher<String> createBackup=registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"),uri->{if(uri!=null)exportBackup(uri);});
+ final ActivityResultLauncher<String[]> chooseBackup=registerForActivityResult(new ActivityResultContracts.OpenDocument(),uri->{if(uri!=null)importBackup(uri);});
+
  void initSpeech(){
   tts=new TextToSpeech(this,status->{if(isFinishing()||isDestroyed()||tts==null)return;speechReady=status==TextToSpeech.SUCCESS;});
  }
@@ -87,6 +102,8 @@ public class MainActivity extends ComponentActivity {
   button(l,"Párbeszédek · Диалоги A2–B1",()->open(LANG+"elo-magyar-parbeszedek.html"));
   
   l.addView(label("Мои инструменты · Eszközeim",20));button(l,"Мой словарь · Saját szótár",()->vocabMenu());button(l,"Kedvencek · Закладки",()->bookmarks());button(l,"Jegyzeteim · Мои заметки",()->notes());button(l,"Помощь · Súgó",()->help());
+  button(l,"Без интернета · Offline kezdőlecke",()->offlineLesson());
+  button(l,"Резервная копия · Biztonsági mentés",()->backupMenu());
   l.addView(label("Актуальные уроки загружаются из интернета. Заметки и закладки хранятся на устройстве.",14));
   button(l,"Adatok törlése · Удалить локальные данные",()->new AlertDialog.Builder(this).setMessage("Удалить прогресс, заметки и закладки на этом устройстве?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(d,w)->{stopStudy();prefs.edit().clear().apply();WebStorage.getInstance().deleteAllData();CookieManager.getInstance().removeAllCookies(null);if(web!=null){web.clearCache(true);web.clearHistory();body.removeView(web);web.destroy();web=null;}home();}).show());
  }
@@ -117,7 +134,88 @@ public class MainActivity extends ComponentActivity {
   panel="help";LinearLayout l=screen();l.addView(label("Помощь · Súgó",26));
   l.addView(label("1. Выберите уровень A1–B2 или пройдите тест.\n2. Слушайте венгерские фразы и открывайте перевод, когда он доступен.\n3. Выполняйте задания и проверяйте ответы.\n4. Нажмите ☆, чтобы сохранить страницу.\n5. Нажмите ↻ для обновления урока. Для онлайн-уроков нужен интернет.",17));
   l.addView(label("Тесты помогают учиться, но не заменяют официальный экзамен. Заметки и закладки сохраняются на этом устройстве.",15));
+  button(l,"Конфиденциальность · Adatvédelem",()->privacy());
   button(l,"← Главная",()->home());
+ }
+ void privacy(){
+  panel="privacy";LinearLayout l=screen();l.addView(label("Конфиденциальность · Adatvédelem",24));
+  l.addView(label("Заметки, словарь, закладки, цель и время занятий хранятся на устройстве. Для обучения не требуется аккаунт в приложении. Онлайн-уроки и некоторые аудиофайлы загружаются с веб-сайтов, которым для соединения передаются технические данные, например IP-адрес. В пользовательском словаре используется выбранный в Android голосовой сервис. Файл резервной копии сохраняется только туда, куда вы его поместили. Локальные данные можно удалить через главное меню.",16));
+  l.addView(label("A jegyzetek, a szótár, a könyvjelzők, a napi cél és a tanulási idő a készüléken maradnak. A tanuláshoz nem kell alkalmazásfiók. Az online leckék és egyes hanganyagok szolgáltatói a kapcsolódáshoz technikai adatokat, például IP-címet kapnak. A saját szótár az Androidban választott felolvasót használja. A mentés a kiválasztott helyre kerül. A helyi adatok a főmenüben törölhetők.",16));
+  button(l,"← Помощь · Súgó",()->help());
+ }
+ void offlineLesson(){
+  home=true;panel="offline";LinearLayout l=screen();l.addView(label("Первый разговор · Első beszélgetés",25));
+  l.addView(label("Эта мини-лекция доступна без интернета. Звук зависит от установленного венгерского голоса Android.",16));
+  String[][] phrases={{"Jó napot kívánok!","Добрый день!"},{"A nevem Anna.","Меня зовут Анна."},{"Hogy hívják?","Как вас зовут?"},{"Örülök, hogy megismerhetem.","Приятно познакомиться."},{"Elnézést, nem értem.","Извините, я не понимаю."},{"Megismételné, kérem?","Не могли бы вы повторить?"},{"Köszönöm szépen!","Большое спасибо!"},{"Viszontlátásra!","До свидания!"}};
+  for(String[] pair:phrases){
+   TextView hu=label(pair[0],19);hu.setTextLocale(new Locale("hu","HU"));l.addView(hu);
+   TextView ru=label(pair[1],16);ru.setTextLocale(new Locale("ru"));ru.setVisibility(View.GONE);
+   String show="Показать перевод", hide="Скрыть перевод";
+   Button toggle=new Button(this);toggle.setText(show);toggle.setAllCaps(false);toggle.setMinimumHeight(dp(48));toggle.setOnClickListener(v->{boolean open=ru.getVisibility()!=View.VISIBLE;ru.setVisibility(open?View.VISIBLE:View.GONE);toggle.setText(open?hide:show);});l.addView(toggle);
+   l.addView(ru);pronunciation(l,pair[0]);
+  }
+  l.addView(label("Попробуйте сами: поздоровайтесь, представьтесь и попросите собеседника повторить. / Köszönj, mutatkozz be, és kérj ismétlést!",16));
+  button(l,"← Главная",()->home());
+ }
+ void backupMenu(){
+  panel="backup";LinearLayout l=screen();l.addView(label("Резервная копия · Biztonsági mentés",24));
+  l.addView(label("Сохраняются заметки, словарь, закладки и статистика приложения. Ответы в онлайн-уроках в этот файл не входят. Файл не зашифрован: не публикуйте его.",16));
+  l.addView(label("Az alkalmazás saját jegyzeteit, szótárát, könyvjelzőit és statisztikáit menti. A webes leckék válaszai nem kerülnek bele. A fájl nincs titkosítva.",16));
+  button(l,"Сохранить копию · Mentés",()->createBackup.launch("tanmuhely-"+today()+".json"));
+  button(l,"Восстановить из файла · Visszaállítás",()->chooseBackup.launch(new String[]{"application/json","text/plain","application/octet-stream"}));
+  button(l,"← Главная",()->home());
+ }
+ boolean backupTextKey(String key){return key.equals("notes")||key.equals("marks")||key.equals("personal-vocab")||key.equals("last")||key.equals("last-language")||key.equals("last-culture");}
+ boolean backupDayKey(String key){return key.matches("study-ms-[0-9]{4}-[0-9]{2}-[0-9]{2}");}
+ Map<String,?> snapshot(){return prefs.getAll();}
+ void backupToast(String msg){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())Toast.makeText(this,msg,Toast.LENGTH_LONG).show();});}
+ void exportBackup(Uri uri){
+  Map<String,?> saved=snapshot();io.execute(()->{
+   try{
+    JSONObject values=new JSONObject();for(Map.Entry<String,?> item:saved.entrySet()){
+     String key=item.getKey();if(backupTextKey(key)||backupDayKey(key)||key.equals("daily-goal"))values.put(key,item.getValue());
+    }
+    byte[] data=new JSONObject().put("format",BACKUP_SCHEMA).put("version",1).put("data",values).toString().getBytes(StandardCharsets.UTF_8);
+    if(data.length>BACKUP_LIMIT)throw new IllegalArgumentException();
+    try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){if(out==null)throw new java.io.IOException();out.write(data);}
+    backupToast("Копия сохранена · A mentés elkészült.");
+   }catch(Exception e){backupToast("Не удалось сохранить копию. Проверьте выбранное место и размер файла.");}
+  });
+ }
+ void importBackup(Uri uri){
+  io.execute(()->{
+   try{
+    byte[] content;try(InputStream in=getContentResolver().openInputStream(uri);ByteArrayOutputStream out=new ByteArrayOutputStream()){
+     if(in==null)throw new java.io.IOException();
+     byte[] buffer=new byte[8192];int n;while((n=in.read(buffer))!=-1){if(n==0||out.size()+n>BACKUP_LIMIT)throw new java.io.IOException();out.write(buffer,0,n);}content=out.toByteArray();
+    }
+    JSONObject doc=new JSONObject(new String(content,StandardCharsets.UTF_8));JSONObject data=doc.getJSONObject("data");
+    if(!BACKUP_SCHEMA.equals(doc.getString("format"))||doc.getInt("version")!=1)throw new JSONException("schema");
+    JSONObject clean=new JSONObject();java.util.Iterator<String> keys=data.keys();while(keys.hasNext()){
+     String k=keys.next();Object v=data.get(k);
+     if(backupTextKey(k)){if(!(v instanceof String))throw new JSONException("text");String value=(String)v;
+      if(k.startsWith("last")&&!safe(Uri.parse(value)))throw new JSONException("link");
+      if(k.equals("marks")||k.equals("personal-vocab")){JSONArray array=new JSONArray(value);if(array.length()>4000)throw new JSONException("size");
+       for(int i=0;i<array.length();i++){JSONObject row=array.getJSONObject(i);
+        if(k.equals("marks")&&!safe(Uri.parse(row.getString("url"))))throw new JSONException("link");
+        if(k.equals("personal-vocab")&&(row.getString("hu").isEmpty()||row.getString("ru").isEmpty()||row.getString("hu").length()>240||row.getString("ru").length()>240||row.optString("example").length()>240||row.optInt("stage",0)<0||row.optInt("stage",0)>5||row.getString("id").isEmpty()))throw new JSONException("word");
+       }
+      }
+      clean.put(k,value);
+     }else if(k.equals("daily-goal")){int vInt=data.getInt(k);if(vInt<1||vInt>120)throw new JSONException("goal");clean.put(k,vInt);}
+     else if(backupDayKey(k)){long vLong=data.getLong(k);if(vLong<0||vLong>172800000L)throw new JSONException("time");clean.put(k,vLong);}
+    }
+    runOnUiThread(()->{if(isFinishing()||isDestroyed())return;new AlertDialog.Builder(this).setTitle("Восстановить копию?").setMessage("Текущие заметки, словарь, закладки и статистика приложения будут заменены. Данные онлайн-уроков останутся без изменений.").setNegativeButton("Отмена",null).setPositiveButton("Восстановить",(d,w)->applyBackup(clean)).show();});
+   }catch(Exception e){backupToast("Это не поддерживаемая копия или файл повреждён. Текущие данные сохранены.");}
+  });
+ }
+ void applyBackup(JSONObject data){
+  SharedPreferences.Editor edit=prefs.edit();
+  for(String k:prefs.getAll().keySet())if(backupTextKey(k)||backupDayKey(k)||k.equals("daily-goal"))edit.remove(k);
+  java.util.Iterator<String> keys=data.keys();while(keys.hasNext()){
+   String k=keys.next();if(backupTextKey(k))edit.putString(k,data.optString(k));else if(backupDayKey(k))edit.putLong(k,data.optLong(k));else if(k.equals("daily-goal"))edit.putInt(k,data.optInt(k,15));
+  }
+  edit.apply();backupToast("Копия восстановлена · Visszaállítva.");home();
  }
  JSONArray words(){try{return new JSONArray(prefs.getString("personal-vocab","[]"));}catch(Exception e){return new JSONArray();}}
  void saveWords(JSONArray a){prefs.edit().putString("personal-vocab",a.toString()).apply();}
@@ -252,5 +350,5 @@ public class MainActivity extends ComponentActivity {
  @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);if(!home&&web!=null)b.putString("url",web.getUrl());}
  @Override protected void onPause(){foreground=false;stopStudy();if(tts!=null)tts.stop();super.onPause();if(web!=null)web.onPause();}
  @Override protected void onResume(){super.onResume();foreground=true;if(web!=null&&!home){web.onResume();if(web.getProgress()==100&&safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))startStudy();}}
- @Override protected void onDestroy(){stopStudy();if(tts!=null){tts.stop();tts.shutdown();tts=null;}if(web!=null){body.removeView(web);web.destroy();}super.onDestroy();}
+ @Override protected void onDestroy(){io.shutdown();stopStudy();if(tts!=null){tts.stop();tts.shutdown();tts=null;}if(web!=null){body.removeView(web);web.destroy();}super.onDestroy();}
 }
