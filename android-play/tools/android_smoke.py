@@ -1,0 +1,141 @@
+"""Install a build in an isolated emulator; exercise genuine native screens."""
+from pathlib import Path
+import re
+import subprocess as sp
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+PKG = "hu.lajkogabor.tanmuhely"
+ROOT = Path(sys.argv[2])
+ROOT.mkdir(parents=True, exist_ok=True)
+APK = sys.argv[1]
+XML_DEVICE = "/data/local/tmp/tanmuhely-smoke.xml"
+
+def adb(*args, timeout=30):
+    return sp.check_output(["adb", *args], stderr=sp.STDOUT, timeout=timeout)
+
+def shell(*args, timeout=30):
+    return adb("shell", *args, timeout=timeout)
+
+def log(text):
+    print(text, flush=True)
+    with (ROOT / "result.txt").open("a", encoding="utf-8") as f:
+        f.write(text + "\n")
+
+def view():
+    shell("uiautomator", "dump", XML_DEVICE, timeout=18)
+    data = adb("exec-out", "cat", XML_DEVICE)
+    (ROOT / "last-ui.xml").write_bytes(data)
+    return list(ET.fromstring(data).iter("node"))
+
+def match(nodes, text, key="text"):
+    return next((n for n in nodes if n.get(key) == text and n.get("visible-to-user") != "false"), None)
+
+def visible(text, *, scroll=False, timeout=25):
+    until = time.monotonic() + timeout
+    for _ in range(12):
+        if time.monotonic() > until:
+            break
+        try:
+            n = match(view(), text)
+            if n is not None:
+                return n
+        except (ET.ParseError, sp.SubprocessError):
+            pass
+        if scroll:
+            shell("input", "swipe", "420", "1470", "420", "820", "300")
+        else:
+            time.sleep(.35)
+    raise AssertionError("Not visible: " + text)
+
+def hit(node):
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
+    shell("input", "tap", str((x1+x2)//2), str((y1+y2)//2))
+
+def tap(text, *, scroll=False):
+    hit(visible(text, scroll=scroll))
+
+def launch():
+    assert b"Status: ok" in shell("am", "start", "-W", "-n", PKG + "/.MainActivity")
+    visible("Magyarul tanulok")
+
+def walk_through_offline():
+    tap("Без интернета · Offline leckék", scroll=True)
+    titles = ["Знакомство · Bemutatkozás", "В пекарне · A pékségben", "Как пройти? · Útbaigazítás"]
+    for title in titles:
+        visible(title)
+    tap(titles[0])
+    visible("Jó napot kívánok!")
+    assert match(view(), "Добрый день!") is None
+    tap("Показать перевод")
+    visible("Добрый день!")
+    tap("Скрыть перевод")
+    assert match(view(), "Добрый день!") is None
+    for i in range(2, 9):
+        tap("Дальше · Következő →")
+        visible(f"{i} / 8")
+    tap("Два вопроса · Két kérdés →")
+    tap("Viszontlátásra!")
+    feedback = "Правильный ответ: A nevem Anna."
+    assert any(feedback in n.get("text", "") for n in view())
+    tap("Дальше · Következő →")
+    tap("Megismételné, kérem?")
+    tap("Результат · Eredmény")
+    visible("Результат / Eredmény: 1 / 2")
+    tap("Повторить вопросы · Újrakezdés")
+    tap("A nevem Anna.")
+    tap("Дальше · Következő →")
+    tap("Megismételné, kérem?")
+    tap("Результат · Eredmény")
+    visible("Результат / Eredmény: 2 / 2")
+    log("PASS offline: 3 topics, HU-first Russian toggle, eight pages, 1/2 wrong-answer check, retry 2/2")
+
+def write_and_check_note():
+    tap("← К темам · Témák")
+    tap("← Главная")
+    tap("Jegyzeteim · Мои заметки", scroll=True)
+    entry = next(n for n in view() if n.get("class") == "android.widget.EditText")
+    hit(entry)
+    shell("input", "text", "OfflineQA20261207")
+    shell("am", "force-stop", PKG)
+    launch()
+    tap("Jegyzeteim · Мои заметки", scroll=True)
+    visible("OfflineQA20261207")
+    log("PASS local note persists through process restart")
+
+def check_lost_connection():
+    tap("← Главная", scroll=True)
+    tap("Magyar nyelv · Венгерский язык A1–B2")
+    tap("A1 · Начальный")
+    visible("Урок не загрузился · A lecke nem töltődött be", timeout=70)
+    tap("Без интернета · Offline leckék")
+    visible("↻ Повторить открытие урока · Újrapróbálás")
+    tap("В пекарне · A pékségben")
+    visible("Jó reggelt kívánok!")
+    log("PASS unavailable online lesson leads to offline topics and keeps retry")
+
+try:
+    result = adb("install", "-r", APK, timeout=75).decode()
+    assert "Success" in result, result
+    for name in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        shell("settings", "put", "global", name, "0")
+    shell("wm", "size", "900x1800")
+    shell("wm", "density", "240")
+    shell("input", "keyevent", "82")
+    shell("svc", "wifi", "disable")
+    shell("svc", "data", "disable")
+    shell("settings", "put", "global", "airplane_mode_on", "1")
+    shell("am", "broadcast", "-a", "android.intent.action.AIRPLANE_MODE", "--ez", "state", "true")
+    launch()
+    log("PASS installed and launched Android API " + shell("getprop", "ro.build.version.sdk").decode().strip())
+    walk_through_offline()
+    write_and_check_note()
+    check_lost_connection()
+    (ROOT / "success").write_text("PASS\n")
+finally:
+    for name, command in (("screen.png", ("exec-out", "screencap", "-p")), ("logcat.txt", ("logcat","-d","-t","450"))):
+        try:
+            (ROOT / name).write_bytes(adb(*command))
+        except sp.SubprocessError:
+            pass

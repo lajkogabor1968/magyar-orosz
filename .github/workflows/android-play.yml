@@ -60,3 +60,37 @@ jobs:
           name: tanmuhely-unsigned-release-aab
           path: android-play/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+      - name: Install Android runtime for emulated device test
+        if: github.ref_name == 'android-play'
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$SDKMANAGER" ]]; then SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -path "*/bin/sdkmanager" | sort -V | tail -1)"; fi
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
+      - name: Run Android offline UI smoke test (API 35)
+        if: github.ref_name == 'android-play'
+        shell: bash
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          if [[ ! -x "$AVDMANAGER" ]]; then AVDMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -path "*/bin/avdmanager" | sort -V | tail -1)"; fi
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          mkdir -p android-smoke-result
+          printf 'no\n' | "$AVDMANAGER" create avd --force --name TanmuhelyQA --package "system-images;android-35;google_apis;x86_64" --device pixel_5
+          if [[ -c /dev/kvm ]]; then sudo chmod a+rw /dev/kvm; ACCEL=on; else ACCEL=off; fi
+          "$ANDROID_HOME/emulator/emulator" -avd TanmuhelyQA -port 5554 -accel "$ACCEL" -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >android-smoke-result/emulator.log 2>&1 &
+          trap 'timeout 10 adb emu kill || true' EXIT
+          timeout 300 adb wait-for-device
+          timeout 360 bash -c 'while [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" != "1" ]]; do sleep 3; done'
+          adb shell settings put global device_provisioned 1
+          adb shell settings put secure user_setup_complete 1
+          python3 android-play/tools/android_smoke.py android-play/app/build/outputs/apk/debug/app-debug.apk android-smoke-result
+      - name: Upload emulator evidence
+        if: always() && github.ref_name == 'android-play'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tanmuhely-android-device-smoke
+          path: android-smoke-result/
+          if-no-files-found: warn
