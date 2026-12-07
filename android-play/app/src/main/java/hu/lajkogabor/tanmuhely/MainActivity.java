@@ -1,0 +1,76 @@
+package hu.lajkogabor.tanmuhely;
+import android.app.*;
+import android.content.*;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.*;
+import android.webkit.*;
+import android.widget.*;
+import org.json.*;
+
+public class MainActivity extends Activity {
+ static final String HOST="lajkogabor1968.github.io";
+ static final String LANG="https://"+HOST+"/magyar-orosz/";
+ static final String CULT="https://"+HOST+"/magyar-kulturalis-ismeretek/";
+ static final int GREEN=Color.rgb(23,110,97);
+ LinearLayout root; FrameLayout body; WebView web; SharedPreferences prefs; boolean home=true; String failedUrl="";
+ int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
+ @Override public void onCreate(Bundle b){
+  super.onCreate(b); prefs=getSharedPreferences("tanmuhely",MODE_PRIVATE);
+  root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(Color.WHITE);
+  root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
+  LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setBackgroundColor(GREEN);
+  tool(bar,"‹","Назад",()->back());tool(bar,"⌂","Главная",()->home());
+  TextView title=new TextView(this);title.setText("Tanműhely");title.setTextColor(Color.WHITE);title.setTextSize(20);title.setGravity(Gravity.CENTER);
+  bar.addView(title,new LinearLayout.LayoutParams(0,dp(52),1));
+  tool(bar,"↻","Обновить",()->{if(!home&&web!=null)web.reload();});tool(bar,"☆","Закладка",()->saveBookmark());
+  root.addView(bar);body=new FrameLayout(this);root.addView(body,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);root.requestApplyInsets();
+  if(b!=null && safe(Uri.parse(b.getString("url",""))))open(b.getString("url"));else home();
+ }
+ void tool(LinearLayout bar,String t,String d,Runnable r){Button x=new Button(this);x.setText(t);x.setTextSize(24);x.setTextColor(Color.WHITE);x.setBackgroundColor(Color.TRANSPARENT);x.setContentDescription(d);x.setOnClickListener(v->r.run());bar.addView(x,new LinearLayout.LayoutParams(dp(48),dp(52)));}
+ TextView label(String t,int size){TextView x=new TextView(this);x.setText(t);x.setTextSize(size);x.setTextColor(Color.rgb(28,53,49));x.setPadding(0,dp(8),0,dp(8));return x;}
+ void button(LinearLayout l,String t,Runnable r){Button x=new Button(this);x.setText(t);x.setAllCaps(false);x.setTextSize(17);x.setMinHeight(dp(58));x.setOnClickListener(v->r.run());l.addView(x,new LinearLayout.LayoutParams(-1,-2));}
+ LinearLayout screen(){body.removeAllViews();ScrollView s=new ScrollView(this);LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(20),dp(18),dp(20),dp(24));s.addView(l);body.addView(s);return l;}
+ void home(){
+  if(web!=null){web.stopLoading();web.onPause();} home=true;
+  LinearLayout l=screen();l.addView(label("Magyarul tanulok",30));l.addView(label("Венгерский язык и культура",20));
+  button(l,"Magyar nyelv · Венгерский язык A1–B2",()->open(LANG));
+  button(l,"Kulturális ismeretek · Культура Венгрии",()->open(CULT));
+  button(l,"Szintfelmérő · Определение уровня",()->open(LANG+"szintfelmero.html"));
+  button(l,"Párbeszédek · Диалоги A1",()->open(LANG+"elo-magyar-a1-parbeszedek.html"));
+  button(l,"Párbeszédek · Диалоги A2–B1",()->open(LANG+"elo-magyar-parbeszedek.html"));
+  String last=prefs.getString("last","");if(safe(Uri.parse(last)))button(l,"Folytatás · Продолжить",()->open(last));
+  button(l,"Kedvencek · Закладки",()->bookmarks());button(l,"Jegyzeteim · Мои заметки",()->notes());
+  l.addView(label("Актуальные уроки загружаются из интернета. Заметки и закладки хранятся на устройстве.",14));
+  button(l,"Adatok törlése · Удалить локальные данные",()->new AlertDialog.Builder(this).setMessage("Удалить прогресс, заметки и закладки на этом устройстве?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(d,w)->{prefs.edit().clear().commit();WebStorage.getInstance().deleteAllData();CookieManager.getInstance().removeAllCookies(null);if(web!=null){web.clearCache(true);web.clearHistory();body.removeView(web);web.destroy();web=null;}home();}).show());
+ }
+ boolean safe(Uri u){if(u==null||!"https".equals(u.getScheme())||!HOST.equalsIgnoreCase(u.getHost())||u.getUserInfo()!=null||(u.getPort()!=-1&&u.getPort()!=443))return false;String p=u.getPath();return p!=null&&!p.contains("..")&&!p.contains("\\")&&(p.equals("/magyar-orosz")||p.startsWith("/magyar-orosz/")||p.equals("/magyar-kulturalis-ismeretek")||p.startsWith("/magyar-kulturalis-ismeretek/"));}
+ void open(String url){
+  if(!safe(Uri.parse(url)))return;
+  if(web==null){
+   web=new WebView(this);WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(true);s.setCacheMode(WebSettings.LOAD_DEFAULT);s.setSupportMultipleWindows(false);
+   CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
+   web.setWebChromeClient(new WebChromeClient());
+   web.setWebViewClient(new WebViewClient(){
+    @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return nav(r.getUrl(),r.isForMainFrame());}
+    @Override public boolean shouldOverrideUrlLoading(WebView w,String u){return nav(Uri.parse(u),true);}
+    @Override public void onPageFinished(WebView w,String u){if(!home&&safe(Uri.parse(u))&&!u.equals(failedUrl))prefs.edit().putString("last",u).apply();}
+    @Override public void onPageStarted(WebView w,String u,android.graphics.Bitmap f){failedUrl="";}
+    @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame()&&!home){failedUrl=r.getUrl().toString();Toast.makeText(MainActivity.this,"Нет соединения. Нажмите ↻ для повтора.",Toast.LENGTH_LONG).show();}}
+   });
+  }
+  home=false;body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();web.loadUrl(url);
+ }
+ boolean nav(Uri u,boolean main){if(safe(u))return false;if(main&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
+ void back(){if(!home&&web!=null&&web.canGoBack())web.goBack();else if(!home)home();else finish();}
+ @Override public void onBackPressed(){back();}
+ JSONArray marks(){try{return new JSONArray(prefs.getString("marks","[]"));}catch(Exception e){return new JSONArray();}}
+ void saveBookmark(){if(home||web==null||!safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;JSONArray a=marks();String url=web.getUrl();for(int i=0;i<a.length();i++){JSONObject item=a.optJSONObject(i);if(item!=null&&url.equals(item.optString("url"))){Toast.makeText(this,"Уже сохранено",0).show();return;}}try{a.put(new JSONObject().put("url",url).put("title",web.getTitle()==null?url:web.getTitle()));prefs.edit().putString("marks",a.toString()).apply();Toast.makeText(this,"Сохранено",0).show();}catch(Exception ignored){}}
+ void bookmarks(){LinearLayout l=screen();l.addView(label("Kedvencek · Закладки",24));JSONArray a=marks();if(a.length()==0)l.addView(label("Нет закладок. Нажмите ☆ на странице урока.",16));for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o==null)continue;String u=o.optString("url");if(safe(Uri.parse(u)))button(l,o.optString("title",u),()->open(u));}button(l,"← Главная",()->home());}
+ void notes(){LinearLayout l=screen();l.addView(label("Jegyzeteim · Мои заметки",24));EditText e=new EditText(this);e.setGravity(Gravity.TOP);e.setMinLines(6);e.setText(prefs.getString("notes",""));l.addView(e);button(l,"Mentés · Сохранить",()->{prefs.edit().putString("notes",e.getText().toString()).apply();Toast.makeText(this,"Сохранено",0).show();});button(l,"← Главная",()->home());}
+ @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);if(!home&&web!=null)b.putString("url",web.getUrl());}
+ @Override protected void onPause(){super.onPause();if(web!=null)web.onPause();}
+ @Override protected void onResume(){super.onResume();if(web!=null&&!home)web.onResume();}
+ @Override protected void onDestroy(){if(web!=null){body.removeView(web);web.destroy();}super.onDestroy();}
+}
