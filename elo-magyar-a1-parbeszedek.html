@@ -34,4 +34,5 @@ $("topic").onchange=()=>{
   render();
 };
 $("play").onclick=()=>{let {id,lines}=topicAudio();player.track(id,lines,audioStatus,0.8,true)};$("stop").onclick=()=>{stop();audioStatus.textContent="Остановлено."};$("cardAudio").onclick=()=>playWord(data[t][3][i][0],$("cardAudioStatus"));$("direction").onclick=()=>{reverse=!reverse;flipped=false;$("direction").textContent=reverse?"RU → HU":"HU → RU";card()};$("flip").onclick=()=>{flipped=!flipped;card()};$("next").onclick=()=>{i=(i+1)%data[t][3].length;flipped=false;card()};$("prev").onclick=()=>{i=(i+data[t][3].length-1)%data[t][3].length;flipped=false;card()};$("known").onclick=()=>{known.add(i);card()};$("reset").onclick=()=>{known.clear();i=0;flipped=false;card()};$("nextQ").onclick=()=>{if(answered){q++;question()}};render();
-</script></body></html>
+</script><script src="study-return.js?v=20261207-1"></script>
+</body></html>
