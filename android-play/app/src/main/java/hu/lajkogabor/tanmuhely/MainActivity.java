@@ -232,6 +232,7 @@ public class MainActivity extends ComponentActivity {
   button(l,"← Главная",()->home());
  }
  boolean backupTextKey(String key){return key.equals("notes")||key.equals("marks")||key.equals("personal-vocab")||key.equals("last")||key.equals("last-language")||key.equals("last-culture");}
+ int offlineMax(String key){for(OfflineTopic t:OFFLINE)if(key.equals("offline-best-"+t.title))return t.quiz.length;return -1;}
  boolean backupDayKey(String key){return key.matches("study-ms-[0-9]{4}-[0-9]{2}-[0-9]{2}");}
  Map<String,?> snapshot(){return prefs.getAll();}
  void backupToast(String msg){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())Toast.makeText(this,msg,Toast.LENGTH_LONG).show();});}
@@ -239,7 +240,7 @@ public class MainActivity extends ComponentActivity {
   Map<String,?> saved=snapshot();io.execute(()->{
    try{
     JSONObject values=new JSONObject();for(Map.Entry<String,?> item:saved.entrySet()){
-     String key=item.getKey();if(backupTextKey(key)||backupDayKey(key)||key.equals("daily-goal"))values.put(key,item.getValue());
+     String key=item.getKey();if(backupTextKey(key)||backupDayKey(key)||key.equals("daily-goal")||offlineMax(key)>=0)values.put(key,item.getValue());
     }
     byte[] data=new JSONObject().put("format",BACKUP_SCHEMA).put("version",1).put("data",values).toString().getBytes(StandardCharsets.UTF_8);
     if(data.length>BACKUP_LIMIT)throw new IllegalArgumentException();
@@ -269,6 +270,7 @@ public class MainActivity extends ComponentActivity {
       }
       clean.put(k,value);
      }else if(k.equals("daily-goal")){int vInt=data.getInt(k);if(vInt<1||vInt>120)throw new JSONException("goal");clean.put(k,vInt);}
+     else if(offlineMax(k)>=0){int n=data.getInt(k);if(n<0||n>offlineMax(k))throw new JSONException("offline score");clean.put(k,n);}
      else if(backupDayKey(k)){long vLong=data.getLong(k);if(vLong<0||vLong>172800000L)throw new JSONException("time");clean.put(k,vLong);}
     }
     runOnUiThread(()->{if(isFinishing()||isDestroyed())return;new AlertDialog.Builder(this).setTitle("Восстановить копию?").setMessage("Текущие заметки, словарь, закладки и статистика приложения будут заменены. Данные онлайн-уроков останутся без изменений.").setNegativeButton("Отмена",null).setPositiveButton("Восстановить",(d,w)->applyBackup(clean)).show();});
@@ -277,9 +279,9 @@ public class MainActivity extends ComponentActivity {
  }
  void applyBackup(JSONObject data){
   SharedPreferences.Editor edit=prefs.edit();
-  for(String k:prefs.getAll().keySet())if(backupTextKey(k)||backupDayKey(k)||k.equals("daily-goal"))edit.remove(k);
+  for(String k:prefs.getAll().keySet())if(backupTextKey(k)||backupDayKey(k)||k.equals("daily-goal")||offlineMax(k)>=0)edit.remove(k);
   java.util.Iterator<String> keys=data.keys();while(keys.hasNext()){
-   String k=keys.next();if(backupTextKey(k))edit.putString(k,data.optString(k));else if(backupDayKey(k))edit.putLong(k,data.optLong(k));else if(k.equals("daily-goal"))edit.putInt(k,data.optInt(k,15));
+   String k=keys.next();if(backupTextKey(k))edit.putString(k,data.optString(k));else if(backupDayKey(k))edit.putLong(k,data.optLong(k));else if(k.equals("daily-goal"))edit.putInt(k,data.optInt(k,15));else if(offlineMax(k)>=0)edit.putInt(k,data.optInt(k,0));
   }
   edit.apply();backupToast("Копия восстановлена · Visszaállítva.");home();
  }

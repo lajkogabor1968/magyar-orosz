@@ -103,7 +103,7 @@ def walk_through_offline():
     for i in range(2, 9):
         tap("Дальше · Következő →")
         visible(f"{i} / 8")
-    tap("Два вопроса · Két kérdés →")
+    tap("Вопросы (2) · Gyakorlás →")
     tap("Viszontlátásra!")
     feedback = "Правильный ответ: A nevem Anna."
     assert any(feedback in n.get("text", "") for n in view())
@@ -117,6 +117,7 @@ def walk_through_offline():
     tap("Megismételné, kérem?")
     tap("Результат · Eredmény")
     visible("Результат / Eredmény: 2 / 2")
+    visible("Лучший результат · Legjobb eredmény: 2 / 2")
     log("PASS offline: 3 topics, HU-first Russian toggle, eight pages, 1/2 wrong-answer check, retry 2/2")
 
 def write_and_check_note():
