@@ -10,12 +10,12 @@ function renderBilingualModel(index){
   paragraph.setAttribute('role','group');paragraph.setAttribute('aria-label',(paragraphIndex+1)+'. bekezdés / Абзац '+(paragraphIndex+1));
   for(const [ru,hu] of rows){
    const row=el('div',undefined,paragraph);row.className='model-sentence';
-   const source=el('p',ru,row);source.lang='ru';
-   const translation=el('details',undefined,row);translation.lang='hu';
-   const toggle=el('summary','Magyar fordítás / По-венгерски',translation);
-   toggle.setAttribute('aria-label','По-венгерски: '+ru);toggle.lang='ru';
-   el('p',hu,translation).lang='hu';
-   const audio=btn('🔊 Magyarul / Слушать',translation,()=>say(hu));
+   const source=el('p',hu,row);source.lang='hu';
+   const translation=el('details',undefined,row);translation.lang='ru';
+   const toggle=el('summary','Показать русский перевод',translation);
+   toggle.lang='ru';
+   el('p',ru,translation).lang='ru';
+   const audio=btn('🔊 Magyarul / Слушать',row,()=>say(hu));
    audio.setAttribute('aria-label','Magyar mondat meghallgatása: '+hu);
   }
  }

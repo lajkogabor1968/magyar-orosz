@@ -678,10 +678,10 @@ const sentenceTranslations={
 function renderTranscriptLines(parent,scene){
  for(const [hu,ru] of sentenceTranslations[scene.id]){
   const row=el('div','',parent,'sentence-pair');
-  el('p',ru,row).lang='ru';
+  hungarian('p',hu,row);
   const translation=el('details','',row,'sentence-translation');
-  el('summary','Венгерский перевод / Magyar fordítás',translation).lang='ru';
-  hungarian('p',hu,translation);
+  el('summary','Показать русский перевод',translation).lang='ru';
+  el('p',ru,translation).lang='ru';
  }
 }
 function askChoice(card,type){

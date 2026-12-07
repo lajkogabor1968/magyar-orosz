@@ -25,11 +25,12 @@ function inlineReading(parent,hu,ru,id){
   for(let i=0;i<hs.length;i++){
     const row=node('div','',block);row.className='readingLine';
     const sentence=hu.slice(hs[i],hs[i+1]).trim();
-    node('p',ru.slice(rs[i],rs[i+1]).trim(),row).lang='ru';
-    const translation=part('Magyar fordítás / По-венгерски',row);translation.className='lineTranslation';
-    translation.firstChild.setAttribute('aria-label','Венгерский перевод предложения '+(i+1));
-    node('p',sentence,translation).lang='hu';
-    btn('🔊 Слушать по-венгерски',translation,function(){rate=1;say(sentence)});
+    node('p',sentence,row).lang='hu';
+    const translation=part('Показать русский перевод',row);translation.className='lineTranslation';
+    translation.firstChild.lang='ru';
+    translation.firstChild.setAttribute('aria-label','Русский перевод предложения '+(i+1));
+    node('p',ru.slice(rs[i],rs[i+1]).trim(),translation).lang='ru';
+    btn('🔊 Слушать по-венгерски',row,function(){rate=1;say(sentence)});
   }
 }
 function discussionCase(parent,c,id){

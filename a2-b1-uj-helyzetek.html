@@ -1175,11 +1175,11 @@ const russianReadingPairs=[
     ]
   ]
 ];
-function appendRussianFirst(section,pairs){
+function appendHungarianFirst(section,pairs){
  for(const [ru,hu] of pairs){
-  const row=E('div',null,'sentence-pair'), original=E('p',ru), translation=E('details',null,'sentence-translation');
-  original.lang='ru';const label=E('summary','Венгерский перевод / '), huLabel=E('span','Magyar fordítás');label.lang='ru';huLabel.lang='hu';label.append(huLabel);
-  const translated=E('p',hu);translated.lang='hu';translation.append(label,translated);row.append(original,translation);section.append(row);
+  const row=E('div',null,'sentence-pair'), original=E('p',hu), translation=E('details',null,'sentence-translation');
+  original.lang='hu';const label=E('summary','Показать русский перевод');label.lang='ru';
+  const translated=E('p',ru);translated.lang='ru';translation.append(label,translated);row.append(original,translation);section.append(row);
  }
 }
 function panel(title){const p=E("section",null,"panel");p.append(E("h2",title));host.append(p);return p}
@@ -1241,9 +1241,9 @@ function quiz(p,d){
 function stopAudio(){window.TanuloTTS?.cancel();utterance=null}
 function speak(text,status){stopAudio();const u={text,lang:"hu-HU",rate:.86};utterance=u;status.textContent="Воспроизведение…";u.onend=()=>{if(utterance===u)status.textContent="Прослушивание завершено."};u.onerror=()=>{if(utterance===u)status.textContent="Не удалось воспроизвести аудио."};if(!window.TanuloTTS?.speak(u))status.textContent="Озвучивание недоступно. Откройте текст."}
 if("speechSynthesis" in window)speechSynthesis.getVoices();
-function render(){stopAudio();quizToken++;select.value=active;store.set("hu-ru-new-life-lesson",active);$("prev").disabled=active===0;$("next").disabled=active===DATA.length-1;host.replaceChildren();const d=DATA[active];let p=panel(d.title);p.append(E("p",d.ru));p.id='olvasas';appendRussianFirst(p,russianReadingPairs[active][0]);
+function render(){stopAudio();quizToken++;select.value=active;store.set("hu-ru-new-life-lesson",active);$("prev").disabled=active===0;$("next").disabled=active===DATA.length-1;host.replaceChildren();const d=DATA[active];let p=panel(d.title);p.append(E("p",d.ru));p.id='olvasas';appendHungarianFirst(p,russianReadingPairs[active][0]);
 p=panel("Словарь · Szószedet");const table=E("table"),head=E("tr");head.append(E("th","Magyar"),E("th","Русский"));const thead=E("thead"),body=E("tbody");thead.append(head);d.words.forEach(w=>{const tr=E("tr");tr.append(E("td",w[0]),E("td",w[1]));body.append(tr)});table.append(thead,body);quiz(p,d);const dictionary=E('details');dictionary.append(E('summary','Полный словарь урока · Teljes szószedet'),table);dictionary.open=true;p.append(dictionary);
-p=panel("Чтение · Olvasás");p.append(E("h3","Диалог"));appendRussianFirst(p,russianReadingPairs[active][1]);p.append(E("h3","Из повседневной жизни"));appendRussianFirst(p,russianReadingPairs[active][2]);task(p,"A2 · Понимание текста",CHECKS[active].slice(0,3));
+p=panel("Чтение · Olvasás");p.append(E("h3","Диалог"));appendHungarianFirst(p,russianReadingPairs[active][1]);p.append(E("h3","Из повседневной жизни"));appendHungarianFirst(p,russianReadingPairs[active][2]);task(p,"A2 · Понимание текста",CHECKS[active].slice(0,3));
 p=panel("Грамматика и перевод");p.append(E("pre",d.grammar));details(p,"Полезные выражения",d.phrases);task(p,"A2 · Дополните предложение",CHECKS[active].slice(3,6));task(p,"A2 · Выберите правильный перевод",CHECKS[active].slice(6,8));
 p=panel("Аудирование · Hallásértés");p.append(E("p","Прослушайте сообщение два раза. Затем ответьте на вопросы."));const play=E("button","▶ Слушать","primary"),stop=E("button","Остановить"),status=E("p","");status.setAttribute("role","status");play.onclick=()=>speak(d.audio,status);stop.onclick=()=>{stopAudio();status.textContent="Остановлено."};const row=E("div",null,"row");row.append(play,stop);p.append(row,status);task(p,"A2–B1 · Ответьте на вопросы",CHECKS[active].slice(8,10));details(p,"Показать текст аудирования",d.audio);
 p=panel("Общение в реальных ситуациях · B1");p.append(E("p","Выберите подходящую реплику, затем произнесите её вслух. Ответ проверяется сразу; произношение автоматически не оценивается."));task(p,"B1 · Что вы скажете?",CHECKS[active].slice(10));}

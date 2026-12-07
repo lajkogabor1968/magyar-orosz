@@ -362,10 +362,10 @@ function translatedReading(section,text,index){
  if(!translations||translations.length!==sentences.length){const p=node('p',text);p.lang='hu';section.append(p);return;}
  for(let i=0;i<sentences.length;i++){
   const row=node('div');row.className='sentence-pair';
-  const original=node('p',translations[i]);original.lang='ru';
+  const original=node('p',sentences[i]);original.lang='hu';
   const reveal=node('details');reveal.className='sentence-translation';
-  const label=node('summary','Венгерский перевод / Magyar fordítás');label.lang='ru';
-  const translation=node('p',sentences[i]);translation.lang='hu';
+  const label=node('summary','Показать русский перевод');label.lang='ru';
+  const translation=node('p',translations[i]);translation.lang='ru';
   reveal.append(label,translation);row.append(original,reveal);section.append(row);
  }
 }
