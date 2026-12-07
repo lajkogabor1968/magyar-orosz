@@ -354,7 +354,7 @@ const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.
 function playHungarian(text,status){
  try{
   const utterance=window.SpeechSynthesisUtterance?new SpeechSynthesisUtterance(text):{text};
-  utterance.lang='hu-HU';utterance.rate=.85;
+  utterance.lang='hu-HU';utterance.rate=1;
   utterance.onstart=()=>{status.textContent='▶ Воспроизводится венгерская речь. Слушайте и повторяйте.'};
   utterance.onend=()=>{status.textContent='✓ Воспроизведение завершено. При желании послушайте ещё раз.'};
   utterance.onerror=()=>{status.textContent='Не удалось воспроизвести венгерскую речь. Проверьте голос устройства или откройте страницу в Chrome.'};
@@ -366,11 +366,21 @@ function playHungarian(text,status){
  }catch(_){status.textContent='Озвучка недоступна. Попробуйте браузер Chrome и проверьте настройки речи.'}
 }
 function soundButton(text,status,full=false){
- const button=el('button',full?'🔊 Прослушать целиком':'🔊');button.type='button';
+ const button=el('button','🔊 Прослушать');button.type='button';
  button.className=full?'a1-reading-play-all':'a1-reading-play-line';
- button.setAttribute('aria-label',(full?'Прослушать целиком: ':'Прослушать: ')+text);
+ button.setAttribute('aria-label','Прослушать: '+text);
  button.onclick=()=>playHungarian(text,status);
  return button;
+}
+function stepControls(rows,status){
+ const texts=rows.flatMap(([hu,ru])=>(window.TanmuhelyA1A2StudyPairs?.(hu,ru)||[[hu,ru]]).map(x=>x[0]));
+ const box=el('div');let index=0;
+ const next=el('button','▶ Первое предложение');next.type='button';
+ const repeat=el('button','↻ Повторить');repeat.type='button';
+ const stop=el('button','■ Стоп / Leállítás');stop.type='button';
+ let last=-1;
+ function play(i){if(!texts.length)return;if(window.TanuloTTS?.isPlaying?.()){window.TanuloTTS.cancel();status.textContent='Остановлено.';return}last=i;playHungarian(texts[i],status);index=(i+1)%texts.length;next.textContent=index?'▶ Следующее предложение':'▶ Сначала'}
+ next.onclick=()=>play(index);repeat.onclick=()=>play(Math.max(0,last));stop.onclick=()=>{window.TanuloTTS?.cancel();status.textContent='Остановлено.'};box.append(next,repeat,stop);return box;
 }
 function readingLine(hu,ru,status,recordedText,siblings){
  const row=el('div');row.className='lesson-reading-line a1-long-reading-line';
@@ -388,7 +398,7 @@ function readingLine(hu,ru,status,recordedText,siblings){
 }
 function readingTurn(parent,hu,ru,status){
  const pairs=window.TanmuhelyA1A2StudyPairs?.(hu,ru)||[[hu,ru]];
- pairs.forEach(([h,r],i)=>parent.append(readingLine(h,r,status,i?null:hu,pairs.length)));
+ pairs.forEach(([h,r])=>parent.append(readingLine(h,r,status,h,1)));
 }
 window.TanmuhelyRenderA1LongReadings=(level,index)=>{
  document.getElementById('a1LongReading')?.remove();
@@ -397,7 +407,7 @@ window.TanmuhelyRenderA1LongReadings=(level,index)=>{
  if(!anchor)return;
  const details=el('details');details.id='a1LongReading';details.className='a1-long-reading';
  const sum=el('summary','Дополнительный текст и диалог · 15 предложений');details.append(sum);
- details.append(el('h4',data.title),el('p','Прочитайте предложение по-венгерски. Русский перевод можно открыть прямо под ним. Можно прослушать каждое предложение или весь текст.'));
+ details.append(el('h4',data.title),el('p','Прочитайте предложение по-венгерски. Русский перевод можно открыть прямо под ним. Каждое предложение звучит отдельно. Для продолжения нажмите следующую кнопку.'));
  if(readingGuidance[index]){
   const prep=el('section');prep.className='a1-reading-preparation';
   prep.append(el('h5','Перед чтением: три полезные формы'));
@@ -410,11 +420,11 @@ window.TanmuhelyRenderA1LongReadings=(level,index)=>{
   prep.append(list);details.append(prep);
  }
  const audioStatus=el('p');audioStatus.className='a1-long-reading-audio-status';audioStatus.setAttribute('role','status');audioStatus.setAttribute('aria-live','polite');
- details.append(soundButton(data.lines.map(line=>line[0]).join(' '),audioStatus,true),audioStatus);
+ details.append(stepControls(data.lines,audioStatus),audioStatus);
  const body=el('div');
  for(const [hu,ru] of data.lines)readingTurn(body,hu,ru,audioStatus);
  details.append(body,el('h4','Диалог · Párbeszéd'));
- details.append(soundButton(data.dialogue.map(line=>line[0]).join(' '),audioStatus,true));
+ details.append(stepControls(data.dialogue,audioStatus));
  for(const [hu,ru] of data.dialogue)readingTurn(details,hu,ru,audioStatus);
  const section=el('div');section.append(el('h4','Проверьте понимание'));
  data.questions.forEach(([question,...rest])=>{const correct=rest.pop();const block=el('div');block.className='a1-reading-check';const prompt=el('p',question);prompt.lang='hu';block.append(prompt);const feedback=el('p');feedback.setAttribute('role','status');feedback.className='a1-reading-feedback';let mistakes=0,solved=false;rest.forEach((choice,i)=>{const button=el('button',choice);button.type='button';button.className='integrated-answer';button.onclick=()=>{if(solved)return;const good=i===correct;const answer=rest[correct],ending=/[.!?…]$/.test(answer)?'':'.';if(good){solved=true;feedback.textContent=mistakes?'✓ Верно после повторной попытки: '+answer+ending:'✓ Верно: '+answer+ending;}else{mistakes++;feedback.textContent=mistakes===1?'✗ Пока неверно. Прочитайте текст ещё раз и попробуйте другой ответ.':'✗ Правильный ответ: '+answer+ending+' Найдите подтверждение в тексте.';}block.querySelectorAll('button').forEach((b,n)=>{b.setAttribute('aria-pressed',String(b===button));b.classList.toggle('right',good||mistakes>=2?n===correct:false);b.classList.toggle('wrong',b===button&&!good);if(good||mistakes>=2)b.disabled=true;});if(!good&&mistakes===1)button.disabled=true;if(mistakes>=2)solved=true;};block.append(button);});block.append(feedback);section.append(block);});
