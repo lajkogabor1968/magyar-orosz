@@ -553,7 +553,7 @@ function renderReading(){
  if(!stopButton){stopButton=el('button','■ Стоп / Leállítás');stopButton.type='button';stopButton.id='lessonReadingStop';play.after(stopButton)}
  stopButton.onclick=()=>{stopAudio();feedback.textContent='Остановлено. / Leállítva.'};
  play.textContent='🔊 Первое предложение / Első mondat';
- play.onclick=()=>{if(playing){stopAudio();feedback.textContent='Остановлено. / Leállítva.';return}if(!audioSentences.length)return;const i=audioIndex,token=++request,text=audioSentences[i];playing=true;play.textContent='■ Стоп / Leállítás';feedback.textContent=(i+1)+' / '+audioSentences.length+' · '+text;
+ play.onclick=()=>{if(playing&&window.TanuloTTS?.isPlaying?.()){stopAudio();feedback.textContent='Остановлено. / Leállítva.';return}if(playing){playing=false;request++;}if(!audioSentences.length)return;const i=audioIndex,token=++request,text=audioSentences[i];playing=true;play.textContent='■ Стоп / Leállítás';feedback.textContent=(i+1)+' / '+audioSentences.length+' · '+text;
  const finish=(ok)=>{if(token!==request)return;playing=false;if(ok)audioIndex=(i+1)%audioSentences.length;play.textContent=ok&&audioIndex===0?'🔊 Сначала / Elölről':'🔊 Следующее предложение / Következő mondat';if(!ok)feedback.textContent='Запись недоступна. / A hang nem érhető el.'};
  if(!say(text,{onend:()=>finish(true),onerror:()=>finish(false)}))finish(false);
  };
