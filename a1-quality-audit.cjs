@@ -134,7 +134,7 @@ if(!source.includes("let begin=$('integratedDialogueUnderstandingBegin')")||
  errors.push('A1: dialogue test may duplicate controls or prevent returning to study');
 // The translation must be shown while learning but hidden at assessment time.
 if(!source.includes("container.insertBefore(begin,promptNode)")||
- !source.includes("translationsOnScreen.forEach(node=>{node.hidden=true;})")||
+ !source.includes("translationsOnScreen.forEach(node=>{node.open=false;node.hidden=true;})")||
  !source.includes("translationsOnScreen.forEach(node=>{node.hidden=false;})"))
  errors.push('A1: dialogue answer is visible during its meaning check');
 // Understanding check must test the meaning of Hungarian, not visually copy
