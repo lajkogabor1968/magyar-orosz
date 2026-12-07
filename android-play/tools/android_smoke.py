@@ -34,9 +34,7 @@ def match(nodes, text, key="text"):
 
 def visible(text, *, scroll=False, timeout=25):
     until = time.monotonic() + timeout
-    for _ in range(12):
-        if time.monotonic() > until:
-            break
+    while time.monotonic() < until:
         try:
             n = match(view(), text)
             if n is not None:
@@ -125,8 +123,8 @@ try:
     shell("input", "keyevent", "82")
     shell("svc", "wifi", "disable")
     shell("svc", "data", "disable")
-    shell("settings", "put", "global", "airplane_mode_on", "1")
-    shell("am", "broadcast", "-a", "android.intent.action.AIRPLANE_MODE", "--ez", "state", "true")
+    shell("cmd", "connectivity", "airplane-mode", "enable")
+    assert shell("cmd", "connectivity", "airplane-mode").decode().strip() == "enabled"
     launch()
     log("PASS installed and launched Android API " + shell("getprop", "ro.build.version.sdk").decode().strip())
     walk_through_offline()
