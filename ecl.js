@@ -11,31 +11,42 @@ function speak(){if(!('speechSynthesis'in window)){$('audioStatus').textContent=
 function changeLevel(l){level=l;stop();const matches=compatible(l);$('lesson').replaceChildren();for(const item of matches){const option=document.createElement('option');option.value=item.id;option.textContent=`${item.id}. ${item.title}`;$('lesson').append(option)}$('levelNote').textContent=l==='A1'?'A most hozzáadott ECL-párbeszédek A2–B1 szintűek. Az A1 eredeti gyakorlókat a korábbi modulban találod.':l==='B2'?'A most hozzáadott ECL-párbeszédek legfeljebb B1 szintűek. A B2 eredeti gyakorlókat a korábbi modulban találod.':`${matches.length} párbeszéd választható ezen a szinten.`;$('lesson').disabled=!matches.length;if(matches.length){lesson=matches[0];render()}else{lesson=null;$('lessonTitle').textContent='Ehhez a szinthez a mellékletben nincs új párbeszéd.';$('lessonIntro').textContent='Válaszd az A2 vagy a B1 szintet, vagy térj vissza a korábbi gyakorlókhoz.';$('transcript').replaceChildren();$('exercise').replaceChildren();$('talk').textContent='';$('feedback').textContent='';show('check',false);show('reveal',false);show('audio',false);$('lessonTag').textContent=l}}
 function chooseLesson(id){stop();lesson=all.find(x=>x.id===Number(id));render()}
 function makeQuestion(q,i){const div=document.createElement('div');div.className='question';const h=document.createElement('h3');h.textContent=`${i+1}. ${q.q}`;div.append(h);const group=document.createElement('div');group.className='answers';q.options.forEach((o,j)=>{const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='q'+i;input.value=j;const span=document.createElement('span');span.textContent=o;label.append(input,span);group.append(label)});div.append(group);return div}
-function renderLines(tr,withRussianHelp){
+function speakSentence(text){
+ stop();const token=seq,status=$('audioStatus');
+ const report=msg=>{if(token===seq)status.textContent=msg};
+ const unavailable=()=>report('A magyar felolvasás nem érhető el. / Венгерская озвучка недоступна.');
+ const utterance=typeof SpeechSynthesisUtterance==='function'?new SpeechSynthesisUtterance(text):{text};
+ utterance.lang='hu-HU';utterance.rate=slow?0.72:0.88;
+ utterance.onend=()=>report('A mondat felolvasása befejeződött. / Чтение фразы завершено.');
+ utterance.onerror=unavailable;
+ try{
+  report('Magyar felolvasás… / Чтение по-венгерски…');
+  if(!window.TanuloTTS?.speak(utterance))unavailable();
+ }catch{unavailable()}
+}
+function translation(ru){
+ const details=document.createElement('details');details.className='sentence-translation';details.lang='ru';
+ const summary=document.createElement('summary');summary.textContent='Показать перевод';
+ const text=document.createElement('p');text.className='ru-translation';text.lang='ru';text.textContent=ru;
+ details.append(summary,text);
+ details.addEventListener('toggle',()=>{summary.textContent=details.open?'Скрыть перевод':'Показать перевод'});
+ return details;
+}
+function renderLines(tr){
   tr.replaceChildren();
   lesson.lines.forEach(([name,phrase],index)=>{
-    const line=document.createElement('div');line.className='line';
-    const speaker=document.createElement('strong');speaker.textContent=name+': ';
-    line.append(speaker,document.createTextNode(phrase));
-    if(withRussianHelp&&lesson.translations?.[index]){
-      const russian=document.createElement('p');russian.className='ru-translation hidden';russian.lang='ru';
-      russian.textContent=lesson.translations[index];line.append(russian);
-    }
-    tr.append(line);
-  });
-  if(!withRussianHelp)return;
-  if(Array.isArray(lesson.translations)&&lesson.translations.length===lesson.lines.length){
-    const toggle=document.createElement('button');toggle.type='button';
-    toggle.textContent='🇷🇺 Orosz fordítás megjelenítése / Показать перевод';
-    toggle.setAttribute('aria-expanded','false');
-    toggle.addEventListener('click',()=>{
-      const open=toggle.getAttribute('aria-expanded')!=='true';
-      toggle.setAttribute('aria-expanded',String(open));
-      toggle.textContent=open?'🇷🇺 Orosz fordítás elrejtése / Скрыть перевод':'🇷🇺 Orosz fordítás megjelenítése / Показать перевод';
-      tr.querySelectorAll('.ru-translation').forEach(node=>node.classList.toggle('hidden',!open));
+    const line=document.createElement('div');line.className='line';tr.append(line);
+    const pairs=window.ECL_READING_PAIRS?.[lesson.id]?.[index]||[[phrase,lesson.translations?.[index]]];
+    pairs.forEach(([hu,ru],n)=>{
+      const row=document.createElement('div');row.className='ecl-sentence';line.append(row);
+      const source=document.createElement('p');source.className='ecl-hungarian';source.lang='hu';
+      if(n===0){const speaker=document.createElement('strong');speaker.textContent=name+': ';source.append(speaker)}
+      source.append(document.createTextNode(hu));row.append(source);
+      if(ru)row.append(translation(ru));
+      const audio=document.createElement('button');audio.type='button';audio.lang='hu';audio.className='sentence-audio';audio.textContent='🔊 Felolvasás';
+      audio.setAttribute('aria-label','Magyar felolvasás: '+hu);audio.addEventListener('click',()=>speakSentence(hu));row.append(audio);
     });
-    tr.prepend(toggle);
-  }
+  });
   if(Array.isArray(lesson.glossary)&&lesson.glossary.length){
     const details=document.createElement('details');details.className='vocabulary-help';
     const summary=document.createElement('summary');summary.textContent='Magyar–orosz szószedet / Венгерско-русский словарь';
@@ -68,7 +79,7 @@ function renderSpeaking(){
   if(lesson.noteRu){const p=document.createElement('p');p.className='small';p.lang='ru';p.textContent='Важно: '+lesson.noteRu;talk.append(p)}
 }
 function render(){if(!lesson)return;checked=false;$('feedback').textContent='';show('check',true);show('reveal',false);show('audio',true);$('lessonTag').textContent=lesson.level;$('lessonTitle').textContent=lesson.title;$('lessonIntro').textContent=`${lesson.lines.length} megszólalás · ${mode==='grammar'?'Nyelvtani gyakorlás':mode==='listen'?'Hallott szövegértés':'Olvasott szövegértés'}`;
-const tr=$('transcript');tr.replaceChildren();if(mode==='read'){renderLines(tr,true)}else if(mode==='listen'){const p=document.createElement('p');p.className='task';p.textContent='Először hallgasd meg a magyar párbeszédet! A szöveg a válaszok ellenőrzése után válik olvashatóvá.';tr.append(p)}else{const p=document.createElement('p');p.className='small';p.textContent='Gyakorold a párbeszédhez tartozó nyelvtani szerkezetet!';tr.append(p)}
+const tr=$('transcript');tr.replaceChildren();if(mode==='read'){renderLines(tr)}else if(mode==='listen'){const p=document.createElement('p');p.className='task';p.textContent='Először hallgasd meg a magyar párbeszédet! A szöveg a válaszok ellenőrzése után válik olvashatóvá.';tr.append(p)}else{const p=document.createElement('p');p.className='small';p.textContent='Gyakorold a párbeszédhez tartozó nyelvtani szerkezetet!';tr.append(p)}
 const qs=mode==='grammar'?[lesson.grammar]:lesson.questions,box=$('exercise');box.replaceChildren();qs.forEach((q,i)=>box.append(makeQuestion(q,i)));renderSpeaking();renderStats()}
 function check(){if(!lesson||checked)return;const qs=mode==='grammar'?[lesson.grammar]:lesson.questions;
  const missing=qs.findIndex((_,i)=>!document.querySelector('input[name=q'+i+']:checked'));
@@ -79,7 +90,7 @@ function check(){if(!lesson||checked)return;const qs=mode==='grammar'?[lesson.gr
   return;
  }
  let score=0;qs.forEach((q,i)=>{const choice=document.querySelector('input[name=q'+i+']:checked');if(choice&&Number(choice.value)===q.answer)score++});checked=true;const out=$('feedback');out.className='feedback '+(score===qs.length?'ok':'bad');out.textContent=`Eredmény: ${score}/${qs.length} pont. `+qs.map((q,i)=>`${i+1}. ${q.options[q.answer]}${q.explain?' — '+q.explain:''}`).join(' | ');saveScore(mode,score,qs.length);show('check',false);if(mode==='listen')show('reveal',true);document.querySelectorAll('#exercise input').forEach(x=>x.disabled=true)}
-function reveal(){if(!lesson)return;renderLines($('transcript'),true);show('reveal',false)}
+function reveal(){if(!lesson||mode!=='listen'||!checked)return;renderLines($('transcript'));show('reveal',false)}
 $('level').addEventListener('change',e=>changeLevel(e.target.value));$('lesson').addEventListener('change',e=>chooseLesson(e.target.value));document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{stop();mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('selected',x===b));render()}));$('check').addEventListener('click',check);$('reveal').addEventListener('click',reveal);$('speak').addEventListener('click',speak);$('stop').addEventListener('click',stop);$('slow').addEventListener('click',()=>{slow=!slow;$('slow').textContent=`🐢 Lassú felolvasás: ${slow?'be':'ki'}`});window.addEventListener('pagehide',stop);$('level').value='A2';changeLevel('A2');
 const deepLinkId=Number(new URLSearchParams(window.location.search).get('lesson'));
 const deepLinkLesson=all.find(item=>item.id===deepLinkId);
