@@ -372,13 +372,14 @@ function soundButton(text,status,full=false){
  button.onclick=()=>playHungarian(text,status);
  return button;
 }
-function readingLine(hu,ru,status,translations){
+function readingLine(hu,ru,status){
  const row=el('div');row.className='lesson-reading-line a1-long-reading-line';
  const pair=el('div');pair.className='lesson-reading-pair';
  const hungarian=el('p',hu);hungarian.lang='hu';
- const russian=el('p',ru);russian.lang='ru';russian.hidden=true;
- translations.push(russian);pair.append(hungarian,russian);
- row.append(pair,soundButton(hu,status));return row;
+ const russian=el('p',ru);russian.lang='ru';
+ const translation=el('details');const show=el('summary','Показать по-венгерски');
+ translation.append(show,hungarian,soundButton(hu,status));pair.append(russian,translation);
+ row.append(pair);return row;
 }
 window.TanmuhelyRenderA1LongReadings=(level,index)=>{
  document.getElementById('a1LongReading')?.remove();
@@ -387,7 +388,7 @@ window.TanmuhelyRenderA1LongReadings=(level,index)=>{
  if(!anchor)return;
  const details=el('details');details.id='a1LongReading';details.className='a1-long-reading';
  const sum=el('summary','Дополнительный текст и диалог · 15 предложений');details.append(sum);
- details.append(el('h4',data.title),el('p','Сначала слушайте венгерский текст, затем читайте. Перевод можно открыть для проверки понимания.'));
+ details.append(el('h4',data.title),el('p','Прочитайте предложение по-русски, затем откройте венгерский вариант под ним. Можно прослушать каждое предложение или весь текст.'));
  if(readingGuidance[index]){
   const prep=el('section');prep.className='a1-reading-preparation';
   prep.append(el('h5','Перед чтением: три полезные формы'));
@@ -401,14 +402,11 @@ window.TanmuhelyRenderA1LongReadings=(level,index)=>{
  }
  const audioStatus=el('p');audioStatus.className='a1-long-reading-audio-status';audioStatus.setAttribute('role','status');audioStatus.setAttribute('aria-live','polite');
  details.append(soundButton(data.lines.map(line=>line[0]).join(' '),audioStatus,true),audioStatus);
- const toggle=el('button','Показать перевод');toggle.type='button';
- toggle.className='a1-reading-translate';
- const translations=[];const body=el('div');
- for(const [hu,ru] of data.lines)body.append(readingLine(hu,ru,audioStatus,translations));
- toggle.onclick=()=>{const open=translations[0]?.hidden;translations.forEach(n=>n.hidden=!open);toggle.textContent=open?'Скрыть перевод':'Показать перевод';};
- details.append(toggle,body,el('h4','Диалог · Párbeszéd'));
+ const body=el('div');
+ for(const [hu,ru] of data.lines)body.append(readingLine(hu,ru,audioStatus));
+ details.append(body,el('h4','Диалог · Párbeszéd'));
  details.append(soundButton(data.dialogue.map(line=>line[0]).join(' '),audioStatus,true));
- for(const [hu,ru] of data.dialogue)details.append(readingLine(hu,ru,audioStatus,translations));
+ for(const [hu,ru] of data.dialogue)details.append(readingLine(hu,ru,audioStatus));
  const section=el('div');section.append(el('h4','Проверьте понимание'));
  data.questions.forEach(([question,...rest])=>{const correct=rest.pop();const block=el('div');block.className='a1-reading-check';const prompt=el('p',question);prompt.lang='hu';block.append(prompt);const feedback=el('p');feedback.setAttribute('role','status');feedback.className='a1-reading-feedback';let mistakes=0,solved=false;rest.forEach((choice,i)=>{const button=el('button',choice);button.type='button';button.className='integrated-answer';button.onclick=()=>{if(solved)return;const good=i===correct;const answer=rest[correct],ending=/[.!?…]$/.test(answer)?'':'.';if(good){solved=true;feedback.textContent=mistakes?'✓ Верно после повторной попытки: '+answer+ending:'✓ Верно: '+answer+ending;}else{mistakes++;feedback.textContent=mistakes===1?'✗ Пока неверно. Прочитайте текст ещё раз и попробуйте другой ответ.':'✗ Правильный ответ: '+answer+ending+' Найдите подтверждение в тексте.';}block.querySelectorAll('button').forEach((b,n)=>{b.setAttribute('aria-pressed',String(b===button));b.classList.toggle('right',good||mistakes>=2?n===correct:false);b.classList.toggle('wrong',b===button&&!good);if(good||mistakes>=2)b.disabled=true;});if(!good&&mistakes===1)button.disabled=true;if(mistakes>=2)solved=true;};block.append(button);});block.append(feedback);section.append(block);});
  details.append(section);
