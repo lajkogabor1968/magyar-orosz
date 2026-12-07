@@ -35,11 +35,11 @@ for(const index of indices){
  assert.equal(explanation.length,3,`A1 lesson ${index+1}: preparation must render before text`);
  const prep=placed.children.find(child=>child.className==='a1-reading-preparation');
  assert.ok(prep,'preparation has a dedicated section for visual emphasis');
- const firstFullAudio=placed.children.findIndex(child=>child.className==='a1-reading-play-all');
+ const firstFullAudio=placed.children.findIndex(child=>child.children.some(b=>b.textContent==='▶ Первое предложение'));
  assert.ok(placed.children.indexOf(prep)<firstFullAudio,'Russian preview comes before audio and first sentence card');
  const rows=placed.querySelectorAll('div').filter(node=>node.className==='lesson-reading-pair');
  const expected=[...units[index].lines,...units[index].dialogue].flatMap(([hu,ru])=>
-  window.TanmuhelyA1A2StudyPairs(hu,ru).map((pair,i)=>[...pair,!i]));
+  window.TanmuhelyA1A2StudyPairs(hu,ru).map(pair=>[...pair,true]));
  assert.equal(rows.length,expected.length);
  rows.forEach((pair,j)=>{
   const [hu,ru,hasAudio]=expected[j], [hungarian,details,audio]=pair.children;
@@ -80,17 +80,17 @@ assert.equal(placed.open,undefined,'the extra reference must stay collapsed by d
 assert.equal(placed.querySelectorAll('li').length,3,'pre-reading explanation appears before the exercise');
 assert.equal(placed.querySelectorAll('h5')[0].textContent,'Перед чтением: три полезные формы');
 const buttons=placed.querySelectorAll('button');
-assert.equal(buttons.filter(button=>button.className==='a1-reading-play-line').length,23,'15+8 Hungarian lines must be individually playable');
-assert.equal(buttons.filter(button=>button.className==='a1-reading-play-all').length,2,'both full text and dialogue must be playable');
+assert.equal(buttons.filter(button=>button.className==='a1-reading-play-line').length,26,'each displayed sentence has its own audio');
+assert.equal(buttons.filter(button=>button.textContent==='▶ Первое предложение').length,2,'each text has manual sentence stepping');
 const russian=placed.querySelectorAll('p').filter(item=>item.lang==='ru');
 assert.equal(russian.length,26,'three multi-sentence turns have their own Russian disclosures');
 assert.ok(placed.querySelectorAll('p').filter(item=>item.lang==='hu').length>=26,'Hungarian sentences have explicit language tags');
-const full=buttons.find(button=>button.className==='a1-reading-play-all');
+const full=buttons.find(button=>button.textContent==='▶ Первое предложение');
 full.onclick();
 assert.equal(played.length,1);
 assert.equal(played[0].lang,'hu-HU');
-assert.equal(played[0].rate,.85);
-assert.match(played[0].text,/Anna vagyok/);
+assert.equal(played[0].rate,1);
+assert.equal(played[0].text,'Anna vagyok.');
 const audioStatus=placed.querySelectorAll('p').find(item=>item.className==='a1-long-reading-audio-status');
 assert.match(audioStatus.textContent,/Запрашиваем озвучивание/,'a request is not proof of audible playback');
 played[0].onerror({error:'synthesis-failed'});
@@ -120,5 +120,5 @@ assert.match(css,/\.a1-reading-preparation/);
 assert.match(css,/@media \(max-width: 700px\)/);
 console.log('PASS: eleven A1 topics, 165 paired sentences, 88 dialogue turns and 22 valid comprehension questions.');
 console.log('PASS: all eleven A1 supplementary readings explain 33 potentially unfamiliar forms in Russian before the text; no premature past tense.');
-console.log('PASS: Hungarian originals precede independent Russian disclosures; 253 selectable Hungarian audio items + 22 full-reading players use the existing voice engine.');
+console.log('PASS: Hungarian originals precede independent Russian disclosures; individual Hungarian sentence audio and 22 manual stepping controls use the existing voice engine.');
 console.log('PASS: failed voice playback is never reported as success; comprehension feedback names the correct answer; A2 remains untouched.');
