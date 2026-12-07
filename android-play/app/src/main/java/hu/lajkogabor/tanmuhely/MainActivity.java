@@ -105,6 +105,7 @@ public class MainActivity extends ComponentActivity {
   String last=prefs.getString("last","");if(safe(Uri.parse(last)))button(l,"Продолжить обучение · Folytatás",()->open(last));
   l.addView(label("Выберите, что хотите изучать сегодня.",16));
   l.addView(label("Сегодня: "+studySeconds(today())/60+" / "+goal()+" мин.",17));ProgressBar daily=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);daily.setMax(goal()*60);daily.setProgress((int)Math.min(goal()*60,studySeconds(today())));l.addView(daily);button(l,"Моя практика · Napi cél",()->studyMenu());
+  button(l,"Мои результаты · Fejlődési napló",()->progressMenu());
   button(l,"Что учить сегодня? · Mai ajánlás",()->dailyPlan());
   int errors=mistakeCount();if(errors>0)button(l,"Работа над ошибками ("+errors+") · Hibajavítás",()->mistakeMenu());
   button(l,"Magyar nyelv · Венгерский язык A1–B2",()->languageMenu());
@@ -624,6 +625,38 @@ public class MainActivity extends ComponentActivity {
   JSONArray a=words();int stage=known?Math.min(5,card.optInt("stage")+1):0;long[] delays={600000L,86400000L,259200000L,604800000L,1209600000L,2592000000L};
   for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&card.optString("id").equals(o.optString("id"))){try{o.put("stage",stage);o.put("due",System.currentTimeMillis()+delays[stage]);}catch(JSONException ignored){}break;}}saveWords(a);
  }
+ void progressSection(LinearLayout l,String title,String prefix,int maxPerTopic,Runnable action){
+  int completed=0,points=0,possible=0,perfect=0;
+  for(OfflineTopic t:OFFLINE){int max=maxPerTopic==0?t.quiz.length:maxPerTopic;int best=prefs.getInt(prefix+t.title,-1);if(best>=0){completed++;points+=Math.min(max,best);possible+=max;if(best>=max)perfect++;}}
+  l.addView(label(title,21));
+  l.addView(label("Тем с результатом: "+completed+" / "+OFFLINE.length+" · без ошибок: "+perfect,16));
+  if(possible==0)l.addView(label("Пока нет завершённых заданий.",16));
+  else{l.addView(label("Лучшие результаты в пройденных темах: "+points+" / "+possible,17));ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(possible);bar.setProgress(points);l.addView(bar);}
+  button(l,"Практика · Gyakorlás",action);
+ }
+ void progressMenu(){
+  stopStudy();stopAudio();home=true;panel="progress";LinearLayout l=screen();
+  l.addView(label("Мои результаты · Fejlődési napló",25));
+  l.addView(label("Здесь видны результаты локальных заданий. Онлайн-курс и официальный уровень языка не оцениваются.",16));
+  long seconds=studySeconds(today());int active=0;long sum=0;Calendar day=Calendar.getInstance();
+  for(int i=0;i<7;i++){long sec=studySeconds(dayKey(day));sum+=sec;if(sec>=60)active++;day.add(Calendar.DAY_OF_YEAR,-1);}
+  l.addView(label("Сегодня: "+seconds/60+" / "+goal()+" мин.",18));
+  l.addView(label("За 7 дней: "+sum/60+" мин. · дней с минутой практики: "+active+" / 7",17));
+  button(l,"Моя практика · Napi cél",()->studyMenu());
+  progressSection(l,"Чтение · Olvasás","offline-best-",0,()->offlineMenu(""));
+  progressSection(l,"Аудирование · Hallásértés","listening-best-",3,()->listeningMenu());
+  progressSection(l,"Письмо: фразы · Írás","sentence-best-",3,()->sentenceMenu());
+  l.addView(label("Разговор · Beszéd (самооценка)",21));
+  int conversations=0,independent=0,turns=0;
+  for(int i=0;i<ROLE_TURNS.length;i++){int last=prefs.getInt("roleplay-last-"+i,-1);if(last>=0){conversations++;independent+=Math.min(last,ROLE_TURNS[i].length);turns+=ROLE_TURNS[i].length;}}
+  l.addView(label("Диалогов завершено: "+conversations+" / "+ROLE_TURNS.length,17));
+  if(turns>0)l.addView(label("Самостоятельные ответы по вашей последней самооценке: "+independent+" / "+turns,17));
+  else l.addView(label("Пока нет завершённых диалогов.",16));
+  l.addView(label("Самооценка не является проверкой произношения или грамматики.",14));button(l,"Диалоги по ролям · Szerepjáték",()->roleplayMenu());
+  l.addView(label("Словарь · Szókincs",21));l.addView(label("Карточек: "+words().length()+" · к повторению: "+dueCount(),17));button(l,"Мой словарь · Saját szótár",()->vocabMenu());
+  l.addView(label("Работа над ошибками · Hibajavítás",21));l.addView(label("Вопросов для повторения: "+mistakeCount(),17));button(l,"Повторить ошибки · Hibák",()->mistakeMenu());
+  button(l,"Что учить сегодня? · Mai ajánlás",()->dailyPlan());button(l,"← Главная",()->home());
+ }
  void studyMenu(){
   stopStudy();home=true;panel="study";LinearLayout l=screen();l.addView(label("Моя практика · Napi gyakorlás",25));
   long seconds=studySeconds(today());int target=goal();l.addView(label("Сегодня: "+seconds/60+" из "+target+" мин.",20));
@@ -633,9 +666,9 @@ public class MainActivity extends ComponentActivity {
   l.addView(label("Последние 7 дней",20));Calendar day=Calendar.getInstance();long sum=0;
   for(int i=0;i<7;i++){String key=dayKey(day);long sec=studySeconds(key);sum+=sec;l.addView(label(key+"  ·  "+sec/60+" мин.",16));day.add(Calendar.DAY_OF_YEAR,-1);}
   l.addView(label("Всего за 7 дней: "+sum/60+" мин.",18));
-  l.addView(label("Учитывается время на открытом загруженном онлайн-уроке и в офлайн-уроке или вопросах. Меню и фон не учитываются. Это не оценка знаний.",14));
-  l.addView(label("A megnyitott online leckében, offline olvasásban és kérdéseknél töltött előtéridő számít. A menü és a háttérben töltött idő nem.",14));
-  String previous=prefs.getString("last","");button(l,"Продолжить обучение · Folytatás",()->open(safe(Uri.parse(previous))?previous:LANG));button(l,"← Главная",()->home());
+  l.addView(label("Учитывается время открытого онлайн-урока и активных экранов локальных упражнений. Меню, экраны результатов и фон не учитываются. Это не оценка знаний.",14));
+  l.addView(label("A megnyitott online leckében és a helyi gyakorlatok aktív képernyőjén töltött előtéridő számít. A menü, az eredményképernyő és a háttérben töltött idő nem.",14));
+  button(l,"Мои результаты · Fejlődési napló",()->progressMenu());String previous=prefs.getString("last","");button(l,"Продолжить обучение · Folytatás",()->open(safe(Uri.parse(previous))?previous:LANG));button(l,"← Главная",()->home());
  }
  String safeRetry(String url){return safe(Uri.parse(url))?url:(safe(Uri.parse(requestedLesson))?requestedLesson:LANG);}
  void showError(String url,boolean webRestart){

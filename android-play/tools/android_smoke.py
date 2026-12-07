@@ -66,7 +66,19 @@ def tap(text, *, scroll=False):
 
 def launch():
     assert b"Status: ok" in shell("am", "start", "-W", "-n", PKG + "/.MainActivity")
-    visible("Magyarul tanulok")
+    try:
+        visible("Magyarul tanulok", timeout=40)
+    except AssertionError:
+        nodes = view()
+        if not any("Pixel Launcher" in n.get("text", "") and "responding" in n.get("text", "") for n in nodes):
+            raise
+        close = match(nodes, "Close app")
+        if close is None:
+            raise
+        hit(close)
+        shell("am", "start", "-W", "-n", PKG + "/.MainActivity")
+        visible("Magyarul tanulok", timeout=40)
+        log("Recovered emulator launcher ANR before app test")
 
 def counted_study_ms():
     data = shell("run-as", PKG, "cat", "shared_prefs/tanmuhely.xml").strip()
@@ -200,6 +212,11 @@ def write_and_check_note():
     tap("← Beszédgyakorlás", scroll=True)
     tap("← Главная", scroll=True)
     log("PASS roleplay first reply opens next conversation turn and B2 topic opens")
+    tap("Мои результаты · Fejlődési napló", scroll=True)
+    visible("Мои результаты · Fejlődési napló")
+    visible("Тем с результатом: 1 / 8 · без ошибок: 1", scroll=True)
+    tap("← Главная", scroll=True)
+    log("PASS progress journal reflects completed offline topic")
     tap("Что учить сегодня? · Mai ajánlás", scroll=True)
     visible("Карточек к повторению: 1. Начните с самых давно ожидающих.", scroll=True)
     tap("← Главная", scroll=True)
