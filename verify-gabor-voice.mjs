@@ -111,12 +111,18 @@ const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 assert.ok(index.indexOf('audio/dialogue-manifest.js') < index.indexOf('speech.js'),
   'A főoldalon is elérhető legyen a jóváhagyott Gábor-hangjegyzék.');
 const book = fs.readFileSync(path.join(root, 'lesson-book.js'), 'utf8');
-assert.match(book, /if\(!selected\)\{fallback\(\);return;\}/,
-  'Hiányzó teljes Gábor-szövegnél gépi felolvasás legyen.');
-assert.match(book, /player\.onerror=failedRecording/,
-  'A hibás teljes szöveges felvételnek is legyen géphangos pótlása.');
-assert.match(book, /onerror:\(\)=>\{feedback\.textContent='Компьютерный голос не запустился/,
-  'A készülékhang hibája a teljes olvasmány alatt is jelenjen meg.');
-assert.ok(!book.includes('Nem váltunk géphangra'), 'A régi géphangtilalom nem maradhat a tanulási útban.');
-
-console.log('Gábor-első A1/A2 hangteszt: RENDBEN (jóváhagyott felvétel, géphangos pótlás, idegen MP3 kizárva).');
+assert.match(book,/audioSentences\.push\(hu\)/,'Only the displayed Hungarian sentence is selected.');
+assert.match(book,/onend:\(\)=>finish\(true\),onerror:\(\)=>finish\(false\)/,'Playback completion updates the cursor without starting another recording.');
+assert.match(book,/lessonReadingStop/,'A dedicated stop control is required.');
+const female=createSandbox('a1','');
+female.window.TanuloElevenLabsPilot={voiceMode:'female-only',clips:{'["male","Szia!"]':'audio/elevenlabs/22222222222222222222222222222222.mp3'}};
+assert.equal(female.window.TanuloTTS.sourceFor(female.utterance),'unavailable');
+assert.equal(female.window.TanuloTTS.speak(female.utterance),false);
+assert.equal(female.calls.device,0);
+female.window.TanuloElevenLabsPilot.clips['["female","Szia!"]']='audio/elevenlabs/11111111111111111111111111111111.mp3';
+assert.equal(female.window.TanuloTTS.sourceFor(female.utterance),'elevenlabs');
+assert.equal(female.window.TanuloTTS.speak(female.utterance),true);
+assert.equal(female.calls.files.length,1);
+female.calls.player.onerror(new Error('404'));
+assert.equal(female.calls.device,0,'A broken female recording must not trigger device speech.');
+console.log('A1/A2 voice tests: legacy mode isolated; female-only mode forbids substitution and autoplay.');
