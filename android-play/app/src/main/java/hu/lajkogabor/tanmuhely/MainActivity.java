@@ -139,7 +139,27 @@ public class MainActivity extends ComponentActivity {
   l.addView(label("1. Выберите уровень A1–B2 или пройдите тест.\n2. Слушайте венгерские фразы и открывайте перевод, когда он доступен.\n3. Выполняйте задания и проверяйте ответы.\n4. Нажмите ☆, чтобы сохранить страницу.\n5. Нажмите ↻ для обновления урока. Для онлайн-уроков нужен интернет.",17));
   l.addView(label("Тесты помогают учиться, но не заменяют официальный экзамен. Заметки и закладки сохраняются на этом устройстве.",15));
   button(l,"Конфиденциальность · Adatvédelem",()->privacy());
+  button(l,"Сообщить о проблеме · Hibabejelentés",()->feedbackMenu());
   button(l,"← Главная",()->home());
+ }
+ void feedbackMenu(){
+  stopStudy();home=true;panel="feedback";LinearLayout l=screen();
+  l.addView(label("Сообщить о проблеме · Hibabejelentés",25));
+  l.addView(label("Опишите проблему. Приложение подготовит текст, который вы сможете отправить выбранным способом. Ничего не отправляется автоматически. Не указывайте пароли, банковские данные или документы.",16));
+  String[] categories={"Ошибка в переводе / Fordítás","Звук / Hang","Урок или задание / Lecke","Работа приложения / Alkalmazás","Предложение / Javaslat"};
+  Spinner type=new Spinner(this);ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,categories);adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);type.setAdapter(adapter);type.setContentDescription("Тип проблемы");l.addView(type);
+  EditText description=new EditText(this);description.setHint("Что произошло?");description.setMinLines(4);description.setGravity(Gravity.TOP);description.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE);description.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(2000)});l.addView(description);
+  CheckBox includePage=new CheckBox(this);includePage.setText("Добавить адрес последнего урока");includePage.setChecked(false);l.addView(includePage);
+  button(l,"Подготовить сообщение · Jelentés készítése",()->{
+   String message=description.getText().toString().trim();if(message.isEmpty()){description.setError("Опишите проблему");return;}
+   String version="";try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
+   String page=prefs.getString("last","");
+   String report="Tanműhely — "+categories[type.getSelectedItemPosition()]+"\nВерсия приложения: "+version+"\nAndroid API: "+Build.VERSION.SDK_INT+"\n\n"+message;
+   if(includePage.isChecked()&&safe(Uri.parse(page))){Uri u=Uri.parse(page);report+="\nУрок: "+u.getScheme()+"://"+u.getHost()+u.getPath();}
+   final String prepared=report;
+   new AlertDialog.Builder(this).setTitle("Проверьте сообщение").setMessage(prepared).setNegativeButton("Назад",null).setNeutralButton("Копировать",(d,w)->{android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);if(clipboard!=null){clipboard.setPrimaryClip(ClipData.newPlainText("Tanműhely",prepared));Toast.makeText(this,"Скопировано",Toast.LENGTH_SHORT).show();}}).setPositiveButton("Поделиться",(d,w)->{Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT,"Tanműhely – обратная связь").putExtra(Intent.EXTRA_TEXT,prepared);try{startActivity(Intent.createChooser(send,"Поделиться сообщением"));}catch(Exception e){Toast.makeText(this,"Нет доступного приложения для отправки.",Toast.LENGTH_LONG).show();}}).show();
+  });
+  button(l,"← Помощь · Súgó",()->help());
  }
  void privacy(){
   panel="privacy";LinearLayout l=screen();l.addView(label("Конфиденциальность · Adatvédelem",24));
@@ -393,7 +413,7 @@ public class MainActivity extends ComponentActivity {
   stopStudy();home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();web.loadUrl(url);
  }
  boolean nav(Uri u,boolean main){if(safe(u))return false;if(main&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
- void back(){if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
+ void back(){if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
  
  JSONArray marks(){try{return new JSONArray(prefs.getString("marks","[]"));}catch(Exception e){return new JSONArray();}}
  void saveBookmark(){if(home||web==null||!safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;JSONArray a=marks();String url=web.getUrl();for(int i=0;i<a.length();i++){JSONObject item=a.optJSONObject(i);if(item!=null&&url.equals(item.optString("url"))){Toast.makeText(this,"Уже сохранено",Toast.LENGTH_SHORT).show();return;}}try{a.put(new JSONObject().put("url",url).put("title",web.getTitle()==null?url:web.getTitle()));prefs.edit().putString("marks",a.toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();}catch(Exception ignored){}}
