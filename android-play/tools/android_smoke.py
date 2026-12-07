@@ -157,6 +157,11 @@ def walk_through_offline():
 def write_and_check_note():
     tap("← К темам · Témák", scroll=True)
     tap("← Главная", scroll=True)
+    tap("Аудирование · Hallásértés", scroll=True)
+    visible("Аудирование · Hallásértés")
+    visible("Знакомство · Bemutatkozás")
+    tap("← Главная", scroll=True)
+    log("PASS listening topic selection is available; actual audio requires installed Hungarian voice")
     tap("Что учить сегодня? · Mai ajánlás", scroll=True)
     visible("Карточек к повторению: 1. Начните с самых давно ожидающих.", scroll=True)
     tap("← Главная", scroll=True)
