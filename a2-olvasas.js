@@ -56,7 +56,7 @@
   }
 
   const requestedMode = new URLSearchParams(location.search).get('mod');
-  let studyMode = requestedMode !== 'feladat' && (requestedMode === 'tanulas' || location.hash !== '#cimparositas');
+  let studyMode = requestedMode !== 'feladat' && location.hash !== '#cimparositas';
 
   function renderReading(lesson) {
     const article = $('reading');
@@ -343,6 +343,11 @@
   $('matching-retry').addEventListener('click', retryMatching);
   $('study-mode').addEventListener('click', () => selectMode(true));
   $('assessment-mode').addEventListener('click', () => selectMode(false));
+  window.addEventListener('hashchange', () => {
+    if (location.hash !== '#cimparositas') return;
+    selectMode(false);
+    $('cimparositas').scrollIntoView();
+  });
   renderMatching();
   render();
 })();
