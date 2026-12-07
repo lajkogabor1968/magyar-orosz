@@ -18,7 +18,7 @@ const $=id=>document.getElementById(id);
 const review=new URLSearchParams(location.search).get('practice')==='tea';
 let index=review?2:0;
 function showTask(){
-  $('model').pause();
+  $('model').pause();window.TanuloTTS?.cancel?.();
   $('intro').hidden=true;$('end').hidden=true;$('task').hidden=false;
   const item=items[index];
   $('progress').textContent=index===2?'Повторение':'Заказ '+(index+1)+' из 2';
@@ -50,4 +50,21 @@ $('restart').onclick=()=>location.assign('pekseg.html');
 const clip=window.TanuloGaborReadingClips?.A1?.find(c=>c.text.startsWith('Kérek egy teát.'));
 if(clip)$('model').src=clip.url;
 $('model').onerror=()=>{$('audioStatus').textContent='Запись сейчас недоступна. Образец можно прочитать ниже.'};
+for(const row of document.querySelectorAll('.study-line')){
+  const text=row.querySelector('p[lang=hu]').textContent;
+  const detail=row.querySelector('details');
+  const label=detail.querySelector('summary');
+  detail.ontoggle=()=>label.textContent=detail.open?'Скрыть перевод':'Показать перевод';
+  const play=document.createElement('button');play.type='button';play.className='secondary';
+  play.textContent='🔊 Слушать по-венгерски';
+  play.onclick=()=>{
+    $('model').pause();window.TanuloTTS?.cancel?.();
+    const status=$('sentenceStatus');
+    status.textContent='';
+    const failed=()=>status.textContent='Венгерский голос недоступен. Предложение можно прочитать.';
+    if(!window.TanuloTTS?.speak({text,lang:'hu-HU',rate:1,onerror:failed}))failed();
+  };
+  row.append(play);
+}
+$('model').onplay=()=>window.TanuloTTS?.cancel?.();
 if(review)showTask();
