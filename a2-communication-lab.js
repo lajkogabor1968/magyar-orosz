@@ -622,14 +622,22 @@ const sentenceTranslations={
     ]
   ]
 };
-function renderTranscriptLines(parent,scene){
- for(const [hu,ru] of sentenceTranslations[scene.id]){
+function renderSentencePairs(parent,pairs){
+ for(const [hu,ru] of pairs){
   const row=el('div','',parent,'sentence-pair');
   hungarian('p',hu,row);
   const translation=el('details','',row,'sentence-translation');
   el('summary','Показать русский перевод',translation).lang='ru';
   el('p',ru,translation).lang='ru';
  }
+}
+function renderTranscriptLines(parent,scene){renderSentencePairs(parent,sentenceTranslations[scene.id]);}
+function renderModelLines(parent,model,translation){
+ const split=text=>text.trim().split(/(?<=[.!?])\s+/u);
+ const hu=split(model),ru=split(translation);
+ // Never pair unrelated sentences if a future author changes one language only.
+ if(hu.length!==ru.length){renderSentencePairs(parent,[[model,translation]]);return;}
+ renderSentencePairs(parent,hu.map((sentence,index)=>[sentence,ru[index]]));
 }
 function askChoice(card,listen){
  const [question,answer,w1,w2,note]=card;let errors=0,done=false,usedText=false,playback='unplayed',firstSource=null;
@@ -735,7 +743,7 @@ function askMessage(){
   for(const item of criteria){
    const label=el('label','',group);const box=el('input','',label);box.type='checkbox';el('span',item,label);
   }
-  const block=el('blockquote');hungarian('p',model,block);el('p',tr,block);
+  const block=el('blockquote','',root,'model-reading');renderModelLines(block,model,tr);
   audioFor(model,root);next(root);
  }
 }
@@ -750,7 +758,7 @@ function showResult(){
  el('p','Остальные задания, решённые с первого раза: '+stats.slice(1).filter(Boolean).length+' / 2.');
  el('p',messageAccepted?'Свободное сообщение: вы сравнили свой ответ с образцом.':'Свободное сообщение: вы посмотрели образец без своего ответа.');
  el('p','Свободное сообщение не оценивается автоматически. Можно также произнести фразы вслух для тренировки.');
- if(draft){const review=el('details');el('summary','Снова посмотреть свой текст и образец',review);el('h3','Ваш текст',review);hungarian('p',draft,review);el('h3','Один из возможных вариантов',review);hungarian('p',scene.write[2],review);}
+ if(draft){const review=el('details');el('summary','Снова посмотреть свой текст и образец',review);el('h3','Ваш текст',review);hungarian('p',draft,review);el('h3','Один из возможных вариантов',review);renderModelLines(el('div','',review,'model-review'),scene.write[2],scene.write[3]);}
  const row=el('div','',root,'actions');const current=scene;
  btn('Выбрать другую ситуацию',showMenu,row,true);btn('Повторить эту ситуацию',()=>start(current),row);focus(h);
 }

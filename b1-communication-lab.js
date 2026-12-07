@@ -675,14 +675,22 @@ const sentenceTranslations={
     ]
   ]
 };
-function renderTranscriptLines(parent,scene){
- for(const [hu,ru] of sentenceTranslations[scene.id]){
+function renderSentencePairs(parent,pairs){
+ for(const [hu,ru] of pairs){
   const row=el('div','',parent,'sentence-pair');
   hungarian('p',hu,row);
   const translation=el('details','',row,'sentence-translation');
   el('summary','Показать русский перевод',translation).lang='ru';
   el('p',ru,translation).lang='ru';
  }
+}
+function renderTranscriptLines(parent,scene){renderSentencePairs(parent,sentenceTranslations[scene.id]);}
+function renderModelLines(parent,model,translation){
+ const split=text=>text.trim().split(/(?<=[.!?])\s+/u);
+ const hu=split(model),ru=split(translation);
+ // Never pair unrelated sentences if a future author changes one language only.
+ if(hu.length!==ru.length){renderSentencePairs(parent,[[model,translation]]);return;}
+ renderSentencePairs(parent,hu.map((sentence,index)=>[sentence,ru[index]]));
 }
 function askChoice(card,type){
  const listen=type==='listen';
@@ -792,7 +800,7 @@ function askMessage(){
   for(const item of criteria){
    const label=el('label','',group);const box=el('input','',label);box.type='checkbox';el('span',item,label);
   }
-  const block=el('blockquote');hungarian('p',model,block);el('p',tr,block);
+  const block=el('blockquote','',root,'model-reading');renderModelLines(block,model,tr);
   audioFor(model,root);next(root);
  }
 }
@@ -807,9 +815,11 @@ function showResult(){
  el('p','Остальные задания, решённые с первого раза: '+stats.slice(1).filter(Boolean).length+' / 3.');
  el('p',draft?'Свободное сообщение: вы сравнили свой ответ с образцом.':'Свободное сообщение: вы посмотрели образец без своего ответа.');
  el('p','Свободное сообщение не оценивается автоматически.');
- if(draft){const review=el('details');el('summary','Снова посмотреть свой текст и образец',review);el('h3','Ваш текст',review);hungarian('p',draft,review);el('h3','Один из возможных вариантов',review);hungarian('p',scene.write[2],review);}
+ if(draft){const review=el('details');el('summary','Снова посмотреть свой текст и образец',review);el('h3','Ваш текст',review);hungarian('p',draft,review);el('h3','Один из возможных вариантов',review);renderModelLines(el('div','',review,'model-review'),scene.write[2],scene.write[3]);}
  const extension=el('details');el('summary','Дополнительно: ответить вслух',extension);
- hungarian('p',scene.follow[0],extension);el('p',scene.follow[1],extension);
+ const [followRu,...followDirections]=scene.follow[1].split(/(?<=[.!?])\s+/u);
+ renderSentencePairs(extension,[[scene.follow[0],followRu]]);
+ if(followDirections.length)el('p',followDirections.join(' '),extension).lang='ru';
  el('p','Скажите одну или две фразы по-венгерски. Ответ не записывается и не оценивается.',extension,'muted');
  const row=el('div','',root,'actions');const current=scene;
  btn('Выбрать другую ситуацию',showMenu,row,true);btn('Повторить эту ситуацию',()=>start(current),row);focus(h);
