@@ -104,6 +104,8 @@ def walk_through_offline():
         visible(title)
     tap(titles[0])
     visible("Jó napot kívánok!")
+    tap("■ Остановить · Leállítás", scroll=True)
+    shell("input", "swipe", "420", "650", "420", "1500", "300")
     check_offline_timer()
     assert match(view(), "Добрый день!") is None
     tap("Показать перевод")
@@ -124,9 +126,9 @@ def walk_through_offline():
     tap("Viszontlátásra!")
     feedback = "Правильный ответ: A nevem Anna."
     assert any(feedback in n.get("text", "") for n in view())
-    tap("Дальше · Következő →")
+    tap("Дальше · Következő →", scroll=True)
     tap("Megismételné, kérem?")
-    tap("Результат · Eredmény")
+    tap("Результат · Eredmény", scroll=True)
     visible("Результат / Eredmény: 1 / 2")
     tap("Повторить вопросы · Újrakezdés")
     tap("A nevem Anna.")
