@@ -23,7 +23,7 @@ button,select{min-height:44px;font:inherit;border:1px solid #6f9a8d;background:#
 <li><a href="https://www.neprajz.hu/oktatas/husvetra-varva_elemek/husvetra-varva.html">Néprajzi Múzeum: Húsvétra várva</a></li>
 <li><a href="https://mek.oszk.hu/02100/02152/html/07/122.html">Magyar Néprajz: Május</a></li>
 <li><a href="https://delhi.mfa.gov.hu/hu/articles/augusztus-20-az-allamalapitas-es-szent-istvan-unnepe">Magyarország Nagykövetsége: Augusztus 20. és az új kenyér</a></li></ul></details></aside>
-</main><script src="audio/elevenlabs-pilot.js?v=szokasok-hazigazdak"></script><script src="speech.js"></script>
+</main><script src="audio/elevenlabs-pilot.js?v=szokasok-hazigazdak"></script><script src="speech.js?v=20261207-manual-audio"></script>
 <script>
 'use strict';
 const castByStory={"ujev|a1":["Анна и её бабушка Юли","Ирина"],"ujev|ab":["Аги","Ирина"],"karacsony|a1":["Ева и её сын Марци","Максим"],"karacsony|ab":["Нори и её старший брат","Дима"],"disznovagas|a1":["Ева и её бабушка Марика","Ольга"],"disznovagas|ab":["Нора и её семья","Антон"],"husvet|a1":["Анна и её брат Дани","Ирина"],"husvet|ab":["Жофи и её сын","Ольга"],"majus-1|a1":["Бенце","Алина"],"majus-1|ab":["Шара и её друзья","Вика"],"augusztus-20|a1":["Рита","Ольга"],"augusztus-20|ab":["Ката и пекарь Ласло","Ирина"]};
@@ -86,7 +86,9 @@ function draw(){
    if(status.textContent==='Подготовка к чтению…')status.textContent=source==='elevenlabs'?'Запись ElevenLabs · '+Math.round(rate*100)+'%.':'Чтение вслух. При отсутствии записи используется голос устройства.';
   }catch{unavailable()}
  }
- button(b,'🔊 100% · Обычная скорость',()=>speak(1));button(b,'🔊 80% · Медленнее',()=>speak(.8));button(b,'■ Стоп',()=>{cancel();status.textContent='Чтение остановлено.'});
+ const sentences=alignedReadings[t.id+'|'+level].map(x=>x[0]);let nextIndex=0,lastIndex=0;
+ function step(rate,repeat=false){if(window.TanuloTTS?.isPlaying?.()){cancel();status.textContent='Чтение остановлено.';return}const i=repeat?lastIndex:nextIndex;lastIndex=i;speak(rate,sentences[i]);if(!repeat)nextIndex=(i+1)%sentences.length;}
+ button(b,'🔊 Следующее предложение · 100%',()=>step(1));button(b,'🐢 Следующее предложение · 80%',()=>step(.8));button(b,'↻ Повторить',()=>step(1,true));button(b,'■ Стоп / Leállítás',()=>{cancel();status.textContent='Чтение остановлено.'});
  const p=add(a,'div');p.id='passage';addSentenceTranslations(p,alignedReadings[t.id+'|'+level],text=>speak(1,text));
  const vocab=add(detail(a,'Словарь · 4 выражения / Szószedet'),'ul');vocab.className='vocab';
  for(const [hu,ru] of x.v){const row=add(vocab,'li');add(row,'strong',hu,'hu');row.append(document.createTextNode(' — '+ru))}
