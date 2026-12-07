@@ -71,7 +71,8 @@ public class MainActivity extends ComponentActivity {
  String today(){return dayKey(Calendar.getInstance());}
  long studySeconds(String day){return prefs.getLong("study-ms-"+day,0L)/1000L;}
  int goal(){return prefs.getInt("daily-goal",15);}
- void startStudy(){if(!foreground||home||!failedUrl.isEmpty()||started>0)return;activeDate=today();started=SystemClock.elapsedRealtime();timer.postDelayed(tick,15000);}
+ boolean isOfflineStudy(){return panel.equals("offline-line")||panel.equals("offline-quiz");}
+ void startStudy(){if(!foreground||started>0||(!isOfflineStudy()&&(home||!failedUrl.isEmpty())))return;activeDate=today();started=SystemClock.elapsedRealtime();timer.postDelayed(tick,15000);}
  void flushStudy(){if(started==0)return;long now=SystemClock.elapsedRealtime();long delta=Math.max(0,now-started);String key="study-ms-"+activeDate;prefs.edit().putLong(key,prefs.getLong(key,0L)+delta).apply();started=now;activeDate=today();}
  void stopStudy(){flushStudy();started=0;timer.removeCallbacks(tick);}
  int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
@@ -165,7 +166,7 @@ public class MainActivity extends ComponentActivity {
   button(l,"← Главная",()->home());
  }
  void offlineLine(OfflineTopic topic,int position){
-  panel="offline-line";LinearLayout l=screen();l.addView(label(topic.title,25));
+  panel="offline-line";startStudy();LinearLayout l=screen();l.addView(label(topic.title,25));
   l.addView(label((position+1)+" / "+topic.lines.length,16));
   String[] pair=topic.lines[position];TextView hu=label(pair[0],23);hu.setTextLocale(new Locale("hu","HU"));l.addView(hu);
   TextView ru=label(pair[1],19);ru.setTextLocale(new Locale("ru"));ru.setVisibility(View.GONE);
@@ -177,7 +178,7 @@ public class MainActivity extends ComponentActivity {
   button(l,"← К темам · Témák",()->offlineMenu(retryFromOffline));
  }
  void offlineQuestion(OfflineTopic topic,int position,int score){
-  panel="offline-quiz";LinearLayout l=screen();l.addView(label(topic.title,24));
+  panel=position==topic.quiz.length?"offline-result":"offline-quiz";if(isOfflineStudy())startStudy();else stopStudy();LinearLayout l=screen();l.addView(label(topic.title,24));
   if(position==topic.quiz.length){
    l.addView(label("Результат / Eredmény: "+score+" / "+topic.quiz.length,24));
    button(l,"Прочитать снова · Újraolvasás",()->offlineLine(topic,0));
@@ -346,7 +347,8 @@ public class MainActivity extends ComponentActivity {
   l.addView(label("Последние 7 дней",20));Calendar day=Calendar.getInstance();long sum=0;
   for(int i=0;i<7;i++){String key=dayKey(day);long sec=studySeconds(key);sum+=sec;l.addView(label(key+"  ·  "+sec/60+" мин.",16));day.add(Calendar.DAY_OF_YEAR,-1);}
   l.addView(label("Всего за 7 дней: "+sum/60+" мин.",18));
-  l.addView(label("Учитывается время, когда загруженный учебный экран открыт на переднем плане. Это не оценка знаний и не доказательство выполнения урока. Данные хранятся на устройстве.",14));
+  l.addView(label("Учитывается время на открытом загруженном онлайн-уроке и в офлайн-уроке или вопросах. Меню и фон не учитываются. Это не оценка знаний.",14));
+  l.addView(label("A megnyitott online leckében, offline olvasásban és kérdéseknél töltött előtéridő számít. A menü és a háttérben töltött idő nem.",14));
   String previous=prefs.getString("last","");button(l,"Продолжить обучение · Folytatás",()->open(safe(Uri.parse(previous))?previous:LANG));button(l,"← Главная",()->home());
  }
  String safeRetry(String url){return safe(Uri.parse(url))?url:(safe(Uri.parse(requestedLesson))?requestedLesson:LANG);}
@@ -391,7 +393,7 @@ public class MainActivity extends ComponentActivity {
   stopStudy();home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();web.loadUrl(url);
  }
  boolean nav(Uri u,boolean main){if(safe(u))return false;if(main&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
- void back(){if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
+ void back(){if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
  
  JSONArray marks(){try{return new JSONArray(prefs.getString("marks","[]"));}catch(Exception e){return new JSONArray();}}
  void saveBookmark(){if(home||web==null||!safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;JSONArray a=marks();String url=web.getUrl();for(int i=0;i<a.length();i++){JSONObject item=a.optJSONObject(i);if(item!=null&&url.equals(item.optString("url"))){Toast.makeText(this,"Уже сохранено",Toast.LENGTH_SHORT).show();return;}}try{a.put(new JSONObject().put("url",url).put("title",web.getTitle()==null?url:web.getTitle()));prefs.edit().putString("marks",a.toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();}catch(Exception ignored){}}
@@ -399,6 +401,6 @@ public class MainActivity extends ComponentActivity {
  void notes(){panel="notes";LinearLayout l=screen();l.addView(label("Jegyzeteim · Мои заметки",24));EditText e=new EditText(this);e.setGravity(Gravity.TOP);e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);e.setHint("Мои слова и примеры");e.setMinLines(6);e.setText(prefs.getString("notes",""));l.addView(e);button(l,"Mentés · Сохранить",()->{prefs.edit().putString("notes",e.getText().toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();});e.setSelectAllOnFocus(false);e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){prefs.edit().putString("notes",s.toString()).apply();}public void afterTextChanged(android.text.Editable s){}});button(l,"← Главная",()->home());}
  @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);if(!home){String url=!failedUrl.isEmpty()?failedUrl:web==null?requestedLesson:web.getUrl();if(url!=null&&safe(Uri.parse(url)))b.putString("url",url);}}
  @Override protected void onPause(){foreground=false;stopStudy();if(tts!=null)tts.stop();super.onPause();if(web!=null)web.onPause();}
- @Override protected void onResume(){super.onResume();foreground=true;if(web!=null&&!home){web.onResume();if(web.getProgress()==100&&safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))startStudy();}}
+ @Override protected void onResume(){super.onResume();foreground=true;if(isOfflineStudy())startStudy();if(web!=null&&!home){web.onResume();if(web.getProgress()==100&&safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))startStudy();}}
  @Override protected void onDestroy(){io.shutdown();stopStudy();if(tts!=null){tts.stop();tts.shutdown();tts=null;}if(web!=null){body.removeView(web);web.destroy();}super.onDestroy();}
 }

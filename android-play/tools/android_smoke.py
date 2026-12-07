@@ -58,6 +58,33 @@ def launch():
     assert b"Status: ok" in shell("am", "start", "-W", "-n", PKG + "/.MainActivity")
     visible("Magyarul tanulok")
 
+def counted_study_ms():
+    data = adb("exec-out", "run-as", PKG, "cat", "shared_prefs/tanmuhely.xml")
+    return sum(int(node.get("value", "0")) for node in ET.fromstring(data)
+               if node.tag == "long" and node.get("name", "").startswith("study-ms-"))
+
+def check_offline_timer():
+    # The checkpoint is written every 15 seconds while this offline screen is in front.
+    deadline = time.monotonic() + 23
+    total = 0
+    while time.monotonic() < deadline:
+        try:
+            total = counted_study_ms()
+        except sp.CalledProcessError:
+            total = 0
+        if total >= 14000:
+            break
+        time.sleep(1)
+    assert total >= 14000, f"Offline time not counted: {total} ms"
+    shell("input", "keyevent", "3")
+    time.sleep(2)
+    paused = counted_study_ms()
+    time.sleep(3)
+    assert counted_study_ms() == paused, "Background time was counted"
+    shell("am", "start", "-W", "-n", PKG + "/.MainActivity")
+    visible("Jó napot kívánok!")
+    log("PASS offline study time is counted and does not advance in the background")
+
 def walk_through_offline():
     tap("Без интернета · Offline leckék", scroll=True)
     titles = ["Знакомство · Bemutatkozás", "В пекарне · A pékségben", "Как пройти? · Útbaigazítás"]
@@ -65,6 +92,7 @@ def walk_through_offline():
         visible(title)
     tap(titles[0])
     visible("Jó napot kívánok!")
+    check_offline_timer()
     assert match(view(), "Добрый день!") is None
     tap("Показать перевод")
     visible("Добрый день!")
