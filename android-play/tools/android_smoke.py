@@ -59,7 +59,9 @@ def launch():
     visible("Magyarul tanulok")
 
 def counted_study_ms():
-    data = adb("exec-out", "run-as", PKG, "cat", "shared_prefs/tanmuhely.xml")
+    data = shell("run-as", PKG, "cat", "shared_prefs/tanmuhely.xml").strip()
+    if not data.startswith(b"<"):
+        return 0  # Preferences file is created by the first foreground checkpoint.
     return sum(int(node.get("value", "0")) for node in ET.fromstring(data)
                if node.tag == "long" and node.get("name", "").startswith("study-ms-"))
 
@@ -70,7 +72,7 @@ def check_offline_timer():
     while time.monotonic() < deadline:
         try:
             total = counted_study_ms()
-        except sp.CalledProcessError:
+        except (sp.CalledProcessError, ET.ParseError):
             total = 0
         if total >= 14000:
             break
@@ -81,7 +83,7 @@ def check_offline_timer():
     paused = counted_study_ms()
     time.sleep(3)
     assert counted_study_ms() == paused, "Background time was counted"
-    shell("am", "start", "-W", "-n", PKG + "/.MainActivity")
+    shell("am", "start", "-W", "--activity-reorder-to-front", "-n", PKG + "/.MainActivity")
     visible("Jó napot kívánok!")
     log("PASS offline study time is counted and does not advance in the background")
 
