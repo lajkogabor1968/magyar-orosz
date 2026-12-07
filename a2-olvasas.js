@@ -55,6 +55,56 @@
       best + ' / ' + (lessons.length * 10) + ' legjobb pont összesen (a megoldott szövegekből).';
   }
 
+  const requestedMode = new URLSearchParams(location.search).get('mod');
+  let studyMode = requestedMode !== 'feladat' && (requestedMode === 'tanulas' || location.hash !== '#cimparositas');
+
+  function renderReading(lesson) {
+    const article = $('reading');
+    const pairs = window.A2_READING_STUDY?.[lesson.id];
+    article.replaceChildren();
+    $('study-mode').setAttribute('aria-pressed', String(studyMode));
+    $('assessment-mode').setAttribute('aria-pressed', String(!studyMode));
+    $('study-instructions').hidden = !studyMode;
+    $('assessment-instructions').hidden = studyMode;
+    $('a2-assessment').hidden = studyMode;
+    if (!studyMode || !pairs) {
+      article.lang = 'hu';
+      article.setAttribute('aria-label', 'Magyar olvasmány');
+      lesson.paragraphs.forEach(paragraph => article.append(makeText('p', paragraph)));
+      return;
+    }
+    article.lang = 'ru';
+    article.setAttribute('aria-label', 'Текст по предложениям');
+    pairs.forEach(paragraph => {
+      const group = makeText('div', '', 'study-paragraph');
+      paragraph.forEach(([ru, hu], index) => {
+        const row = makeText('div', '', 'study-sentence');
+        const sentence = makeText('p', ru);
+        const details = makeText('details', '', 'study-translation');
+        const summary = makeText('summary', 'Magyarul');
+        summary.lang = 'hu';
+        const translated = makeText('p', hu);
+        translated.lang = 'hu';
+        details.append(summary, translated);
+        row.append(sentence, details);
+        group.append(row);
+      });
+      article.append(group);
+    });
+  }
+
+  function selectMode(next) {
+    if (studyMode === next) return;
+    studyMode = next;
+    renderReading(lessons[active]);
+    try {
+      const nextUrl = new URL(location.href);
+      nextUrl.searchParams.set('mod', studyMode ? 'tanulas' : 'feladat');
+      if (studyMode && nextUrl.hash === '#cimparositas') nextUrl.hash = '';
+      history.replaceState(null, '', nextUrl);
+    } catch {}
+  }
+
   function render() {
     checked = false;
     const lesson = lessons[active];
@@ -64,8 +114,7 @@
     $('next-bottom').disabled = active === lessons.length - 1;
     $('reading-title').textContent = (active + 1) + '. ' + lesson.title;
     $('topic').textContent = lesson.topic + ' · A2';
-    $('reading').replaceChildren();
-    lesson.paragraphs.forEach(paragraph => $('reading').append(makeText('p', paragraph)));
+    renderReading(lesson);
 
     $('glossary').replaceChildren();
     lesson.glossary.forEach(([hungarian, russian]) => {
@@ -292,6 +341,8 @@
   $('retry').addEventListener('click', render);
   $('matching-check').addEventListener('click', checkMatching);
   $('matching-retry').addEventListener('click', retryMatching);
+  $('study-mode').addEventListener('click', () => selectMode(true));
+  $('assessment-mode').addEventListener('click', () => selectMode(false));
   renderMatching();
   render();
 })();

@@ -172,3 +172,271 @@ window.A2_HEADING_MATCHING = {
     ['kesztyű', 'перчатки']
   ]
 };
+
+// Orosz–magyar mondatpárok a nem pontozott tanulónézethez.
+window.A2_READING_STUDY = {
+  "viktor-reggele": [
+    [
+      [
+        "Виктор живёт в небольшом городе и работает на мебельной фабрике.",
+        "Viktor egy kisvárosban él, és egy bútorüzemben dolgozik."
+      ],
+      [
+        "По будням он встаёт в шесть часов двадцать минут.",
+        "Hétköznap hat óra húsz perckor kel fel."
+      ],
+      [
+        "Утром он обычно ест дома хлеб, сыр и помидоры.",
+        "Reggel otthon szokott enni: kenyeret, sajtot és paradicsomot."
+      ],
+      [
+        "Он пьёт чай, потому что не любит кофе.",
+        "Teát iszik, mert nem szereti a kávét."
+      ],
+      [
+        "Его жена Ирина уходит на работу позже, поэтому по будням они редко завтракают вместе.",
+        "A felesége, Irina, később indul munkába, ezért hétköznap ritkán reggeliznek együtt."
+      ]
+    ],
+    [
+      [
+        "В среду Виктор замечает, что хлеб закончился.",
+        "Szerdán Viktor észreveszi, hogy elfogyott a kenyér."
+      ],
+      [
+        "По дороге он заходит в пекарню.",
+        "Útközben bemegy egy pékségbe."
+      ],
+      [
+        "Он покупает булочку и маленький йогурт.",
+        "Vesz egy zsemlét és egy kis joghurtot."
+      ],
+      [
+        "В пекарне много людей в очереди, но Виктор быстро расплачивается.",
+        "A pékségben sokan várnak, de Viktor gyorsan fizet."
+      ],
+      [
+        "Он завтракает на работе во время перерыва.",
+        "A reggelit a munkahelyén, a szünetben eszi meg."
+      ],
+      [
+        "В десять часов они с коллегой Анной съедают по яблоку.",
+        "Tíz órakor a kollégájával, Annával egy-egy almát esznek."
+      ]
+    ],
+    [
+      [
+        "В полдень он обедает в столовой на работе.",
+        "Délben a munkahelyi étkezdében ebédel."
+      ],
+      [
+        "Обычно он заказывает суп и основное блюдо, но в среду выбирает только рис с овощами.",
+        "Általában levest és főételt kér, de szerdán csak zöldséges rizst választ."
+      ],
+      [
+        "Вечером они с Ириной вместе готовят ужин.",
+        "Este Irinával együtt készítenek vacsorát."
+      ],
+      [
+        "Они жарят яйца и едят свежий салат.",
+        "Tojást sütnek, és friss salátát esznek."
+      ],
+      [
+        "После ужина они двадцать минут гуляют вокруг своего дома.",
+        "Vacsora után húsz percet sétálnak a házuk körül."
+      ]
+    ]
+  ],
+  "maria-busza": [
+    [
+      [
+        "Мария живёт в деревне и работает в книжном магазине в соседнем городе.",
+        "Mária egy faluban lakik, és a közeli városban dolgozik egy könyvesboltban."
+      ],
+      [
+        "Каждое утро она выходит из дома в семь часов десять минут.",
+        "Minden reggel hét óra tíz perckor indul otthonról."
+      ],
+      [
+        "Обычно она едет на автобусе и добирается до работы примерно за полчаса.",
+        "Általában busszal megy, és körülbelül fél óra alatt ér a munkahelyére."
+      ],
+      [
+        "Автобусная остановка находится в пяти минутах ходьбы от её дома.",
+        "A buszmegálló öt perc sétára van a lakásától."
+      ]
+    ],
+    [
+      [
+        "В четверг привычный автобус не приезжает.",
+        "Csütörtökön a szokásos busz nem érkezik meg."
+      ],
+      [
+        "На табличке на остановке написано: «Из-за дорожных работ автобус сегодня отправляется с другой улицы».",
+        "A megállóban egy táblán ez áll: „Útépítés miatt a járat ma másik utcából indul.”"
+      ],
+      [
+        "Мария не знает, где новая остановка, поэтому спрашивает пожилого мужчину.",
+        "Mária nem ismeri az új megállót, ezért megkérdez egy idős férfit."
+      ],
+      [
+        "Мужчина показывает ей, куда нужно идти.",
+        "A férfi megmutatja neki, merre kell mennie."
+      ],
+      [
+        "Новая остановка находится рядом с аптекой, через две улицы отсюда.",
+        "Az új megálló a gyógyszertár mellett van, két utcával arrébb."
+      ]
+    ],
+    [
+      [
+        "Мария быстро идёт туда пешком и успевает на автобус.",
+        "Mária gyorsan odasétál, és még eléri a buszt."
+      ],
+      [
+        "В книжный магазин она приходит на десять минут позже обычного.",
+        "A szokásosnál tíz perccel később ér a könyvesboltba."
+      ],
+      [
+        "Она звонит начальнику, и он благодарит её за предупреждение.",
+        "Felhívja a főnökét, aki megköszöni, hogy szólt."
+      ],
+      [
+        "После работы Мария проверяет на сайте автобусной компании, откуда завтра отправится автобус.",
+        "Munka után Mária megnézi a busztársaság honlapját, hogy másnap honnan indul a busz."
+      ]
+    ]
+  ],
+  "szombati-bevasarlas": [
+    [
+      [
+        "В субботу Жофи и Антон ждут гостей.",
+        "Zsófi és Anton szombaton vendégeket várnak."
+      ],
+      [
+        "Двое друзей придут к ним к четырём часам дня.",
+        "Két barátjuk jön hozzájuk délután négy órára."
+      ],
+      [
+        "Жофи хочет приготовить фруктовый салат, а Антон — горячие бутерброды.",
+        "Zsófi gyümölcssalátát szeretne készíteni, Anton pedig melegszendvicseket."
+      ],
+      [
+        "В пятницу вечером они составляют список: яблоки, бананы, йогурт, хлеб, сыр и помидоры.",
+        "Péntek este listát írnak: alma, banán, joghurt, kenyér, sajt és paradicsom."
+      ]
+    ],
+    [
+      [
+        "В субботу утром они идут в ближайший магазин.",
+        "Szombat délelőtt a közeli boltba mennek."
+      ],
+      [
+        "Сначала они ищут фрукты.",
+        "Először a gyümölcsöket keresik."
+      ],
+      [
+        "Яблоки лежат у входа, а бананов они не находят.",
+        "Az alma a bejárat mellett van, de banánt nem találnak."
+      ],
+      [
+        "Продавец говорит, что бананы привезут во второй половине дня.",
+        "Az eladó azt mondja, hogy a banán délután érkezik."
+      ],
+      [
+        "Поэтому Жофи покупает вместо них груши.",
+        "Zsófi ezért körtét vesz helyette."
+      ],
+      [
+        "Антон берёт две упаковки сыра, потому что гости очень любят бутерброды с сыром.",
+        "Anton két csomag sajtot választ, mert a vendégek nagyon szeretik a sajtos szendvicset."
+      ]
+    ],
+    [
+      [
+        "На кассе они замечают, что оставили сумку для покупок дома.",
+        "A pénztárnál észreveszik, hogy otthon maradt a vászontáska."
+      ],
+      [
+        "Они покупают бумажный пакет за двадцать форинтов.",
+        "Húsz forintért vesznek egy papírtáskát."
+      ],
+      [
+        "Они платят банковской картой и идут домой.",
+        "Bankkártyával fizetnek, majd hazamennek."
+      ],
+      [
+        "В три часа дня они вместе готовят еду.",
+        "Délután háromkor közösen elkészítik az ételeket."
+      ],
+      [
+        "Гости приходят ровно в четыре.",
+        "A vendégek pontosan négykor érkeznek."
+      ]
+    ]
+  ],
+  "kozos-delutan": [
+    [
+      [
+        "Две недели назад Ольга переехала в многоквартирный дом в Сегеде.",
+        "Olga két hete költözött egy szegedi társasházba."
+      ],
+      [
+        "Соседи у неё приветливые, но она ещё не со всеми знакома.",
+        "A szomszédai kedvesek, de még nem ismer mindenkit."
+      ],
+      [
+        "В пятницу на лестнице она встречает Эву, которая живёт на втором этаже.",
+        "Pénteken találkozik a lépcsőházban Évával, aki a második emeleten lakik."
+      ],
+      [
+        "Эва приглашает её в общий двор на субботу после обеда.",
+        "Éva meghívja őt a közös udvarba szombat délutánra."
+      ]
+    ],
+    [
+      [
+        "В субботу во дворе встречаются четверо соседей.",
+        "Szombaton négy szomszéd találkozik az udvaron."
+      ],
+      [
+        "Эва приносит лимонад, Тамаш готовит бутерброды, а Ольга печёт пирог с яблоками.",
+        "Éva limonádét hoz, Tamás szendvicseket készít, Olga pedig almás süteményt süt."
+      ],
+      [
+        "Дети играют в мяч, а взрослые разговаривают.",
+        "A gyerekek labdáznak, a felnőttek pedig beszélgetnek."
+      ],
+      [
+        "Ольга рассказывает, что недавно начала учить венгерский.",
+        "Olga elmeséli, hogy nemrég kezdett magyarul tanulni."
+      ],
+      [
+        "Эва говорит с ней медленнее и иногда подсказывает отдельные слова.",
+        "Éva lassabban beszél hozzá, és néha segít egy-egy szóval."
+      ]
+    ],
+    [
+      [
+        "Около пяти часов начинается дождь.",
+        "Öt óra körül elered az eső."
+      ],
+      [
+        "Соседи быстро заносят еду в подъезд.",
+        "A szomszédok gyorsan beviszik az ételt a lépcsőházba."
+      ],
+      [
+        "Тамаш предлагает на следующей неделе встретиться в общем зале.",
+        "Tamás azt javasolja, hogy jövő héten a közös teremben találkozzanak."
+      ],
+      [
+        "Ольга рада: ей хочется получше с ними познакомиться.",
+        "Olga örül, mert szeretne jobban megismerkedni velük."
+      ],
+      [
+        "По дороге домой Эва даёт ей свой номер телефона.",
+        "Hazafelé Éva megadja neki a telefonszámát."
+      ]
+    ]
+  ]
+};

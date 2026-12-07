@@ -31,7 +31,8 @@
     .match-item{background:#f7faf8;border:1px solid #d6e6dc;border-radius:11px;padding:15px;margin:12px 0}.match-item select{margin-top:9px;width:100%}.match-item p{line-height:1.7}
     .notice{color:#935124;background:#fff3df;border:1px solid #f0d2a1;padding:10px 13px;border-radius:9px}
     textarea{display:block;width:100%;min-height:95px;margin:10px 0;resize:vertical}.model{background:#eef6fa;border-left:4px solid #49809b;padding:12px;margin:12px 0}
-    .hidden{display:none!important}footer{max-width:1040px;margin:0 auto;color:#657a71;font-size:.9rem;padding:5px 18px 30px}
+    .study-paragraph{margin:.75rem 0 1.15rem;border-top:1px solid #d5e0dc}.study-sentence{padding:.45rem 0}.study-sentence>p,.study-translation>p{margin:.15rem 0}.study-translation{margin:.1rem 0;padding:0;border:0;background:transparent}.study-translation>summary{min-height:44px;padding:.45rem 0;color:#165349}.study-translation>p{padding-left:.65rem;border-left:3px solid #a9cdb8}.reading-modes{margin:0 0 .6rem}.reading-modes button[aria-pressed=true]{background:#e7f6eb;border-color:#207456}
+    [hidden],.hidden{display:none!important}footer{max-width:1040px;margin:0 auto;color:#657a71;font-size:.9rem;padding:5px 18px 30px}
     @media(max-width:650px){main{padding:10px}.panel{padding:16px}.glossary-list{grid-template-columns:1fr}.choice{min-width:100%}select{min-width:0;width:100%}}
   </style>
 </head>
@@ -57,13 +58,19 @@
     <section class="panel" aria-labelledby="reading-title">
       <span id="topic" class="kicker"></span>
       <h2 id="reading-title"></h2>
-      <p class="instructions">1. Olvasd el figyelmesen a szöveget! / <span lang="ru">Внимательно прочитайте текст.</span></p>
+      <div class="row reading-modes" aria-label="Olvasási mód">
+        <button id="study-mode" type="button" aria-pressed="true">Tanulás · <span lang="ru">Учёба</span></button>
+        <button id="assessment-mode" type="button" aria-pressed="false">Pontozott feladatok · <span lang="ru">Задания</span></button>
+      </div>
+      <p id="study-instructions" class="instructions" lang="ru">Прочитайте предложение, затем нажмите «Magyarul», чтобы открыть венгерский перевод прямо под ним.</p>
+      <p id="assessment-instructions" class="instructions" hidden>1. Olvasd el figyelmesen a magyar szöveget! / <span lang="ru">Внимательно прочитайте текст на венгерском.</span></p>
       <article id="reading" aria-label="Magyar olvasmány"></article>
       <details class="glossary">
         <summary>Magyar–orosz szószedet / <span lang="ru">Словарь</span></summary>
         <div id="glossary" class="glossary-list"></div>
       </details>
     </section>
+    <div id="a2-assessment" hidden>
     <section class="panel" aria-labelledby="tf-heading">
       <h2 id="tf-heading">2. Igaz vagy hamis?</h2>
       <p class="instructions">A szöveg alapján dönts! / <span lang="ru">Верно или неверно по тексту?</span></p>
@@ -111,9 +118,10 @@
       <p id="matching-result" role="status" aria-live="polite"></p>
       <details class="glossary"><summary>Segítő szavak / <span lang="ru">Подсказки</span></summary><div id="matching-glossary" class="glossary-list"></div></details>
     </section>
+    </div>
   </main>
   <footer>A Magyar–orosz Tanulóműhely A2-es olvasásmodulja. Az eredmények csak ezen az eszközön, a böngészőben tárolódnak. A szövegek és feladatok önállóan készültek; nem hivatalos nyelvvizsgafeladatok.</footer>
-  <script src="a2-olvasas-data.js?v=20261121-2"></script>
-  <script src="a2-olvasas.js?v=20261121-2"></script>
+  <script src="a2-olvasas-data.js?v=20261207-sentence"></script>
+  <script src="a2-olvasas.js?v=20261207-sentence"></script>
 </body>
 </html>
