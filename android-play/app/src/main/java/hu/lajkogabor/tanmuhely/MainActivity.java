@@ -5,6 +5,12 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
 import android.window.OnBackInvokedDispatcher;
 import android.graphics.drawable.GradientDrawable;
 import android.text.InputType;
@@ -19,6 +25,16 @@ public class MainActivity extends Activity {
  static final String CULT="https://"+HOST+"/magyar-kulturalis-ismeretek/";
  static final int GREEN=Color.rgb(23,110,97);
  LinearLayout root; FrameLayout body; WebView web; SharedPreferences prefs; boolean home=true; String failedUrl=""; String panel="home"; ProgressBar loading; LinearLayout errorPanel;
+ final Handler timer=new Handler(Looper.getMainLooper());
+ long started=0; String activeDate=""; boolean foreground=false;
+ final Runnable tick=new Runnable(){public void run(){flushStudy();if(started>0)timer.postDelayed(this,15000);}};
+ String dayKey(Calendar day){return new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(day.getTime());}
+ String today(){return dayKey(Calendar.getInstance());}
+ long studySeconds(String day){return prefs.getLong("study-ms-"+day,0L)/1000L;}
+ int goal(){return prefs.getInt("daily-goal",15);}
+ void startStudy(){if(!foreground||home||!failedUrl.isEmpty()||started>0)return;activeDate=today();started=SystemClock.elapsedRealtime();timer.postDelayed(tick,15000);}
+ void flushStudy(){if(started==0)return;long now=SystemClock.elapsedRealtime();long delta=Math.max(0,now-started);String key="study-ms-"+activeDate;prefs.edit().putLong(key,prefs.getLong(key,0L)+delta).apply();started=now;activeDate=today();}
+ void stopStudy(){flushStudy();started=0;timer.removeCallbacks(tick);}
  int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
  @Override public void onCreate(Bundle b){
   super.onCreate(b); if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::back); prefs=getSharedPreferences("tanmuhely",MODE_PRIVATE);
@@ -37,10 +53,11 @@ public class MainActivity extends Activity {
  void button(LinearLayout l,String t,Runnable r){Button x=new Button(this);x.setText(t);x.setAllCaps(false);x.setTextSize(17);x.setMinHeight(dp(58));x.setTextColor(Color.rgb(23,78,69));x.setPadding(dp(16),dp(12),dp(16),dp(12));GradientDrawable bg=new GradientDrawable();bg.setColor(Color.rgb(235,246,241));bg.setCornerRadius(dp(14));bg.setStroke(dp(1),Color.rgb(197,220,210));x.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33176e61),bg,null));x.setOnClickListener(v->r.run());LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(10);l.addView(x,lp);}
  LinearLayout screen(){body.removeAllViews();ScrollView s=new ScrollView(this);LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(20),dp(18),dp(20),dp(24));s.addView(l);body.addView(s);return l;}
  void home(){
-  failedUrl="";if(web!=null){web.stopLoading();web.onPause();} home=true;panel="home";loading.setVisibility(View.GONE);
+  stopStudy();failedUrl="";if(web!=null){web.stopLoading();web.onPause();} home=true;panel="home";loading.setVisibility(View.GONE);
   LinearLayout l=screen();l.addView(label("Magyarul tanulok",30));l.addView(label("Венгерский язык и культура",20));
   String last=prefs.getString("last","");if(safe(Uri.parse(last)))button(l,"Продолжить обучение · Folytatás",()->open(last));
   l.addView(label("Выберите, что хотите изучать сегодня.",16));
+  l.addView(label("Сегодня: "+studySeconds(today())/60+" / "+goal()+" мин.",17));ProgressBar daily=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);daily.setMax(goal()*60);daily.setProgress((int)Math.min(goal()*60,studySeconds(today())));l.addView(daily);button(l,"Моя практика · Napi cél",()->studyMenu());
   button(l,"Magyar nyelv · Венгерский язык A1–B2",()->languageMenu());
   button(l,"Kulturális ismeretek · Культура Венгрии",()->cultureMenu());
   button(l,"Szintfelmérő · Определение уровня",()->open(LANG+"szintfelmero.html"));
@@ -52,7 +69,7 @@ public class MainActivity extends Activity {
   button(l,"Adatok törlése · Удалить локальные данные",()->new AlertDialog.Builder(this).setMessage("Удалить прогресс, заметки и закладки на этом устройстве?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(d,w)->{prefs.edit().clear().commit();WebStorage.getInstance().deleteAllData();CookieManager.getInstance().removeAllCookies(null);if(web!=null){web.clearCache(true);web.clearHistory();body.removeView(web);web.destroy();web=null;}home();}).show());
  }
  void languageMenu(){
-  if(web!=null){web.stopLoading();web.onPause();} home=true;panel="language";loading.setVisibility(View.GONE);
+  stopStudy();if(web!=null){web.stopLoading();web.onPause();} home=true;panel="language";loading.setVisibility(View.GONE);
   LinearLayout l=screen();l.addView(label("Magyar nyelv · Венгерский язык",25));
   String previous=prefs.getString("last-language","");if(safe(Uri.parse(previous)))button(l,"Folytatás · Продолжить урок",()->open(previous));
   button(l,"Все уроки · A1–B2",()->open(LANG));
@@ -64,7 +81,7 @@ public class MainActivity extends Activity {
   button(l,"← Главная",()->home());
  }
  void cultureMenu(){
-  if(web!=null){web.stopLoading();web.onPause();} home=true;panel="culture";loading.setVisibility(View.GONE);
+  stopStudy();if(web!=null){web.stopLoading();web.onPause();} home=true;panel="culture";loading.setVisibility(View.GONE);
   LinearLayout l=screen();l.addView(label("Kulturális ismeretek",25));l.addView(label("Культура Венгрии",20));
   String previous=prefs.getString("last-culture","");if(safe(Uri.parse(previous)))button(l,"Продолжить · Folytatás",()->open(previous));
   button(l,"Темы · Tananyag",()->open(CULT+"#/"));
@@ -80,8 +97,20 @@ public class MainActivity extends Activity {
   l.addView(label("Тесты помогают учиться, но не заменяют официальный экзамен. Заметки и закладки сохраняются на этом устройстве.",15));
   button(l,"← Главная",()->home());
  }
+ void studyMenu(){
+  stopStudy();home=true;panel="study";LinearLayout l=screen();l.addView(label("Моя практика · Napi gyakorlás",25));
+  long seconds=studySeconds(today());int target=goal();l.addView(label("Сегодня: "+seconds/60+" из "+target+" мин.",20));
+  ProgressBar p=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);p.setMax(target*60);p.setProgress((int)Math.min(target*60,seconds));l.addView(p);
+  l.addView(label(seconds>=target*60?"Дневная цель достигнута!":"Небольшие ежедневные шаги помогают учиться.",17));
+  button(l,"Изменить дневную цель · Napi cél módosítása",()->{String[] items={"5 мин.","10 мин.","15 мин.","20 мин.","30 мин."};int[] values={5,10,15,20,30};new AlertDialog.Builder(this).setTitle("Дневная цель").setItems(items,(d,i)->{prefs.edit().putInt("daily-goal",values[i]).apply();studyMenu();}).setNegativeButton("Отмена",null).show();});
+  l.addView(label("Последние 7 дней",20));Calendar day=Calendar.getInstance();long sum=0;
+  for(int i=0;i<7;i++){String key=dayKey(day);long sec=studySeconds(key);sum+=sec;l.addView(label(key+"  ·  "+sec/60+" мин.",16));day.add(Calendar.DAY_OF_YEAR,-1);}
+  l.addView(label("Всего за 7 дней: "+sum/60+" мин.",18));
+  l.addView(label("Учитывается время, когда загруженный учебный экран открыт на переднем плане. Это не оценка знаний и не доказательство выполнения урока. Данные хранятся на устройстве.",14));
+  String previous=prefs.getString("last","");button(l,"Продолжить обучение · Folytatás",()->open(safe(Uri.parse(previous))?previous:LANG));button(l,"← Главная",()->home());
+ }
  void showError(String url){
-  failedUrl=url;loading.setVisibility(View.GONE);
+  stopStudy();failedUrl=url;loading.setVisibility(View.GONE);
   if(errorPanel!=null)body.removeView(errorPanel);
   errorPanel=new LinearLayout(this);errorPanel.setOrientation(1);errorPanel.setGravity(Gravity.CENTER);errorPanel.setPadding(dp(24),dp(24),dp(24),dp(24));errorPanel.setBackgroundColor(Color.WHITE);
   errorPanel.addView(label("Нет соединения / Nincs kapcsolat",22));
@@ -101,13 +130,13 @@ public class MainActivity extends Activity {
    web.setWebViewClient(new WebViewClient(){
     @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return nav(r.getUrl(),r.isForMainFrame());}
     @Override public boolean shouldOverrideUrlLoading(WebView w,String u){return nav(Uri.parse(u),true);}
-    @Override public void onPageFinished(WebView w,String u){if(!home&&safe(Uri.parse(u))&&failedUrl.isEmpty()){SharedPreferences.Editor e=prefs.edit().putString("last",u);if(u.startsWith(LANG))e.putString("last-language",u);else if(u.startsWith(CULT))e.putString("last-culture",u);e.apply();}}
-    @Override public void onPageStarted(WebView w,String u,android.graphics.Bitmap f){failedUrl="";if(!home){loading.setProgress(0);loading.setVisibility(View.VISIBLE);}}
+    @Override public void onPageFinished(WebView w,String u){if(!home&&safe(Uri.parse(u))&&failedUrl.isEmpty()){startStudy();SharedPreferences.Editor e=prefs.edit().putString("last",u);if(u.startsWith(LANG))e.putString("last-language",u);else if(u.startsWith(CULT))e.putString("last-culture",u);e.apply();}}
+    @Override public void onPageStarted(WebView w,String u,android.graphics.Bitmap f){stopStudy();failedUrl="";if(!home){loading.setProgress(0);loading.setVisibility(View.VISIBLE);}}
     @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){if(r.isForMainFrame()&&!home){showError(r.getUrl().toString());}}
     @Override public void onReceivedHttpError(WebView w,WebResourceRequest r,WebResourceResponse e){if(r.isForMainFrame()&&!home)showError(r.getUrl().toString());}
    });
   }
-  home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();web.loadUrl(url);
+  stopStudy();home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();web.loadUrl(url);
  }
  boolean nav(Uri u,boolean main){if(safe(u))return false;if(main&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
  void back(){if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(!home||!panel.equals("home"))home();else finish();}
@@ -117,7 +146,7 @@ public class MainActivity extends Activity {
  void bookmarks(){panel="bookmarks";LinearLayout l=screen();l.addView(label("Kedvencek · Закладки",24));JSONArray a=marks();if(a.length()==0)l.addView(label("Нет закладок. Нажмите ☆ на странице урока.",16));for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o==null)continue;String u=o.optString("url");if(safe(Uri.parse(u))){button(l,o.optString("title",u),()->open(u));button(l,"Удалить закладку · Törlés",()->{JSONArray remaining=new JSONArray();JSONArray old=marks();for(int k=0;k<old.length();k++){JSONObject m=old.optJSONObject(k);if(m!=null&&!u.equals(m.optString("url")))remaining.put(m);}prefs.edit().putString("marks",remaining.toString()).apply();bookmarks();});}}button(l,"← Главная",()->home());}
  void notes(){panel="notes";LinearLayout l=screen();l.addView(label("Jegyzeteim · Мои заметки",24));EditText e=new EditText(this);e.setGravity(Gravity.TOP);e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);e.setHint("Мои слова и примеры");e.setMinLines(6);e.setText(prefs.getString("notes",""));l.addView(e);button(l,"Mentés · Сохранить",()->{prefs.edit().putString("notes",e.getText().toString()).apply();Toast.makeText(this,"Сохранено",0).show();});e.setSelectAllOnFocus(false);e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){prefs.edit().putString("notes",s.toString()).apply();}public void afterTextChanged(android.text.Editable s){}});button(l,"← Главная",()->home());}
  @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);if(!home&&web!=null)b.putString("url",web.getUrl());}
- @Override protected void onPause(){super.onPause();if(web!=null)web.onPause();}
- @Override protected void onResume(){super.onResume();if(web!=null&&!home)web.onResume();}
- @Override protected void onDestroy(){if(web!=null){body.removeView(web);web.destroy();}super.onDestroy();}
+ @Override protected void onPause(){foreground=false;stopStudy();super.onPause();if(web!=null)web.onPause();}
+ @Override protected void onResume(){super.onResume();foreground=true;if(web!=null&&!home){web.onResume();if(web.getProgress()==100&&safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))startStudy();}}
+ @Override protected void onDestroy(){stopStudy();if(web!=null){body.removeView(web);web.destroy();}super.onDestroy();}
 }
