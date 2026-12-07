@@ -35,7 +35,7 @@ try {
         sources:bank.audio.map(([text]) => window.TanuloTTS.sourceFor({text,lang:'hu-HU'}))
       };
     }, mode);
-    assert.deepEqual(exam.sources, ['piper', 'piper']);
+    assert.deepEqual(exam.sources, ['elevenlabs', 'elevenlabs']);
     const button = name => page.getByRole('button', {name, exact:true});
     await button(exam.title).click();
     for (const [index, answer] of exam.answers.entries()) {
