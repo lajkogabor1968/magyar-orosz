@@ -23,6 +23,7 @@ function question(){let words=data[t][3];$("options").replaceChildren();$("feedb
 const requestedTopic=new URLSearchParams(location.search).get("tema");
 const requestedIndex=data.findIndex(([title])=>player.liveTopic(title,[]).id===requestedTopic);
 if(requestedIndex>=0)t=requestedIndex;
+const topicIndex=new URLSearchParams(location.search).get("topic");if(topicIndex!==null&&/^\d+$/.test(topicIndex)&&Number(topicIndex)<data.length)t=Number(topicIndex);
 data.forEach((d,j)=>{let o=el("option",d[0]+" / "+d[1],$("topic"));o.value=j});
 $("topic").value=t;
 $("topic").onchange=()=>{
