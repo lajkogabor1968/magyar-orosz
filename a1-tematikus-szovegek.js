@@ -372,14 +372,23 @@ function soundButton(text,status,full=false){
  button.onclick=()=>playHungarian(text,status);
  return button;
 }
-function readingLine(hu,ru,status){
+function readingLine(hu,ru,status,recordedText,siblings){
  const row=el('div');row.className='lesson-reading-line a1-long-reading-line';
  const pair=el('div');pair.className='lesson-reading-pair';
  const hungarian=el('p',hu);hungarian.lang='hu';
  const russian=el('p',ru);russian.lang='ru';
  const translation=el('details');const show=el('summary','Показать перевод');
- translation.append(show,russian);pair.append(hungarian,translation,soundButton(hu,status));
+ translation.append(show,russian);pair.append(hungarian,translation);
+ if(recordedText){
+  const button=soundButton(recordedText,status);
+  if(siblings>1){button.textContent='▶ Вся реплика';button.setAttribute('aria-label','Прослушать всю реплику: '+recordedText);}
+  pair.append(button);
+ }
  row.append(pair);return row;
+}
+function readingTurn(parent,hu,ru,status){
+ const pairs=window.TanmuhelyA1A2StudyPairs?.(hu,ru)||[[hu,ru]];
+ pairs.forEach(([h,r],i)=>parent.append(readingLine(h,r,status,i?null:hu,pairs.length)));
 }
 window.TanmuhelyRenderA1LongReadings=(level,index)=>{
  document.getElementById('a1LongReading')?.remove();
@@ -403,10 +412,10 @@ window.TanmuhelyRenderA1LongReadings=(level,index)=>{
  const audioStatus=el('p');audioStatus.className='a1-long-reading-audio-status';audioStatus.setAttribute('role','status');audioStatus.setAttribute('aria-live','polite');
  details.append(soundButton(data.lines.map(line=>line[0]).join(' '),audioStatus,true),audioStatus);
  const body=el('div');
- for(const [hu,ru] of data.lines)body.append(readingLine(hu,ru,audioStatus));
+ for(const [hu,ru] of data.lines)readingTurn(body,hu,ru,audioStatus);
  details.append(body,el('h4','Диалог · Párbeszéd'));
  details.append(soundButton(data.dialogue.map(line=>line[0]).join(' '),audioStatus,true));
- for(const [hu,ru] of data.dialogue)details.append(readingLine(hu,ru,audioStatus));
+ for(const [hu,ru] of data.dialogue)readingTurn(details,hu,ru,audioStatus);
  const section=el('div');section.append(el('h4','Проверьте понимание'));
  data.questions.forEach(([question,...rest])=>{const correct=rest.pop();const block=el('div');block.className='a1-reading-check';const prompt=el('p',question);prompt.lang='hu';block.append(prompt);const feedback=el('p');feedback.setAttribute('role','status');feedback.className='a1-reading-feedback';let mistakes=0,solved=false;rest.forEach((choice,i)=>{const button=el('button',choice);button.type='button';button.className='integrated-answer';button.onclick=()=>{if(solved)return;const good=i===correct;const answer=rest[correct],ending=/[.!?…]$/.test(answer)?'':'.';if(good){solved=true;feedback.textContent=mistakes?'✓ Верно после повторной попытки: '+answer+ending:'✓ Верно: '+answer+ending;}else{mistakes++;feedback.textContent=mistakes===1?'✗ Пока неверно. Прочитайте текст ещё раз и попробуйте другой ответ.':'✗ Правильный ответ: '+answer+ending+' Найдите подтверждение в тексте.';}block.querySelectorAll('button').forEach((b,n)=>{b.setAttribute('aria-pressed',String(b===button));b.classList.toggle('right',good||mistakes>=2?n===correct:false);b.classList.toggle('wrong',b===button&&!good);if(good||mistakes>=2)b.disabled=true;});if(!good&&mistakes===1)button.disabled=true;if(mistakes>=2)solved=true;};block.append(button);});block.append(feedback);section.append(block);});
  details.append(section);

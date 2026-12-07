@@ -2,6 +2,7 @@ import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
+const pairsSource=readFileSync(new URL('./a1-a2-study-pairs.js',import.meta.url),'utf8');
 const source=readFileSync(new URL('./a1-tematikus-szovegek.js',import.meta.url),'utf8');
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const css=readFileSync(new URL('./clean-interface.css',import.meta.url),'utf8');
@@ -21,6 +22,7 @@ class Utterance{constructor(text){this.text=text}}
 const window={SpeechSynthesisUtterance:Utterance,TanuloTTS:{speak:u=>{played.push(u);return true}}};
 const captured=source.replace(/\}\)\(\);\s*$/, 'window.__qaUnits=units;window.__qaGuidance=readingGuidance;})();');
 assert.notEqual(captured,source,'test harness must capture the 11 active A1 units');
+runInNewContext(pairsSource,{window});
 runInNewContext(captured,{document,window,SpeechSynthesisUtterance:Utterance});
 
 const units=window.__qaUnits,indices=Object.keys(units).map(Number).sort((a,b)=>a-b);
@@ -36,16 +38,17 @@ for(const index of indices){
  const firstFullAudio=placed.children.findIndex(child=>child.className==='a1-reading-play-all');
  assert.ok(placed.children.indexOf(prep)<firstFullAudio,'Russian preview comes before audio and first sentence card');
  const rows=placed.querySelectorAll('div').filter(node=>node.className==='lesson-reading-pair');
- const expected=[...units[index].lines,...units[index].dialogue];
+ const expected=[...units[index].lines,...units[index].dialogue].flatMap(([hu,ru])=>
+  window.TanmuhelyA1A2StudyPairs(hu,ru).map((pair,i)=>[...pair,!i]));
  assert.equal(rows.length,expected.length);
  rows.forEach((pair,j)=>{
-  const [hu,ru]=expected[j], [hungarian,details,audio]=pair.children;
+  const [hu,ru,hasAudio]=expected[j], [hungarian,details,audio]=pair.children;
   assert.equal(hungarian.tag,'p');assert.equal(hungarian.lang,'hu');assert.equal(hungarian.textContent,hu);assert.equal(hungarian.hidden,false);
   assert.equal(details.tag,'details');assert.ok(!details.open,'each Russian translation starts collapsed');
   assert.equal(details.children[0].tag,'summary');assert.match(details.children[0].textContent,/Показать перевод/);
   assert.equal(details.children[1].lang,'ru');assert.equal(details.children[1].textContent,ru);
   assert.equal(details.children.length,2,'audio must not require opening the Russian translation');
-  assert.equal(audio.className,'a1-reading-play-line');
+  assert.equal(audio?.className,hasAudio?'a1-reading-play-line':undefined);
  });
 }
 for(const index of indices){
@@ -80,8 +83,8 @@ const buttons=placed.querySelectorAll('button');
 assert.equal(buttons.filter(button=>button.className==='a1-reading-play-line').length,23,'15+8 Hungarian lines must be individually playable');
 assert.equal(buttons.filter(button=>button.className==='a1-reading-play-all').length,2,'both full text and dialogue must be playable');
 const russian=placed.querySelectorAll('p').filter(item=>item.lang==='ru');
-assert.equal(russian.length,23);
-assert.ok(russian.every(item=>!item.hidden),'Russian prompts are readable before translation');
+assert.equal(russian.length,26,'three multi-sentence turns have their own Russian disclosures');
+assert.ok(placed.querySelectorAll('p').filter(item=>item.lang==='hu').length>=26,'Hungarian sentences have explicit language tags');
 const full=buttons.find(button=>button.className==='a1-reading-play-all');
 full.onclick();
 assert.equal(played.length,1);
