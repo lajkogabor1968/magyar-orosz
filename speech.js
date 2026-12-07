@@ -73,7 +73,19 @@
     return output;
   }
 
+  let stopControl;
+  function showStop(visible){
+    if(!stopControl&&visible&&document.body){
+      stopControl=document.createElement('button');stopControl.type='button';stopControl.id='tanulo-tts-stop';
+      stopControl.textContent='■ Стоп / Leállítás';
+      Object.assign(stopControl.style,{position:'fixed',bottom:'12px',right:'12px',zIndex:'10001',background:'#913b30',color:'#fff',border:'2px solid #fff',borderRadius:'12px',padding:'12px 16px',fontWeight:'700',minHeight:'48px',boxShadow:'0 2px 10px #0003'});
+      document.body.appendChild(stopControl);
+      stopControl.onclick=()=>{cancel();window.dispatchEvent(new Event('tanulo-audio-stopped'))};
+    }
+    if(stopControl)stopControl.hidden=!visible;
+  }
   function cancel() {
+    showStop(false);
     generation++;
     active = null;
     if (activeAudio) {
@@ -151,6 +163,7 @@
       const token = generation;
       const player = new Audio(clip);
       activeAudio = player;
+      showStop(true);
       player.preload = 'auto';
       player.playbackRate = Math.max(0.5, Math.min(2, Number(utterance.rate) || 1));
       player.onplaying = event => {
@@ -166,6 +179,7 @@
       player.onended = event => {
         if (token !== generation) return;
         activeAudio = null;
+        showStop(false);
         if (typeof utterance.onend === 'function') utterance.onend(event);
       };
       // A missing/broken MP3 must not stop a whole dialogue.
@@ -176,6 +190,7 @@
         player.onended = null;
         player.pause();
         activeAudio = null;
+        showStop(false);
         if (!skipRecording && (approvedClip || pilotClip || elevenClip) && syntheticClip) {
           if (!speak(utterance, true, false)) utterance.onerror?.(event);
         } else if (available && !utterance.requireRecording) {
@@ -222,6 +237,7 @@
       let started = false;
       let finished = false;
       active = u;
+      showStop(true);
       const timeout = setTimeout(() => {
         if (token === generation && active === u && !started && !finished && !engine.speaking) {
           message('Звук не запустился. Проверьте венгерский голос в настройках синтеза речи. / Nem indult el a hang. Androidon próbáld Chrome-ban, és ellenőrizd a Beállítások → Szövegfelolvasó kimenet menüben a magyar hangot.');
@@ -244,6 +260,7 @@
         if (index < parts.length) next();
         else {
           active = null;
+          showStop(false);
           if (typeof originalEnd === 'function') originalEnd.call(utterance, event);
         }
       };
@@ -252,6 +269,7 @@
         clearTimeout(timeout);
         if (token !== generation) return;
         active = null;
+        showStop(false);
         message('Не удалось озвучить текст. Проверьте настройки венгерского голоса. / A felolvasás nem sikerült. Androidon ellenőrizd a magyar beszédhangot, vagy próbáld a Chrome böngészőt.');
         if (typeof originalError === 'function') originalError.call(utterance, event);
       };
@@ -263,6 +281,7 @@
       } catch (error) {
         clearTimeout(timeout);
         active = null;
+        showStop(false);
         message('Не удалось запустить звук. Проверьте настройки браузера и синтеза речи. / A készülék nem tudta elindítani a hangot. Ellenőrizd a böngésző és a szövegfelolvasó beállításait.');
         if (typeof originalError === 'function') originalError.call(utterance, { error: 'synthesis-failed' });
       }
@@ -276,5 +295,6 @@
     if (engine.addEventListener) engine.addEventListener('voiceschanged', refreshVoices);
     window.addEventListener('pageshow', refreshVoices);
   }
-  window.TanuloTTS = { speak, cancel, sourceFor, getVoices: () => { refreshVoices(); return voices.slice(); } };
+  window.addEventListener('pagehide',cancel);
+  window.TanuloTTS = { speak, cancel, sourceFor, isPlaying:()=>!!(active||activeAudio), getVoices: () => { refreshVoices(); return voices.slice(); } };
 })();
