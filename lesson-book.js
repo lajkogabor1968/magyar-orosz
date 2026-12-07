@@ -251,7 +251,7 @@ function save(){
  state[key][lessonIndex]=step;
  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){}
 }
-function say(text,callbacks={}){try{if(window.tanmuhelyActiveTeacherReading){window.tanmuhelyActiveTeacherReading.pause();window.tanmuhelyActiveTeacherReading=null}const u=window.SpeechSynthesisUtterance?new SpeechSynthesisUtterance(text):{text};u.lang='hu-HU';u.rate=.85;u.onstart=callbacks.onstart;u.onend=callbacks.onend;u.onerror=callbacks.onerror;if(window.TanuloTTS?.speak)return window.TanuloTTS.speak(u);speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(_){return false}}
+function say(text,callbacks={}){try{if(window.tanmuhelyActiveTeacherReading){window.tanmuhelyActiveTeacherReading.pause();window.tanmuhelyActiveTeacherReading=null}const u=window.SpeechSynthesisUtterance?new SpeechSynthesisUtterance(text):{text};u.lang='hu-HU';u.rate=1;u.onstart=callbacks.onstart;u.onend=callbacks.onend;u.onerror=callbacks.onerror;if(window.TanuloTTS?.speak)return window.TanuloTTS.speak(u);speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(_){return false}}
 function el(tag,txt,cl){const node=document.createElement(tag);if(txt!==undefined)node.textContent=txt;if(cl)node.className=cl;return node}
 function lesson(){return courses[level][lessonIndex]}
 function rows(){const l=lesson(),base=window.MAGYAR_OROSZ_DATA?.[level]||[],result=[];for(const word of l.words){const row=base.find(r=>r[0].toLocaleLowerCase('hu-HU')===word.toLocaleLowerCase('hu-HU')) || (level==='A2'?window.MAGYAR_OROSZ_DATA?.A1?.find(r=>r[0].toLocaleLowerCase('hu-HU')===word.toLocaleLowerCase('hu-HU')):null);if(row){const beginnerExamples={
@@ -523,18 +523,18 @@ function renderReading(){
  if(!box||!answers)return;
  box.replaceChildren();answers.replaceChildren();
  if(!reading||!Array.isArray(reading.lines)){ $('lessonReadingQuestion').textContent='';return; }
- let line=0;
+ let line=0;const audioSentences=[];
  for(const [wholeHungarian,wholeRussian] of reading.lines){
   const pieces=Object.hasOwn(integratedReadingSentencePairs,wholeHungarian)?integratedReadingSentencePairs[wholeHungarian]:[[wholeHungarian,wholeRussian]];
   for(const [hu,ru] of pieces){
-   line++;
+   line++;audioSentences.push(hu);
    const row=el('div',undefined,'lesson-reading-line');
    const pair=el('div',undefined,'lesson-reading-pair');
    const source=el('p',hu);source.lang='hu';
    const russian=el('p',ru,'course-ru-translation');russian.lang='ru';
-   const listen=el('button',pieces.length===1?'🔊 Прослушать':'🔊 Прослушать всю реплику');listen.type='button';
-   listen.setAttribute('aria-label','Прослушать: '+wholeHungarian);
-   listen.onclick=()=>say(wholeHungarian);
+   const listen=el('button','🔊 Прослушать');listen.type='button';
+   listen.setAttribute('aria-label','Прослушать: '+hu);
+   listen.onclick=()=>say(hu);
    pair.append(source);
    if(ru){
     const details=el('details',undefined,'course-inline-translation');
@@ -546,35 +546,17 @@ function renderReading(){
    row.append(pair);box.append(row);
   }
  }
- $('lessonReadingPlay').onclick=()=>{
-  const fullText=reading.lines.map(item=>item[0]).join(' ').normalize('NFC').replace(/\s+/g,' ').trim();
-  const registered=window.TanuloGaborReadingClips?.[level]?.[lessonIndex];
-  const approved=window.TanuloApprovedGaborReadingManifest?.[level]?.[lessonIndex];
-  const selected=approved?.text===fullText&&approved?.url ? approved : registered?.text===fullText&&registered?.url ? registered : null;
-  const feedback=$('lessonReadingFeedback');
-  const fallback=()=>{
-   window.tanmuhelyActiveTeacherReading=null;
-   feedback.textContent='Запускаем венгерский компьютерный голос вместо отсутствующей записи Габора. / Magyar géphangot indítunk Gábor hiányzó felvétele helyett.';
-   const started=say(fullText,{
-    onstart:()=>{feedback.textContent='Читает компьютерный венгерский голос. / Magyar géphang olvassa a szöveget.'},
-    onend:()=>{feedback.textContent='Компьютерное чтение завершено. / A gépi felolvasás véget ért.'},
-    onerror:()=>{feedback.textContent='Компьютерный голос не запустился. Проверьте, установлен ли венгерский голос на устройстве. / A géphang nem indult el. Ellenőrizd a magyar beszédhang beállításait.'}
-   });
-   if(!started)feedback.textContent='В этом браузере нет доступного синтеза речи. Попробуйте Chrome с венгерским голосом. / Ezen a készüléken nem érhető el a magyar géphang. Próbáld Chrome-ban.';
-  };
-  if(window.tanmuhelyActiveTeacherReading){try{window.tanmuhelyActiveTeacherReading.pause()}catch(_){}}
-  window.tanmuhelyActiveTeacherReading=null;
-  if(!selected){fallback();return;}
-  window.TanuloTTS?.cancel?.();
-  const player=new Audio(selected.url);window.tanmuhelyActiveTeacherReading=player;
-  player.preload='auto';player.playbackRate=1;
-  feedback.textContent=selected.status==='local-trial'?'Пробная запись голоса Габора.':selected.status==='remote-trial'?'Пробная запись голоса Габора (внешнее размещение). / Gábor-hangpróba, külső tárhelyről.':'Образцовое чтение преподавателя. / Tanári mintafelolvasás.';
-  player.onended=()=>{if(window.tanmuhelyActiveTeacherReading===player)window.tanmuhelyActiveTeacherReading=null;};
-  let failed=false;
-  const failedRecording=()=>{if(failed)return;failed=true;try{player.pause()}catch(_){}fallback()};
-  player.onerror=failedRecording;
-  player.play().catch(failedRecording);
-};
+ const play=$('lessonReadingPlay'),feedback=$('lessonReadingFeedback');
+ let audioIndex=0,playing=false,request=0;
+ const stopAudio=()=>{request++;playing=false;window.TanuloTTS?.cancel();if(window.tanmuhelyActiveTeacherReading){window.tanmuhelyActiveTeacherReading.pause();window.tanmuhelyActiveTeacherReading=null}play.textContent='🔊 Следующее предложение / Következő mondat';};
+ let stopButton=$('lessonReadingStop');
+ if(!stopButton){stopButton=el('button','■ Стоп / Leállítás');stopButton.type='button';stopButton.id='lessonReadingStop';play.after(stopButton)}
+ stopButton.onclick=()=>{stopAudio();feedback.textContent='Остановлено. / Leállítva.'};
+ play.textContent='🔊 Первое предложение / Első mondat';
+ play.onclick=()=>{if(playing){stopAudio();feedback.textContent='Остановлено. / Leállítva.';return}if(!audioSentences.length)return;const i=audioIndex,token=++request,text=audioSentences[i];playing=true;play.textContent='■ Стоп / Leállítás';feedback.textContent=(i+1)+' / '+audioSentences.length+' · '+text;
+ const finish=(ok)=>{if(token!==request)return;playing=false;if(ok)audioIndex=(i+1)%audioSentences.length;play.textContent=ok&&audioIndex===0?'🔊 Сначала / Elölről':'🔊 Следующее предложение / Következő mondat';if(!ok)feedback.textContent='Запись недоступна. / A hang nem érhető el.'};
+ if(!say(text,{onend:()=>finish(true),onerror:()=>finish(false)}))finish(false);
+ };
  $('lessonReadingQuestion').textContent=reading.q;
  $('lessonReadingFeedback').textContent='Выберите ответ. После первой ошибки перечитайте текст и попробуйте ещё раз.';
  // Reading comprehension is formative: no disclosure of the answer on the first miss.
@@ -1149,7 +1131,7 @@ if(prerequisite){
  words.append(speaker);
  const translatedLine=dialogueTranslations[l.title]?.[i];
  for(const [hu,ru] of dialogueStudyPairs(line,translatedLine)){
-  const source=el('p',hu);source.lang='hu';words.append(source);
+  const source=el('p',hu);source.lang='hu';words.append(source);const linePlay=el('button','🔊 Прослушать');linePlay.type='button';linePlay.setAttribute('aria-label','Прослушать: '+hu);linePlay.onclick=()=>say(hu);words.append(linePlay);
   if(!ru)continue;
   const disclosure=el('details',undefined,'course-inline-translation');
   const summary=el('summary','Показать перевод');
