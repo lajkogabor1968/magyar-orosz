@@ -105,6 +105,7 @@ public class MainActivity extends ComponentActivity {
   String last=prefs.getString("last","");if(safe(Uri.parse(last)))button(l,"Продолжить обучение · Folytatás",()->open(last));
   l.addView(label("Выберите, что хотите изучать сегодня.",16));
   l.addView(label("Сегодня: "+studySeconds(today())/60+" / "+goal()+" мин.",17));ProgressBar daily=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);daily.setMax(goal()*60);daily.setProgress((int)Math.min(goal()*60,studySeconds(today())));l.addView(daily);button(l,"Моя практика · Napi cél",()->studyMenu());
+  button(l,"Что учить сегодня? · Mai ajánlás",()->dailyPlan());
   button(l,"Magyar nyelv · Венгерский язык A1–B2",()->languageMenu());
   button(l,"Kulturális ismeretek · Культура Венгрии",()->cultureMenu());
   button(l,"Szintfelmérő · Определение уровня",()->open(LANG+"szintfelmero.html"));
@@ -195,9 +196,43 @@ public class MainActivity extends ComponentActivity {
   l.addView(label("8 коротких тем A1–A2, русский перевод по нажатию и вопросы для самопроверки. Для звука может понадобиться заранее установленный венгерский голос.",16));
   for(OfflineTopic topic:OFFLINE){
    int best=prefs.getInt("offline-best-"+topic.title,-1);int resume=Math.max(0,Math.min(topic.lines.length-1,prefs.getInt("offline-position-"+topic.title,0)));
-   button(l,topic.title+(best<0?"":" · "+best+"/"+topic.quiz.length),()->{if(resume==0)offlineLine(topic,0);else new AlertDialog.Builder(this).setTitle(topic.title).setMessage("Продолжить с предложения "+(resume+1)+" / "+topic.lines.length+"?").setPositiveButton("Продолжить",(d,w)->offlineLine(topic,resume)).setNegativeButton("Сначала",(d,w)->offlineLine(topic,0)).setNeutralButton("Отмена",null).show();});
+   button(l,topic.title+(best<0?"":" · "+best+"/"+topic.quiz.length),()->openOfflineTopic(topic,resume));
   }
   if(!retryFromOffline.isEmpty()){String url=retryFromOffline;button(l,"↻ Повторить открытие урока · Újrapróbálás",()->open(url));}
+  button(l,"← Главная",()->home());
+ }
+ void openOfflineTopic(OfflineTopic topic,int resume){
+  if(resume<=0){offlineLine(topic,0);return;}
+  stopStudy();home=true;panel="offline-resume";LinearLayout l=screen();
+  l.addView(label(topic.title,25));l.addView(label("Вы остановились на предложении "+(resume+1)+" из "+topic.lines.length+".",18));
+  button(l,"Продолжить",()->offlineLine(topic,resume));
+  button(l,"Сначала · Elölről",()->offlineLine(topic,0));
+  button(l,"← К темам · Témák",()->offlineMenu(retryFromOffline));
+ }
+ int dueCount(){
+  JSONArray a=words();int count=0;long now=System.currentTimeMillis();
+  for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&o.optLong("due",0)<=now)count++;}
+  return count;
+ }
+ void dailyPlan(){
+  stopStudy();stopAudio();home=true;panel="daily-plan";LinearLayout l=screen();l.addView(label("Что учить сегодня? · Mai ajánlás",25));
+  long seconds=studySeconds(today());int remaining=Math.max(0,goal()-(int)(seconds/60));
+  l.addView(label(remaining==0?"Дневная цель достигнута! Можно продолжать по желанию.":"До дневной цели: "+remaining+" мин.",18));
+  int due=dueCount();l.addView(label("1. Повторение · Ismétlés",20));
+  if(due>0){l.addView(label("Карточек к повторению: "+due+". Начните с самых давно ожидающих.",16));button(l,"Повторить ("+Math.min(due,20)+") · Ismétlés",()->startReview(false));}
+  else if(words().length()==0){l.addView(label("Сохраните полезные фразы из офлайн-уроков или добавьте свои слова.",16));button(l,"Мой словарь · Saját szótár",()->vocabMenu());}
+  else l.addView(label("На данный момент все карточки повторены.",16));
+  l.addView(label("2. Практика · Gyakorlás",20));
+  OfflineTopic candidate=null;int resume=0;
+  for(OfflineTopic t:OFFLINE){int pos=prefs.getInt("offline-position-"+t.title,0);if(pos>0&&pos<t.lines.length){candidate=t;resume=pos;break;}}
+  if(candidate==null)for(OfflineTopic t:OFFLINE){int best=prefs.getInt("offline-best-"+t.title,-1);if(best>=0&&best<t.quiz.length){candidate=t;break;}}
+  if(candidate==null)for(OfflineTopic t:OFFLINE){if(prefs.getInt("offline-best-"+t.title,-1)<0){candidate=t;break;}}
+  if(candidate!=null){final OfflineTopic topic=candidate;final int pos=resume;l.addView(label(pos>0?"Продолжите незаконченный урок.":"Прочитайте тему и ответьте на вопросы.",16));button(l,topic.title,()->openOfflineTopic(topic,pos));}
+  else{l.addView(label("Во всех восьми темах уже есть максимальный результат. Попробуйте новый онлайн-урок.",16));button(l,"Все уроки · A1–B2",()->languageMenu());}
+  l.addView(label("3. Письмо · Írás",20));
+  if(words().length()>0)button(l,"Написать по-венгерски · Írásgyakorlás",()->startWriting());
+  else l.addView(label("Добавьте слова в свой словарь, чтобы открыть персональное упражнение.",16));
+  l.addView(label("Рекомендации основаны на ваших локальных результатах и сроках повторения, а не на официальной оценке уровня.",14));
   button(l,"← Главная",()->home());
  }
  void offlineLine(OfflineTopic topic,int position){
@@ -343,7 +378,7 @@ public class MainActivity extends ComponentActivity {
   ArrayList<JSONObject> cards=new ArrayList<>();JSONArray a=words();long now=System.currentTimeMillis();
   for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&(all||o.optLong("due",0)<=now))cards.add(o);}
   if(cards.isEmpty()){Toast.makeText(this,"Сегодня всё повторено. Можно открыть все карточки.",Toast.LENGTH_LONG).show();return;}
-  Collections.shuffle(cards);reviewCard(cards,0,0,false);
+  if(all)Collections.shuffle(cards);else cards.sort((a1,b1)->Long.compare(a1.optLong("due",0),b1.optLong("due",0)));if(cards.size()>20)cards=new ArrayList<>(cards.subList(0,20));reviewCard(cards,0,0,false);
  }
  void reviewCard(ArrayList<JSONObject> cards,int index,int known,boolean reveal){
   panel="review";if(index<cards.size())startStudy();else stopStudy();LinearLayout l=screen();l.addView(label("Повторение · Ismétlés",24));
@@ -438,7 +473,7 @@ public class MainActivity extends ComponentActivity {
   stopStudy();home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();web.loadUrl(url);
  }
  boolean nav(Uri u,boolean main){if(safe(u))return false;if(main&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
- void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
+ void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
  
  JSONArray marks(){try{return new JSONArray(prefs.getString("marks","[]"));}catch(Exception e){return new JSONArray();}}
  void saveBookmark(){if(home||web==null||!safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;JSONArray a=marks();String url=web.getUrl();for(int i=0;i<a.length();i++){JSONObject item=a.optJSONObject(i);if(item!=null&&url.equals(item.optString("url"))){Toast.makeText(this,"Уже сохранено",Toast.LENGTH_SHORT).show();return;}}try{a.put(new JSONObject().put("url",url).put("title",web.getTitle()==null?url:web.getTitle()));prefs.edit().putString("marks",a.toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();}catch(Exception ignored){}}
