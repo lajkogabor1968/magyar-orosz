@@ -134,13 +134,16 @@
     const phrase = String(utterance?.text || '').normalize('NFC').replace(/\s+/g, ' ').trim();
     const manifest = window.TanuloElevenLabsPilot;
     const clips = manifest?.clips;
-    const source = clips?.[JSON.stringify(['female', phrase])]
-      ?? (manifest?.voiceMode === 'female-only' ? clips?.[JSON.stringify(['male', phrase])] : null);
+    const source = clips?.[JSON.stringify(['female', phrase])];
     return typeof source === 'string' && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(source) ? source : null;
   }
 
+  function femaleOnly(utterance) {
+    return String(utterance?.lang || 'hu-HU').toLowerCase().startsWith('hu') && window.TanuloElevenLabsPilot?.voiceMode === 'female-only' && !utterance?.allowLegacyVoice;
+  }
   function sourceFor(utterance) {
     if (elevenLabsClipFor(utterance)) return 'elevenlabs';
+    if (femaleOnly(utterance)) return 'unavailable';
     if (approvedClipFor(utterance)) return 'gabor';
     if (pilotClipFor(utterance)) return 'pilot';
     if (a1ClipFor(utterance)) return 'piper';
@@ -156,7 +159,9 @@
     const pilotClip = !skipRecording && !approvedClip ? pilotClipFor(utterance) : null;
     const syntheticClip = !skipPiper && a1ClipFor(utterance);
     const elevenClip = !skipRecording && elevenLabsClipFor(utterance);
-    const clip = elevenClip || approvedClip || pilotClip || syntheticClip;
+    const femaleRequired = femaleOnly(utterance);
+    const clip = elevenClip || (femaleRequired ? null : approvedClip || pilotClip || syntheticClip);
+    if(femaleRequired && !elevenClip){cancel();message('Запись выбранного женского голоса ElevenLabs ещё не готова. / A kiválasztott női ElevenLabs-hangfelvétel még nem készült el.');return false;}
     if (utterance.requireRecording && !clip) return false;
     if (clip) {
       cancel();
@@ -191,6 +196,7 @@
         player.pause();
         activeAudio = null;
         showStop(false);
+        if(femaleRequired){message('Не удалось загрузить женскую запись ElevenLabs. Повторите попытку. / A női ElevenLabs-felvétel nem tölthető be. Próbáld újra.');utterance.onerror?.(event);return;}
         if (!skipRecording && (approvedClip || pilotClip || elevenClip) && syntheticClip) {
           if (!speak(utterance, true, false)) utterance.onerror?.(event);
         } else if (available && !utterance.requireRecording) {
