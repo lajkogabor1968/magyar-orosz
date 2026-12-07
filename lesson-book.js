@@ -507,24 +507,35 @@ function resetVideo(){
  block.hidden=true;player.pause();player.removeAttribute('src');player.load();
  /* Real videos are only displayed when a verified media asset has been supplied. */
 }
+// Preserve original text and full-recording lookup; expand only verified multi-sentence pairs.
+const integratedReadingSentencePairs={"Szia! Van egy perced?":[["Szia!","Привет!"],["Van egy perced?","У тебя есть минутка?"]],"Jó napot! Egy jegyet kérek.":[["Jó napot!","Добрый день!"],["Egy jegyet kérek.","Один билет, пожалуйста."]],"Jó napot! Időpontot szeretnék kérni.":[["Jó napot!","Добрый день!"],["Időpontot szeretnék kérni.","Я хотел(а) бы записаться на приём."]],"Jó napot! Egy lázmérőt szeretnék.":[["Jó napot!","Добрый день!"],["Egy lázmérőt szeretnék.","Я хотел(а) бы термометр."]],"Nem értem. Beszéljen lassabban, kérem!":[["Nem értem.","Я не понимаю."],["Beszéljen lassabban, kérem!","Говорите медленнее, пожалуйста!"]],"Anna vagyok. Szegeden lakom.":[["Anna vagyok.","Меня зовут Анна."],["Szegeden lakom.","Я живу в Сегеде."]]};
 function renderReading(){
  const reading=lesson().reading;
  const box=$('lessonReadingLines'),answers=$('lessonReadingAnswers');
  if(!box||!answers)return;
  box.replaceChildren();answers.replaceChildren();
  if(!reading||!Array.isArray(reading.lines)){ $('lessonReadingQuestion').textContent='';return; }
- let translationVisible=false;
- const translations=[];
- for(const [hu,ru] of reading.lines){
-  const row=el('div',undefined,'lesson-reading-line');
-  const pair=el('div',undefined,'lesson-reading-pair');
-  const hungarian=el('p',hu);hungarian.lang='hu';
-  const russian=el('p',ru,'lesson-reading-translation');russian.lang='ru';russian.hidden=true;
-  translations.push(russian);pair.append(hungarian,russian);
-  const listen=el('button','🔊');listen.type='button';
-  listen.setAttribute('aria-label','Прослушать: '+hu);
-  listen.onclick=()=>say(hu);
-  row.append(pair,listen);box.append(row);
+ let line=0;
+ for(const [wholeHungarian,wholeRussian] of reading.lines){
+  const pieces=Object.hasOwn(integratedReadingSentencePairs,wholeHungarian)?integratedReadingSentencePairs[wholeHungarian]:[[wholeHungarian,wholeRussian]];
+  for(const [hu,ru] of pieces){
+   line++;
+   const row=el('div',undefined,'lesson-reading-line');
+   const pair=el('div',undefined,'lesson-reading-pair');
+   const source=el('p',ru||hu);source.lang=ru?'ru':'hu';
+   const hungarian=el('p',hu,'course-hu-translation');hungarian.lang='hu';
+   const listen=el('button',pieces.length===1?'🔊 Прослушать':'🔊 Прослушать всю реплику');listen.type='button';
+   listen.setAttribute('aria-label','Прослушать: '+wholeHungarian);
+   listen.onclick=()=>say(wholeHungarian);
+   pair.append(source);
+   if(ru){
+    const details=el('details',undefined,'course-inline-translation');
+    const label=el('summary','Показать по-венгерски');
+    label.setAttribute('aria-label','Венгерский перевод предложения '+line);
+    details.append(label,hungarian,listen);pair.append(details);
+   }else{pair.append(listen)}
+   row.append(pair);box.append(row);
+  }
  }
  $('lessonReadingPlay').onclick=()=>{
   const fullText=reading.lines.map(item=>item[0]).join(' ').normalize('NFC').replace(/\s+/g,' ').trim();
@@ -555,12 +566,6 @@ function renderReading(){
   player.onerror=failedRecording;
   player.play().catch(failedRecording);
 };
- $('lessonReadingTranslations').onclick=()=>{
-  translationVisible=!translationVisible;
-  translations.forEach(p=>p.hidden=!translationVisible);
-  $('lessonReadingTranslations').textContent=translationVisible?'Скрыть русский перевод':'Показать русский перевод';
- };
- $('lessonReadingTranslations').textContent='Показать русский перевод';
  $('lessonReadingQuestion').textContent=reading.q;
  $('lessonReadingFeedback').textContent='Выберите ответ. После первой ошибки перечитайте текст и попробуйте ещё раз.';
  // Reading comprehension is formative: no disclosure of the answer on the first miss.
