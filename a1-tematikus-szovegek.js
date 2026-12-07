@@ -377,8 +377,8 @@ function readingLine(hu,ru,status){
  const pair=el('div');pair.className='lesson-reading-pair';
  const hungarian=el('p',hu);hungarian.lang='hu';
  const russian=el('p',ru);russian.lang='ru';
- const translation=el('details');const show=el('summary','Показать по-венгерски');
- translation.append(show,hungarian,soundButton(hu,status));pair.append(russian,translation);
+ const translation=el('details');const show=el('summary','Показать перевод');
+ translation.append(show,russian);pair.append(hungarian,translation,soundButton(hu,status));
  row.append(pair);return row;
 }
 window.TanmuhelyRenderA1LongReadings=(level,index)=>{
@@ -388,7 +388,7 @@ window.TanmuhelyRenderA1LongReadings=(level,index)=>{
  if(!anchor)return;
  const details=el('details');details.id='a1LongReading';details.className='a1-long-reading';
  const sum=el('summary','Дополнительный текст и диалог · 15 предложений');details.append(sum);
- details.append(el('h4',data.title),el('p','Прочитайте предложение по-русски, затем откройте венгерский вариант под ним. Можно прослушать каждое предложение или весь текст.'));
+ details.append(el('h4',data.title),el('p','Прочитайте предложение по-венгерски. Русский перевод можно открыть прямо под ним. Можно прослушать каждое предложение или весь текст.'));
  if(readingGuidance[index]){
   const prep=el('section');prep.className='a1-reading-preparation';
   prep.append(el('h5','Перед чтением: три полезные формы'));

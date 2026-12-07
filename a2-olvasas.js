@@ -73,20 +73,33 @@
       lesson.paragraphs.forEach(paragraph => article.append(makeText('p', paragraph)));
       return;
     }
-    article.lang = 'ru';
-    article.setAttribute('aria-label', 'Текст по предложениям');
+    article.lang = 'hu';
+    article.setAttribute('aria-label', 'Magyar olvasmány mondatonként');
+    const status = makeText('p', '');
+    status.lang = 'ru';
+    status.setAttribute('role','status');
+    article.append(status);
     pairs.forEach(paragraph => {
       const group = makeText('div', '', 'study-paragraph');
       paragraph.forEach(([ru, hu], index) => {
         const row = makeText('div', '', 'study-sentence');
-        const sentence = makeText('p', ru);
+        const sentence = makeText('p', hu);
         const details = makeText('details', '', 'study-translation');
-        const summary = makeText('summary', 'Magyarul');
-        summary.lang = 'hu';
-        const translated = makeText('p', hu);
-        translated.lang = 'hu';
+        const summary = makeText('summary', 'Показать перевод');
+        summary.lang = 'ru';
+        const translated = makeText('p', ru);
+        translated.lang = 'ru';
+        const audio = makeText('button', '▶ Прослушать');
+        audio.lang = 'ru';
+        audio.type = 'button';
+        audio.setAttribute('aria-label', 'Прослушать: ' + hu);
+        audio.onclick = () => {
+          const unavailable = () => { status.textContent = 'Венгерский голос недоступен на этом устройстве.'; };
+          status.textContent = '';
+          if (!window.TanuloTTS?.speak?.({ text: hu, lang: 'hu-HU', onerror: unavailable })) unavailable();
+        };
         details.append(summary, translated);
-        row.append(sentence, details);
+        row.append(sentence, details, audio);
         group.append(row);
       });
       article.append(group);

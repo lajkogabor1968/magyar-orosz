@@ -509,6 +509,14 @@ function resetVideo(){
 }
 // Preserve original text and full-recording lookup; expand only verified multi-sentence pairs.
 const integratedReadingSentencePairs={"Szia! Van egy perced?":[["Szia!","Привет!"],["Van egy perced?","У тебя есть минутка?"]],"Jó napot! Egy jegyet kérek.":[["Jó napot!","Добрый день!"],["Egy jegyet kérek.","Один билет, пожалуйста."]],"Jó napot! Időpontot szeretnék kérni.":[["Jó napot!","Добрый день!"],["Időpontot szeretnék kérni.","Я хотел(а) бы записаться на приём."]],"Jó napot! Egy lázmérőt szeretnék.":[["Jó napot!","Добрый день!"],["Egy lázmérőt szeretnék.","Я хотел(а) бы термометр."]],"Nem értem. Beszéljen lassabban, kérem!":[["Nem értem.","Я не понимаю."],["Beszéljen lassabban, kérem!","Говорите медленнее, пожалуйста!"]],"Anna vagyok. Szegeden lakom.":[["Anna vagyok.","Меня зовут Анна."],["Szegeden lakom.","Я живу в Сегеде."]]};
+function dialogueStudyPairs(hu,ru){
+ if(!ru)return [[hu,'']];
+ if(Object.hasOwn(integratedReadingSentencePairs,hu))return integratedReadingSentencePairs[hu];
+ if(typeof Intl.Segmenter!=='function')return [[hu,ru]];
+ const split=(text,lang)=>Array.from(new Intl.Segmenter(lang,{granularity:'sentence'}).segment(text),part=>part.segment.trim()).filter(Boolean);
+ const left=split(hu,'hu'),right=split(ru,'ru');
+ return left.length===right.length?left.map((sentence,i)=>[sentence,right[i]]):[[hu,ru]];
+}
 function renderReading(){
  const reading=lesson().reading;
  const box=$('lessonReadingLines'),answers=$('lessonReadingAnswers');
@@ -522,18 +530,19 @@ function renderReading(){
    line++;
    const row=el('div',undefined,'lesson-reading-line');
    const pair=el('div',undefined,'lesson-reading-pair');
-   const source=el('p',ru||hu);source.lang=ru?'ru':'hu';
-   const hungarian=el('p',hu,'course-hu-translation');hungarian.lang='hu';
+   const source=el('p',hu);source.lang='hu';
+   const russian=el('p',ru,'course-ru-translation');russian.lang='ru';
    const listen=el('button',pieces.length===1?'🔊 Прослушать':'🔊 Прослушать всю реплику');listen.type='button';
    listen.setAttribute('aria-label','Прослушать: '+wholeHungarian);
    listen.onclick=()=>say(wholeHungarian);
    pair.append(source);
    if(ru){
     const details=el('details',undefined,'course-inline-translation');
-    const label=el('summary','Показать по-венгерски');
-    label.setAttribute('aria-label','Венгерский перевод предложения '+line);
-    details.append(label,hungarian,listen);pair.append(details);
-   }else{pair.append(listen)}
+    const label=el('summary','Показать перевод');
+    label.setAttribute('aria-label','Русский перевод предложения '+line);
+    details.append(label,russian);pair.append(details);
+   }
+   pair.append(listen);
    row.append(pair);box.append(row);
   }
  }
@@ -1034,7 +1043,7 @@ function renderDialogueUnderstanding(){
  $('integratedDialogueUnderstandingPrompt').textContent='Что означает венгерская реплика «'+prompt+'»?';
  const feedback=$('integratedDialogueUnderstandingFeedback');
  const promptNode=$('integratedDialogueUnderstandingPrompt');
- const translationsOnScreen=Array.from($('integratedDialogue').querySelectorAll('.lesson-dialogue-text > small:last-child'));
+ const translationsOnScreen=Array.from($('integratedDialogue').querySelectorAll('.lesson-dialogue-text > .course-inline-translation'));
  // Teach first: learners can read the translations and listen before testing.
  // Starting the check hides those translations, so the answer cannot simply
  // be copied from the visible line immediately above the question.
@@ -1061,7 +1070,7 @@ function renderDialogueUnderstanding(){
    :'Сначала изучите диалог и его перевод. Затем начните проверку без подсказок.';
  };
  const startAssessment=()=>{
-  translationsOnScreen.forEach(node=>{node.hidden=true;});
+  translationsOnScreen.forEach(node=>{node.open=false;node.hidden=true;});
   promptNode.hidden=false;choices.hidden=false;begin.hidden=true;review.hidden=false;
   feedback.textContent='Выберите правильный русский перевод. Во время проверки перевод диалога скрыт.';
  };
@@ -1122,11 +1131,15 @@ if(prerequisite){
 }$('integratedLessonLevel').textContent=level;$('integratedLessonCounter').textContent='Урок '+(lessonIndex+1)+' из '+courses[level].length;$('integratedLessonHeading').textContent=l.title;$('integratedLessonSelect').replaceChildren();courses[level].forEach((x,i)=>{const finished=read(KEY).completed?.[level+':'+i];const pct=finished&&Number.isFinite(finished.bestScore)&&Number.isFinite(finished.bestMax)&&finished.bestMax>0&&level==='A1'?Math.round(finished.bestScore/finished.bestMax*100):finished&&Number.isFinite(finished.score)&&Number.isFinite(finished.max)&&finished.max>0?Math.round(finished.score/finished.max*100):null;const mark=pct===null?(finished?'◔ ':''):pct>=90?'✓ ':'◔ ';const suffix=pct===null?'':' · '+pct+'%';const o=el('option',mark+(i+1)+'. '+x.title+suffix);o.value=String(i);$('integratedLessonSelect').append(o)});$('integratedLessonSelect').value=String(lessonIndex);$('integratedLessonPrev').disabled=lessonIndex===0;$('integratedLessonForward').disabled=lessonIndex>=courses[level].length-1;$('integratedLessonChoiceHint').textContent='Урок '+(lessonIndex+1)+' из '+courses[level].length+'. ✓ — лучший результат от 90%; ◔ — выполнено, но стоит повторить. Любой урок доступен сразу.';placeReadingAfterTeaching();renderVisual();renderMotion();resetVideo();renderReading();window.TanmuhelyRenderA1LongReadings?.(level,lessonIndex);renderWords();renderGrammarExamples();window.TanmuhelyRenderErrorCards?.(level,lessonIndex);resetGame();$('integratedGrammar').replaceChildren();$('integratedGrammar').append(el('strong',l.grammar[0]),el('p',l.grammar[1]),el('p',l.grammar[2]));const dialog=$('integratedDialogue');dialog.replaceChildren();for(const [i,line] of l.dialogue.entries()){const row=el('div',undefined,'integrated-dialogue-line');const words=el('div',undefined,'lesson-dialogue-text');const speakerLabel=level==='A1'?(i%2===0?'Собеседник A':'Собеседник B'):(i%2===0?'Анна':'Петер');
  const speaker=el('small',speakerLabel,'lesson-speaker');
  speaker.lang='ru';
- const h=el('span',line);h.lang='hu';
- words.append(speaker,h);
+ words.append(speaker);
  const translatedLine=dialogueTranslations[l.title]?.[i];
- if(translatedLine){
-  const translation=el('small',translatedLine);translation.lang='ru';words.append(translation);
+ for(const [hu,ru] of dialogueStudyPairs(line,translatedLine)){
+  const source=el('p',hu);source.lang='hu';words.append(source);
+  if(!ru)continue;
+  const disclosure=el('details',undefined,'course-inline-translation');
+  const summary=el('summary','Показать перевод');
+  const translation=el('p',ru);translation.lang='ru';
+  disclosure.append(summary,translation);words.append(disclosure);
  }
  const b=el('button','🔊');b.type='button';
  b.setAttribute('aria-label','Прослушать реплику '+(i+1)+': '+line);
