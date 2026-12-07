@@ -77,7 +77,7 @@
     ]},
     {id:"felulet", title:"В комнате", questions:[
       {"ask": "Где находится телефон?", "answer": "На стуле.", "other": ["На столе.", "На стене."], "evidence": "«A telefon a széken van» — «Телефон находится на стуле».", cue:["A telefon a széken van."]},
-      {"ask": "Где лежит ключ?", "answer": "На полу.", "other": ["На полке.", "На столе."], "evidence": "«A kulcs a földön van» — «Ключ лежит на земле».", cue:["A kulcs a földön van."]}
+      {"ask": "Где лежит ключ?", "answer": "На полу.", "other": ["На полке.", "На столе."], "evidence": "«A kulcs a földön van» — «Ключ лежит на полу».", cue:["A kulcs a földön van."]}
     ]},
     {id:"tanterem", title:"В классе", questions:[
       {"ask": "Где находится сумка?", "answer": "Под столом.", "other": ["На столе.", "За дверью."], "evidence": "«A táska az asztal alatt van» — «Сумка под столом».", cue:["A táska az asztal alatt van."]},
@@ -116,6 +116,8 @@
       {"ask": "Сколько апельсинов покупает Анна?", "answer": "Два.", "other": ["Один.", "Три."], "evidence": "«Két narancsot is kér» — «Она просит ещё два апельсина».", cue:["Két narancsot is kér."]}
     ]}
   ];
+  // Matched to the existing recording scripts. Kept out of the scored task.
+  const reviewPairs = {"targyak":[["Ez egy telefon.","Это телефон."],["Ez egy taxi.","Это такси."],["Ez a metró.","Это метро."]],"koszones":[["Szia!","Привет!"],["A nevem Anna.","Меня зовут Анна."],["Jól vagyok, köszönöm.","У меня всё хорошо, спасибо."]],"csalad":[["Ez a családom.","Это моя семья."],["Ő az anyukám.","Это моя мама."],["Ő az apukám.","Это мой папа."]],"kulcs":[["Ez a szobám.","Это моя комната."],["Ez egy szék.","Это стул."],["A kulcs az asztalon van.","Ключ на столе."]],"ital":[["Kérek egy teát.","Один чай, пожалуйста."],["Vizet iszom.","Я пью воду."],["Reggel kenyeret eszem.","Утром я ем хлеб."]],"napirend":[["Ma tanulok.","Сегодня я учусь."],["Este olvasok.","Вечером я читаю."],["Holnap dolgozom.","Завтра я работаю."]],"kerdesek":[["Mikor tanulsz?","Когда ты учишься?"],["Reggel tanulok.","Я учусь утром."],["Mit csinálsz este?","Что ты делаешь вечером?"],["Este olvasok.","Вечером я читаю."]],"hely":[["Hol van apa?","Где папа?"],["Apa a boltban van.","Папа в магазине."],["Anya a kertben van.","Мама в саду."]],"bemutatkozas":[["A nevem Anna.","Меня зовут Анна."],["Diák vagyok.","Я студентка."],["Budapesten lakom.","Я живу в Будапеште."],["Péter tanár.","Петер — учитель."]],"nyelvek":[["Anna orosz.","Анна русская."],["Magyarul beszél.","Она говорит по-венгерски."],["Péter magyar.","Петер венгр."],["Oroszul beszél.","Он говорит по-русски."]],"jegyek":[["Ez egy szoba.","Это комната."],["Három szék van itt.","Здесь три стула."],["Két alma van az asztalon.","На столе два яблока."],["Öt diák van a szobában.","В комнате пятеро учащихся."]],"eletkor":[["Anna 18 éves.","Анне восемнадцать лет."],["Budapesten lakik.","Она живёт в Будапеште."],["Magyarul tanul.","Она учит венгерский."],["Péter 20 éves.","Петеру двадцать лет."],["Péter tanár.","Петер — учитель."],["Oroszul beszél.","Он говорит по-русски."]],"testver":[["A nevem Péter.","Меня зовут Петер."],["Ez Éva.","Это Ева."],["Ő a húgom.","Она моя младшая сестра."],["Kata a nővérem.","Ката — моя старшая сестра."],["Ez Ilona.","Это Илона."],["Ő a nagymamám.","Она моя бабушка."],["A családom nagy.","У меня большая семья."]],"munkahely":[["Péter tanár.","Петер — учитель."],["Az iskolában dolgozik.","Он работает в школе."],["Éva orvos.","Ева — врач."],["A kórházban dolgozik.","Она работает в больнице."],["Anna pincér.","Анна — официантка."],["Az étteremben dolgozik.","Она работает в ресторане."]],"leiras":[["Péter orvos.","Петер — врач."],["Magas és kedves.","Он высокий и приветливый."],["Éva tanár.","Ева — учительница."],["Fiatal és kedves.","Она молодая и приветливая."],["Az iskola nagy.","Школа большая."],["A szoba kicsi.","Комната маленькая."]],"birtoklas":[["A nevem Anna.","Меня зовут Анна."],["Van egy testvérem.","У меня есть брат или сестра."],["Van egy könyvem.","У меня есть книга."],["Van egy táskám.","У меня есть сумка."],["Nincs autóm.","У меня нет машины."]],"szobak":[["A lakás nagy.","Квартира большая."],["A konyhában van egy asztal.","На кухне есть стол."],["A nappaliban van egy lámpa.","В гостиной есть лампа."],["Az ágy a hálószobában van.","Кровать находится в спальне."],["A fürdőszoba kicsi.","Ванная маленькая."],["Az ablak a nappaliban van.","Окно находится в гостиной."]],"irany":[["Reggel van.","Сейчас утро."],["Péter a boltba megy.","Петер идёт в магазин."],["Éva az iskolába megy.","Ева идёт в школу."],["Anna a házban van.","Анна в доме."],["Anna a konyhába megy.","Анна идёт на кухню."],["A ház nagy.","Дом большой."]],"felulet":[["A szobában van egy asztal.","В комнате есть стол."],["A könyv az asztalon van.","Книга на столе."],["A telefon a széken van.","Телефон на стуле."],["A tábla a falon van.","Доска на стене."],["A lámpa a polcon van.","Лампа на полке."],["A kulcs a földön van.","Ключ лежит на полу."]],"tanterem":[["Ez egy tanterem.","Это класс."],["A tábla az ajtó mellett van.","Доска рядом с дверью."],["A könyv az asztalon van.","Книга на столе."],["A táska az asztal alatt van.","Сумка под столом."],["A tanár az ajtó előtt van.","Учитель перед дверью."],["A diák az iskolába megy.","Ученик идёт в школу."]],"cselekves":[["Én tanulok.","Я учусь."],["Anna is tanul.","Анна тоже учится."],["Péter dolgozik.","Петер работает."],["Te olvasol.","Ты читаешь."],["Én magyarul beszélek.","Я говорю по-венгерски."],["Anna oroszul beszél.","Анна говорит по-русски."]],"szabadido":[["Én szeretek olvasni.","Я люблю читать."],["Este olvasok.","Вечером я читаю."],["Anna szeret főzni.","Анна любит готовить."],["Reggel szeretek sétálni.","Утром я люблю гулять."],["Péter nem szeret főzni.","Петер не любит готовить."],["Péter szeret tanulni.","Петер любит учиться."]],"idopont":[["Hétfőn tanulok.","В понедельник я учусь."],["Reggel nyolckor tanulok.","Утром в восемь я учусь."],["Kedden dolgozom.","Во вторник я работаю."],["Délután olvasok.","После обеда я читаю."],["Szerdán is tanulok.","В среду я тоже учусь."],["Este hatkor beszélek.","В шесть вечера я разговариваю."]],"bolt":[["Anna a boltban van.","Анна в магазине."],["Anna egy almát kér.","Анна просит яблоко."],["Kenyeret is kér.","Она просит ещё и хлеб."],["A tea ezer forint.","Чай стоит тысячу форинтов."],["Anna tejet kér.","Анна просит молоко."],["Anna elköszön.","Анна прощается."]],"udvariasan":[["Anna egy kávézóban van.","Анна в кафе."],["Anna egy teát szeretne.","Анна хотела бы чай."],["Cukor nélkül kéri.","Она просит подать чай без сахара."],["Péter egy kávét szeretne.","Петер хотел бы кофе."],["Anna egy pohár vizet is kér.","Анна просит ещё и стакан воды."],["Köszönöm szépen!","Большое спасибо!"]],"mennyiseg":[["Anna a piacon van.","Анна на рынке."],["Két almát kér.","Она просит два яблока."],["Péter egy liter tejet kér.","Петер просит литр молока."],["Éva fél kiló sajtot kér.","Ева просит полкило сыра."],["Anna egy üveg vizet is kér.","Анна просит ещё и бутылку воды."],["Végül két tojást kér.","В конце она просит два яйца."]],"etterem":[["Péter egy étteremben ebédel.","Петер обедает в ресторане."],["Péter az étlapot kéri.","Петер просит меню."],["Péter egy levest kér.","Петер заказывает суп."],["Anna egy salátát szeretne.","Анна хотела бы салат."],["Péter egy süteményt is kér.","Петер также заказывает десерт."],["A leves finom.","Суп вкусный."],["Végül Péter azt mondja: „Kérem a számlát.”","В конце Петер говорит: «Счёт, пожалуйста»."]],"piac":[["Anna a piacon van.","Анна на рынке."],["Anna egy kiló paradicsomot szeretne.","Анна хотела бы килограмм помидоров."],["A paradicsom ezer forint.","Помидоры стоят тысячу форинтов."],["Két narancsot is kér.","Она просит ещё два апельсина."],["A két narancs is ezer forint.","Два апельсина тоже стоят тысячу форинтов."],["Összesen kétezer forint.","Всего две тысячи форинтов."],["Anna fizet, és elköszön.","Анна платит и прощается."]]};
   const clips = [...window.TanuloGaborReadingClips.A1];
   for (const [text, url] of Object.entries(window.TanuloA1Audio || {})) {
     const match = /^audio\/a1-listening\/([a-z]+)\.mp3$/.exec(url);
@@ -188,6 +190,37 @@
     player.load();
     player.play().catch(() => { if (dialog.open && !player.error) $('listeningStatus').textContent = 'Нажмите кнопку воспроизведения ещё раз.'; });
   };
+  const reviewHost = $('listeningReview');
+  function showReview() {
+    if (!reviewHost) return;
+    reviewHost?.replaceChildren();
+    const pairs = reviewPairs[active.id];
+    if (!pairs || pairs.map(([hu]) => hu).join(' ') !== active.clip.text) return;
+    const section = document.createElement('details');
+    section.className = 'listen-review';
+    const title = document.createElement('summary');title.textContent = 'Разобрать запись по предложениям';section.append(title);
+    const audio = document.createElement('button');audio.type = 'button';audio.textContent = '🔊 Слушать запись по-венгерски';
+    const stop = document.createElement('button');stop.type = 'button';stop.textContent = '■ Остановить';
+    const status = document.createElement('p');status.setAttribute('role','status');
+    audio.onclick = () => {
+      player.currentTime = 0;
+      player.play().then(() => {status.textContent = '';}).catch(() => {status.textContent = 'Запись недоступна. Ниже можно прочитать текст.';});
+    };
+    stop.onclick = () => {player.pause();status.textContent = 'Воспроизведение остановлено.';};
+    section.addEventListener('toggle', () => {if (!section.open) player.pause();});
+    section.append(audio,stop,status);
+    for (const [hu,ru] of pairs) {
+      const row = document.createElement('div');row.className = 'listen-review-row';
+      const text = document.createElement('p');text.lang = 'hu';text.textContent = hu;
+      const translation = document.createElement('details');
+      const toggle = document.createElement('summary');toggle.lang = 'ru';toggle.textContent = 'Показать перевод';
+      const russian = document.createElement('p');russian.lang = 'ru';russian.textContent = ru;
+      translation.addEventListener('toggle', () => {toggle.textContent = translation.open ? 'Скрыть перевод' : 'Показать перевод';});
+      translation.append(toggle,russian);row.append(text,translation);section.append(row);
+    }
+    reviewHost.append(section);
+  }
+
   function start() {
     player.pause();
     index = 0; heard = false; usedText = false; answers = [];
@@ -195,6 +228,7 @@
     $('listeningTask').hidden = false;
     $('listeningTitle').textContent = active.title;
     $('listeningStatus').textContent = 'Прослушайте запись до конца. Её можно включать несколько раз.';
+    reviewHost?.replaceChildren();
     transcript.open = false;
     transcript.querySelector('p').textContent = active.clip.text;
     $('listeningReload').hidden = true;
@@ -253,6 +287,7 @@
     $('listeningResult').hidden = false;
     $('listeningStatus').textContent = '';
     $('listeningScore').textContent = 'Верных ответов: ' + totalCorrect + ' из ' + answers.length + '. Из них на слух, до открытия текста: ' + onlyAudio + '.' + (saved ? '' : ' Не удалось сохранить результат в браузере.');
+    showReview();
     $('listeningFinish').textContent = finish ? 'Перейти к уроку' : 'Вернуться к уроку';
     $('listeningResult').querySelector('h3').focus();
   };
