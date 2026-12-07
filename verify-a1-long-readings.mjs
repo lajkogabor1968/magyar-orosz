@@ -34,7 +34,18 @@ for(const index of indices){
  const prep=placed.children.find(child=>child.className==='a1-reading-preparation');
  assert.ok(prep,'preparation has a dedicated section for visual emphasis');
  const firstFullAudio=placed.children.findIndex(child=>child.className==='a1-reading-play-all');
- assert.ok(placed.children.indexOf(prep)<firstFullAudio,'Russian preview comes before audio and first Hungarian sentence');
+ assert.ok(placed.children.indexOf(prep)<firstFullAudio,'Russian preview comes before audio and first sentence card');
+ const rows=placed.querySelectorAll('div').filter(node=>node.className==='lesson-reading-pair');
+ const expected=[...units[index].lines,...units[index].dialogue];
+ assert.equal(rows.length,expected.length);
+ rows.forEach((pair,j)=>{
+  const [hu,ru]=expected[j], [russian,details]=pair.children;
+  assert.equal(russian.tag,'p');assert.equal(russian.lang,'ru');assert.equal(russian.textContent,ru);assert.equal(russian.hidden,false);
+  assert.equal(details.tag,'details');assert.ok(!details.open,'each Hungarian translation starts collapsed');
+  assert.equal(details.children[0].tag,'summary');assert.match(details.children[0].textContent,/Показать по-венгерски/);
+  assert.equal(details.children[1].lang,'hu');assert.equal(details.children[1].textContent,hu);
+  assert.equal(details.children[2].className,'a1-reading-play-line');
+ });
 }
 for(const index of indices){
  const unit=units[index];
@@ -69,7 +80,7 @@ assert.equal(buttons.filter(button=>button.className==='a1-reading-play-line').l
 assert.equal(buttons.filter(button=>button.className==='a1-reading-play-all').length,2,'both full text and dialogue must be playable');
 const russian=placed.querySelectorAll('p').filter(item=>item.lang==='ru');
 assert.equal(russian.length,23);
-assert.ok(russian.every(item=>item.hidden),'translations remain hidden until requested');
+assert.ok(russian.every(item=>!item.hidden),'Russian prompts are readable before translation');
 const full=buttons.find(button=>button.className==='a1-reading-play-all');
 full.onclick();
 assert.equal(played.length,1);
@@ -85,9 +96,7 @@ single.onclick();
 assert.equal(played[1].text,'Anna vagyok.');
 played[1].onstart();assert.match(audioStatus.textContent,/Воспроизводится/);
 played[1].onend();assert.match(audioStatus.textContent,/Воспроизведение завершено/);
-const toggle=buttons.find(button=>button.className==='a1-reading-translate');
-toggle.onclick();assert.ok(russian.every(item=>!item.hidden),'one control reveals translations for both text and dialogue');
-toggle.onclick();assert.ok(russian.every(item=>item.hidden),'translations can be hidden again');
+assert.ok(!buttons.some(button=>button.className==='a1-reading-translate'),'there is no global translation toggle');
 const choices=buttons.filter(button=>button.className==='integrated-answer');
 assert.equal(choices.length,6);
 choices[1].onclick();
@@ -107,5 +116,5 @@ assert.match(css,/\.a1-reading-preparation/);
 assert.match(css,/@media \(max-width: 700px\)/);
 console.log('PASS: eleven A1 topics, 165 paired sentences, 88 dialogue turns and 22 valid comprehension questions.');
 console.log('PASS: all eleven A1 supplementary readings explain 33 potentially unfamiliar forms in Russian before the text; no premature past tense.');
-console.log('PASS: bilingual translations stay hidden; 253 selectable Hungarian audio items + 22 full-reading players use the existing voice engine.');
+console.log('PASS: Russian prompts precede independent Hungarian disclosures; 253 selectable Hungarian audio items + 22 full-reading players use the existing voice engine.');
 console.log('PASS: failed voice playback is never reported as success; comprehension feedback names the correct answer; A2 remains untouched.');
