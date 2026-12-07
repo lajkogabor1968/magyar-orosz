@@ -39,12 +39,13 @@ for(const index of indices){
  const expected=[...units[index].lines,...units[index].dialogue];
  assert.equal(rows.length,expected.length);
  rows.forEach((pair,j)=>{
-  const [hu,ru]=expected[j], [russian,details]=pair.children;
-  assert.equal(russian.tag,'p');assert.equal(russian.lang,'ru');assert.equal(russian.textContent,ru);assert.equal(russian.hidden,false);
-  assert.equal(details.tag,'details');assert.ok(!details.open,'each Hungarian translation starts collapsed');
-  assert.equal(details.children[0].tag,'summary');assert.match(details.children[0].textContent,/Показать по-венгерски/);
-  assert.equal(details.children[1].lang,'hu');assert.equal(details.children[1].textContent,hu);
-  assert.equal(details.children[2].className,'a1-reading-play-line');
+  const [hu,ru]=expected[j], [hungarian,details,audio]=pair.children;
+  assert.equal(hungarian.tag,'p');assert.equal(hungarian.lang,'hu');assert.equal(hungarian.textContent,hu);assert.equal(hungarian.hidden,false);
+  assert.equal(details.tag,'details');assert.ok(!details.open,'each Russian translation starts collapsed');
+  assert.equal(details.children[0].tag,'summary');assert.match(details.children[0].textContent,/Показать перевод/);
+  assert.equal(details.children[1].lang,'ru');assert.equal(details.children[1].textContent,ru);
+  assert.equal(details.children.length,2,'audio must not require opening the Russian translation');
+  assert.equal(audio.className,'a1-reading-play-line');
  });
 }
 for(const index of indices){
@@ -116,5 +117,5 @@ assert.match(css,/\.a1-reading-preparation/);
 assert.match(css,/@media \(max-width: 700px\)/);
 console.log('PASS: eleven A1 topics, 165 paired sentences, 88 dialogue turns and 22 valid comprehension questions.');
 console.log('PASS: all eleven A1 supplementary readings explain 33 potentially unfamiliar forms in Russian before the text; no premature past tense.');
-console.log('PASS: Russian prompts precede independent Hungarian disclosures; 253 selectable Hungarian audio items + 22 full-reading players use the existing voice engine.');
+console.log('PASS: Hungarian originals precede independent Russian disclosures; 253 selectable Hungarian audio items + 22 full-reading players use the existing voice engine.');
 console.log('PASS: failed voice playback is never reported as success; comprehension feedback names the correct answer; A2 remains untouched.');
