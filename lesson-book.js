@@ -1131,16 +1131,14 @@ if(prerequisite){
  words.append(speaker);
  const translatedLine=dialogueTranslations[l.title]?.[i];
  for(const [hu,ru] of dialogueStudyPairs(line,translatedLine)){
-  const source=el('p',hu);source.lang='hu';words.append(source);const linePlay=el('button','🔊 Прослушать');linePlay.type='button';linePlay.setAttribute('aria-label','Прослушать: '+hu);linePlay.onclick=()=>say(hu);words.append(linePlay);
+  const source=el('p',hu);source.lang='hu';words.append(source);const linePlay=el('button','🔊 Прослушать');linePlay.type='button';linePlay.setAttribute('aria-label','Прослушать: '+hu);linePlay.onclick=()=>{spokenTargetIndex=i;const played=say(hu);$('integratedDialogueFeedback').textContent=played?'Женский голос ElevenLabs. Прослушайте и повторите: '+hu:'Женская запись ElevenLabs ещё недоступна.';note('Для проверки нажмите микрофон или отметьте, что повторили вслух.')};words.append(linePlay);
   if(!ru)continue;
   const disclosure=el('details',undefined,'course-inline-translation');
   const summary=el('summary','Показать перевод');
   const translation=el('p',ru);translation.lang='ru';
   disclosure.append(summary,translation);words.append(disclosure);
  }
- const b=el('button','🔊');b.type='button';
- b.setAttribute('aria-label','Прослушать реплику '+(i+1)+': '+line);
- b.onclick=()=>{spokenTargetIndex=Array.from(dialog.children).indexOf(row);const source=window.TanuloTTS?.sourceFor?.({text:line,lang:'hu-HU'})||'tts';const played=say(line);$('integratedDialogueFeedback').textContent=played?(source==='gabor'?'Запись Габора. ':source==='pilot'?'Пробная запись Габора. ':'Компьютерный венгерский голос. ')+'Прослушайте и повторите фразу: '+line:'Озвучка недоступна. Проверьте венгерский голос устройства.';note('Для проверки нажмите микрофон или отметьте, что повторили вслух.')};row.append(words,b);dialog.append(row)}cardIndex=0;writeIndex=0;writingMisses=0;correctWriting=new Set();testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;flashcardsOpened=false;grammarReviewed=false;dialoguePractised=false;dialogueUnderstood=false;spokenTargetIndex=0;flippedWords=new Set();checkedBatches=new Set();checkBatch=-1;checkStep=0;checkRendered='';quizMisses=[];testOrder=randomOrder(rows().map((_,i)=>i));restoreCheckpoint();cardIndex=resumeWordCard();grammarQuestion();renderDialogueUnderstanding();resumeQuiz();sentencePractice(true);$('integratedFlashcard').hidden=false;card();spelling();composition();test();stageView();renderGameRecommendation(testCompleted)}
+ row.append(words);dialog.append(row)}cardIndex=0;writeIndex=0;writingMisses=0;correctWriting=new Set();testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;flashcardsOpened=false;grammarReviewed=false;dialoguePractised=false;dialogueUnderstood=false;spokenTargetIndex=0;flippedWords=new Set();checkedBatches=new Set();checkBatch=-1;checkStep=0;checkRendered='';quizMisses=[];testOrder=randomOrder(rows().map((_,i)=>i));restoreCheckpoint();cardIndex=resumeWordCard();grammarQuestion();renderDialogueUnderstanding();resumeQuiz();sentencePractice(true);$('integratedFlashcard').hidden=false;card();spelling();composition();test();stageView();renderGameRecommendation(testCompleted)}
 function validStep(value){
  const number=Number(value);
  return Number.isInteger(number)&&number>=0&&number<steps.length?number:0;
