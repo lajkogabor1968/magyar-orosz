@@ -17,7 +17,7 @@ Csomagazonosító: `hu.lajkogabor.tanmuhely` · **Ne változtasd meg** meglévő
 ## 3. Telefonos kiadási kapu (telepítés után)
 - Kezdőlap, natív visszalépés és nagyméretű betűk; A1 és B2 leckék; kulturális olvasás és próbavizsga.
 - Magyar mondat elsőként, orosz fordítás külön; ElevenLabs-minta lejátszás, lassítás, megállítás; pontozott hallásértés fordítás nélkül.
-- Repülőmódban: natív „Offline kezdőlecke”, saját szótár, jegyzet, mentés. A teljes online kurzus nem offline; hiba esetén működjön az újrapróbálkozás. Az offline hanghoz telepített magyar készülékhang szükséges.
+- Repülőmódban: natív „Offline leckék” (Bemutatkozás, Pékség, Útbaigazítás; mondatfordítás és 2 kérdés témánként), saját szótár, jegyzet, mentés. A teljes online kurzus nem offline; hiba esetén működjön az újrapróbálkozás ugyanarra a leckére, valamint az offline átjáró. Az A1–B2 gombok nyissák a teljes tanfolyam adott szintjét. Az offline hanghoz telepített magyar készülékhang szükséges.
 - Jegyzet + ékezetes kártya mentése, export, hibás és érvényes fájl importja. Az import csak jóváhagyás után cserélje le a helyi adatokat; a beszéd és a bezárás ne rontsa el a számlálót. Az online leckék válaszai nem kerülnek a natív mentésbe.
 - Újraindítás, mentés megőrzése és visszaállítása, adatok törlése. A debug és Play-aláírás különbözhet: ha az egyik nem telepíthető a másikra, előtte mentsd ki az adatokat.
 - Megjelenés előtt töltsd ki a fenti tesztjegyzőkönyvet. Sikeres fordítás és lint nem jelent telefonos vagy Play-felülvizsgálati jóváhagyást.
