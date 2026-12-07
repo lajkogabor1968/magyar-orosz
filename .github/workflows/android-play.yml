@@ -36,9 +36,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - name: Build and lint
+      - name: Build packages
         working-directory: android-play
-        run: gradle --no-daemon :app:assembleDebug :app:bundleRelease :app:lintRelease
+        run: gradle --no-daemon :app:assembleDebug :app:bundleRelease
+      - name: Quality gate
+        working-directory: android-play
+        run: |
+          gradle --no-daemon :app:lintRelease || { find app/build -name lint-results-release.txt -exec cat {} \; ; exit 1; }
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tanmuhely-lint-report
+          path: android-play/app/build/reports/lint-results-release.*
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: tanmuhely-debug-apk
