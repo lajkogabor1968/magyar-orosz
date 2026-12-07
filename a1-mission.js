@@ -79,46 +79,49 @@ function focus(n){n.focus({preventScroll:true});root.scrollIntoView({block:'near
 function actionBox(...children){const p=el('div',null,'actions');p.append(...children);return p;}
 let stopPlayback=()=>{};
 function audioControls(q,area,status,onPlayed,onText){
- let live=null,generation=0,timer=null,ready=false,deviceOnly=false;
+ let live=null,generation=0,timer=null,ready=false,usingDevice=false;
  const buttons=[];
- function state(busy){for(const b of buttons)b.disabled=busy;}
- function halt(){generation++;clearTimeout(timer);if(live){live.onended=null;live.onerror=null;live.pause();live=null;}try{window.speechSynthesis?.cancel();}catch{}state(false);}
+ function state(busy){for(const b of buttons)b.disabled=busy;stop.disabled=!busy;}
+ function halt(){generation++;clearTimeout(timer);if(live){live.onended=null;live.onerror=null;live.onplaying=null;live.onwaiting=null;live.pause();live=null;}if(usingDevice){try{window.speechSynthesis?.cancel();}catch{}usingDevice=false;}state(false);}
  stopPlayback=halt;
  function play(rate){
   halt();const current=generation;state(true);status.textContent='Готовим запись…';
   let ended=false,triedDevice=false;
   function match(){return current===generation&&area.isConnected&&!ended;}
   function success(){if(!match())return;ended=true;clearTimeout(timer);state(false);ready=true;status.textContent='Запись прослушана. Выберите ответ.';onPlayed();}
-  function fail(){if(!match())return;halt();deviceOnly=true;status.textContent='Венгерский звук недоступен. Попробуйте ещё раз или выберите вариант с текстом.';}
+  function fail(){if(!match())return;halt();status.textContent='Венгерский звук недоступен. Попробуйте ещё раз или выберите вариант с текстом.';}
   function device(){
    if(!match()||triedDevice)return;triedDevice=true;clearTimeout(timer);
-   if(live){live.onerror=null;live.onended=null;live.pause();live=null;}
+   if(live){live.onerror=null;live.onended=null;live.onplaying=null;live.onwaiting=null;live.pause();live=null;}
    try{
     const voice=window.speechSynthesis?.getVoices().find(v=>/^hu(?:[-_]|$)/i.test(v.lang)&&v.localService);
     if(!voice||!window.SpeechSynthesisUtterance){fail();return;}
     const u=new window.SpeechSynthesisUtterance(q.source);u.lang='hu-HU';u.voice=voice;u.rate=rate;
-    u.onstart=()=>{if(match())status.textContent='Звучит венгерский голос устройства…';};u.onend=success;u.onerror=fail;
-    timer=setTimeout(fail,18000);window.speechSynthesis.speak(u);
+    u.onstart=()=>{if(match())status.textContent='Звучит венгерский голос устройства…';};u.onend=()=>{if(match()){usingDevice=false;success();}};u.onerror=fail;
+    timer=setTimeout(fail,18000);usingDevice=true;window.speechSynthesis.speak(u);
    }catch{fail();}
   }
-  if(deviceOnly){device();return;}
   try{
    live=new window.Audio(q.file);live.preload='auto';live.playbackRate=rate;live.preservesPitch=true;
-   live.onplaying=()=>{if(match())status.textContent='Идёт запись…';};live.onended=success;live.onerror=device;
-   timer=setTimeout(device,12000);Promise.resolve(live.play()).catch(device);
+   const buffering=()=>{if(!match()||triedDevice)return;clearTimeout(timer);timer=setTimeout(device,12000);};
+   live.onplaying=()=>{if(match()&&!triedDevice){clearTimeout(timer);status.textContent='Идёт запись…';}};
+   live.onwaiting=buffering;live.onended=success;live.onerror=device;
+   buffering();Promise.resolve(live.play()).catch(device);
   }catch{device();}
  }
  const normal=btn('🔊 Слушать',()=>play(1)),slow=btn('Слушать медленнее',()=>play(.8));buttons.push(normal,slow);
+ const stop=btn('Остановить',()=>{halt();status.textContent=ready?'Запись остановлена. Вы уже можете выбрать ответ.':'Запись остановлена. Прослушайте её до конца или выберите текст.';focus(normal);});stop.disabled=true;
  const text=btn('Без звука: прочитать',()=>{halt();onText();});
- area.append(actionBox(normal,slow,text),status);
+ area.append(actionBox(normal,slow,stop,text),status);
  return ()=>ready;
 }
+const optionLang=value=>/\p{Script=Cyrillic}/u.test(String(value??''))?'ru':'hu';
 function feedback(q,chosen){
  const fallback=textAlternative(q,chosen),actual=fallback?chosen-q.options.length:chosen,right=actual===q.correct;
  const group=el('div',null,'feedback '+(right?'correct':'bad'));group.setAttribute('role','status');group.tabIndex=-1;
  const hint=el('p',null);
  hint.append(el('strong',right?'Верно!':q.type==='write'?'Подходит, например: ':'Правильный ответ: '),el('span',right?'':q.options[q.correct]));
- hint.lastChild.lang=q.source?'ru':'hu';
+ hint.lastChild.lang=optionLang(q.options[q.correct]);
  group.append(hint);if(q.type==='listen'){const transcript=el('p',q.source);transcript.lang='hu';group.append(transcript);}
  if(fallback)group.append(el('p','Это было чтение. Аудирование не оценивалось.'));
  group.append(el('p',q.note));return group;
@@ -151,7 +154,7 @@ function drawQuestion(q,chosen,respond,go,nextText,day){
    });root.append(area);
   }
   for(const i of ordered(q,day)){
-   const b=btn(q.options[i],()=>respond(reading?i+q.options.length:i));b.lang=q.source?'ru':'hu';b.disabled=locked||listen;
+   const b=btn(q.options[i],()=>respond(reading?i+q.options.length:i));b.lang=optionLang(q.options[i]);b.disabled=locked||listen;
    if(locked&&i===q.correct)b.className='correct';else if(locked&&i===actual)b.className='bad';
    options.append(b);
   }
