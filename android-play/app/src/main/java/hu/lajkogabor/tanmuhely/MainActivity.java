@@ -78,7 +78,7 @@ public class MainActivity extends ComponentActivity {
  String today(){return dayKey(Calendar.getInstance());}
  long studySeconds(String day){return prefs.getLong("study-ms-"+day,0L)/1000L;}
  int goal(){return prefs.getInt("daily-goal",15);}
- boolean isOfflineStudy(){return panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("review")||panel.equals("writing");}
+ boolean isOfflineStudy(){return panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("review")||panel.equals("writing")||panel.equals("mistake-practice");}
  void startStudy(){if(!foreground||started>0||(!isOfflineStudy()&&(home||!failedUrl.isEmpty())))return;activeDate=today();started=SystemClock.elapsedRealtime();timer.postDelayed(tick,15000);}
  void flushStudy(){if(started==0)return;long now=SystemClock.elapsedRealtime();long delta=Math.max(0,now-started);String key="study-ms-"+activeDate;prefs.edit().putLong(key,prefs.getLong(key,0L)+delta).apply();started=now;activeDate=today();}
  void stopStudy(){flushStudy();started=0;timer.removeCallbacks(tick);}
@@ -106,6 +106,7 @@ public class MainActivity extends ComponentActivity {
   l.addView(label("Выберите, что хотите изучать сегодня.",16));
   l.addView(label("Сегодня: "+studySeconds(today())/60+" / "+goal()+" мин.",17));ProgressBar daily=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);daily.setMax(goal()*60);daily.setProgress((int)Math.min(goal()*60,studySeconds(today())));l.addView(daily);button(l,"Моя практика · Napi cél",()->studyMenu());
   button(l,"Что учить сегодня? · Mai ajánlás",()->dailyPlan());
+  int errors=mistakeCount();if(errors>0)button(l,"Работа над ошибками ("+errors+") · Hibajavítás",()->mistakeMenu());
   button(l,"Magyar nyelv · Венгерский язык A1–B2",()->languageMenu());
   button(l,"Kulturális ismeretek · Культура Венгрии",()->cultureMenu());
   button(l,"Szintfelmérő · Определение уровня",()->open(LANG+"szintfelmero.html"));
@@ -223,6 +224,7 @@ public class MainActivity extends ComponentActivity {
   else if(words().length()==0){l.addView(label("Сохраните полезные фразы из офлайн-уроков или добавьте свои слова.",16));button(l,"Мой словарь · Saját szótár",()->vocabMenu());}
   else l.addView(label("На данный момент все карточки повторены.",16));
   l.addView(label("2. Практика · Gyakorlás",20));
+  int errors=mistakeCount();if(errors>0){l.addView(label("Вопросов для повторения: "+errors,16));button(l,"Работа над ошибками · Hibajavítás",()->mistakeMenu());}
   OfflineTopic candidate=null;int resume=0;
   for(OfflineTopic t:OFFLINE){int pos=prefs.getInt("offline-position-"+t.title,0);if(pos>0&&pos<t.lines.length){candidate=t;resume=pos;break;}}
   if(candidate==null)for(OfflineTopic t:OFFLINE){int best=prefs.getInt("offline-best-"+t.title,-1);if(best>=0&&best<t.quiz.length){candidate=t;break;}}
@@ -259,6 +261,7 @@ public class MainActivity extends ComponentActivity {
    String key="offline-best-"+topic.title;int best=Math.max(score,prefs.getInt(key,0));prefs.edit().putInt(key,best).remove("offline-position-"+topic.title).apply();
    l.addView(label("Лучший результат · Legjobb eredmény: "+best+" / "+topic.quiz.length,17));
    l.addView(label("Результат / Eredmény: "+score+" / "+topic.quiz.length,24));
+   if(mistakeCount()>0)button(l,"Работа над ошибками · Hibajavítás",()->mistakeMenu());
    button(l,"Прочитать снова · Újraolvasás",()->offlineLine(topic,0));
    button(l,"Повторить вопросы · Újrakezdés",()->offlineQuestion(topic,0,0));
   }else{
@@ -266,13 +269,50 @@ public class MainActivity extends ComponentActivity {
    ArrayList<Integer> order=new ArrayList<>();order.add(1);order.add(2);order.add(3);Collections.shuffle(order);
    ArrayList<Button> options=new ArrayList<>();boolean[] answered={false};
    for(int index:order)options.add(button(l,row[index],()->{
-    if(answered[0])return;answered[0]=true;
+    if(answered[0])return;answered[0]=true;rememberMistake(topic,position,index==1);
     for(Button option:options)option.setEnabled(false);
     TextView feedback=label((index==1?"✓ Верно! ":"Правильный ответ: "+row[1]+"\n")+row[4],17);l.addView(feedback);feedback.announceForAccessibility(feedback.getText());
     button(l,position+1==topic.quiz.length?"Результат · Eredmény":"Дальше · Következő →",()->offlineQuestion(topic,position+1,score+(index==1?1:0)));
    }));
   }
   button(l,"← К темам · Témák",()->offlineMenu(retryFromOffline));
+ }
+ int mistakeMask(OfflineTopic topic){return prefs.getInt("offline-mistakes-"+topic.title,0)&((1<<topic.quiz.length)-1);}
+ void rememberMistake(OfflineTopic topic,int question,boolean correct){
+  int bit=1<<question,old=mistakeMask(topic);
+  prefs.edit().putInt("offline-mistakes-"+topic.title,correct?old&~bit:old|bit).apply();
+ }
+ int mistakeCount(){int total=0;for(OfflineTopic t:OFFLINE)total+=Integer.bitCount(mistakeMask(t));return total;}
+ static final class MissedQuestion {
+  final OfflineTopic topic;final int index;
+  MissedQuestion(OfflineTopic topic,int index){this.topic=topic;this.index=index;}
+ }
+ void mistakeMenu(){
+  stopStudy();stopAudio();home=true;panel="mistakes";LinearLayout l=screen();
+  l.addView(label("Работа над ошибками · Hibajavítás",25));
+  int total=mistakeCount();l.addView(label("Вопросов для повторения: "+total,18));
+  l.addView(label(total==0?"Пока нет ошибок. Продолжайте изучать темы.":"Повторите вопросы, на которые вы ответили неверно. После правильного ответа вопрос исчезнет из этого списка.",16));
+  ArrayList<MissedQuestion> all=new ArrayList<>();
+  for(OfflineTopic t:OFFLINE){int mask=mistakeMask(t);for(int i=0;i<t.quiz.length;i++)if((mask&(1<<i))!=0)all.add(new MissedQuestion(t,i));}
+  if(!all.isEmpty()){Collections.shuffle(all);button(l,"Начать · Gyakorlás",()->mistakeCard(all,0,0));}
+  for(OfflineTopic t:OFFLINE){int mask=mistakeMask(t);if(mask==0)continue;ArrayList<MissedQuestion> group=new ArrayList<>();for(int i=0;i<t.quiz.length;i++)if((mask&(1<<i))!=0)group.add(new MissedQuestion(t,i));button(l,t.title+" ("+group.size()+")",()->mistakeCard(group,0,0));}
+  button(l,"← Главная",()->home());
+ }
+ void mistakeCard(ArrayList<MissedQuestion> cards,int position,int score){
+  boolean done=position>=cards.size();panel=done?"mistake-result":"mistake-practice";if(done)stopStudy();else startStudy();
+  LinearLayout l=screen();l.addView(label("Работа над ошибками · Hibajavítás",24));
+  if(done){l.addView(label("Верно: "+score+" / "+cards.size(),23));l.addView(label("Осталось вопросов: "+mistakeCount(),17));button(l,"← К ошибкам · Hibák",()->mistakeMenu());return;}
+  MissedQuestion card=cards.get(position);String[] row=card.topic.quiz[card.index];
+  l.addView(label((position+1)+" / "+cards.size()+" · "+card.topic.title,16));l.addView(label(row[0],21));
+  ArrayList<Integer> order=new ArrayList<>();order.add(1);order.add(2);order.add(3);Collections.shuffle(order);
+  ArrayList<Button> options=new ArrayList<>();boolean[] answered={false};
+  for(int index:order)options.add(button(l,row[index],()->{
+   if(answered[0])return;answered[0]=true;boolean correct=index==1;rememberMistake(card.topic,card.index,correct);
+   for(Button option:options)option.setEnabled(false);
+   TextView feedback=label((correct?"✓ Верно! ":"Правильный ответ: "+row[1]+"\n")+row[4],17);l.addView(feedback);feedback.announceForAccessibility(feedback.getText());
+   button(l,"Дальше · Tovább",()->mistakeCard(cards,position+1,score+(correct?1:0)));
+  }));
+  button(l,"Закончить · Befejezés",()->mistakeMenu());
  }
  void backupMenu(){
   panel="backup";LinearLayout l=screen();l.addView(label("Резервная копия · Biztonsági mentés",24));
@@ -283,7 +323,7 @@ public class MainActivity extends ComponentActivity {
   button(l,"← Главная",()->home());
  }
  boolean backupTextKey(String key){return key.equals("notes")||key.equals("marks")||key.equals("personal-vocab")||key.equals("last")||key.equals("last-language")||key.equals("last-culture");}
- int offlineMax(String key){for(OfflineTopic t:OFFLINE)if(key.equals("offline-best-"+t.title))return t.quiz.length;else if(key.equals("offline-position-"+t.title))return t.lines.length-1;return -1;}
+ int offlineMax(String key){for(OfflineTopic t:OFFLINE)if(key.equals("offline-best-"+t.title))return t.quiz.length;else if(key.equals("offline-position-"+t.title))return t.lines.length-1;else if(key.equals("offline-mistakes-"+t.title))return (1<<t.quiz.length)-1;return -1;}
  boolean backupDayKey(String key){return key.matches("study-ms-[0-9]{4}-[0-9]{2}-[0-9]{2}");}
  Map<String,?> snapshot(){return prefs.getAll();}
  void backupToast(String msg){runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())Toast.makeText(this,msg,Toast.LENGTH_LONG).show();});}
@@ -473,7 +513,7 @@ public class MainActivity extends ComponentActivity {
   stopStudy();home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();web.loadUrl(url);
  }
  boolean nav(Uri u,boolean main){if(safe(u))return false;if(main&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
- void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
+ void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("mistake-practice")||panel.equals("mistake-result"))mistakeMenu();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
  
  JSONArray marks(){try{return new JSONArray(prefs.getString("marks","[]"));}catch(Exception e){return new JSONArray();}}
  void saveBookmark(){if(home||web==null||!safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;JSONArray a=marks();String url=web.getUrl();for(int i=0;i<a.length();i++){JSONObject item=a.optJSONObject(i);if(item!=null&&url.equals(item.optString("url"))){Toast.makeText(this,"Уже сохранено",Toast.LENGTH_SHORT).show();return;}}try{a.put(new JSONObject().put("url",url).put("title",web.getTitle()==null?url:web.getTitle()));prefs.edit().putString("marks",a.toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();}catch(Exception ignored){}}
