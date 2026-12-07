@@ -9,10 +9,10 @@ button,select{min-height:44px;font:inherit;border:1px solid #6f9a8d;background:#
 :focus-visible{outline:3px solid #974f00;outline-offset:3px}details{border-top:1px solid var(--line);padding:.6rem 0}summary{min-height:44px;font-weight:700;padding:.35rem 0}.question{margin:.8rem 0 1.15rem;padding:.85rem;background:var(--soft);border-radius:.6rem}.question p{margin:.4rem 0}.choices .correct{background:#d6f1dc;color:#163524;border-color:#1a6935}.choices .wrong{background:#f9e3dd;color:#4d221b;border-color:#a14433}.choices button:disabled{opacity:1;cursor:default}
 #passage p{max-width:65ch}#passage p:first-child{margin-top:.65rem}.topnote{margin:.35rem 0}.vocab{margin:.2rem 0 1rem;padding-left:1.2rem}.footer{margin-top:1rem}
 
-.read-translation{padding:.12rem 0 .4rem}.read-translation .read-row{padding:.35rem 0;border-bottom:1px solid #d6e5df}.read-translation .read-row.read-paragraph{margin-top:.7rem}.read-translation .read-source{margin:.15rem 0}.read-translation details{background:transparent;border:0;border-radius:0;padding:0;margin:0}.read-translation summary{box-sizing:border-box;cursor:pointer;min-height:32px;padding:.2rem .15rem;font-size:.92em;line-height:1.55;color:#14594c;font-weight:650}.read-translation summary:focus-visible{outline:2px solid #974f00;outline-offset:3px}.read-translation .read-target{margin:.1rem 0 .4rem;padding:.38rem .55rem;border-inline-start:3px solid #89b3a5;background:#eef7f3;overflow-wrap:anywhere}
+.read-translation{padding:.12rem 0 .4rem}.read-translation .read-row{padding:.35rem 0;border-bottom:1px solid #d6e5df}.read-translation .read-row.read-paragraph{margin-top:.7rem}.read-translation .read-source{margin:.15rem 0}.read-translation details{background:transparent;border:0;border-radius:0;padding:0;margin:0}.read-translation summary{box-sizing:border-box;cursor:pointer;min-height:44px;padding:.45rem .15rem;font-size:.92em;line-height:1.55;color:#14594c;font-weight:650}.read-translation summary:focus-visible{outline:2px solid #974f00;outline-offset:3px}.read-translation .read-target{margin:.1rem 0 .4rem;padding:.38rem .55rem;border-inline-start:3px solid #89b3a5;background:#eef7f3;overflow-wrap:anywhere}
 </style></head>
 <body><main>
-<header class="top"><a href="index.html">← К курсу / Vissza a tanfolyamhoz</a><h1 lang="hu">Magyar szokások</h1><p class="topnote">Венгерские традиции: шесть тем, два уровня. Прочитайте историю, при необходимости откройте перевод и ответьте на два вопроса.</p></header>
+<header class="top"><a href="index.html">← К курсу / Vissza a tanfolyamhoz</a><h1 lang="hu">Magyar szokások</h1><p class="topnote">Венгерские традиции: шесть тем, два уровня. Прочитайте историю по-венгерски. Русский перевод можно открыть под каждым предложением. Затем ответьте на два вопроса.</p></header>
 <section class="card" aria-label="Уровень и тема"><span class="label" id="levelLabel">Уровень / Szint</span><div class="controls" role="group" aria-labelledby="levelLabel"><button type="button" data-level="a1" aria-pressed="false">A1</button><button type="button" data-level="ab" aria-pressed="false">A2/B1</button></div>
 <label class="label" for="topic">Тема / Téma</label><select id="topic"></select></section>
 <article class="card" id="lesson" aria-labelledby="storyTitle"></article>
@@ -35,11 +35,13 @@ function addSentenceTranslations(parent, rows, readSentence){
  parent.classList.add('read-translation');
  rows.forEach(([hu,ru,paragraph],i)=>{
   const row=document.createElement('div');row.className='read-row'+(paragraph?' read-paragraph':'');
-  const source=document.createElement('p');source.className='read-source';source.lang='ru';source.textContent=ru;
+  const source=document.createElement('p');source.className='read-source';source.lang='hu';source.textContent=hu;
   const details=document.createElement('details');
-  const label=document.createElement('summary');label.textContent='Показать по-венгерски';label.setAttribute('aria-label','Венгерский перевод предложения '+(i+1));
-  const target=document.createElement('p');target.className='read-target';target.lang='hu';target.textContent=hu;
-  details.append(label,target);button(details,'🔊 Слушать предложение',()=>readSentence(hu));row.append(source,details);parent.append(row);
+  const label=document.createElement('summary');label.textContent='Показать перевод';label.setAttribute('aria-label','Показать перевод на русский: предложение '+(i+1));
+  details.addEventListener('toggle',()=>{const action=details.open?'Скрыть':'Показать';label.textContent=action+' перевод';label.setAttribute('aria-label',action+' перевод на русский: предложение '+(i+1))});
+  const target=document.createElement('p');target.className='read-target';target.lang='ru';target.textContent=ru;
+  details.append(label,target);row.append(source,details);
+  const play=button(row,'🔊 Слушать по-венгерски',()=>readSentence(hu));play.setAttribute('aria-label','Слушать по-венгерски: предложение '+(i+1));parent.append(row);
  });
 }
 
@@ -77,7 +79,7 @@ function draw(){
  const b=add(a,'div');b.className='controls';const status=add(a,'p','');status.id='readStatus';status.setAttribute('role','status');
  function speak(rate,text=x.hu){
   cancel();const token=audioToken;status.textContent='Подготовка к чтению…';
-  const unavailable=()=>{if(token===audioToken)status.textContent='Венгерский голос недоступен. Текст и перевод можно открыть ниже.'};
+  const unavailable=()=>{if(token===audioToken)status.textContent='Венгерский голос недоступен. Текст остаётся на экране; перевод можно открыть под предложением.'};
   try{
    const source=window.TanuloTTS?.sourceFor?.({text,lang:'hu-HU'});
    if(!window.TanuloTTS?.speak({text,lang:'hu-HU',rate,onerror:unavailable,onend:()=>{if(token===audioToken)status.textContent='Чтение завершено.'}})){unavailable();return}
