@@ -37,7 +37,18 @@
     } catch (_) { /* Native playback remains available. */ }
   }
 
+  let stopControl;
+  function showStop(visible,status){
+    if(!stopControl&&visible){
+      stopControl=document.createElement('button');stopControl.type='button';stopControl.id='elevenlabs-stop-floating';
+      stopControl.textContent='■ Стоп / Leállítás';
+      Object.assign(stopControl.style,{position:'fixed',bottom:'12px',right:'12px',zIndex:'10001',background:'#913b30',color:'#fff',border:'2px solid #fff',borderRadius:'12px',padding:'12px 16px',fontWeight:'700',minHeight:'48px',boxShadow:'0 2px 10px #0003'});
+      document.body.append(stopControl);
+    }
+    if(stopControl){stopControl.hidden=!visible;stopControl.onclick=()=>{stop();if(status)status.textContent='Остановлено. / Leállítva.'};}
+  }
   function stop() {
+    showStop(false);
     generation++;
     clearTimeout(pauseTimer);
     pauseTimer = null;
@@ -61,14 +72,16 @@
     speech.lang = 'hu-HU';
     if (voice) speech.voice = voice;
     speech.rate = Math.max(0.35, Math.min(0.88, rate * 0.88));
+    showStop(true,status);
     status.textContent = 'Запись недоступна: используется синтезированный голос устройства.';
     speech.onend = () => {
       if (token !== generation) return;
+      showStop(false);
       status.textContent = 'Готово. Использован голос устройства.';
       done?.();
     };
     speech.onerror = () => {
-      if (token === generation) status.textContent = 'Не удалось воспроизвести. Проверьте венгерский голос.';
+      if (token === generation) {showStop(false);status.textContent = 'Не удалось воспроизвести. Проверьте венгерский голос.';}
     };
     engine.speak(speech);
   }
@@ -89,10 +102,12 @@
     player.defaultPlaybackRate = rate;
     player.playbackRate = rate;
     player.addEventListener('loadedmetadata', () => { player.playbackRate = rate; }, { once: true });
+    showStop(true,status);
     status.textContent = 'ElevenLabs · Скорость: ' + Math.round(rate * 100) + '%';
     function failed() {
       if (token !== generation || playing !== player) return;
       playing = null;
+      showStop(false);
       player.pause();
       if (vocabulary || recordedOnly) { status.textContent = 'Не удалось загрузить запись ElevenLabs. Повторите попытку.'; return; }
       deviceSpeech(text, status, rate, done);
@@ -100,7 +115,8 @@
     player.onended = () => {
       if (token !== generation) return;
       playing = null;
-      status.textContent = 'Готово.';
+      showStop(false);
+      status.textContent = 'Готово. Для продолжения нажмите следующую кнопку.';
       done?.();
     };
     player.onerror = failed;
@@ -129,7 +145,7 @@
 
   window.addEventListener('pagehide', stop);
   window.TanuloPilotPlayer = {
-    stop, line, track, linesFor,
+    stop, line, track, linesFor, isPlaying:()=>!!playing,
     word(text,status) { play(source(manifest.clips[JSON.stringify(['female',clean(text)])]), text, status, 0.8, undefined, true); },
     liveTopic(title, texts) {
       const [id, first, second] = Object.hasOwn(liveTopics, title) ? liveTopics[title] : [];
