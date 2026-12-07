@@ -60,13 +60,15 @@ runInNewContext(read('ugyintezes-data.js'), context);
 assert.equal(all.length, 26, 'A tananyag kétszeri betöltése nem hoz létre duplikátumot.');
 
 const page = read('ecl.html');
-assert.match(page, /<script src="ecl-data\.js"><\/script><script src="ugyintezes-data\.js"><\/script><script src="ecl\.js(?:\?[^"]+)?"><\/script>/);
+assert.match(page, /<script src="ecl-data\.js"><\/script><script src="ugyintezes-data\.js"><\/script><script src="ecl-reading-pairs\.js(?:\?[^"]+)?"><\/script><script src="ecl\.js(?:\?[^"]+)?"><\/script>/);
 assert.match(page, /26 témakör/);
 assert.match(read('index.html'), /href="ecl\.html\?lesson=18"/);
 assert.match(read('index.html'), /href="ecl\.html\?lesson=21"/);
 assert.match(read('index.html'), /href="ecl\.html\?lesson=24"/);
 assert.match(read('ecl.js'), /hu-ru-ecl-progress/, 'A tanulói előzményeket ugyanaz a kulcs őrzi.');
-assert.match(read('ecl.js'), /renderLines\(tr,true\)/, 'Az orosz segítség bekapcsolható.');
+assert.match(read('ecl.js'), /if\(ru\)row\.append\(translation\(ru\)\)/, 'Minden magyar mondat mellett külön nyitható az orosz fordítás.');
+assert.match(read('ecl.js'), /createElement\('details'\);details\.className='sentence-translation'/, 'A fordítás alaphelyzetben zárt.');
+assert.match(read('ecl.js'), /if\(!lesson\|\|mode!=='listen'\|\|!checked\)return;renderLines/, 'A hallásértési átirat csak ellenőrzés után nyitható meg.');
 assert.match(read('ecl.js'), /changeLevel\(targetLevel\)/, 'A mélylink a B1 szintet is kiválasztja.');
 
 const admin = all.slice(17);
