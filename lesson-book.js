@@ -27,6 +27,7 @@ improveA1Foundations();
 window.TanmuhelyLinkQuizletLessons?.(courses);
 window.TanmuhelyEnrichA1A2?.(courses);
 let writingMisses=0;
+let spokenTargetSentence='';
 let level='A1',lessonIndex=0,step=0,cardIndex=0,writeIndex=0,correctWriting=new Set(),testIndex=0,testCorrect=0,hasAnswered=false,testCompleted=false,compositionChecked=false,flashcardsOpened=false,grammarReviewed=false,dialoguePractised=false,dialogueUnderstood=false,spokenTargetIndex=0,flippedWords=new Set(),checkedBatches=new Set(),checkBatch=-1,checkStep=0,checkRendered='',testOrder=[],quizMisses=[];
 const steps=['lessonWords','lessonGrammar','lessonDialogue','lessonWriting','lessonComposition','lessonExercise'];
 const stepsRu=['Слова','Грамматика','Разговор','Письмо','Мини-сочинение','Проверка'];
@@ -1131,14 +1132,14 @@ if(prerequisite){
  words.append(speaker);
  const translatedLine=dialogueTranslations[l.title]?.[i];
  for(const [hu,ru] of dialogueStudyPairs(line,translatedLine)){
-  const source=el('p',hu);source.lang='hu';words.append(source);const linePlay=el('button','🔊 Прослушать');linePlay.type='button';linePlay.setAttribute('aria-label','Прослушать: '+hu);linePlay.onclick=()=>{spokenTargetIndex=i;const played=say(hu);$('integratedDialogueFeedback').textContent=played?'Женский голос ElevenLabs. Прослушайте и повторите: '+hu:'Женская запись ElevenLabs ещё недоступна.';note('Для проверки нажмите микрофон или отметьте, что повторили вслух.')};words.append(linePlay);
+  const source=el('p',hu);source.lang='hu';words.append(source);const linePlay=el('button','🔊 Прослушать');linePlay.type='button';linePlay.setAttribute('aria-label','Прослушать: '+hu);linePlay.onclick=()=>{spokenTargetIndex=i;spokenTargetSentence=hu;const played=say(hu);$('integratedDialogueFeedback').textContent=played?'Женский голос ElevenLabs. Прослушайте и повторите: '+hu:'Женская запись ElevenLabs ещё недоступна.';note('Для проверки нажмите микрофон или отметьте, что повторили вслух.')};words.append(linePlay);
   if(!ru)continue;
   const disclosure=el('details',undefined,'course-inline-translation');
   const summary=el('summary','Показать перевод');
   const translation=el('p',ru);translation.lang='ru';
   disclosure.append(summary,translation);words.append(disclosure);
  }
- row.append(words);dialog.append(row)}cardIndex=0;writeIndex=0;writingMisses=0;correctWriting=new Set();testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;flashcardsOpened=false;grammarReviewed=false;dialoguePractised=false;dialogueUnderstood=false;spokenTargetIndex=0;flippedWords=new Set();checkedBatches=new Set();checkBatch=-1;checkStep=0;checkRendered='';quizMisses=[];testOrder=randomOrder(rows().map((_,i)=>i));restoreCheckpoint();cardIndex=resumeWordCard();grammarQuestion();renderDialogueUnderstanding();resumeQuiz();sentencePractice(true);$('integratedFlashcard').hidden=false;card();spelling();composition();test();stageView();renderGameRecommendation(testCompleted)}
+ row.append(words);dialog.append(row)}cardIndex=0;writeIndex=0;writingMisses=0;correctWriting=new Set();testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;flashcardsOpened=false;grammarReviewed=false;dialoguePractised=false;dialogueUnderstood=false;spokenTargetIndex=0;spokenTargetSentence='';flippedWords=new Set();checkedBatches=new Set();checkBatch=-1;checkStep=0;checkRendered='';quizMisses=[];testOrder=randomOrder(rows().map((_,i)=>i));restoreCheckpoint();cardIndex=resumeWordCard();grammarQuestion();renderDialogueUnderstanding();resumeQuiz();sentencePractice(true);$('integratedFlashcard').hidden=false;card();spelling();composition();test();stageView();renderGameRecommendation(testCompleted)}
 function validStep(value){
  const number=Number(value);
  return Number.isInteger(number)&&number>=0&&number<steps.length?number:0;
@@ -1316,7 +1317,7 @@ $('integratedDialogueMic').onclick=()=>{
  if(!Recognition){$('integratedDialogueFeedback').textContent='В этом браузере распознавание речи недоступно. Повторите фразу вслух, затем нажмите «Я повторил(а) вслух».';return}
  try{
    const rec=new Recognition();rec.lang='hu-HU';rec.interimResults=false;rec.maxAlternatives=1;
-   const target=dialogueLines()[spokenTargetIndex%dialogueLines().length];
+   const target=spokenTargetSentence||dialogueLines()[spokenTargetIndex%dialogueLines().length];
    $('integratedDialogueFeedback').textContent='Произнесите: '+target;
    rec.onresult=e=>{
      const heard=e.results?.[0]?.[0]?.transcript||'';
