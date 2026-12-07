@@ -83,6 +83,9 @@ public class MainActivity extends ComponentActivity {
  void flushStudy(){if(started==0)return;long now=SystemClock.elapsedRealtime();long delta=Math.max(0,now-started);String key="study-ms-"+activeDate;prefs.edit().putLong(key,prefs.getLong(key,0L)+delta).apply();started=now;activeDate=today();}
  void stopStudy(){flushStudy();started=0;timer.removeCallbacks(tick);}
  int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
+ int textPercent(){int n=prefs.getInt("text-percent",100);return n==115||n==130? n:100;}
+ float readable(float sp){return sp*textPercent()/100f;}
+ void applyWebText(){if(web!=null){float system=getResources().getConfiguration().fontScale;web.getSettings().setTextZoom(Math.max(80,Math.min(250,Math.round(textPercent()*system))));}}
  @Override public void onCreate(Bundle b){
   super.onCreate(b); getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){@Override public void handleOnBackPressed(){back();}}); prefs=getSharedPreferences("tanmuhely",MODE_PRIVATE);initSpeech();
   root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(Color.WHITE);
@@ -90,14 +93,14 @@ public class MainActivity extends ComponentActivity {
   LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setBackgroundColor(GREEN);
   tool(bar,"‹","Назад",()->back());tool(bar,"⌂","Главная",()->home());
   TextView title=new TextView(this);title.setText(R.string.toolbar_title);title.setTextColor(Color.WHITE);title.setTextSize(18);title.setSingleLine(true);title.setEllipsize(android.text.TextUtils.TruncateAt.END);title.setGravity(Gravity.CENTER);
-  bar.addView(title,new LinearLayout.LayoutParams(0,dp(52),1));
+  bar.addView(title,new LinearLayout.LayoutParams(0,dp(56),1));
   tool(bar,"↻","Обновить",()->{if(!home){if(!failedUrl.isEmpty())open(failedUrl);else if(web!=null)web.reload();}});tool(bar,"☆","Закладка",()->saveBookmark());tool(bar,"■","Остановить звук · Hang leállítása",()->stopAudio());
   root.addView(bar);loading=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);loading.setMax(100);loading.setVisibility(View.GONE);root.addView(loading,new LinearLayout.LayoutParams(-1,dp(3)));body=new FrameLayout(this);root.addView(body,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);root.requestApplyInsets();
   if(b!=null && safe(Uri.parse(b.getString("url",""))))open(b.getString("url"));else if(!prefs.getBoolean("intro-seen",false)&&prefs.getAll().isEmpty())welcome();else home();
  }
- void tool(LinearLayout bar,String t,String d,Runnable r){Button x=new Button(this);x.setText(t);x.setTextSize(24);x.setTextColor(Color.WHITE);x.setBackgroundColor(Color.TRANSPARENT);x.setContentDescription(d);x.setOnClickListener(v->r.run());bar.addView(x,new LinearLayout.LayoutParams(dp(44),dp(52)));}
- TextView label(String t,int size){TextView x=new TextView(this);x.setText(t);x.setTextSize(size);x.setTextColor(Color.rgb(28,53,49));x.setPadding(0,dp(8),0,dp(8));return x;}
- Button button(LinearLayout l,String t,Runnable r){Button x=new Button(this);x.setText(t);x.setAllCaps(false);x.setTextSize(17);x.setMinHeight(dp(58));x.setTextColor(Color.rgb(23,78,69));x.setPadding(dp(16),dp(12),dp(16),dp(12));GradientDrawable bg=new GradientDrawable();bg.setColor(Color.rgb(235,246,241));bg.setCornerRadius(dp(14));bg.setStroke(dp(1),Color.rgb(197,220,210));x.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33176e61),bg,null));x.setOnClickListener(v->r.run());LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(10);l.addView(x,lp);return x;}
+ void tool(LinearLayout bar,String t,String d,Runnable r){Button x=new Button(this);x.setText(t);x.setTextSize(22);x.setPadding(0,0,0,0);x.setMinWidth(0);x.setMinimumWidth(0);x.setTextColor(Color.WHITE);x.setBackgroundColor(Color.TRANSPARENT);x.setContentDescription(d);x.setOnClickListener(v->r.run());bar.addView(x,new LinearLayout.LayoutParams(dp(48),dp(56)));}
+ TextView label(String t,int size){TextView x=new TextView(this);x.setText(t);x.setTextSize(readable(size));x.setTextColor(Color.rgb(28,53,49));x.setPadding(0,dp(8),0,dp(8));return x;}
+ Button button(LinearLayout l,String t,Runnable r){Button x=new Button(this);x.setText(t);x.setAllCaps(false);x.setTextSize(readable(17));x.setMinHeight(dp(58));x.setGravity(Gravity.CENTER);x.setTextColor(Color.rgb(23,78,69));x.setPadding(dp(16),dp(12),dp(16),dp(12));GradientDrawable bg=new GradientDrawable();bg.setColor(Color.rgb(235,246,241));bg.setCornerRadius(dp(14));bg.setStroke(dp(1),Color.rgb(197,220,210));x.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33176e61),bg,null));x.setOnClickListener(v->r.run());LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(10);l.addView(x,lp);return x;}
  LinearLayout screen(){if(tts!=null)tts.stop();body.removeAllViews();ScrollView s=new ScrollView(this);LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(20),dp(18),dp(20),dp(24));s.addView(l);body.addView(s);return l;}
  void finishIntro(String level){
   SharedPreferences.Editor edit=prefs.edit().putBoolean("intro-seen",true);
@@ -179,6 +182,7 @@ public class MainActivity extends ComponentActivity {
   l.addView(label("Помощь и настройки · Súgó és beállítások",25));
   button(l,"Помощь · Súgó",()->help());
   button(l,"Мой уровень · Szintválasztás",()->introLevels());
+  button(l,"Размер текста · Betűméret",()->readingSettings());
   button(l,"Знакомство с приложением · Bemutató",()->welcome());
   button(l,"Конфиденциальность · Adatvédelem",()->privacy());
   button(l,"Сообщить о проблеме · Hibabejelentés",()->feedbackMenu());
@@ -187,6 +191,22 @@ public class MainActivity extends ComponentActivity {
   l.addView(label("Удаление необратимо. Сначала сохраните резервную копию личных материалов.",16));
   button(l,"Adatok törlése · Удалить локальные данные",()->new AlertDialog.Builder(this).setMessage("Удалить прогресс, заметки и закладки на этом устройстве?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(d,w)->{stopStudy();prefs.edit().clear().apply();WebStorage.getInstance().deleteAllData();CookieManager.getInstance().removeAllCookies(null);if(web!=null){web.clearCache(true);web.clearHistory();body.removeView(web);web.destroy();web=null;}home();}).show());
   button(l,"← Главная",()->home());
+ }
+ void readingSettings(){
+  stopStudy();stopAudio();home=true;panel="reading-settings";LinearLayout l=screen();
+  l.addView(label("Размер текста · Betűméret",25));
+  l.addView(label("Текущий размер: "+textPercent()+"%",18));
+  l.addView(label("Выберите удобный размер текста. Настройка сохраняется на устройстве.",16));
+  for(int size:new int[]{100,115,130}){
+   String name=size==100?"Обычный · Normál":size==115?"Крупный · Nagy":"Очень крупный · Extra nagy";
+   Button choice=button(l,name+" ("+size+"%)",()->{prefs.edit().putInt("text-percent",size).apply();applyWebText();readingSettings();});
+   choice.setEnabled(size!=textPercent());
+  }
+  l.addView(label("Пример · Minta",18));
+  l.addView(label("Szeretnék magyarul tanulni.",24));
+  l.addView(label("Я хотел бы изучать венгерский язык.",18));
+  l.addView(label("Масштаб применяется к локальным упражнениям и тексту веб-уроков. Некоторые элементы сайтов могут иметь фиксированный размер.",14));
+  button(l,"← Настройки · Beállítások",()->settingsMenu());
  }
  void languageMenu(){
   stopStudy();if(web!=null){web.stopLoading();web.onPause();} home=true;panel="language";loading.setVisibility(View.GONE);
@@ -230,7 +250,7 @@ public class MainActivity extends ComponentActivity {
   l.addView(label("Опишите проблему. Приложение подготовит текст, который вы сможете отправить выбранным способом. Ничего не отправляется автоматически. Не указывайте пароли, банковские данные или документы.",16));
   String[] categories={"Ошибка в переводе / Fordítás","Звук / Hang","Урок или задание / Lecke","Работа приложения / Alkalmazás","Предложение / Javaslat"};
   Spinner type=new Spinner(this);ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,categories);adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);type.setAdapter(adapter);type.setContentDescription("Тип проблемы");l.addView(type);
-  EditText description=new EditText(this);description.setHint("Что произошло?");description.setMinLines(4);description.setGravity(Gravity.TOP);description.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE);description.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(2000)});l.addView(description);
+  EditText description=new EditText(this);description.setTextSize(readable(17));description.setHint("Что произошло?");description.setMinLines(4);description.setGravity(Gravity.TOP);description.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE);description.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(2000)});l.addView(description);
   CheckBox includePage=new CheckBox(this);includePage.setText("Добавить адрес последнего урока");includePage.setChecked(false);l.addView(includePage);
   button(l,"Подготовить сообщение · Jelentés készítése",()->{
    String message=description.getText().toString().trim();if(message.isEmpty()){description.setError("Опишите проблему");return;}
@@ -567,7 +587,7 @@ public class MainActivity extends ComponentActivity {
   Map<String,?> saved=snapshot();io.execute(()->{
    try{
     JSONObject values=new JSONObject();for(Map.Entry<String,?> item:saved.entrySet()){
-     String key=item.getKey();if(backupTextKey(key)||backupDayKey(key)||key.equals("daily-goal")||offlineMax(key)>=0)values.put(key,item.getValue());
+     String key=item.getKey();if(backupTextKey(key)||backupDayKey(key)||key.equals("daily-goal")||key.equals("text-percent")||offlineMax(key)>=0)values.put(key,item.getValue());
     }
     byte[] data=new JSONObject().put("format",BACKUP_SCHEMA).put("version",1).put("data",values).toString().getBytes(StandardCharsets.UTF_8);
     if(data.length>BACKUP_LIMIT)throw new IllegalArgumentException();
@@ -598,6 +618,7 @@ public class MainActivity extends ComponentActivity {
       }
       clean.put(k,value);
      }else if(k.equals("daily-goal")){int vInt=data.getInt(k);if(vInt<1||vInt>120)throw new JSONException("goal");clean.put(k,vInt);}
+     else if(k.equals("text-percent")){int n=data.getInt(k);if(n!=100&&n!=115&&n!=130)throw new JSONException("text size");clean.put(k,n);}
      else if(offlineMax(k)>=0){int n=data.getInt(k);if(n<0||n>offlineMax(k))throw new JSONException("offline score");clean.put(k,n);}
      else if(backupDayKey(k)){long vLong=data.getLong(k);if(vLong<0||vLong>172800000L)throw new JSONException("time");clean.put(k,vLong);}
     }
@@ -609,7 +630,7 @@ public class MainActivity extends ComponentActivity {
   SharedPreferences.Editor edit=prefs.edit();
   for(String k:prefs.getAll().keySet())if(backupTextKey(k)||backupDayKey(k)||k.equals("daily-goal")||offlineMax(k)>=0)edit.remove(k);
   java.util.Iterator<String> keys=data.keys();while(keys.hasNext()){
-   String k=keys.next();if(backupTextKey(k))edit.putString(k,data.optString(k));else if(backupDayKey(k))edit.putLong(k,data.optLong(k));else if(k.equals("daily-goal"))edit.putInt(k,data.optInt(k,15));else if(offlineMax(k)>=0)edit.putInt(k,data.optInt(k,0));
+   String k=keys.next();if(backupTextKey(k))edit.putString(k,data.optString(k));else if(backupDayKey(k))edit.putLong(k,data.optLong(k));else if(k.equals("daily-goal"))edit.putInt(k,data.optInt(k,15));else if(k.equals("text-percent"))edit.putInt(k,data.optInt(k,100));else if(offlineMax(k)>=0)edit.putInt(k,data.optInt(k,0));
   }
   edit.apply();backupToast("Копия восстановлена · Visszaállítva.");home();
  }
@@ -623,7 +644,7 @@ public class MainActivity extends ComponentActivity {
   button(l,"Добавить слово · Új szó",()->wordEditor(null));
   if(a.length()>0){button(l,"Повторить трудные слова · Ismétlés",()->startReview(false));button(l,"Все карточки · Összes kártya",()->startReview(true));button(l,"Написать по-венгерски · Írásgyakorlás",()->startWriting());}
   else l.addView(label("Запишите слово или выражение по-венгерски и его русский перевод. Затем повторяйте карточки даже без интернета.",16));
-  EditText search=new EditText(this);search.setSingleLine(true);search.setHint("Поиск · Keresés");l.addView(search);
+  EditText search=new EditText(this);search.setTextSize(readable(17));search.setSingleLine(true);search.setHint("Поиск · Keresés");l.addView(search);
   LinearLayout results=new LinearLayout(this);results.setOrientation(LinearLayout.VERTICAL);l.addView(results);
   renderWords(results,"");
   search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence t,int a,int b,int c){}public void onTextChanged(CharSequence t,int a,int b,int c){renderWords(results,t.toString());}public void afterTextChanged(android.text.Editable e){}});
@@ -635,7 +656,7 @@ public class MainActivity extends ComponentActivity {
    button(l,hu+" — "+ru,()->wordEditor(o));}
   if(shown==0&&!q.isEmpty())l.addView(label("Ничего не найдено.",16));
  }
- EditText wordInput(LinearLayout l,String hint,String value){EditText e=new EditText(this);e.setHint(hint);e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);e.setText(value);e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(240)});l.addView(e);return e;}
+ EditText wordInput(LinearLayout l,String hint,String value){EditText e=new EditText(this);e.setTextSize(readable(17));e.setMinHeight(dp(48));e.setHint(hint);e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);e.setText(value);e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(240)});l.addView(e);return e;}
  void wordEditor(JSONObject original){
   panel="word";LinearLayout l=screen();l.addView(label(original==null?"Новое слово · Új szó":"Редактировать · Szerkesztés",24));
   EditText hu=wordInput(l,"Венгерское слово",original==null?"":original.optString("hu"));
@@ -779,15 +800,15 @@ public class MainActivity extends ComponentActivity {
     }
    });
   }
-  stopStudy();home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();web.loadUrl(url);
+  stopStudy();home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();applyWebText();web.loadUrl(url);
  }
  boolean nav(Uri u,boolean main){if(safe(u))return false;if(main&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
- void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("intro-levels")||panel.equals("intro-exercise"))welcome();else if(panel.equals("welcome"))finishIntro("");else if(panel.equals("dialogue-practice")||panel.equals("dialogue-result"))roleplayMenu();else if(panel.equals("dialogue-menu")||panel.equals("speaking-practice")||panel.equals("speaking-result"))speakingMenu();else if(panel.equals("sentence-practice")||panel.equals("sentence-result"))sentenceMenu();else if(panel.equals("listening")||panel.equals("listening-result"))listeningMenu();else if(panel.equals("mistake-practice")||panel.equals("mistake-result"))mistakeMenu();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
+ void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("reading-settings"))settingsMenu();else if(panel.equals("intro-levels")||panel.equals("intro-exercise"))welcome();else if(panel.equals("welcome"))finishIntro("");else if(panel.equals("dialogue-practice")||panel.equals("dialogue-result"))roleplayMenu();else if(panel.equals("dialogue-menu")||panel.equals("speaking-practice")||panel.equals("speaking-result"))speakingMenu();else if(panel.equals("sentence-practice")||panel.equals("sentence-result"))sentenceMenu();else if(panel.equals("listening")||panel.equals("listening-result"))listeningMenu();else if(panel.equals("mistake-practice")||panel.equals("mistake-result"))mistakeMenu();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
  
  JSONArray marks(){try{return new JSONArray(prefs.getString("marks","[]"));}catch(Exception e){return new JSONArray();}}
  void saveBookmark(){if(home||web==null||!safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;JSONArray a=marks();String url=web.getUrl();for(int i=0;i<a.length();i++){JSONObject item=a.optJSONObject(i);if(item!=null&&url.equals(item.optString("url"))){Toast.makeText(this,"Уже сохранено",Toast.LENGTH_SHORT).show();return;}}try{a.put(new JSONObject().put("url",url).put("title",web.getTitle()==null?url:web.getTitle()));prefs.edit().putString("marks",a.toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();}catch(Exception ignored){}}
  void bookmarks(){panel="bookmarks";LinearLayout l=screen();l.addView(label("Kedvencek · Закладки",24));JSONArray a=marks();if(a.length()==0)l.addView(label("Нет закладок. Нажмите ☆ на странице урока.",16));for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o==null)continue;String u=o.optString("url");if(safe(Uri.parse(u))){button(l,o.optString("title",u),()->open(u));button(l,"Удалить закладку · Törlés",()->{JSONArray remaining=new JSONArray();JSONArray old=marks();for(int k=0;k<old.length();k++){JSONObject m=old.optJSONObject(k);if(m!=null&&!u.equals(m.optString("url")))remaining.put(m);}prefs.edit().putString("marks",remaining.toString()).apply();bookmarks();});}}button(l,"← Главная",()->home());}
- void notes(){panel="notes";LinearLayout l=screen();l.addView(label("Jegyzeteim · Мои заметки",24));EditText e=new EditText(this);e.setGravity(Gravity.TOP);e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);e.setHint("Мои слова и примеры");e.setMinLines(6);e.setText(prefs.getString("notes",""));l.addView(e);button(l,"Mentés · Сохранить",()->{prefs.edit().putString("notes",e.getText().toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();});e.setSelectAllOnFocus(false);e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){prefs.edit().putString("notes",s.toString()).apply();}public void afterTextChanged(android.text.Editable s){}});button(l,"← Главная",()->home());}
+ void notes(){panel="notes";LinearLayout l=screen();l.addView(label("Jegyzeteim · Мои заметки",24));EditText e=new EditText(this);e.setTextSize(readable(17));e.setGravity(Gravity.TOP);e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);e.setHint("Мои слова и примеры");e.setMinLines(6);e.setText(prefs.getString("notes",""));l.addView(e);button(l,"Mentés · Сохранить",()->{prefs.edit().putString("notes",e.getText().toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();});e.setSelectAllOnFocus(false);e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){prefs.edit().putString("notes",s.toString()).apply();}public void afterTextChanged(android.text.Editable s){}});button(l,"← Главная",()->home());}
  @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);if(!home){String url=!failedUrl.isEmpty()?failedUrl:web==null?requestedLesson:web.getUrl();if(url!=null&&safe(Uri.parse(url)))b.putString("url",url);}}
  @Override protected void onPause(){foreground=false;stopStudy();stopAudio();super.onPause();if(web!=null)web.onPause();}
  @Override protected void onResume(){super.onResume();foreground=true;if(isOfflineStudy())startStudy();if(web!=null&&!home){web.onResume();if(web.getProgress()==100&&safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))startStudy();}}
