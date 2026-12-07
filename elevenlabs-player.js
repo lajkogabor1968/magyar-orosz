@@ -71,7 +71,7 @@
     const speech = new SpeechSynthesisUtterance(text);
     speech.lang = 'hu-HU';
     if (voice) speech.voice = voice;
-    speech.rate = Math.max(0.35, Math.min(0.88, rate * 0.88));
+    speech.rate = Math.max(0.5, Math.min(1.5, rate));
     showStop(true,status);
     status.textContent = 'Запись недоступна: используется синтезированный голос устройства.';
     speech.onend = () => {
@@ -129,6 +129,13 @@
     play(source(path), text, status, rate, done, false, true);
   }
 
+  // Study mode: never substitute a longer recording for the requested sentence.
+  // Missing individual clips may use clearly labelled device speech.
+  function studyLine(text, role, status, rate=1, done) {
+    const phrase=clean(text);
+    const path=manifest.clips[JSON.stringify(['female',phrase])] || (manifest.voiceMode==='female-only'?manifest.clips[JSON.stringify([role,phrase])]:null);
+    play(source(path),text,status,rate,done,false,false);
+  }
   function track(id, lines, status, rate = 1, playEachLine = false) {
     const entry = manifest.tracks[id];
     const path = entry?.lines === JSON.stringify(lines) ? source(entry.path) : null;
@@ -145,7 +152,7 @@
 
   window.addEventListener('pagehide', stop);
   window.TanuloPilotPlayer = {
-    stop, line, track, linesFor, isPlaying:()=>!!playing,
+    stop, line, studyLine, track, linesFor, isPlaying:()=>!!playing||!!window.speechSynthesis?.speaking,
     word(text,status) { play(source(manifest.clips[JSON.stringify(['female',clean(text)])]), text, status, 0.8, undefined, true); },
     liveTopic(title, texts) {
       const [id, first, second] = Object.hasOwn(liveTopics, title) ? liveTopics[title] : [];
