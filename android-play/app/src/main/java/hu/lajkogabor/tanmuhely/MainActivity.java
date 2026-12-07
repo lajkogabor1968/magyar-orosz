@@ -11,6 +11,9 @@ import android.os.SystemClock;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.UUID;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import android.graphics.drawable.GradientDrawable;
@@ -65,7 +68,7 @@ public class MainActivity extends ComponentActivity {
   button(l,"Párbeszédek · Диалоги A1",()->open(LANG+"elo-magyar-a1-parbeszedek.html"));
   button(l,"Párbeszédek · Диалоги A2–B1",()->open(LANG+"elo-magyar-parbeszedek.html"));
   
-  l.addView(label("Мои инструменты · Eszközeim",20));button(l,"Kedvencek · Закладки",()->bookmarks());button(l,"Jegyzeteim · Мои заметки",()->notes());button(l,"Помощь · Súgó",()->help());
+  l.addView(label("Мои инструменты · Eszközeim",20));button(l,"Мой словарь · Saját szótár",()->vocabMenu());button(l,"Kedvencek · Закладки",()->bookmarks());button(l,"Jegyzeteim · Мои заметки",()->notes());button(l,"Помощь · Súgó",()->help());
   l.addView(label("Актуальные уроки загружаются из интернета. Заметки и закладки хранятся на устройстве.",14));
   button(l,"Adatok törlése · Удалить локальные данные",()->new AlertDialog.Builder(this).setMessage("Удалить прогресс, заметки и закладки на этом устройстве?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(d,w)->{stopStudy();prefs.edit().clear().apply();WebStorage.getInstance().deleteAllData();CookieManager.getInstance().removeAllCookies(null);if(web!=null){web.clearCache(true);web.clearHistory();body.removeView(web);web.destroy();web=null;}home();}).show());
  }
@@ -97,6 +100,61 @@ public class MainActivity extends ComponentActivity {
   l.addView(label("1. Выберите уровень A1–B2 или пройдите тест.\n2. Слушайте венгерские фразы и открывайте перевод, когда он доступен.\n3. Выполняйте задания и проверяйте ответы.\n4. Нажмите ☆, чтобы сохранить страницу.\n5. Нажмите ↻ для обновления урока. Для онлайн-уроков нужен интернет.",17));
   l.addView(label("Тесты помогают учиться, но не заменяют официальный экзамен. Заметки и закладки сохраняются на этом устройстве.",15));
   button(l,"← Главная",()->home());
+ }
+ JSONArray words(){try{return new JSONArray(prefs.getString("personal-vocab","[]"));}catch(Exception e){return new JSONArray();}}
+ void saveWords(JSONArray a){prefs.edit().putString("personal-vocab",a.toString()).apply();}
+ void vocabMenu(){
+  stopStudy();home=true;panel="vocab";LinearLayout l=screen();l.addView(label("Мой словарь · Saját szótár",25));
+  JSONArray a=words();int due=0;long now=System.currentTimeMillis();
+  for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&o.optLong("due",0)<=now)due++;}
+  l.addView(label("Слов: "+a.length()+" · К повторению: "+due,18));
+  button(l,"Добавить слово · Új szó",()->wordEditor(null));
+  if(a.length()>0){button(l,"Повторить трудные слова · Ismétlés",()->startReview(false));button(l,"Все карточки · Összes kártya",()->startReview(true));}
+  else l.addView(label("Запишите слово или выражение по-венгерски и его русский перевод. Затем повторяйте карточки даже без интернета.",16));
+  EditText search=new EditText(this);search.setSingleLine(true);search.setHint("Поиск · Keresés");l.addView(search);
+  LinearLayout results=new LinearLayout(this);results.setOrientation(LinearLayout.VERTICAL);l.addView(results);
+  renderWords(results,"");
+  search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence t,int a,int b,int c){}public void onTextChanged(CharSequence t,int a,int b,int c){renderWords(results,t.toString());}public void afterTextChanged(android.text.Editable e){}});
+  button(l,"← Главная",()->home());
+ }
+ void renderWords(LinearLayout l,String query){
+  l.removeAllViews();String q=query.trim().toLowerCase(Locale.ROOT);JSONArray a=words();int shown=0;
+  for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o==null)continue;String hu=o.optString("hu"),ru=o.optString("ru");if(!q.isEmpty()&&!((hu+" "+ru).toLowerCase(Locale.ROOT).contains(q)))continue;shown++;
+   button(l,hu+" — "+ru,()->wordEditor(o));}
+  if(shown==0&&!q.isEmpty())l.addView(label("Ничего не найдено.",16));
+ }
+ EditText wordInput(LinearLayout l,String hint,String value){EditText e=new EditText(this);e.setHint(hint);e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);e.setText(value);e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(240)});l.addView(e);return e;}
+ void wordEditor(JSONObject original){
+  panel="word";LinearLayout l=screen();l.addView(label(original==null?"Новое слово · Új szó":"Редактировать · Szerkesztés",24));
+  EditText hu=wordInput(l,"Венгерское слово",original==null?"":original.optString("hu"));
+  EditText ru=wordInput(l,"Русский перевод",original==null?"":original.optString("ru"));
+  EditText ex=wordInput(l,"Пример (необязательно)",original==null?"":original.optString("example"));
+  button(l,"Сохранить · Mentés",()->{
+   String h=hu.getText().toString().trim(),r=ru.getText().toString().trim();if(h.isEmpty()||r.isEmpty()){Toast.makeText(this,"Заполните слово и перевод.",Toast.LENGTH_SHORT).show();return;}
+   JSONArray old=words(),next=new JSONArray();String id=original==null?UUID.randomUUID().toString():original.optString("id");
+   for(int i=0;i<old.length();i++){JSONObject o=old.optJSONObject(i);if(o==null)continue;if(!id.equals(o.optString("id"))&&h.equalsIgnoreCase(o.optString("hu"))&&r.equalsIgnoreCase(o.optString("ru"))){Toast.makeText(this,"Такая карточка уже есть.",Toast.LENGTH_SHORT).show();return;}if(!id.equals(o.optString("id")))next.put(o);}
+   try{boolean unchanged=original!=null&&h.equals(original.optString("hu"))&&r.equals(original.optString("ru"));next.put(new JSONObject().put("id",id).put("hu",h).put("ru",r).put("example",ex.getText().toString().trim()).put("due",unchanged?original.optLong("due"):0).put("stage",unchanged?original.optInt("stage"):0));saveWords(next);vocabMenu();}catch(JSONException e){Toast.makeText(this,"Не удалось сохранить.",Toast.LENGTH_SHORT).show();}
+  });
+  if(original!=null)button(l,"Удалить · Törlés",()->new AlertDialog.Builder(this).setMessage("Удалить эту карточку?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(d,w)->{JSONArray a=words(),b=new JSONArray();for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&!original.optString("id").equals(o.optString("id")))b.put(o);}saveWords(b);vocabMenu();}).show());
+  button(l,"← Словарь",()->vocabMenu());
+ }
+ void startReview(boolean all){
+  ArrayList<JSONObject> cards=new ArrayList<>();JSONArray a=words();long now=System.currentTimeMillis();
+  for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&(all||o.optLong("due",0)<=now))cards.add(o);}
+  if(cards.isEmpty()){Toast.makeText(this,"Сегодня всё повторено. Можно открыть все карточки.",Toast.LENGTH_LONG).show();return;}
+  Collections.shuffle(cards);reviewCard(cards,0,0,false);
+ }
+ void reviewCard(ArrayList<JSONObject> cards,int index,int known,boolean reveal){
+  panel="review";LinearLayout l=screen();l.addView(label("Повторение · Ismétlés",24));
+  if(index>=cards.size()){l.addView(label("Готово! Знали: "+known+" / "+cards.size(),23));l.addView(label("Трудные слова вернутся к повторению раньше.",16));button(l,"← Словарь",()->vocabMenu());return;}
+  JSONObject o=cards.get(index);l.addView(label((index+1)+" / "+cards.size(),16));l.addView(label(o.optString("hu"),32));
+  if(!reveal)button(l,"Показать перевод · Fordítás",()->reviewCard(cards,index,known,true));
+  else{l.addView(label(o.optString("ru"),25));if(!o.optString("example").isEmpty())l.addView(label(o.optString("example"),17));button(l,"Не помню · Nem tudtam",()->{rateWord(o,false);reviewCard(cards,index+1,known,false);});button(l,"Знаю · Tudtam",()->{rateWord(o,true);reviewCard(cards,index+1,known+1,false);});}
+  button(l,"Закончить · Befejezés",()->vocabMenu());
+ }
+ void rateWord(JSONObject card,boolean known){
+  JSONArray a=words();int stage=known?Math.min(5,card.optInt("stage")+1):0;long[] delays={600000L,86400000L,259200000L,604800000L,1209600000L,2592000000L};
+  for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&card.optString("id").equals(o.optString("id"))){try{o.put("stage",stage);o.put("due",System.currentTimeMillis()+delays[stage]);}catch(JSONException ignored){}break;}}saveWords(a);
  }
  void studyMenu(){
   stopStudy();home=true;panel="study";LinearLayout l=screen();l.addView(label("Моя практика · Napi gyakorlás",25));
@@ -140,7 +198,7 @@ public class MainActivity extends ComponentActivity {
   stopStudy();home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();web.loadUrl(url);
  }
  boolean nav(Uri u,boolean main){if(safe(u))return false;if(main&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
- void back(){if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(!home||!panel.equals("home"))home();else finish();}
+ void back(){if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("word")||panel.equals("review"))vocabMenu();else if(!home||!panel.equals("home"))home();else finish();}
  
  JSONArray marks(){try{return new JSONArray(prefs.getString("marks","[]"));}catch(Exception e){return new JSONArray();}}
  void saveBookmark(){if(home||web==null||!safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;JSONArray a=marks();String url=web.getUrl();for(int i=0;i<a.length();i++){JSONObject item=a.optJSONObject(i);if(item!=null&&url.equals(item.optString("url"))){Toast.makeText(this,"Уже сохранено",Toast.LENGTH_SHORT).show();return;}}try{a.put(new JSONObject().put("url",url).put("title",web.getTitle()==null?url:web.getTitle()));prefs.edit().putString("marks",a.toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();}catch(Exception ignored){}}
