@@ -15,3 +15,10 @@ A kiadási AAB-t saját, biztonságosan tárolt feltöltési kulccsal kell alá�
 - Webes függőségek, jogosultságok, adatkezelési tájékoztató és Play Data safety. Az alkalmazás nem hivatalos vizsgaszolgáltatás.
 - Fizetős digitális tananyag esetén Google Play Billing / alkalmazható kivétel ellenőrzése; jelenleg nincs vásárlási integráció.
 - Tartalmi frissítések a két webes main ágon, natív fejlesztés az android-play mappában. Ne tárolj API-kulcsot vagy aláírókulcsot a repóban.
+
+## Folyamatos karbantartás
+- A két éles tananyag URL-je a MainActivity LANG és CULT állandója. A tartalmi frissítések a GitHub Pages telepítése és a gyorsítótár újraérvényesítése után érhetők el. A ↻ gomb újratölti az oldalt.
+- Az A1–B2 szintek külön natív menüből elérhetők; a nyelvi és kulturális utolsó oldal külön tárolódik. Az oldalon belüli előrehaladás mentése a webes tananyag meglévő logikájától függ.
+- A jegyzetek automatikusan mentődnek, a könyvjelzők eltávolíthatók. Hálózati hiba esetén újrapróbálkozó képernyő jelenik meg.
+- A main ág tananyagfejlesztése és az android-play natív fejlesztése egymástól független; csak a natív alkalmazás változása igényel új Play kiadást. Minden kiadás előtt ellenőrizd az éles webes tartalom és a Play szabályainak összhangját.
+- A felhasználói tesztelés előtt a GitHub Actions build legyen sikeres. A debug APK kizárólag próbatelepítésre való; a release AAB külön aláírandó.
