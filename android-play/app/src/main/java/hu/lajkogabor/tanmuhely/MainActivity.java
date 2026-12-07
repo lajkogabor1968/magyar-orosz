@@ -93,17 +93,55 @@ public class MainActivity extends ComponentActivity {
   bar.addView(title,new LinearLayout.LayoutParams(0,dp(52),1));
   tool(bar,"↻","Обновить",()->{if(!home){if(!failedUrl.isEmpty())open(failedUrl);else if(web!=null)web.reload();}});tool(bar,"☆","Закладка",()->saveBookmark());tool(bar,"■","Остановить звук · Hang leállítása",()->stopAudio());
   root.addView(bar);loading=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);loading.setMax(100);loading.setVisibility(View.GONE);root.addView(loading,new LinearLayout.LayoutParams(-1,dp(3)));body=new FrameLayout(this);root.addView(body,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);root.requestApplyInsets();
-  if(b!=null && safe(Uri.parse(b.getString("url",""))))open(b.getString("url"));else home();
+  if(b!=null && safe(Uri.parse(b.getString("url",""))))open(b.getString("url"));else if(!prefs.getBoolean("intro-seen",false)&&prefs.getAll().isEmpty())welcome();else home();
  }
  void tool(LinearLayout bar,String t,String d,Runnable r){Button x=new Button(this);x.setText(t);x.setTextSize(24);x.setTextColor(Color.WHITE);x.setBackgroundColor(Color.TRANSPARENT);x.setContentDescription(d);x.setOnClickListener(v->r.run());bar.addView(x,new LinearLayout.LayoutParams(dp(44),dp(52)));}
  TextView label(String t,int size){TextView x=new TextView(this);x.setText(t);x.setTextSize(size);x.setTextColor(Color.rgb(28,53,49));x.setPadding(0,dp(8),0,dp(8));return x;}
  Button button(LinearLayout l,String t,Runnable r){Button x=new Button(this);x.setText(t);x.setAllCaps(false);x.setTextSize(17);x.setMinHeight(dp(58));x.setTextColor(Color.rgb(23,78,69));x.setPadding(dp(16),dp(12),dp(16),dp(12));GradientDrawable bg=new GradientDrawable();bg.setColor(Color.rgb(235,246,241));bg.setCornerRadius(dp(14));bg.setStroke(dp(1),Color.rgb(197,220,210));x.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33176e61),bg,null));x.setOnClickListener(v->r.run());LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(10);l.addView(x,lp);return x;}
  LinearLayout screen(){if(tts!=null)tts.stop();body.removeAllViews();ScrollView s=new ScrollView(this);LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(20),dp(18),dp(20),dp(24));s.addView(l);body.addView(s);return l;}
+ void finishIntro(String level){
+  SharedPreferences.Editor edit=prefs.edit().putBoolean("intro-seen",true);
+  if(!level.isEmpty())edit.putString("preferred-level",level);edit.apply();home();
+ }
+ void welcome(){
+  stopStudy();stopAudio();home=true;panel="welcome";LinearLayout l=screen();
+  l.addView(label("Magyarul tanulok",30));l.addView(label("Добро пожаловать! · Üdvözlünk!",23));
+  l.addView(label("Учите венгерский для жизни, работы и общения в Венгрии. Русский перевод поможет, когда он нужен.",18));
+  l.addView(label("Начните с короткого упражнения или выберите свой уровень. Регистрация не нужна.",16));
+  button(l,"Первое упражнение · Első feladat",()->introExercise());
+  button(l,"Выбрать уровень · Szintválasztás",()->introLevels());
+  button(l,"Пропустить · Kihagyás",()->finishIntro(""));
+ }
+ void introLevels(){
+  stopStudy();home=true;panel="intro-levels";LinearLayout l=screen();
+  l.addView(label("Выберите уровень · Szintválasztás",25));
+  l.addView(label("Это ваш выбор, а не результат теста. Его можно изменить в настройках.",16));
+  String[] levels={"A1","A2","B1","B2"},labels={"A1 · Начинаю с нуля","A2 · Понимаю простые фразы","B1 · Общаюсь в знакомых ситуациях","B2 · Хочу говорить свободнее"};
+  for(int i=0;i<levels.length;i++){final String level=levels[i];button(l,labels[i],()->finishIntro(level));}
+  button(l,"Не знаю свой уровень · Szintfelmérő",()->{finishIntro("");open(LANG+"szintfelmero.html");});
+  button(l,"← Назад · Vissza",()->welcome());
+ }
+ void introExercise(){
+  stopStudy();home=true;panel="intro-exercise";LinearLayout l=screen();
+  l.addView(label("Первый шаг · Első lépés",25));l.addView(label("Jó napot kívánok!",28));pronunciation(l,"Jó napot kívánok!");
+  l.addView(label("Как переводится это приветствие?",19));
+  LinearLayout options=new LinearLayout(this);options.setOrientation(LinearLayout.VERTICAL);l.addView(options);
+  TextView feedback=label("",18);l.addView(feedback);
+  button(options,"До свидания!",()->feedback.setText("Попробуйте ещё раз. Это приветствие, а не прощание."));
+  button(options,"Добрый день!",()->{
+   options.removeAllViews();feedback.setText("✓ Верно! Jó napot kívánok! — Добрый день!");
+   button(options,"Продолжить · Tovább",()->introLevels());
+  });
+  button(options,"Спасибо!",()->feedback.setText("Попробуйте ещё раз. Это приветствие."));
+  button(l,"Пропустить · Kihagyás",()->finishIntro(""));
+ }
+ boolean validLevel(String level){return level.equals("A1")||level.equals("A2")||level.equals("B1")||level.equals("B2");}
  void home(){
   stopStudy();stopAudio();failedUrl="";if(web!=null){web.stopLoading();web.onPause();} home=true;panel="home";loading.setVisibility(View.GONE);
   LinearLayout l=screen();l.addView(label("Magyarul tanulok",30));l.addView(label("Венгерский язык и культура",20));
   l.addView(label("Сегодня: "+studySeconds(today())/60+" / "+goal()+" мин.",17));ProgressBar daily=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);daily.setMax(goal()*60);daily.setProgress((int)Math.min(goal()*60,studySeconds(today())));l.addView(daily);
   button(l,"Что учить сегодня? · Mai ajánlás",()->dailyPlan());
+  String selected=prefs.getString("preferred-level","");if(validLevel(selected))button(l,"Мой уровень · "+selected,()->open(LANG+"?level="+selected));
   String last=prefs.getString("last","");if(safe(Uri.parse(last)))button(l,"Продолжить обучение · Folytatás",()->open(last));
   l.addView(label("Учебные материалы · Tananyag",19));
   button(l,"Magyar nyelv · Венгерский язык A1–B2",()->languageMenu());
@@ -140,6 +178,8 @@ public class MainActivity extends ComponentActivity {
   stopStudy();stopAudio();home=true;panel="settings";LinearLayout l=screen();
   l.addView(label("Помощь и настройки · Súgó és beállítások",25));
   button(l,"Помощь · Súgó",()->help());
+  button(l,"Мой уровень · Szintválasztás",()->introLevels());
+  button(l,"Знакомство с приложением · Bemutató",()->welcome());
   button(l,"Конфиденциальность · Adatvédelem",()->privacy());
   button(l,"Сообщить о проблеме · Hibabejelentés",()->feedbackMenu());
   button(l,"Резервная копия · Biztonsági mentés",()->backupMenu());
@@ -518,7 +558,7 @@ public class MainActivity extends ComponentActivity {
   button(l,"Восстановить из файла · Visszaállítás",()->chooseBackup.launch(new String[]{"application/json","text/plain","application/octet-stream"}));
   button(l,"← Главная",()->home());
  }
- boolean backupTextKey(String key){return key.equals("notes")||key.equals("marks")||key.equals("personal-vocab")||key.equals("last")||key.equals("last-language")||key.equals("last-culture");}
+ boolean backupTextKey(String key){return key.equals("preferred-level")||key.equals("notes")||key.equals("marks")||key.equals("personal-vocab")||key.equals("last")||key.equals("last-language")||key.equals("last-culture");}
  int offlineMax(String key){for(int i=0;i<ROLE_TURNS.length;i++)if(key.equals("roleplay-last-"+i))return ROLE_TURNS[i].length;for(OfflineTopic t:OFFLINE)if(key.equals("offline-best-"+t.title))return t.quiz.length;else if(key.equals("offline-position-"+t.title))return t.lines.length-1;else if(key.equals("offline-mistakes-"+t.title))return (1<<t.quiz.length)-1;else if(key.equals("listening-best-"+t.title)||key.equals("sentence-best-"+t.title))return 3;return -1;}
  boolean backupDayKey(String key){return key.matches("study-ms-[0-9]{4}-[0-9]{2}-[0-9]{2}");}
  Map<String,?> snapshot(){return prefs.getAll();}
@@ -548,6 +588,7 @@ public class MainActivity extends ComponentActivity {
     JSONObject clean=new JSONObject();java.util.Iterator<String> keys=data.keys();while(keys.hasNext()){
      String k=keys.next();Object v=data.get(k);
      if(backupTextKey(k)){if(!(v instanceof String))throw new JSONException("text");String value=(String)v;
+      if(k.equals("preferred-level")&&!validLevel(value))throw new JSONException("level");
       if(k.startsWith("last")&&!safe(Uri.parse(value)))throw new JSONException("link");
       if(k.equals("marks")||k.equals("personal-vocab")){JSONArray array=new JSONArray(value);if(array.length()>4000)throw new JSONException("size");
        for(int i=0;i<array.length();i++){JSONObject row=array.getJSONObject(i);
@@ -741,7 +782,7 @@ public class MainActivity extends ComponentActivity {
   stopStudy();home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();web.loadUrl(url);
  }
  boolean nav(Uri u,boolean main){if(safe(u))return false;if(main&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
- void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("dialogue-practice")||panel.equals("dialogue-result"))roleplayMenu();else if(panel.equals("dialogue-menu")||panel.equals("speaking-practice")||panel.equals("speaking-result"))speakingMenu();else if(panel.equals("sentence-practice")||panel.equals("sentence-result"))sentenceMenu();else if(panel.equals("listening")||panel.equals("listening-result"))listeningMenu();else if(panel.equals("mistake-practice")||panel.equals("mistake-result"))mistakeMenu();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
+ void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("intro-levels")||panel.equals("intro-exercise"))welcome();else if(panel.equals("welcome"))finishIntro("");else if(panel.equals("dialogue-practice")||panel.equals("dialogue-result"))roleplayMenu();else if(panel.equals("dialogue-menu")||panel.equals("speaking-practice")||panel.equals("speaking-result"))speakingMenu();else if(panel.equals("sentence-practice")||panel.equals("sentence-result"))sentenceMenu();else if(panel.equals("listening")||panel.equals("listening-result"))listeningMenu();else if(panel.equals("mistake-practice")||panel.equals("mistake-result"))mistakeMenu();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
  
  JSONArray marks(){try{return new JSONArray(prefs.getString("marks","[]"));}catch(Exception e){return new JSONArray();}}
  void saveBookmark(){if(home||web==null||!safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;JSONArray a=marks();String url=web.getUrl();for(int i=0;i<a.length();i++){JSONObject item=a.optJSONObject(i);if(item!=null&&url.equals(item.optString("url"))){Toast.makeText(this,"Уже сохранено",Toast.LENGTH_SHORT).show();return;}}try{a.put(new JSONObject().put("url",url).put("title",web.getTitle()==null?url:web.getTitle()));prefs.edit().putString("marks",a.toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();}catch(Exception ignored){}}

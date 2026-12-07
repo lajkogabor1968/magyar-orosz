@@ -68,6 +68,16 @@ def launch():
     assert b"Status: ok" in shell("am", "start", "-W", "-n", PKG + "/.MainActivity")
     try:
         visible("Magyarul tanulok", timeout=40)
+        nodes = view()
+        if match(nodes, "Первое упражнение · Első feladat") is not None:
+            tap("Первое упражнение · Első feladat")
+            visible("Jó napot kívánok!")
+            tap("Добрый день!", scroll=True)
+            visible("✓ Верно! Jó napot kívánok! — Добрый день!")
+            tap("Продолжить · Tovább")
+            tap("A1 · Начинаю с нуля")
+            visible("Мой уровень · A1")
+            log("PASS first-use sample exercise and local level selection")
     except AssertionError:
         nodes = view()
         if not any("Pixel Launcher" in n.get("text", "") and "responding" in n.get("text", "") for n in nodes):
