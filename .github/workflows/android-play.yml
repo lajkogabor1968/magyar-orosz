@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 concurrency:
   group: android-play-build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -18,6 +18,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Test subscription entitlement policy
+        working-directory: android-play/billing-policy
+        run: python3 -m unittest -v
       - name: Install Android SDK 36
         shell: bash
         run: |
