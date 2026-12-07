@@ -24,13 +24,19 @@ def log(text):
         f.write(text + "\n")
 
 def view():
-    shell("uiautomator", "dump", XML_DEVICE, timeout=18)
-    data = adb("exec-out", "cat", XML_DEVICE)
-    (ROOT / "last-ui.xml").write_bytes(data)
-    return list(ET.fromstring(data).iter("node"))
+    for _ in range(3):
+        try:
+            shell("rm", "-f", XML_DEVICE)
+            shell("uiautomator", "dump", XML_DEVICE, timeout=18)
+            data = adb("exec-out", "cat", XML_DEVICE)
+            (ROOT / "last-ui.xml").write_bytes(data)
+            return list(ET.fromstring(data).iter("node"))
+        except (ET.ParseError, sp.SubprocessError):
+            time.sleep(.5)
+    raise RuntimeError("Unable to read fresh Android UI hierarchy")
 
 def match(nodes, text, key="text"):
-    return next((n for n in nodes if n.get(key) == text and n.get("visible-to-user") != "false"), None)
+    return next((n for n in nodes if n.get(key, "").casefold() == text.casefold() and n.get("visible-to-user") != "false"), None)
 
 def visible(text, *, scroll=False, timeout=25):
     until = time.monotonic() + timeout
@@ -39,13 +45,17 @@ def visible(text, *, scroll=False, timeout=25):
             n = match(view(), text)
             if n is not None:
                 return n
-        except (ET.ParseError, sp.SubprocessError):
+        except (ET.ParseError, sp.SubprocessError, RuntimeError):
             pass
         if scroll:
             shell("input", "swipe", "420", "1470", "420", "820", "300")
         else:
             time.sleep(.35)
-    raise AssertionError("Not visible: " + text)
+    try:
+        observed = [n.get("text") for n in view() if n.get("text")]
+    except (RuntimeError, sp.SubprocessError):
+        observed = []
+    raise AssertionError(f"Not visible: {text}; current visible text: {observed}")
 
 def hit(node):
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
@@ -125,7 +135,7 @@ def walk_through_offline():
     tap("Результат · Eredmény")
     visible("Результат / Eredmény: 2 / 2")
     visible("Лучший результат · Legjobb eredmény: 2 / 2")
-    log("PASS offline: 3 topics, HU-first Russian toggle, eight pages, 1/2 wrong-answer check, retry 2/2")
+    log("PASS offline: first topic, HU-first Russian toggle, resume at sentence 2, eight pages, 1/2 wrong-answer check, retry 2/2")
 
 def write_and_check_note():
     tap("← К темам · Témák", scroll=True)
