@@ -524,6 +524,113 @@ function showStep(){
  const footer=el('div','',root,'actions');btn('Выбрать другую ситуацию',()=>{if(window.confirm('Выйти из этой ситуации? Текущие ответы не сохранятся.'))showMenu();},footer);
  focus(h);
 }
+const sentenceTranslations={
+  "appointment": [
+    [
+      "Jó napot!",
+      "Добрый день!"
+    ],
+    [
+      "A keddi, fél ötös időpontja miatt hívom.",
+      "Звоню насчёт вашей записи во вторник на 16:30."
+    ],
+    [
+      "Szerdán háromkor vagy csütörtökön fél hatkor tudunk új időpontot adni.",
+      "Мы можем предложить среду в 15:00 или четверг в 17:30."
+    ],
+    [
+      "Melyik lenne jobb önnek?",
+      "Что вам больше подходит?"
+    ]
+  ],
+  "order": [
+    [
+      "Sajnálom a tévedést.",
+      "Извините за ошибку."
+    ],
+    [
+      "Ha cserét szeretne, küldje el a rendelési számot és egy fényképet a csomagról.",
+      "Если хотите обмен, отправьте номер заказа и фото посылки."
+    ],
+    [
+      "Ha inkább visszakéri a pénzét, jelezze az üzenetben.",
+      "Если предпочитаете вернуть деньги, напишите об этом."
+    ]
+  ],
+  "rental": [
+    [
+      "Köszönöm, hogy szólt.",
+      "Спасибо, что сообщили."
+    ],
+    [
+      "Holnap délután három és öt között tudna jönni a szerelő.",
+      "Завтра мастер мог бы прийти с трёх до пяти дня."
+    ],
+    [
+      "Ha az nem jó, péntek reggel nyolckor is ráér.",
+      "Если это не подходит, он также свободен в пятницу в восемь утра."
+    ]
+  ],
+  "transfer": [
+    [
+      "Figyelem!",
+      "Внимание!"
+    ],
+    [
+      "A Győrbe tartó, kilenc óra tíz perces vonat húsz percet késik.",
+      "Поезд в Дьёр на 9:10 опаздывает на 20 минут."
+    ],
+    [
+      "A második vágány helyett a negyedik vágányról indul.",
+      "Он отправится с четвёртого пути вместо второго."
+    ],
+    [
+      "A következő járat tíz óra öt perckor indul, és tizenegy óra húsz perckor érkezik Győrbe.",
+      "Следующий рейс отправляется в 10:05 и прибывает в Дьёр в 11:20."
+    ]
+  ],
+  "pharmacy": [
+    [
+      "Jó napot kívánok!",
+      "Добрый день!"
+    ],
+    [
+      "Van kisebb és nagyobb csomag sebtapaszunk.",
+      "У нас есть маленькая и большая упаковки пластырей."
+    ],
+    [
+      "A kisebb csomagban tíz darab van, az ára nyolcszáz forint.",
+      "В маленькой десять штук, она стоит восемьсот форинтов."
+    ],
+    [
+      "A nagyobb csomag húsz darabos, ezerkétszáz forintba kerül.",
+      "В большой двадцать штук, она стоит тысячу двести форинтов."
+    ]
+  ],
+  "library": [
+    [
+      "A könyvet holnap kell visszahoznia.",
+      "Книгу нужно вернуть завтра."
+    ],
+    [
+      "Ha még senki sem vár rá, egy héttel meghosszabbíthatjuk a határidőt.",
+      "Если её ещё никто не ждёт, мы можем продлить срок на неделю."
+    ],
+    [
+      "Ehhez szükségem van az olvasójegye számára.",
+      "Для этого мне нужен номер вашего читательского билета."
+    ]
+  ]
+};
+function renderTranscriptLines(parent,scene){
+ for(const [hu,ru] of sentenceTranslations[scene.id]){
+  const row=el('div','',parent,'sentence-pair');
+  el('p',ru,row).lang='ru';
+  const translation=el('details','',row,'sentence-translation');
+  el('summary','Венгерский перевод / Magyar fordítás',translation).lang='ru';
+  hungarian('p',hu,translation);
+ }
+}
 function askChoice(card,listen){
  const [question,answer,w1,w2,note]=card;let errors=0,done=false,usedText=false,playback='unplayed',firstSource=null;
  const prompt=el('h3',question);prompt.id='task-question';
@@ -532,7 +639,7 @@ function askChoice(card,listen){
   audioFor(scene.transcript,root,state=>{if(!done&&playback!=='audio')playback=state;});
  }
  const d=el('details');el('summary',listen?'Открыть текст и перевод':'Вспомнить реплику собеседника',d);
- hungarian('p',scene.transcript,d);el('p',scene.tr,d);
+ renderTranscriptLines(d,scene);
  if(listen)d.addEventListener('toggle',()=>{if(d.open&&!done)usedText=true;});
  const row=el('div','',root,'options');row.setAttribute('aria-labelledby','task-question');
  const feedback=el('div','',root,'feedback');feedback.setAttribute('role','status');

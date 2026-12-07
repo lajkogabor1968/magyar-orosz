@@ -521,6 +521,169 @@ function showStep(){
  const footer=el('div','',root,'actions');btn('Выбрать другую ситуацию',()=>{if(window.confirm('Выйти из этой ситуации? Текущие ответы не сохранятся.'))showMenu();},footer);
  focus(h);
 }
+const sentenceTranslations={
+  "shift": [
+    [
+      "Szia!",
+      "Привет!"
+    ],
+    [
+      "Szívesen átvenném a csütörtöki műszakodat, de csak este héttől érek rá.",
+      "Я бы с удовольствием взял(а) твою четверговую смену, но могу только с семи вечера."
+    ],
+    [
+      "Addig a gyerekemért kell mennem.",
+      "До этого мне надо забрать ребёнка."
+    ],
+    [
+      "Megkérdezhetem Rékát, tudna-e segíteni hattól hétig, de még nem ígért semmit.",
+      "Могу спросить Реку, сможет ли она помочь с шести до семи, но она ещё ничего не обещала."
+    ],
+    [
+      "Nekem jól jönne, ha cserébe te vállalnád a szombat délelőtti műszakomat.",
+      "Мне было бы удобно, если бы взамен ты взял(а) мою субботнюю утреннюю смену."
+    ],
+    [
+      "Kérlek, a csoportba még ne írd ki, hogy megoldottuk.",
+      "Пока не пиши в группу, что вопрос решён."
+    ],
+    [
+      "Előbb egyeztessünk Rékával, aztán kérjünk jóváhagyást a műszakvezetőtől.",
+      "Сначала договоримся с Рекой, затем попросим руководителя подтвердить обмен."
+    ]
+  ],
+  "course": [
+    [
+      "A következő két szombaton nem használhatjuk a termet, ezért ez a két alkalom online lesz.",
+      "В ближайшие две субботы зал недоступен, поэтому два занятия пройдут онлайн."
+    ],
+    [
+      "A harmadik héttől ismét személyesen találkozunk.",
+      "С третьей недели снова встречаемся лично."
+    ],
+    [
+      "Aki inkább csak jelenléti órákra szeretne járni, díjmentesen átjelentkezhet a jövő hónapban induló csoportba, ha még van ott hely.",
+      "Кто предпочитает только очные занятия, может бесплатно перейти в группу, которая запустится в следующем месяце, если там ещё есть места."
+    ],
+    [
+      "A jelenlegi csoportban folytatóknak mindkét online óra után lesz egy rövid páros beszélgetés is.",
+      "У тех, кто останется, после каждого онлайн-занятия будет также короткий разговор в паре."
+    ],
+    [
+      "Kérjük, péntek délig jelezze, melyik lehetőséget választja.",
+      "Просим сообщить о своём выборе до полудня пятницы."
+    ]
+  ],
+  "community": [
+    [
+      "Jó ötletnek tartom, hogy végre legyen egy közös program az udvaron.",
+      "Я считаю хорошей идеей наконец устроить общую встречу во дворе."
+    ],
+    [
+      "Vasárnap hatkor azonban a kisebb gyerekek már vacsoráznak, és a zene a földszinti lakásokban is jól hallatszik.",
+      "Однако в воскресенье в шесть маленькие дети уже ужинают, а музыка хорошо слышна и в квартирах на первом этаже."
+    ],
+    [
+      "Nem a találkozó ellen vagyok: szerintem kezdhetnénk délután négykor.",
+      "Я не против встречи: думаю, можно начать в четыре."
+    ],
+    [
+      "Ha esik az eső, a közös teremben elférünk, de csak akkor, ha előtte elkérjük a kulcsot a gondnoktól.",
+      "Если будет дождь, поместимся в общем зале, но только если заранее возьмём ключ у смотрителя."
+    ],
+    [
+      "Én szívesen hozok süteményt, viszont a kulcsért hétvégén nem tudok elmenni.",
+      "Я охотно принесу выпечку, но на выходных за ключом пойти не смогу."
+    ]
+  ],
+  "pickup": [
+    [
+      "A rendelése megérkezett.",
+      "Ваш заказ поступил."
+    ],
+    [
+      "Péntekig tartjuk a csomagot az átvevőponton.",
+      "Мы держим посылку в пункте выдачи до пятницы."
+    ],
+    [
+      "Ha ön nem tud bejönni, más is átveheti, de ehhez előre el kell küldenie nekünk az átvevő nevét és a rendelési számot.",
+      "Если не можете прийти, её может получить другой человек, но заранее нужно прислать нам имя получателя и номер заказа."
+    ],
+    [
+      "Szombaton is nyitva vagyunk, viszont szombati átvételt csak akkor tudunk biztosítani, ha péntek délig hosszabbítást kér.",
+      "В субботу мы тоже открыты, однако гарантировать получение в субботу можем только при запросе на продление до полудня пятницы."
+    ],
+    [
+      "Házhoz szállítást ehhez a rendeléshez már nem tudunk hozzáadni.",
+      "Добавить доставку на дом к этому заказу уже нельзя."
+    ],
+    [
+      "Kérem, írja meg, melyik átvételi mód felel meg önnek.",
+      "Напишите, пожалуйста, какой способ получения вам подходит."
+    ]
+  ],
+  "delivery": [
+    [
+      "Jó napot kívánok!",
+      "Добрый день!"
+    ],
+    [
+      "A pénteki szállítással kapcsolatban keresem.",
+      "Звоню по поводу доставки в пятницу."
+    ],
+    [
+      "A sofőr előreláthatólag délelőtt tíz és dél között érkezne.",
+      "Водитель предположительно приедет с десяти до двенадцати утра."
+    ],
+    [
+      "Délutáni időpontot péntekre már nem tudunk biztosítani.",
+      "На пятницу после обеда свободного времени уже нет."
+    ],
+    [
+      "Szombaton lenne egy szabad időpont, de a pontos időt csak péntek délután tudjuk megmondani.",
+      "В субботу есть свободное время, но точный час мы сможем назвать только в пятницу после обеда."
+    ],
+    [
+      "Ha önnek megfelel, addig fenntartjuk a szombati lehetőséget.",
+      "Если вам подходит, до тех пор сохраним за вами возможность доставки в субботу."
+    ],
+    [
+      "A szállítás díja nem változik.",
+      "Стоимость доставки не изменится."
+    ]
+  ],
+  "course-refund": [
+    [
+      "A terem felújítása miatt a következő négy csütörtöki órát online tartanánk meg.",
+      "Из-за ремонта помещения следующие четыре четверговых занятия мы планируем провести онлайн."
+    ],
+    [
+      "Az órák időpontja és a tanár nem változik.",
+      "Время и преподаватель не меняются."
+    ],
+    [
+      "Akinek ez nem megfelelő, átjelentkezhet a keddi csoportba, amennyiben van szabad hely.",
+      "Тот, кому это не подходит, может перейти в группу по вторникам при наличии свободных мест."
+    ],
+    [
+      "A keddi csoport létszámáról hétfőn kapunk pontos információt.",
+      "Точную информацию о численности вторничной группы получим в понедельник."
+    ],
+    [
+      "Kérjük, vasárnap estig jelezze, melyik megoldást részesítené előnyben.",
+      "Просим до вечера воскресенья сообщить, какой вариант вы предпочитаете."
+    ]
+  ]
+};
+function renderTranscriptLines(parent,scene){
+ for(const [hu,ru] of sentenceTranslations[scene.id]){
+  const row=el('div','',parent,'sentence-pair');
+  el('p',ru,row).lang='ru';
+  const translation=el('details','',row,'sentence-translation');
+  el('summary','Венгерский перевод / Magyar fordítás',translation).lang='ru';
+  hungarian('p',hu,translation);
+ }
+}
 function askChoice(card,type){
  const listen=type==='listen';
  const [question,answer,w1,w2,note]=card;let errors=0,done=false,usedText=false,playback='unplayed',firstSource=null;
@@ -530,7 +693,7 @@ function askChoice(card,type){
   audioFor(scene.transcript,root,state=>{if(!done&&playback!=='audio')playback=state;});
  }
  const d=el('details');el('summary',listen?'Открыть текст и перевод':'Открыть реплику собеседника и перевод',d);
- d.open=type==='infer';hungarian('p',scene.transcript,d);el('p',scene.tr,d);
+ d.open=type==='infer';renderTranscriptLines(d,scene);
  if(listen)d.addEventListener('toggle',()=>{if(d.open&&!done)usedText=true;});
  const row=el('div','',root,'options');row.setAttribute('aria-labelledby','task-question');
  const feedback=el('div','',root,'feedback');feedback.setAttribute('role','status');
