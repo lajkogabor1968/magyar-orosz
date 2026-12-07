@@ -24,10 +24,12 @@ function inlineReading(parent,hu,ru,id){
   const [hs,rs]=offsets;
   for(let i=0;i<hs.length;i++){
     const row=node('div','',block);row.className='readingLine';
-    node('p',hu.slice(hs[i],hs[i+1]).trim(),row).lang='hu';
-    const translation=part('Перевод',row);translation.className='lineTranslation';translation.lang='ru';
-    translation.firstChild.setAttribute('aria-label','Перевод предложения '+(i+1));
-    node('p',ru.slice(rs[i],rs[i+1]).trim(),translation).lang='ru';
+    const sentence=hu.slice(hs[i],hs[i+1]).trim();
+    node('p',ru.slice(rs[i],rs[i+1]).trim(),row).lang='ru';
+    const translation=part('Magyar fordítás / По-венгерски',row);translation.className='lineTranslation';
+    translation.firstChild.setAttribute('aria-label','Венгерский перевод предложения '+(i+1));
+    node('p',sentence,translation).lang='hu';
+    btn('🔊 Слушать по-венгерски',translation,function(){rate=1;say(sentence)});
   }
 }
 function discussionCase(parent,c,id){
@@ -55,7 +57,7 @@ function discussionCase(parent,c,id){
 function render(){cancel();rate=1;let l=L[+el('lesson').value],p=el('content');p.textContent='';node('h2',l.title,p).lang='hu';node('p',l.ru,p);
 let bar=node('div','',p);bar.className='mode';[['study','📖 Tanulás / Обучение'],['listen','🎧 Hallásértés / Аудирование']].forEach(function(pair){let b=btn(pair[1],bar,function(){mode=pair[0];render()});b.setAttribute('aria-pressed',String(mode===pair[0]))});let status=node('small','',p);status.id='audioStatus';status.setAttribute('aria-live','polite');node('small','Запись ElevenLabs при наличии, иначе голос устройства.',p);
 if(mode==='listen'){let section=node('section','',p);node('h3','Hallásértés / Аудирование',section);node('p','Прослушайте текст, не читая его, затем ответьте на вопросы. Текст скрыт до перехода в режим обучения.',section);let heard=false;audio(section,l.text,function(){heard=true;unlock()});let unlock=quiz(section,l.listen,function(){return heard});btn('Újrakezdés / Начать заново',section,render);return}
-let section=node('section','',p);audio(section,l.text);inlineReading(section,l.text,l.translation,'L'+(+el('lesson').value+1));let d=part('Прослушать по предложениям',section);(l.text.match(/[^.!?]+[.!?]+/g)||[]).forEach(function(t){btn(t.trim(),d,function(){say(t.trim())})});
+let section=node('section','',p);audio(section,l.text);inlineReading(section,l.text,l.translation,'L'+(+el('lesson').value+1));let d;
 d=part('Словарь · 25 выражений',p);l.v.forEach(function(pair){let x=node('div','',d);btn('🔊',x,function(){say(pair[0])});node('strong',pair[0]+' — ',x).lang='hu';node('span',pair[1],x)});
 d=part('Грамматика',p);node('p',l.grammar,d);d=part('Диалог',p);node('p',l.dialogue,d).lang='hu';audio(d,l.dialogue);
 d=part('Проверка знаний · 8 заданий',p);quiz(d,l.q);btn('Újrakezdés / Начать заново',d,function(){render()});teacherKey(p,l.q);discussionCase(p,discussionCases[+el('lesson').value+1],+el('lesson').value+1);
