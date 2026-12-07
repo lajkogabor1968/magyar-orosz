@@ -12,7 +12,7 @@ button,select{min-height:44px;font:inherit;border:1px solid #6f9a8d;background:#
 .read-translation{padding:.12rem 0 .4rem}.read-translation .read-row{padding:.35rem 0;border-bottom:1px solid #d6e5df}.read-translation .read-row.read-paragraph{margin-top:.7rem}.read-translation .read-source{margin:.15rem 0}.read-translation details{background:transparent;border:0;border-radius:0;padding:0;margin:0}.read-translation summary{box-sizing:border-box;cursor:pointer;min-height:44px;padding:.45rem .15rem;font-size:.92em;line-height:1.55;color:#14594c;font-weight:650}.read-translation summary:focus-visible{outline:2px solid #974f00;outline-offset:3px}.read-translation .read-target{margin:.1rem 0 .4rem;padding:.38rem .55rem;border-inline-start:3px solid #89b3a5;background:#eef7f3;overflow-wrap:anywhere}
 </style></head>
 <body><main>
-<header class="top"><a href="index.html">← К курсу / Vissza a tanfolyamhoz</a><h1 lang="hu">Magyar szokások</h1><p class="topnote">Венгерские традиции: шесть тем, два уровня. Прочитайте историю по-венгерски. Русский перевод можно открыть под каждым предложением. Затем ответьте на два вопроса.</p></header>
+<header class="top"><a href="index.html">← К курсу / Vissza a tanfolyamhoz</a><h1 lang="hu">Magyar szokások</h1><p class="topnote">Венгерские традиции: шесть тем, два уровня. Прочитайте историю по-венгерски. Русский перевод можно открыть под каждым предложением. Затем ответьте на вопросы.</p></header>
 <section class="card" aria-label="Уровень и тема"><span class="label" id="levelLabel">Уровень / Szint</span><div class="controls" role="group" aria-labelledby="levelLabel"><button type="button" data-level="a1" aria-pressed="false">A1</button><button type="button" data-level="ab" aria-pressed="false">A2/B1</button></div>
 <label class="label" for="topic">Тема / Téma</label><select id="topic"></select></section>
 <article class="card" id="lesson" aria-labelledby="storyTitle"></article>
@@ -23,7 +23,7 @@ button,select{min-height:44px;font:inherit;border:1px solid #6f9a8d;background:#
 <li><a href="https://www.neprajz.hu/oktatas/husvetra-varva_elemek/husvetra-varva.html">Néprajzi Múzeum: Húsvétra várva</a></li>
 <li><a href="https://mek.oszk.hu/02100/02152/html/07/122.html">Magyar Néprajz: Május</a></li>
 <li><a href="https://delhi.mfa.gov.hu/hu/articles/augusztus-20-az-allamalapitas-es-szent-istvan-unnepe">Magyarország Nagykövetsége: Augusztus 20. és az új kenyér</a></li></ul></details></aside>
-</main><script src="audio/elevenlabs-pilot.js?v=szokasok-hazigazdak"></script><script src="speech.js?v=20261207-manual-audio"></script>
+</main><script src="audio/elevenlabs-pilot.js?v=20261207-disznovagas-kocsonya"></script><script src="speech.js?v=20261207-manual-audio"></script>
 <script>
 'use strict';
 const castByStory={"ujev|a1":["Анна и её бабушка Юли","Ирина"],"ujev|ab":["Аги","Ирина"],"karacsony|a1":["Ева и её сын Марци","Максим"],"karacsony|ab":["Нори и её старший брат","Дима"],"disznovagas|a1":["Ева и её бабушка Марика","Ольга"],"disznovagas|ab":["Нора и её семья","Антон"],"husvet|a1":["Анна и её брат Дани","Ирина"],"husvet|ab":["Жофи и её сын","Ольга"],"majus-1|a1":["Бенце","Алина"],"majus-1|ab":["Шара и её друзья","Вика"],"augusztus-20|a1":["Рита","Ольга"],"augusztus-20|ab":["Ката и пекарь Ласло","Ирина"]};
@@ -75,6 +75,7 @@ function draw(){
  const people=castByStory[t.id+'|'+level];const cast=add(a,'p','');cast.className='muted';cast.id='storyCast';
  add(cast,'strong','О традиции рассказывают: ');cast.append(document.createTextNode(people[0]+' · '));
  add(cast,'strong','Русскоязычные гости: ');cast.append(document.createTextNode(people[1]));
+ if(t.id==='disznovagas'){add(a,'h3','Чтение / Olvasmány');const whole=add(a,'section');whole.id='fullReading';for(const paragraph of x.hu.split('\n\n'))add(whole,'p',paragraph,'hu');const tr=detail(a,'Русский перевод всего текста / Teljes orosz fordítás');for(const paragraph of x.ru.split('\n\n'))add(tr,'p',paragraph,'ru');add(a,'h3','Аудио по предложениям / Mondatonkénti felolvasás');}
  const b=add(a,'div');b.className='controls';const status=add(a,'p','');status.id='readStatus';status.setAttribute('role','status');
  function speak(rate,text=x.hu){
   cancel();const token=audioToken;status.textContent='Подготовка к чтению…';
@@ -88,8 +89,8 @@ function draw(){
  const sentences=alignedReadings[t.id+'|'+level].map(x=>x[0]);let nextIndex=0,lastIndex=0;
  function step(rate,repeat=false){if(window.TanuloTTS?.isPlaying?.()){cancel();status.textContent='Чтение остановлено.';return}const i=repeat?lastIndex:nextIndex;lastIndex=i;speak(rate,sentences[i]);if(!repeat)nextIndex=(i+1)%sentences.length;}
  button(b,'🔊 Следующее предложение · 100%',()=>step(1));button(b,'🐢 Следующее предложение · 80%',()=>step(.8));button(b,'↻ Повторить',()=>step(1,true));button(b,'■ Стоп / Leállítás',()=>{cancel();status.textContent='Чтение остановлено.'});
- const p=add(a,'div');p.id='passage';addSentenceTranslations(p,alignedReadings[t.id+'|'+level],text=>speak(1,text));
- const vocab=add(detail(a,'Словарь · '+x.v.length+' выражений / Szószedet'),'ul');vocab.className='vocab';
+ const p=add(t.id==='disznovagas'?detail(a,'Предложения с аудио и переводом / Mondatok hanggal és fordítással'):a,'div');p.id='passage';addSentenceTranslations(p,alignedReadings[t.id+'|'+level],text=>speak(1,text));
+ const vocabDetail=detail(a,'Словарь · '+x.v.length+' выражений / Szószedet');if(t.id==='disznovagas')vocabDetail.open=true;const vocab=add(vocabDetail,'ul');vocab.className='vocab';
  for(const [hu,ru] of x.v){const row=add(vocab,'li');add(row,'strong',hu,'hu');row.append(document.createTextNode(' — '+ru));if(t.id==='disznovagas')button(row,'🔊',()=>speak(1,hu)).setAttribute('aria-label','Слушать: '+hu)}
  add(a,'h3','Вопросы по тексту / Szövegértés');
  const results=add(a,'p');results.id='score';results.setAttribute('role','status');let answered=0,score=0;
