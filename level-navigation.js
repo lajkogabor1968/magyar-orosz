@@ -45,6 +45,9 @@ const catalog=l=>{
 const active=()=>document.querySelector('.welcome .level.active')?.dataset.level||'A1';
 const selected=()=>radio.querySelector('input:checked')?.value||'A1';
 function remember(l){try{sessionStorage.setItem('tanmuhely-nav-level',l)}catch{}}
+const sharedLevelPages=new Set(['elo-magyar-parbeszedek.html','a2-b1-uj-helyzetek.html','kaland.html','lepesenkent.html','kontrasztiv-nyelvtan.html','kommunikacio.html','ecl.html']);
+function linkForLevel(target,l){const [base,hash]=target.split('#');const [path,query]=base.split('?');if(!sharedLevelPages.has(path))return target;const params=new URLSearchParams(query||'');if(!params.has('level'))params.set('level',l);return path+'?'+params.toString()+(hash?'#'+hash:'');}
+
 function activate(l){remember(l);if(active()!==l)document.querySelector('.welcome .level[data-level="'+l+'"]')?.click();const input=radio.querySelector('input[value="'+l+'"]');if(input)input.checked=true;}
 function action(l,target){
  activate(l);
@@ -66,9 +69,9 @@ function build(place,getLevel){
  const latest=elem('details');latest.className='level-directory-recent';const latestTitle=elem('summary','★ Новые материалы / Új tananyagok');const latestLinks=elem('div');latestLinks.className='level-directory-links';latest.append(latestTitle,latestLinks);
  section.append(title,latest,desc,label,status,list);place(section);
  let lastLevel=null;
- function render(){const l=getLevel();if(lastLevel!==l){search.value='';latest.open=false;lastLevel=l}title.textContent=l+' · Материалы / Tananyagok';const q=normalize(search.value),data=catalog(l);list.replaceChildren();latestLinks.replaceChildren();const fresh=recent(l);latest.hidden=!!q||!fresh.length;for(const r of fresh){const link=elem('a');link.href=r.target;link.append(elem('strong',r.ru),elem('small',r.hu));link.addEventListener('click',()=>remember(l));latestLinks.append(link)}let matches=0;
+ function render(){const l=getLevel();if(lastLevel!==l){search.value='';latest.open=false;lastLevel=l}title.textContent=l+' · Материалы / Tananyagok';const q=normalize(search.value),data=catalog(l);list.replaceChildren();latestLinks.replaceChildren();const fresh=recent(l);latest.hidden=!!q||!fresh.length;for(const r of fresh){const link=elem('a');link.href=linkForLevel(r.target,l);link.append(elem('strong',r.ru),elem('small',r.hu));link.addEventListener('click',()=>remember(l));latestLinks.append(link)}let matches=0;
  for(const [id,icon,ru,hu] of cats){const source=q?[...data[id],...(topicIndex[l]?.[id]||[]),...(id==='lessons'?guidedTopics(l):[])]:data[id];const rows=source.filter(r=>!q||q.split(/\s+/).every(word=>normalize(ru+' '+hu+' '+r.ru+' '+r.hu+' '+r.keywords).includes(word)));if(!rows.length)continue;matches+=rows.length;const d=elem('details');d.open=!!q;const summary=elem('summary');summary.append(elem('span',icon),elem('strong',ru),elem('small',hu));d.append(summary);const links=elem('div');links.className='level-directory-links';
- for(const r of rows){let control;if(r.target.startsWith('@')){control=elem('button');control.type='button';control.onclick=()=>action(l,r.target)}else{control=elem('a');control.href=r.target;control.addEventListener('click',()=>activate(l))}control.append(elem('strong',r.ru),elem('small',r.hu));links.append(control)}d.append(links);d.addEventListener('toggle',()=>{if(d.open&&!search.value.trim())for(const other of list.querySelectorAll('details'))if(other!==d)other.open=false});list.append(d)}
+ for(const r of rows){let control;if(r.target.startsWith('@')){control=elem('button');control.type='button';control.onclick=()=>action(l,r.target)}else{control=elem('a');control.href=linkForLevel(r.target,l);control.addEventListener('click',()=>remember(l))}control.append(elem('strong',r.ru),elem('small',r.hu));links.append(control)}d.append(links);d.addEventListener('toggle',()=>{if(d.open&&!search.value.trim())for(const other of list.querySelectorAll('details'))if(other!==d)other.open=false});list.append(d)}
  status.textContent=q?(matches?matches+' · Найдено / Találat':'Ничего не найдено / Nincs találat'):'';
  }
  search.addEventListener('input',render);render();return render;
@@ -77,7 +80,7 @@ const deck=home.querySelector('.course-deck');if(!deck)return;
 const old=elem('details');old.className='level-directory-legacy';old.append(elem('summary','Дополнительные настройки и прежние инструменты / Korábbi eszközök és beállítások'));
 const heading=hub.querySelector('.study-hub-heading');for(const n of [...hub.children])if(n!==heading)old.append(n);hub.append(old);
 const renderHome=build(n=>deck.after(n),selected),renderHub=build(n=>hub.insertBefore(n,old),active);
-function sync(){if(home.hidden){const input=radio.querySelector('input[value="'+active()+'"]');if(input)input.checked=true;}renderHome();renderHub();old.open=false;old.dataset.level=active();const back=$('studyBack');if(back)back.textContent='← '+active()+' · К меню / Vissza a menühöz';if(heading){const h=heading.querySelector('h2'),p=heading.querySelector('p:last-child');if(h)h.textContent=active()+' · Выбор занятий / Tananyagválasztás';if(p)p.textContent='Выберите нужный раздел. / Válaszd ki a keresett témakört.'}}
+function sync(){if(home.hidden){remember(active());const input=radio.querySelector('input[value="'+active()+'"]');if(input)input.checked=true;}renderHome();renderHub();old.open=false;old.dataset.level=active();const back=$('studyBack');if(back)back.textContent='← '+active()+' · К меню / Vissza a menühöz';if(heading){const h=heading.querySelector('h2'),p=heading.querySelector('p:last-child');if(h)h.textContent=active()+' · Выбор занятий / Tananyagválasztás';if(p)p.textContent='Выберите нужный раздел. / Válaszd ki a keresett témakört.'}}
 radio.addEventListener('change',()=>{remember(selected());renderHome();compact()});document.querySelectorAll('.welcome .level').forEach(b=>b.addEventListener('click',sync));
 document.querySelector('.landing-back')?.addEventListener('click',sync);$('studyBack')?.addEventListener('click',sync);
 function compact(){const beginner=['A1','A2'].includes(selected());home.classList.toggle('beginner-menu',beginner);}
