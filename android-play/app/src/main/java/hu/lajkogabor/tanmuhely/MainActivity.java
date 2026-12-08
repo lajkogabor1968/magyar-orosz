@@ -78,6 +78,8 @@ public class MainActivity extends ComponentActivity {
  String today(){return dayKey(Calendar.getInstance());}
  long studySeconds(String day){return prefs.getLong("study-ms-"+day,0L)/1000L;}
  int goal(){return prefs.getInt("daily-goal",15);}
+ int weeklyGoal(){int n=prefs.getInt("weekly-goal",60);return n==30||n==60||n==90||n==120||n==150?n:60;}
+ long weekSeconds(){Calendar day=Calendar.getInstance();long sum=0;for(int i=0;i<7;i++){sum+=studySeconds(dayKey(day));day.add(Calendar.DAY_OF_YEAR,-1);}return sum;}
  boolean isOfflineStudy(){return panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("review")||panel.equals("writing")||panel.equals("mistake-practice")||panel.equals("listening")||panel.equals("sentence-practice")||panel.equals("speaking-practice")||panel.equals("dialogue-practice")||panel.equals("reader");}
  void startStudy(){if(!foreground||started>0||(!isOfflineStudy()&&(home||!failedUrl.isEmpty())))return;activeDate=today();started=SystemClock.elapsedRealtime();timer.postDelayed(tick,15000);}
  void flushStudy(){if(started==0)return;long now=SystemClock.elapsedRealtime();long delta=Math.max(0,now-started);String key="study-ms-"+activeDate;prefs.edit().putLong(key,prefs.getLong(key,0L)+delta).apply();started=now;activeDate=today();}
@@ -624,7 +626,7 @@ public class MainActivity extends ComponentActivity {
   Map<String,?> saved=snapshot();io.execute(()->{
    try{
     JSONObject values=new JSONObject();for(Map.Entry<String,?> item:saved.entrySet()){
-     String key=item.getKey();if(backupTextKey(key)||backupDayKey(key)||key.equals("daily-goal")||key.equals("text-percent")||key.equals("dark-mode")||offlineMax(key)>=0)values.put(key,item.getValue());
+     String key=item.getKey();if(backupTextKey(key)||backupDayKey(key)||key.equals("daily-goal")||key.equals("weekly-goal")||key.equals("text-percent")||key.equals("dark-mode")||offlineMax(key)>=0)values.put(key,item.getValue());
     }
     byte[] data=new JSONObject().put("format",BACKUP_SCHEMA).put("version",1).put("data",values).toString().getBytes(StandardCharsets.UTF_8);
     if(data.length>BACKUP_LIMIT)throw new IllegalArgumentException();
@@ -655,6 +657,7 @@ public class MainActivity extends ComponentActivity {
       }
       clean.put(k,value);
      }else if(k.equals("daily-goal")){int vInt=data.getInt(k);if(vInt<1||vInt>120)throw new JSONException("goal");clean.put(k,vInt);}
+     else if(k.equals("weekly-goal")){int n=data.getInt(k);if(n!=30&&n!=60&&n!=90&&n!=120&&n!=150)throw new JSONException("weekly goal");clean.put(k,n);}
      else if(k.equals("dark-mode")){int n=data.getInt(k);if(n!=0&&n!=1)throw new JSONException("appearance");clean.put(k,n);}
      else if(k.equals("text-percent")){int n=data.getInt(k);if(n!=100&&n!=115&&n!=130)throw new JSONException("text size");clean.put(k,n);}
      else if(offlineMax(k)>=0){int n=data.getInt(k);if(n<0||n>offlineMax(k))throw new JSONException("offline score");clean.put(k,n);}
@@ -668,7 +671,7 @@ public class MainActivity extends ComponentActivity {
   SharedPreferences.Editor edit=prefs.edit();
   for(String k:prefs.getAll().keySet())if(backupTextKey(k)||backupDayKey(k)||k.equals("daily-goal")||offlineMax(k)>=0)edit.remove(k);
   java.util.Iterator<String> keys=data.keys();while(keys.hasNext()){
-   String k=keys.next();if(backupTextKey(k))edit.putString(k,data.optString(k));else if(backupDayKey(k))edit.putLong(k,data.optLong(k));else if(k.equals("daily-goal"))edit.putInt(k,data.optInt(k,15));else if(k.equals("dark-mode"))edit.putInt(k,data.optInt(k,0));else if(k.equals("text-percent"))edit.putInt(k,data.optInt(k,100));else if(offlineMax(k)>=0)edit.putInt(k,data.optInt(k,0));
+   String k=keys.next();if(backupTextKey(k))edit.putString(k,data.optString(k));else if(backupDayKey(k))edit.putLong(k,data.optLong(k));else if(k.equals("daily-goal"))edit.putInt(k,data.optInt(k,15));else if(k.equals("weekly-goal"))edit.putInt(k,data.optInt(k,60));else if(k.equals("dark-mode"))edit.putInt(k,data.optInt(k,0));else if(k.equals("text-percent"))edit.putInt(k,data.optInt(k,100));else if(offlineMax(k)>=0)edit.putInt(k,data.optInt(k,0));
   }
   edit.apply();backupToast("Копия восстановлена · Visszaállítva.");home();
  }
@@ -763,6 +766,14 @@ public class MainActivity extends ComponentActivity {
   else{l.addView(label("Лучшие результаты в пройденных темах: "+points+" / "+possible,17));ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(possible);bar.setProgress(points);l.addView(bar);}
   button(l,"Практика · Gyakorlás",action);
  }
+ void weeklyGoalMenu(){
+  stopStudy();stopAudio();home=true;panel="weekly-goal";LinearLayout l=screen();
+  l.addView(label("Цель на 7 дней · Heti cél",25));
+  l.addView(label("Текущая цель: "+weeklyGoal()+" мин.",18));
+  l.addView(label("Выберите время на последние семь дней, включая сегодня. Это личная цель, а не обязательный план.",16));
+  for(int n:new int[]{30,60,90,120,150})button(l,n+" мин.",()->{prefs.edit().putInt("weekly-goal",n).apply();weeklyGoalMenu();}).setEnabled(n!=weeklyGoal());
+  button(l,"← Моя практика · Napi cél",()->studyMenu());
+ }
  void progressMenu(){
   stopStudy();stopAudio();home=true;panel="progress";LinearLayout l=screen();
   l.addView(label("Мои результаты · Fejlődési napló",25));
@@ -771,6 +782,7 @@ public class MainActivity extends ComponentActivity {
   for(int i=0;i<7;i++){long sec=studySeconds(dayKey(day));sum+=sec;if(sec>=60)active++;day.add(Calendar.DAY_OF_YEAR,-1);}
   l.addView(label("Сегодня: "+seconds/60+" / "+goal()+" мин.",18));
   l.addView(label("За 7 дней: "+sum/60+" мин. · дней с минутой практики: "+active+" / 7",17));
+  l.addView(label("Цель на 7 дней: "+weekSeconds()/60+" / "+weeklyGoal()+" мин.",17));
   button(l,"Моя практика · Napi cél",()->studyMenu());
   progressSection(l,"Чтение · Olvasás","offline-best-",0,()->offlineMenu(""));
   progressSection(l,"Аудирование · Hallásértés","listening-best-",3,()->listeningMenu());
@@ -786,15 +798,39 @@ public class MainActivity extends ComponentActivity {
   l.addView(label("Работа над ошибками · Hibajavítás",21));l.addView(label("Вопросов для повторения: "+mistakeCount(),17));button(l,"Повторить ошибки · Hibák",()->mistakeMenu());
   button(l,"Что учить сегодня? · Mai ajánlás",()->dailyPlan());button(l,"← Главная",()->home());
  }
+ void milestone(LinearLayout l,String name,boolean achieved,String detail){
+  l.addView(label((achieved?"✓ ":"○ ")+name,18));l.addView(label(detail,15));
+ }
+ void milestones(LinearLayout l){
+  int reading=0,listening=0,writing=0,dialogues=0;for(OfflineTopic t:OFFLINE){
+   if(prefs.getInt("offline-best-"+t.title,-1)>=0)reading++;
+   if(prefs.getInt("listening-best-"+t.title,-1)>=0)listening++;
+   if(prefs.getInt("sentence-best-"+t.title,-1)>=0)writing++;
+  }
+  for(int i=0;i<ROLE_TURNS.length;i++)if(prefs.getInt("roleplay-last-"+i,-1)>=0)dialogues++;
+  l.addView(label("Мои достижения · Mérföldkövek",22));
+  l.addView(label("Это ориентиры для себя, а не соревнование. Нет штрафов за пропущенные дни.",16));
+  milestone(l,"Первый шаг · Első lépés",reading>0,"Завершённые задания по чтению: "+reading+" / "+OFFLINE.length);
+  milestone(l,"Слушаю по-венгерски · Hallásértés",listening>0,"Темы с результатом: "+listening+" / "+OFFLINE.length);
+  milestone(l,"Строю фразы · Mondatalkotás",writing>0,"Темы с результатом: "+writing+" / "+OFFLINE.length);
+  milestone(l,"Веду диалог · Párbeszéd",dialogues>0,"Завершённые диалоги: "+dialogues+" / "+ROLE_TURNS.length+" (самооценка)");
+  milestone(l,"Мой словарь · Saját szótár",words().length()>=10,"Сохранённые карточки: "+words().length()+" · цель: 10");
+ }
  void studyMenu(){
   stopStudy();home=true;panel="study";LinearLayout l=screen();l.addView(label("Моя практика · Napi gyakorlás",25));
   long seconds=studySeconds(today());int target=goal();l.addView(label("Сегодня: "+seconds/60+" из "+target+" мин.",20));
   ProgressBar p=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);p.setMax(target*60);p.setProgress((int)Math.min(target*60,seconds));l.addView(p);
   l.addView(label(seconds>=target*60?"Дневная цель достигнута!":"Небольшие ежедневные шаги помогают учиться.",17));
   button(l,"Изменить дневную цель · Napi cél módosítása",()->{String[] items={"5 мин.","10 мин.","15 мин.","20 мин.","30 мин."};int[] values={5,10,15,20,30};new AlertDialog.Builder(this).setTitle("Дневная цель").setItems(items,(d,i)->{prefs.edit().putInt("daily-goal",values[i]).apply();studyMenu();}).setNegativeButton("Отмена",null).show();});
+  l.addView(label("Цель на 7 дней · Heti cél",21));
+  int weekly=weeklyGoal();long week=weekSeconds();l.addView(label("За последние 7 дней: "+week/60+" / "+weekly+" мин.",18));
+  ProgressBar wp=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);wp.setMax(weekly*60);wp.setProgress((int)Math.min(weekly*60L,week));l.addView(wp);
+  l.addView(label(week>=weekly*60L?"Цель достигнута! Можно отдохнуть или продолжить.":"Выбирайте удобный ритм. Пропущенный день ничего не обнуляет.",16));
+  button(l,"Изменить недельную цель · Heti cél módosítása",()->weeklyGoalMenu());
   l.addView(label("Последние 7 дней",20));Calendar day=Calendar.getInstance();long sum=0;
   for(int i=0;i<7;i++){String key=dayKey(day);long sec=studySeconds(key);sum+=sec;l.addView(label(key+"  ·  "+sec/60+" мин.",16));day.add(Calendar.DAY_OF_YEAR,-1);}
   l.addView(label("Всего за 7 дней: "+sum/60+" мин.",18));
+  milestones(l);
   l.addView(label("Учитывается время открытого онлайн-урока и активных экранов локальных упражнений. Меню, экраны результатов и фон не учитываются. Это не оценка знаний.",14));
   l.addView(label("A megnyitott online leckében és a helyi gyakorlatok aktív képernyőjén töltött előtéridő számít. A menü, az eredményképernyő és a háttérben töltött idő nem.",14));
   button(l,"Мои результаты · Fejlődési napló",()->progressMenu());String previous=prefs.getString("last","");button(l,"Продолжить обучение · Folytatás",()->open(safe(Uri.parse(previous))?previous:LANG));button(l,"← Главная",()->home());
@@ -841,7 +877,7 @@ public class MainActivity extends ComponentActivity {
   stopStudy();home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();applyWebText();web.loadUrl(url);
  }
  boolean nav(Uri u,boolean main){if(safe(u))return false;if(main&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
- void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("reader"))readerMenu();else if(panel.equals("reader-menu"))offlineMenu(retryFromOffline);else if(panel.equals("reading-settings")||panel.equals("appearance"))settingsMenu();else if(panel.equals("intro-levels")||panel.equals("intro-exercise"))welcome();else if(panel.equals("welcome"))finishIntro("");else if(panel.equals("dialogue-practice")||panel.equals("dialogue-result"))roleplayMenu();else if(panel.equals("dialogue-menu")||panel.equals("speaking-practice")||panel.equals("speaking-result"))speakingMenu();else if(panel.equals("sentence-practice")||panel.equals("sentence-result"))sentenceMenu();else if(panel.equals("listening")||panel.equals("listening-result"))listeningMenu();else if(panel.equals("mistake-practice")||panel.equals("mistake-result"))mistakeMenu();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
+ void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("weekly-goal"))studyMenu();else if(panel.equals("reader"))readerMenu();else if(panel.equals("reader-menu"))offlineMenu(retryFromOffline);else if(panel.equals("reading-settings")||panel.equals("appearance"))settingsMenu();else if(panel.equals("intro-levels")||panel.equals("intro-exercise"))welcome();else if(panel.equals("welcome"))finishIntro("");else if(panel.equals("dialogue-practice")||panel.equals("dialogue-result"))roleplayMenu();else if(panel.equals("dialogue-menu")||panel.equals("speaking-practice")||panel.equals("speaking-result"))speakingMenu();else if(panel.equals("sentence-practice")||panel.equals("sentence-result"))sentenceMenu();else if(panel.equals("listening")||panel.equals("listening-result"))listeningMenu();else if(panel.equals("mistake-practice")||panel.equals("mistake-result"))mistakeMenu();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
  
  JSONArray marks(){try{return new JSONArray(prefs.getString("marks","[]"));}catch(Exception e){return new JSONArray();}}
  void saveBookmark(){if(home||web==null||!safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;JSONArray a=marks();String url=web.getUrl();for(int i=0;i<a.length();i++){JSONObject item=a.optJSONObject(i);if(item!=null&&url.equals(item.optString("url"))){Toast.makeText(this,"Уже сохранено",Toast.LENGTH_SHORT).show();return;}}try{a.put(new JSONObject().put("url",url).put("title",web.getTitle()==null?url:web.getTitle()));prefs.edit().putString("marks",a.toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();}catch(Exception ignored){}}

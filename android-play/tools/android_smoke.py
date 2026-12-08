@@ -247,6 +247,16 @@ def write_and_check_note():
     entry = next(n for n in view() if n.get("class") == "android.widget.EditText")
     hit(entry)
     shell("input", "text", "OfflineQA20261207")
+    visible("OfflineQA20261207", timeout=30)
+    # apply() writes asynchronously. Verify the actual stored note before an abrupt force-stop.
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        saved = shell("run-as", PKG, "cat", "shared_prefs/tanmuhely.xml")
+        if b"OfflineQA20261207" in saved:
+            break
+        time.sleep(.5)
+    else:
+        raise AssertionError("Full note was not persisted before process stop")
     shell("am", "force-stop", PKG)
     launch()
     tap("Мои материалы · Saját eszközeim", scroll=True)
@@ -319,6 +329,20 @@ try:
     shell("input", "keyevent", "4")
     tap("← Главная", scroll=True)
     log("PASS whole-topic reading view and navigation")
+    tap("Мои материалы · Saját eszközeim", scroll=True)
+    tap("Моя практика · Napi cél", scroll=True)
+    tap("Изменить недельную цель · Heti cél módosítása", scroll=True)
+    tap("90 мин.")
+    visible("Текущая цель: 90 мин.")
+    shell("am", "force-stop", PKG)
+    launch()
+    tap("Мои материалы · Saját eszközeim", scroll=True)
+    tap("Моя практика · Napi cél", scroll=True)
+    tap("Изменить недельную цель · Heti cél módosítása", scroll=True)
+    visible("Текущая цель: 90 мин.")
+    tap("← Моя практика · Napi cél", scroll=True)
+    tap("← Главная", scroll=True)
+    log("PASS weekly goal persists after restart")
     walk_through_offline()
     write_and_check_note()
     check_lost_connection()
