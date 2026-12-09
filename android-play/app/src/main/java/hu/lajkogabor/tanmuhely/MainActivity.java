@@ -39,6 +39,8 @@ public class MainActivity extends ComponentActivity {
  static final String HOST="lajkogabor1968.github.io";
  static final String LANG="https://"+HOST+"/magyar-orosz/";
  static final String CULT="https://"+HOST+"/magyar-kulturalis-ismeretek/";
+ static final String SHARED_CATALOG_PATH="tananyag-utvonalak.html";
+ static final String SHARED_CATALOG_LABEL="Онлайн-каталог · Közös tananyagútvonalak";
  static final int GREEN=Color.rgb(23,110,97);
  LinearLayout root; FrameLayout body; WebView web; SharedPreferences prefs; boolean home=true; String failedUrl=""; String panel="home"; ProgressBar loading; LinearLayout errorPanel;
  String retryFromOffline=""; String requestedLesson="";
@@ -237,11 +239,7 @@ public class MainActivity extends ComponentActivity {
   button(l,"A2 · Базовый",()->open(LANG+"?level=A2"));
   button(l,"B1 · Средний",()->open(LANG+"?level=B1"));
   button(l,"B2 · Выше среднего",()->open(LANG+"?level=B2"));
-  button(l,"B2 · Чтение / Olvasmányok",()->open(LANG+"b2-olvasmanyok.html"));
-  l.addView(label("Диалоги · Párbeszédek",20));
-  button(l,"Párbeszédek · Диалоги A1",()->open(LANG+"elo-magyar-a1-parbeszedek.html"));
-  button(l,"Párbeszédek · Диалоги A2–B1",()->open(LANG+"elo-magyar-parbeszedek.html"));
-  button(l,"Праздники и традиции · Magyar szokások",()->open(LANG+"magyar-szokasok.html?level=A1"));
+  sharedCatalogButton(l);
   button(l,"← Главная",()->home());
  }
  void cultureMenu(){
@@ -252,9 +250,12 @@ public class MainActivity extends ComponentActivity {
   button(l,"Все вопросы · Kérdések",()->open(CULT+"#/all"));
   button(l,"Свой тест · Gyakorlóteszt",()->open(CULT+"#/custom"));
   button(l,"Итоговый тест · Próbavizsga",()->open(CULT+"#/final"));
+  sharedCatalogButton(l);
   l.addView(label("Учебный материал для самостоятельной подготовки. Это не официальный экзамен.",14));
   button(l,"← Главная",()->home());
  }
+ void sharedCatalogButton(LinearLayout l){button(l,SHARED_CATALOG_LABEL,()->open(LANG+SHARED_CATALOG_PATH));}
+ boolean isSharedCatalog(Uri uri){return safe(uri)&&("/magyar-orosz/"+SHARED_CATALOG_PATH).equals(uri.getPath());}
  void help(){
   panel="help";LinearLayout l=screen();l.addView(label("Помощь · Súgó",26));
   l.addView(label("1. Выберите уровень A1–B2 или пройдите тест.\n2. Слушайте венгерские фразы и открывайте перевод, когда он доступен.\n3. Выполняйте задания и проверяйте ответы.\n4. Нажмите ☆, чтобы сохранить страницу.\n5. Нажмите ↻ для обновления урока. Для онлайн-уроков нужен интернет.",17));
@@ -841,7 +842,10 @@ public class MainActivity extends ComponentActivity {
   if(web!=null)web.stopLoading();
   ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);
   errorPanel=new LinearLayout(this);errorPanel.setOrientation(LinearLayout.VERTICAL);errorPanel.setGravity(Gravity.CENTER_VERTICAL);errorPanel.setPadding(dp(24),dp(24),dp(24),dp(24));errorPanel.setBackgroundColor(pageColor());
-  errorPanel.addView(label(webRestart?"Урок прервался · A lecke megszakadt":"Урок не загрузился · A lecke nem töltődött be",22));
+  String failureTitle=isSharedCatalog(Uri.parse(target))
+   ? "Онлайн-каталог недоступен · A közös katalógus nem érhető el"
+   : webRestart?"Урок прервался · A lecke megszakadt":"Урок не загрузился · A lecke nem töltődött be";
+  errorPanel.addView(label(failureTitle,22));
   errorPanel.addView(label("Попробуйте снова. Можно продолжить без интернета: открыть мини-урок или свой словарь.",16));
   button(errorPanel,"↻ Повторить · Újrapróbálás",()->open(target));
   button(errorPanel,"Без интернета · Offline leckék",()->offlineMenu(target));
@@ -862,7 +866,12 @@ public class MainActivity extends ComponentActivity {
    web.setWebViewClient(new WebViewClient(){
     @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return nav(r.getUrl(),r.isForMainFrame());}
     @Override public boolean shouldOverrideUrlLoading(WebView w,String u){return nav(Uri.parse(u),true);}
-    @Override public void onPageFinished(WebView w,String u){if(w==web&&w.getParent()==body&&!home&&safe(Uri.parse(u))&&failedUrl.isEmpty()){startStudy();SharedPreferences.Editor e=prefs.edit().putString("last",u);if(u.startsWith(LANG))e.putString("last-language",u);else if(u.startsWith(CULT))e.putString("last-culture",u);e.apply();}}
+    @Override public void onPageFinished(WebView w,String u){
+     Uri uri=Uri.parse(u);
+     if(w==web&&w.getParent()==body&&!home&&safe(uri)&&failedUrl.isEmpty()&&!isSharedCatalog(uri)){
+      startStudy();SharedPreferences.Editor e=prefs.edit().putString("last",u);if(u.startsWith(LANG))e.putString("last-language",u);else if(u.startsWith(CULT))e.putString("last-culture",u);e.apply();
+     }
+    }
     @Override public void onPageStarted(WebView w,String u,android.graphics.Bitmap f){if(w!=web||w.getParent()!=body||home)return;stopStudy();if(safe(Uri.parse(u)))requestedLesson=u;failedUrl="";loading.setProgress(0);loading.setVisibility(View.VISIBLE);}
     @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){if(w==web&&r.isForMainFrame()&&!home&&failedUrl.isEmpty()){showError(r.getUrl().toString(),false);}}
     @Override public void onReceivedHttpError(WebView w,WebResourceRequest r,WebResourceResponse e){if(w==web&&r.isForMainFrame()&&!home&&failedUrl.isEmpty())showError(r.getUrl().toString(),false);}
@@ -885,6 +894,6 @@ public class MainActivity extends ComponentActivity {
  void notes(){panel="notes";LinearLayout l=screen();l.addView(label("Jegyzeteim · Мои заметки",24));EditText e=new EditText(this);e.setTextSize(readable(17));styleInput(e);e.setGravity(Gravity.TOP);e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);e.setHint("Мои слова и примеры");e.setMinLines(6);e.setText(prefs.getString("notes",""));l.addView(e);button(l,"Mentés · Сохранить",()->{prefs.edit().putString("notes",e.getText().toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();});e.setSelectAllOnFocus(false);e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){prefs.edit().putString("notes",s.toString()).apply();}public void afterTextChanged(android.text.Editable s){}});button(l,"← Главная",()->home());}
  @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);if(!home){String url=!failedUrl.isEmpty()?failedUrl:web==null?requestedLesson:web.getUrl();if(url!=null&&safe(Uri.parse(url)))b.putString("url",url);}}
  @Override protected void onPause(){foreground=false;stopStudy();stopAudio();super.onPause();if(web!=null)web.onPause();}
- @Override protected void onResume(){super.onResume();foreground=true;if(isOfflineStudy())startStudy();if(web!=null&&!home){web.onResume();if(web.getProgress()==100&&safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))startStudy();}}
+ @Override protected void onResume(){super.onResume();foreground=true;if(isOfflineStudy())startStudy();if(web!=null&&!home){web.onResume();Uri uri=Uri.parse(web.getUrl()==null?"":web.getUrl());if(web.getProgress()==100&&safe(uri)&&!isSharedCatalog(uri))startStudy();}}
  @Override protected void onDestroy(){io.shutdown();stopStudy();if(tts!=null){tts.stop();tts.shutdown();tts=null;}if(web!=null){body.removeView(web);web.destroy();}super.onDestroy();}
 }

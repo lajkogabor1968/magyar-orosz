@@ -264,6 +264,20 @@ def write_and_check_note():
     visible("OfflineQA20261207")
     log("PASS local note persists through process restart")
 
+def check_shared_catalog():
+    catalog = "Онлайн-каталог · Közös tananyagútvonalak"
+    tap("Magyar nyelv · Венгерский язык A1–B2", scroll=True)
+    visible("Szintfelmérő · Определение уровня")
+    tap(catalog, scroll=True)
+    # This title is only used for the canonical catalog path, not lesson errors.
+    visible("Онлайн-каталог недоступен · A közös katalógus nem érhető el", timeout=55)
+    tap("Главная · Kezdőlap", scroll=True)
+    tap("Kulturális ismeretek · Культура Венгрии", scroll=True)
+    visible("Итоговый тест · Próbavizsga", scroll=True)
+    visible(catalog, scroll=True)
+    tap("← Главная", scroll=True)
+    log("PASS both native menus expose the shared online catalog; offline fallback identifies its route")
+
 def check_lost_connection():
     tap("← Главная", scroll=True)
     tap("Magyar nyelv · Венгерский язык A1–B2")
@@ -289,6 +303,7 @@ try:
     assert shell("cmd", "connectivity", "airplane-mode").decode().strip() == "enabled"
     launch()
     log("PASS installed and launched Android API " + shell("getprop", "ro.build.version.sdk").decode().strip())
+    check_shared_catalog()
     visible("Тренировка навыков · Készségfejlesztés", scroll=True)
     shell("input", "swipe", "420", "650", "420", "1500", "300")
     tap("Помощь и настройки · Súgó és beállítások", scroll=True)
