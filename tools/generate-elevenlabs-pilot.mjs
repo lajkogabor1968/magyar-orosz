@@ -75,9 +75,9 @@ for (const [role, text] of phrases) {
   const phrase = clean(text);
   const format = outputFormat;
   const original = { text: phrase, model_id: model, language_code: 'hu', voice_settings: voiceSettings };
-  const request = { ...original, text: spokenAliases.get(phrase) ?? phrase };
+  const request = phrase === 'hóember' ? { ...original, text: 'hó-ember', model_id: 'eleven_multilingual_v2' } : { ...original, text: spokenAliases.get(phrase) ?? phrase };
   const path = pathFor([voices.female, format, request]);
-  const previous = [oldManifest.clips?.[key('female', phrase)], request.text === phrase ? null : pathFor([voices.female, format, original])].filter(p => typeof p === 'string' && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(p)).find(existsSync) ?? null;
+  const previous = phrase === 'hóember' ? null : [oldManifest.clips?.[key('female', phrase)], request.text === phrase ? null : pathFor([voices.female, format, original])].filter(p => typeof p === 'string' && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(p)).find(existsSync) ?? null;
   clips.set(key(role, phrase), { role: 'female', request, path, previous, format, cost: request.text.length });
 }
 // Replace previously published male clips before producing unrelated new material.
