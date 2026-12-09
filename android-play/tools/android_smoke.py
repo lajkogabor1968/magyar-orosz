@@ -68,16 +68,6 @@ def launch():
     assert b"Status: ok" in shell("am", "start", "-W", "-n", PKG + "/.MainActivity")
     try:
         visible("Magyarul tanulok", timeout=40)
-        nodes = view()
-        if match(nodes, "Первое упражнение · Első feladat") is not None:
-            tap("Первое упражнение · Első feladat")
-            visible("Jó napot kívánok!")
-            tap("Добрый день!", scroll=True)
-            visible("✓ Верно! Jó napot kívánok! — Добрый день!")
-            tap("Продолжить · Tovább")
-            tap("A1 · Начинаю с нуля")
-            visible("Мой уровень · A1")
-            log("PASS first-use sample exercise and local level selection")
     except AssertionError:
         nodes = view()
         if not any("Pixel Launcher" in n.get("text", "") and "responding" in n.get("text", "") for n in nodes):
@@ -89,6 +79,35 @@ def launch():
         shell("am", "start", "-W", "-n", PKG + "/.MainActivity")
         visible("Magyarul tanulok", timeout=40)
         log("Recovered emulator launcher ANR before app test")
+    # The window title can appear before the onboarding or home body.
+    # Wait for one of those actual screens, also after launcher recovery.
+    deadline = time.monotonic() + 35
+    while time.monotonic() < deadline:
+        try:
+            nodes = view()
+        except (ET.ParseError, RuntimeError, sp.SubprocessError):
+            time.sleep(.4)
+            continue
+        intro = match(nodes, "Первое упражнение · Első feladat")
+        if intro is not None:
+            hit(intro)
+            visible("Jó napot kívánok!")
+            tap("Добрый день!", scroll=True)
+            visible("✓ Верно! Jó napot kívánok! — Добрый день!")
+            tap("Продолжить · Tovább")
+            tap("A1 · Начинаю с нуля")
+            visible("Мой уровень · A1")
+            log("PASS first-use sample exercise and local level selection")
+            return
+        if any(match(nodes, text) is not None for text in (
+            "Magyar nyelv · Венгерский язык A1–B2",
+            "Тренировка навыков · Készségfejlesztés",
+            "Мои материалы · Saját eszközeim",
+        )):
+            return
+        time.sleep(.4)
+    raise AssertionError("Neither the onboarding exercise nor the native home was ready.")
+
 
 def counted_study_ms():
     data = shell("run-as", PKG, "cat", "shared_prefs/tanmuhely.xml").strip()
