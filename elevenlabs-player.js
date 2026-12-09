@@ -3,6 +3,7 @@
   const manifest = window.TanuloElevenLabsPilot || { clips: {}, tracks: {} };
   const clean = (text) => text.normalize('NFC').replace(/\s+/gu, ' ').trim();
   const liveTopics = {
+    'Tél Magyarországon – időjárás és téli teendők': ['tel-magyarorszagon', 'female', 'female'],
     'Állatorvosnál': ['vet', 'male', 'female'],
     'Állatorvosnál – oltás és megelőzés': ['dog-care', 'female', 'male'],
     'Kutyasétáltatás a mindennapokban': ['kutyasetaltatas', 'female', 'male'],
