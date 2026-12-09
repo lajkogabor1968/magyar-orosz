@@ -203,9 +203,24 @@ def write_and_check_note():
     tap("Тренировка навыков · Készségfejlesztés", scroll=True)
     tap("Аудирование · Hallásértés", scroll=True)
     visible("Аудирование · Hallásértés")
+    tap("Знакомство · Bemutatkozás")
+    visible("Сначала прослушайте фразу до конца. · Előbb hallgasd végig a mondatot.")
+    visible("1 / 3")
+    choices = [n for n in view() if n.get("class") == "android.widget.Button"
+               and n.get("enabled") == "false" and n.get("text")]
+    assert len(choices) == 3, "All three answer buttons must be disabled before listening"
+    hit(choices[0])
+    assert match(view(), "Дальше · Tovább") is None
+    tap("Читать без оценки · Olvasás pontozás nélkül", scroll=True)
+    visible("Jó napot kívánok!")
+    assert match(view(), "Добрый день!") is None
+    tap("Показать перевод")
+    visible("Добрый день!")
+    tap("← К аудированию · Vissza a hallásértéshez", scroll=True)
     visible("Знакомство · Bemutatkozás")
+    assert not any(n.get("text", "").startswith("Знакомство · Bemutatkozás · ") for n in view())
     tap("← Главная", scroll=True)
-    log("PASS listening topic selection is available; actual audio requires installed Hungarian voice")
+    log("PASS listening answers locked without playback; unscored same-topic reader keeps translations optional")
     tap("Тренировка навыков · Készségfejlesztés", scroll=True)
     tap("Составление предложений · Mondatalkotás", scroll=True)
     visible("Составление предложений · Mondatalkotás")

@@ -29,6 +29,7 @@ import java.util.concurrent.Executors;
 import android.graphics.drawable.GradientDrawable;
 import android.text.InputType;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import java.text.Normalizer;
 import android.view.*;
 import android.webkit.*;
@@ -45,6 +46,9 @@ public class MainActivity extends ComponentActivity {
  LinearLayout root; FrameLayout body; WebView web; SharedPreferences prefs; boolean home=true; String failedUrl=""; String panel="home"; ProgressBar loading; LinearLayout errorPanel;
  String retryFromOffline=""; String requestedLesson="";
  TextToSpeech tts; boolean speechReady=false;
+ String listeningUtterance="";
+ Runnable listeningDone, listeningFailed, listeningTimeout, listeningStopped;
+ static final String LISTEN_START="Сначала прослушайте фразу до конца. · Előbb hallgasd végig a mondatot.";
  static final String BACKUP_SCHEMA="hu.lajkogabor.tanmuhely.backup";
  static final int BACKUP_LIMIT=2*1024*1024;
  final ExecutorService io=Executors.newSingleThreadExecutor();
@@ -52,10 +56,33 @@ public class MainActivity extends ComponentActivity {
  final ActivityResultLauncher<String[]> chooseBackup=registerForActivityResult(new ActivityResultContracts.OpenDocument(),uri->{if(uri!=null)importBackup(uri);});
 
  void initSpeech(){
-  tts=new TextToSpeech(this,status->timer.post(()->{if(isFinishing()||isDestroyed()||tts==null)return;speechReady=status==TextToSpeech.SUCCESS;}));
+  tts=new TextToSpeech(this,status->timer.post(()->{
+   if(isFinishing()||isDestroyed()||tts==null)return;
+   speechReady=status==TextToSpeech.SUCCESS;
+   if(speechReady)tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){
+    @Override public void onStart(String id){}
+    @Override public void onDone(String id){timer.post(()->finishListeningAudio(id,true));}
+    @Override public void onError(String id){timer.post(()->finishListeningAudio(id,false));}
+    @Override public void onStop(String id,boolean interrupted){timer.post(()->finishListeningAudio(id,false));}
+   });
+  }));
  }
+ void cancelListeningAudio(){
+  listeningUtterance="";
+  listeningDone=null;listeningFailed=null;listeningStopped=null;
+  if(listeningTimeout!=null)timer.removeCallbacks(listeningTimeout);
+  listeningTimeout=null;
+ }
+ void finishListeningAudio(String id,boolean completed){
+  if(listeningUtterance.isEmpty()||!listeningUtterance.equals(id))return;
+  Runnable report=completed?listeningDone:listeningFailed;
+  cancelListeningAudio();
+  if(report!=null&&foreground&&panel.equals("listening"))report.run();
+ }
+
  void speakHungarian(String value,float rate){
   if(value.trim().isEmpty())return;
+  cancelListeningAudio();
   if(!speechReady||tts==null){Toast.makeText(this,"Синтез речи пока недоступен. Проверьте настройки Android.",Toast.LENGTH_LONG).show();return;}
   Locale hu=new Locale("hu","HU");
   if(tts.setLanguage(hu)<TextToSpeech.LANG_AVAILABLE){new AlertDialog.Builder(this).setTitle("Венгерское произношение").setMessage("Установите венгерский голос в настройках синтеза речи Android.").setPositiveButton("Установить голос",(d,w)->{try{startActivity(new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA));}catch(Exception e){Toast.makeText(this,"Откройте настройки синтеза речи Android.",Toast.LENGTH_LONG).show();}}).setNegativeButton("Отмена",null).show();return;}
@@ -63,6 +90,9 @@ public class MainActivity extends ComponentActivity {
   if(result==TextToSpeech.ERROR)Toast.makeText(this,"Не удалось воспроизвести звук.",Toast.LENGTH_LONG).show();
  }
  void stopAudio(){
+  Runnable stopped=listeningStopped;
+  cancelListeningAudio();
+  if(stopped!=null)stopped.run();
   if(tts!=null)tts.stop();
   if(web!=null&&web.getParent()==body){
    web.evaluateJavascript("(function(){document.querySelectorAll('audio,video').forEach(function(e){e.pause();});if(window.speechSynthesis)window.speechSynthesis.cancel();})()",null);
@@ -82,7 +112,7 @@ public class MainActivity extends ComponentActivity {
  int goal(){return prefs.getInt("daily-goal",15);}
  int weeklyGoal(){int n=prefs.getInt("weekly-goal",60);return n==30||n==60||n==90||n==120||n==150?n:60;}
  long weekSeconds(){Calendar day=Calendar.getInstance();long sum=0;for(int i=0;i<7;i++){sum+=studySeconds(dayKey(day));day.add(Calendar.DAY_OF_YEAR,-1);}return sum;}
- boolean isOfflineStudy(){return panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("review")||panel.equals("writing")||panel.equals("mistake-practice")||panel.equals("listening")||panel.equals("sentence-practice")||panel.equals("speaking-practice")||panel.equals("dialogue-practice")||panel.equals("reader");}
+ boolean isOfflineStudy(){return panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("review")||panel.equals("writing")||panel.equals("mistake-practice")||panel.equals("listening")||panel.equals("sentence-practice")||panel.equals("speaking-practice")||panel.equals("dialogue-practice")||panel.equals("reader")||panel.equals("listening-reader");}
  void startStudy(){if(!foreground||started>0||(!isOfflineStudy()&&(home||!failedUrl.isEmpty())))return;activeDate=today();started=SystemClock.elapsedRealtime();timer.postDelayed(tick,15000);}
  void flushStudy(){if(started==0)return;long now=SystemClock.elapsedRealtime();long delta=Math.max(0,now-started);String key="study-ms-"+activeDate;prefs.edit().putLong(key,prefs.getLong(key,0L)+delta).apply();started=now;activeDate=today();}
  void stopStudy(){flushStudy();started=0;timer.removeCallbacks(tick);}
@@ -110,7 +140,7 @@ public class MainActivity extends ComponentActivity {
  void tool(LinearLayout bar,String t,String d,Runnable r){Button x=new Button(this);x.setText(t);x.setTextSize(22);x.setPadding(0,0,0,0);x.setMinWidth(0);x.setMinimumWidth(0);x.setTextColor(Color.WHITE);x.setBackgroundColor(Color.TRANSPARENT);x.setContentDescription(d);x.setOnClickListener(v->r.run());bar.addView(x,new LinearLayout.LayoutParams(dp(48),dp(56)));}
  TextView label(String t,int size){TextView x=new TextView(this);x.setText(t);x.setTextSize(readable(size));x.setTextColor(ink());x.setPadding(0,dp(8),0,dp(8));return x;}
  Button button(LinearLayout l,String t,Runnable r){Button x=new Button(this);x.setText(t);x.setAllCaps(false);x.setTextSize(readable(17));x.setMinHeight(dp(58));x.setGravity(Gravity.CENTER);x.setTextColor(android.content.res.ColorStateList.valueOf(darkMode()?0xFFE0F4E9:0xFF174E45));x.setPadding(dp(16),dp(12),dp(16),dp(12));GradientDrawable bg=new GradientDrawable();bg.setColor(darkMode()?0xFF24443C:0xFFEBF6F1);bg.setCornerRadius(dp(14));bg.setStroke(dp(1),darkMode()?0xFF527E70:0xFFC5DCD2);x.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(darkMode()?0x44B1E2D0:0x33176e61),bg,null));x.setOnClickListener(v->r.run());LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(10);l.addView(x,lp);return x;}
- LinearLayout screen(){if(tts!=null)tts.stop();root.setBackgroundColor(pageColor());body.removeAllViews();ScrollView s=new ScrollView(this);s.setBackgroundColor(pageColor());s.setFillViewport(true);LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(20),dp(18),dp(20),dp(24));s.addView(l);body.addView(s);return l;}
+ LinearLayout screen(){cancelListeningAudio();if(tts!=null)tts.stop();root.setBackgroundColor(pageColor());body.removeAllViews();ScrollView s=new ScrollView(this);s.setBackgroundColor(pageColor());s.setFillViewport(true);LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(20),dp(18),dp(20),dp(24));s.addView(l);body.addView(s);return l;}
  void finishIntro(String level){
   SharedPreferences.Editor edit=prefs.edit().putBoolean("intro-seen",true);
   if(!level.isEmpty())edit.putString("preferred-level",level);edit.apply();home();
@@ -324,8 +354,9 @@ public class MainActivity extends ComponentActivity {
   for(OfflineTopic topic:OFFLINE)button(l,topic.title,()->reader(topic));
   button(l,"← К темам · Témák",()->offlineMenu(retryFromOffline));
  }
- void reader(OfflineTopic topic){
-  home=true;panel="reader";startStudy();LinearLayout l=screen();
+ void reader(OfflineTopic topic){reader(topic,false);}
+ void reader(OfflineTopic topic,boolean fromListening){
+  home=true;panel=fromListening?"listening-reader":"reader";startStudy();LinearLayout l=screen();
   l.addView(label(topic.title,25));l.addView(label("Читайте в своём темпе.",16));
   for(String[] pair:topic.lines){
    TextView hu=label(pair[0],23);hu.setTextLocale(new Locale("hu","HU"));hu.setLineSpacing(dp(3),1.15f);l.addView(hu);
@@ -334,7 +365,8 @@ public class MainActivity extends ComponentActivity {
    button(l,"▶ Слушать · Meghallgatás",()->speakHungarian(pair[0],1f));
    View separator=new View(this);separator.setBackgroundColor(darkMode()?0xFF36574E:0xFFD8E5DF);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(1));lp.topMargin=dp(8);lp.bottomMargin=dp(12);l.addView(separator,lp);
   }
-  button(l,"Вопросы · Gyakorlás",()->offlineQuestion(topic,0,0));button(l,"← Olvasómód",()->readerMenu());
+  if(fromListening)button(l,"← К аудированию · Vissza a hallásértéshez",()->listeningMenu());
+  else{button(l,"Вопросы · Gyakorlás",()->offlineQuestion(topic,0,0));button(l,"← Olvasómód",()->readerMenu());}
  }
  void openOfflineTopic(OfflineTopic topic,int resume){
   if(resume<=0){offlineLine(topic,0);return;}
@@ -453,7 +485,7 @@ public class MainActivity extends ComponentActivity {
  void listeningMenu(){
   stopStudy();stopAudio();home=true;panel="listening-menu";LinearLayout l=screen();
   l.addView(label("Аудирование · Hallásértés",25));
-  l.addView(label("Прослушайте венгерскую фразу и выберите русский перевод. Текст появится после ответа. Можно повторять звук и замедлять его. Для упражнения нужен венгерский голос Android; некоторые голоса требуют интернета.",16));
+  l.addView(label("Выберите тему. Варианты ответа откроются после полного прослушивания. Нужен венгерский голос Android. Если звука нет, эту же тему можно прочитать без оценки.",16));
   for(OfflineTopic topic:OFFLINE){
    int best=prefs.getInt("listening-best-"+topic.title,-1);
    button(l,topic.title+(best<0?"":" · "+best+"/3"),()->startListening(topic));
@@ -461,10 +493,6 @@ public class MainActivity extends ComponentActivity {
   button(l,"← Главная",()->home());
  }
  void startListening(OfflineTopic topic){
-  if(!speechReady||tts==null){Toast.makeText(this,"Синтез речи пока недоступен. Проверьте настройки Android.",Toast.LENGTH_LONG).show();return;}
-  if(tts.setLanguage(new Locale("hu","HU"))<TextToSpeech.LANG_AVAILABLE){
-   speakHungarian(topic.lines[0][0],1f);return;
-  }
   ArrayList<Integer> indices=new ArrayList<>();for(int i=0;i<topic.lines.length;i++)indices.add(i);
   Collections.shuffle(indices);listeningCard(topic,new ArrayList<>(indices.subList(0,3)),0,0);
  }
@@ -479,29 +507,59 @@ public class MainActivity extends ComponentActivity {
   }
   int correctIndex=questions.get(pos);String[] pair=topic.lines[correctIndex];
   l.addView(label((pos+1)+" / "+questions.size(),16));l.addView(label("Прослушайте фразу и выберите перевод.",19));
-  final boolean[] requested={false};final boolean[] answered={false};
+  final boolean[] heard={false};final boolean[] answered={false};
   ArrayList<Button> options=new ArrayList<>();
-  button(l,"▶ Слушать · Meghallgatás",()->{if(requestListening(pair[0],1f)){requested[0]=true;if(!answered[0])for(Button b:options)b.setEnabled(true);}});
-  button(l,"▶ Медленнее · Lassabban",()->{if(requestListening(pair[0],0.8f)){requested[0]=true;if(!answered[0])for(Button b:options)b.setEnabled(true);}});
-  button(l,"■ Остановить · Leállítás",()->stopAudio());
+  TextView audioStatus=label(LISTEN_START,16);l.addView(audioStatus);
+  audioStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+  Runnable unlocked=()->{
+   if(answered[0])return;
+   heard[0]=true;
+   for(Button option:options){option.setEnabled(true);option.setAlpha(1f);}
+   audioStatus.setText("Теперь выберите перевод. · Most válassz fordítást.");
+  };
+  Runnable unavailable=()->audioStatus.setText("Звук недоступен. Повторите или прочитайте тему. · Nincs hang. Próbáld újra, vagy olvasd el a témát.");
+  Runnable resetStatus=()->{if(!answered[0])audioStatus.setText(heard[0]?"Теперь выберите перевод. · Most válassz fordítást.":LISTEN_START);};
+  button(l,"▶ Слушать · Meghallgatás",()->{
+   if(answered[0])return;
+   audioStatus.setText("Воспроизведение… · Lejátszás…");
+   requestListening(pair[0],1f,unlocked,unavailable,resetStatus);
+  });
+  button(l,"▶ Медленнее · Lassabban",()->{
+   if(answered[0])return;
+   audioStatus.setText("Воспроизведение… · Lejátszás…");
+   requestListening(pair[0],0.8f,unlocked,unavailable,resetStatus);
+  });
+  button(l,"■ Остановить · Leállítás",()->{stopAudio();resetStatus.run();});
   ArrayList<Integer> choices=new ArrayList<>();for(int i=0;i<topic.lines.length;i++)if(i!=correctIndex&&!topic.lines[i][1].equals(pair[1]))choices.add(i);
   Collections.shuffle(choices);ArrayList<Integer> order=new ArrayList<>(choices.subList(0,2));order.add(correctIndex);Collections.shuffle(order);
   for(int index:order){
    Button option=button(l,topic.lines[index][1],()->{
-    if(!requested[0]||answered[0])return;answered[0]=true;stopAudio();boolean correct=index==correctIndex;
+    if(!heard[0]||answered[0])return;answered[0]=true;stopAudio();audioStatus.setVisibility(View.GONE);boolean correct=index==correctIndex;
     for(Button b:options)b.setEnabled(false);
     TextView feedback=label((correct?"✓ Верно!":"Правильный ответ:")+"\n"+pair[0]+"\n"+pair[1],19);l.addView(feedback);feedback.announceForAccessibility(feedback.getText());
     button(l,"Дальше · Tovább",()->listeningCard(topic,questions,pos+1,score+(correct?1:0)));
-   });option.setEnabled(false);options.add(option);
+   });option.setEnabled(false);option.setAlpha(0.65f);options.add(option);
   }
+  button(l,"Читать без оценки · Olvasás pontozás nélkül",()->reader(topic,true));
   button(l,"Закончить · Befejezés",()->listeningMenu());
  }
- boolean requestListening(String phrase,float rate){
-  if(!speechReady||tts==null||tts.setLanguage(new Locale("hu","HU"))<TextToSpeech.LANG_AVAILABLE){Toast.makeText(this,"Венгерский голос недоступен.",Toast.LENGTH_LONG).show();return false;}
+ void requestListening(String phrase,float rate,Runnable completed,Runnable unavailable,Runnable stopped){
+  cancelListeningAudio();
+  if(!speechReady||tts==null||tts.setLanguage(new Locale("hu","HU"))<TextToSpeech.LANG_AVAILABLE){
+   unavailable.run();return;
+  }
+  tts.stop();
   tts.setSpeechRate(rate);
-  if(tts.speak(phrase,TextToSpeech.QUEUE_FLUSH,null,"listening-"+SystemClock.elapsedRealtime())==TextToSpeech.SUCCESS)return true;
-  Toast.makeText(this,"Не удалось воспроизвести звук.",Toast.LENGTH_LONG).show();return false;
+  String id="listening-"+UUID.randomUUID();
+  listeningUtterance=id;
+  listeningDone=completed;listeningFailed=unavailable;listeningStopped=stopped;
+  if(tts.speak(phrase,TextToSpeech.QUEUE_FLUSH,null,id)!=TextToSpeech.SUCCESS){
+   finishListeningAudio(id,false);return;
+  }
+  listeningTimeout=()->{finishListeningAudio(id,false);tts.stop();};
+  timer.postDelayed(listeningTimeout,25000);
  }
+
  void sentenceMenu(){
   stopStudy();stopAudio();home=true;panel="sentence-menu";LinearLayout l=screen();
   l.addView(label("Составление предложений · Mondatalkotás",25));
@@ -886,7 +944,7 @@ public class MainActivity extends ComponentActivity {
   stopStudy();home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();applyWebText();web.loadUrl(url);
  }
  boolean nav(Uri u,boolean main){if(safe(u))return false;if(main&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
- void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("weekly-goal"))studyMenu();else if(panel.equals("reader"))readerMenu();else if(panel.equals("reader-menu"))offlineMenu(retryFromOffline);else if(panel.equals("reading-settings")||panel.equals("appearance"))settingsMenu();else if(panel.equals("intro-levels")||panel.equals("intro-exercise"))welcome();else if(panel.equals("welcome"))finishIntro("");else if(panel.equals("dialogue-practice")||panel.equals("dialogue-result"))roleplayMenu();else if(panel.equals("dialogue-menu")||panel.equals("speaking-practice")||panel.equals("speaking-result"))speakingMenu();else if(panel.equals("sentence-practice")||panel.equals("sentence-result"))sentenceMenu();else if(panel.equals("listening")||panel.equals("listening-result"))listeningMenu();else if(panel.equals("mistake-practice")||panel.equals("mistake-result"))mistakeMenu();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
+ void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("weekly-goal"))studyMenu();else if(panel.equals("reader"))readerMenu();else if(panel.equals("reader-menu"))offlineMenu(retryFromOffline);else if(panel.equals("reading-settings")||panel.equals("appearance"))settingsMenu();else if(panel.equals("intro-levels")||panel.equals("intro-exercise"))welcome();else if(panel.equals("welcome"))finishIntro("");else if(panel.equals("dialogue-practice")||panel.equals("dialogue-result"))roleplayMenu();else if(panel.equals("dialogue-menu")||panel.equals("speaking-practice")||panel.equals("speaking-result"))speakingMenu();else if(panel.equals("sentence-practice")||panel.equals("sentence-result"))sentenceMenu();else if(panel.equals("listening")||panel.equals("listening-result")||panel.equals("listening-reader"))listeningMenu();else if(panel.equals("mistake-practice")||panel.equals("mistake-result"))mistakeMenu();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
  
  JSONArray marks(){try{return new JSONArray(prefs.getString("marks","[]"));}catch(Exception e){return new JSONArray();}}
  void saveBookmark(){if(home||web==null||!safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;JSONArray a=marks();String url=web.getUrl();for(int i=0;i<a.length();i++){JSONObject item=a.optJSONObject(i);if(item!=null&&url.equals(item.optString("url"))){Toast.makeText(this,"Уже сохранено",Toast.LENGTH_SHORT).show();return;}}try{a.put(new JSONObject().put("url",url).put("title",web.getTitle()==null?url:web.getTitle()));prefs.edit().putString("marks",a.toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();}catch(Exception ignored){}}

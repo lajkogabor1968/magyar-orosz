@@ -3,7 +3,7 @@ A Digitális Tanulóműhely és a natív Android-app ugyanarra az [online tanany
 
 A [magyar nyelvtanfolyam](https://github.com/lajkogabor1968/magyar-orosz/tree/main) és a [kulturális ismeretek](https://github.com/lajkogabor1968/magyar-kulturalis-ismeretek/tree/main) saját `main` ága marad az online leckék forrása. Új vagy módosított online linket a `magyar-orosz/main/tananyag-utvonalak.html` fájlban kell karbantartani, nem az Android-menüben is. Közzététel után az online változás új AAB nélkül elérhető a weben és az alkalmazásban (szükség szerint az app ↻ gombjával). Natív változáshoz új AAB és növekvő verziókód szükséges.
 
-Az Androidon nyolc külön beépített offline A1–A2 témakör is van. Ezek nem az online leckék teljes másolatai; az offline változtatásokhoz appfrissítés kell. Az offline felolvasás és hallásgyakorlás telepített magyar készülékhangot igényel. A natív jegyzetek, szótár, könyvjelzők és statisztika helyiek; a natív mentésbe az online leckék előrehaladása nem kerül bele.
+Az Androidon nyolc külön beépített offline A1–A2 témakör is van. Ezek nem az online leckék teljes másolatai; az offline változtatásokhoz appfrissítés kell. Az offline felolvasás és hallásgyakorlás telepített magyar készülékhangot igényel. A pontozott hallásértési válaszok csak akkor nyílnak meg, amikor az Android a mondat lejátszásának végét jelzi. Hanghiba vagy hiányzó készülékhang esetén ugyanaz a téma pontozás nélkül olvasható, mondatonként lenyitható orosz fordítással. A natív jegyzetek, szótár, könyvjelzők és statisztika helyiek; a natív mentésbe az online leckék előrehaladása nem kerül bele.
 
 ## Build
 Java 17, Android SDK 36, Gradle 8.13, AGP 8.13.2.
