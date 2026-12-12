@@ -9,6 +9,10 @@
 
  let token="", busy=false, ready=false, generation=0, pending=false;
  const auth=async(path,body,access="")=>{const r=await fetch(cfg.projectUrl+"/auth/v1/"+path,{method:path==="user"?"PUT":"POST",cache:"no-store",signal:AbortSignal.timeout(15000),headers:{...(access?{Authorization:"Bearer "+access}:{}),apikey:cfg.publishableKey,"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await r.json().catch(()=>({}));if(!r.ok){
+ if(r.status===429&&path.startsWith("recover")){
+   pauseMail(Number(r.headers.get("Retry-After"))||60);
+   throw Error("Most nem ment ki új levél. A levelezési korlát miatt várj, mielőtt újra próbálod. / Письмо не отправлено. Лимит исчерпан, попробуйте позже.");
+ }
  if(r.status===429)throw Error("Túl sok kérés. Próbáld később. / Слишком много запросов. Попробуйте позже.");
  if(data.code==="invalid_credentials"||data.error_code==="invalid_credentials")throw Error("Az e-mail-cím és a jelszó nem egyezik. Ellenőrizd a szem ikonnal, vagy kérj új jelszót. / Неверная почта или пароль.");
  if(data.code==="email_not_confirmed")throw Error("Előbb erősítsd meg az e-mail-címed. / Сначала подтвердите почту.");
@@ -21,7 +25,7 @@
  if(!r.ok)throw Error("A kérés nem teljesült ("+r.status+").");return r.json();};
  function clear(){wipe();generation++;token="";pending=false;show(false);}
  function show(signed){$("access").textContent="";plans(false);$("login").hidden=signed;$("member").hidden=!signed;$("lesson").hidden=true;$("lessonText").textContent="";}
- function lock(v){busy=v;["forgot","saveReset","cancelReset","signin","signup","monthly","yearly","refresh","lesson","signout"].forEach(id=>$(id).disabled=v);}
+ function lock(v){busy=v;["forgot","saveReset","cancelReset","signin","signup","monthly","yearly","refresh","lesson","signout"].forEach(id=>$(id).disabled=v);updateMail();}
  async function work(fn){if(busy)return;lock(true);try{await fn();}catch(e){say(e.name==="TimeoutError"||e.name==="TypeError"?"Kapcsolati hiba. Próbáld újra. / Ошибка подключения.":e.message);$("status").scrollIntoView({block:"nearest"});}finally{lock(false);}}
  function plans(visible){for(const id of ["plans","monthly","yearly"])$(id).hidden=!visible||!ready||pending;}
  async function refresh(){const session=generation;const r=await call({action:"status"});if(session!==generation)return false;$("access").textContent=r.premium?"Aktív tesztelőfizetés / Активна":"Nincs aktív előfizetés / Нет подписки";$("lesson").hidden=!r.premium;if(r.premium)pending=false;plans(!r.premium);if(!r.premium)$("lessonText").textContent="";return r.premium;}
@@ -65,6 +69,22 @@
  }
  document.addEventListener("visibilitychange",()=>{if(document.hidden)inputs.forEach(hide);});
  const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
+ const mailButton=$("forgot"), originalLabel=mailButton.textContent;
+ let until=0, timer;
+ try{until=Number(localStorage.getItem(key+".pause"))||0;}catch{}
+ function updateMail(){
+  clearTimeout(timer);
+  const seconds=Math.ceil((until-Date.now())/1000);
+  mailButton.disabled=busy||seconds>0;
+  mailButton.textContent=seconds>0?"Újabb kérés / Повторный запрос · "+seconds+" s":originalLabel;
+  if(seconds>0)timer=setTimeout(updateMail,1000);
+ }
+ function pauseMail(seconds){
+  until=Date.now()+1000*Math.max(60,seconds);
+  try{localStorage.setItem(key+".pause",String(until));}catch{}
+  updateMail();
+ }
+ updateMail();
  $("forgot").onclick=()=>work(async()=>{
   if(!$("email").reportValidity())return;
   wipe();say("Levél kérése… / Запрашиваем письмо…");
@@ -75,7 +95,8 @@
   localStorage.setItem(key,JSON.stringify({verifier,at:Date.now()}));
   try{await auth("recover?redirect_to="+encodeURIComponent(dest),{email:$("email").value.trim(),code_challenge:challenge,code_challenge_method:"s256"});}
   catch(e){if(previous)localStorage.setItem(key,previous);else localStorage.removeItem(key);throw e;}
-  say("Ha van ilyen fiók, a levélben kapott legújabb linket ezen az eszközön, ugyanebben a böngészőben nyisd meg. Nézd meg a spam mappát is. / Если аккаунт существует, откройте последнюю ссылку в этом же браузере. Проверьте спам.");
+  pauseMail(60);
+  say("Ha van ilyen fiók, most nézd meg a leveleidet és a spam mappát. A legújabb linket ugyanebben a böngészőben nyisd meg. Az új oldalon írd be kétszer az új jelszót, majd kattints a Jelszó mentése gombra. / Проверьте почту и спам. Откройте последнюю ссылку в этом браузере, дважды введите новый пароль и нажмите «Сохранить пароль».");
   $("status").scrollIntoView({block:"nearest"});
  });
  async function finish(){
@@ -83,15 +104,18 @@
   if(session)await auth("logout?scope=local",{},session).catch(()=>{});
   location.replace(location.pathname+"?v=3");
  }
+ $("fresh").onkeydown=e=>{if(e.key==="Enter")$("repeat").focus();};
+ $("repeat").onkeydown=e=>{if(e.key==="Enter")$("saveReset").click();};
  $("cancelReset").onclick=()=>work(finish);
  $("saveReset").onclick=()=>work(async()=>{
   if(!recovery)throw Error(expired);
   if($("fresh").value.length<12)throw Error("Legalább 12 karakter szükséges. / Минимум 12 символов.");
   if($("fresh").value!==$("repeat").value)throw Error("A két jelszó eltér. / Пароли не совпадают.");
+  say("Mentés… / Сохранение…");
   await auth("user",{password:$("fresh").value},recovery);
   const old=recovery;wipe();say("Jelszó mentve. / Пароль сохранён.");
   await auth("logout?scope=global",{},old).catch(()=>{});
-  location.replace(location.pathname+"?v=3&updated=1");
+  location.replace(location.pathname+"?v=4&updated=1");
  });
  const params=new URLSearchParams(location.search), code=params.get("code");
  const failed=params.has("error")||/error=|access_token=/.test(location.hash);
@@ -106,7 +130,7 @@
     const r=await auth("token?grant_type=pkce",{auth_code:code,code_verifier:saved.verifier});
     if(!r.access_token)throw Error(expired);
     localStorage.removeItem(key);recovery=r.access_token;
-    $("reset").hidden=false;say("Add meg kétszer az új jelszót. / Введите новый пароль дважды.");$("fresh").focus();
+    $("reset").hidden=false;say("Még egy lépés! Írd be kétszer az új jelszót, majd válaszd a Jelszó mentése gombot. / Дважды введите новый пароль и нажмите «Сохранить пароль».");$("fresh").focus();
    }catch(e){show(false);throw e;}
   });
  }else{
