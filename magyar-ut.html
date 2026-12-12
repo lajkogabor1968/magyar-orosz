@@ -26,6 +26,12 @@ progress{width:100%;accent-color:#147562}mark{background:#ffe5af;color:#5a3109;b
 .tour.workcard{background:#713d28}.wkStats{display:grid;grid-template-columns:1.3fr 1fr;gap:6px;color:#fff;font-size:.86rem}
 .wkStats div{background:#164f47;padding:12px;border-radius:14px}.wkStats div+div{background:#344669}.wkStats b{font-size:clamp(1.02rem,4vw,1.35rem);display:block}
 .wkStrip{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:12px 0}.wkStrip span{text-align:center;background:#edf1ed;border-radius:8px;font-size:clamp(.65rem,3vw,.87rem);padding:7px 0}.wkStrip .past{background:#d7f0dd}.wkStrip .today{background:#ffe5a0;font-weight:800}.wkDay{margin-top:16px}.wkDay h2{margin:2px 0 6px}#wkTest button{margin:8px 0}
+#blocks{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 30px;padding:14px 8px;background:#cae8bc;border-radius:22px;margin-bottom:10px}
+#blocks svg{position:absolute;width:100%;height:100%;inset:0}
+#blocks .plot{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;color:#213e4a;background:#fffdf6;border:2px solid #fff;border-top:6px solid #c46240;border-radius:14px;box-shadow:0 4px #54796755;min-height:94px;padding:5px 1px;font-size:clamp(.83rem,3.8vw,1.08rem);margin:0;overflow-wrap:anywhere}
+#blocks .plot:nth-of-type(3){grid-column:1/-1;width:52%;justify-self:center;border-top-color:#416891}
+#blocks .plot.visited{background:#e8fff3;border-color:#207455}
+#blocks strong{color:#87460e}#blocks small{color:#435967}
 </style>
 <header><a id="home">← К курсу</a><b lang="hu">Magyar út</b></header><nav></nav>
 <main id="view"></main><p id="audioStatus" role="status"></p>
@@ -51,6 +57,13 @@ const all=routes.flat(),view=$('view');
 let stars={},token='',current=null,heard=null,player=null,generation=0,attempt=0;
 function save(k,v){try{localStorage.setItem(k,v)}catch{$('local').textContent='Хранилище недоступно. Прогресс может пропасть.'}}
 try{stars=JSON.parse(localStorage.getItem('huTripStars')||'{}')||{};token=localStorage.getItem('huTripCode')||''}catch{}
+function mergeSzeged(){
+ for(let n=0;n<4;n++)for(let i=0;i<8;i++){
+  const old=n+'_4_'+(74+i),key=n+'_4_'+(60+i);
+  if(stars[old]> (stars[key]||0))stars[key]=stars[old]
+ }
+}
+mergeSzeged();
 const score=c=>Number(stars[c.key]||0);
 function suggest(pool){return pool.slice().sort((a,b)=>{const rank=c=>[1,0,2,3][score(c)];return rank(a)-rank(b)})[0]}
 function btn(parent,title,fn,cls=''){let b=document.createElement('button');b.textContent=title;b.onclick=fn;b.className=cls;parent.append(b);return b}
@@ -310,6 +323,7 @@ function map(){
  <button id="goals" class="stop">Цель дня · ${report().daily.length>=5?'✓':report().daily.length+'/5'} <span>🏅 ${Object.keys(journal.badges).length}/5 →</span></button><div id="review"></div>
  <div class="journey"><button id="talks">Диалоги с Анной <small>${pack.flatMap((_,i)=>branches(i)).filter(c=>score(c)>=2).length} / 6 · ${level}</small></button><button id="vocab">Моя карта слов <small>${lex.filter(c=>score(c)===3).length} / 56 · ${level}</small></button></div>
  <button class="stop" id="ear">🎧 На слух <span>${earBank.filter(c=>score(c)>=2).length} / 10 →</span></button>
+ <button class="stop" id="district">🗺️ Кечкемет · Прогулка <span>${streets.filter(x=>score(x)>=2).length} / 10 →</span></button>
  <button class="stop" id="life"><div>🧳 День в Венгрии<br><small>Сегед · Будапешт · Кечкемет</small></div> <span>${lifeSet.filter((_,i)=>lifeDone(i)).length} / 4 →</span></button>
  <svg viewBox="0 0 530 300" role="group" aria-label="Схема маршрута">
  <path d="M25 92L87 41 166 62 214 47 250 65 329 20 403 38 495 24 513 108 462 163 406 175 372 248 251 261 153 288 64 246 18 174Z" fill="#fffbeb" stroke="#b6d2c0" stroke-width="2"/>
@@ -317,7 +331,7 @@ function map(){
  <polyline points="${coords.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#39746a" stroke-dasharray="6 6" stroke-width="3"/>
  ${coords.map(([x,y],i)=>`<a href="#town${i}" data-place="${i}"><circle cx="${x}" cy="${y}" r="17" fill="${routes[i].every(c=>score(c)>=2)?'#11705a':routes[i].includes(next)?'#f2b844':'#26474b'}"/><text x="${x}" y="${y+6}" fill="${routes[i].includes(next)&&!routes[i].every(c=>score(c)>=2)?'#132f2c':'white'}" text-anchor="middle" font-size="17">${i+1}</text><text x="${x}" y="${y+37}" font-weight="700" font-size="18" text-anchor="middle" fill="#103f38">${towns[i]}</text></a>`).join('')}</svg>
  <small>Выберите город на схеме или в списке. Каждая остановка открыта.</small><div id="list"></div></section>`;
- $('next').onclick=()=>lesson(next);$('goals').onclick=goals;$('ear').onclick=earMenu;$('life').onclick=lifeMenu;$('talks').onclick=missions;$('vocab').onclick=()=>vocabulary();
+ $('next').onclick=()=>lesson(next);$('goals').onclick=goals;$('ear').onclick=earMenu;$('life').onclick=lifeMenu;$('district').onclick=explore;$('talks').onclick=missions;$('vocab').onclick=()=>vocabulary();
  const weak=all.filter(x=>score(x)>0&&score(x)<3);
  if(weak.length)btn($('review'),'Повторить без подсказки · '+weak.length,()=>beginReview(weak),'stop');
  view.querySelectorAll('[data-place]').forEach(a=>a.onclick=e=>{e.preventDefault();city(+a.dataset.place)});
@@ -568,7 +582,7 @@ function tripBoard(){
 }
 function tripLine(pick){
  const i=journey.path.length,idx=i*2+pick,[q,tr,task,a,alt]=storyLines[idx];
- const c={trip:true,idx,pick,key:l+'_4_'+((second?74:60)+idx),title:stages[i][0],rows:[spoken(q,tr),spoken(a,task)],i:1,alt};
+ const c={trip:true,idx,pick,key:l+'_4_'+(60+idx),title:stages[i][0],rows:[spoken(q,tr),spoken(a,task)],i:1,alt};
  lesson(c)
 }
 function tripNext(c,points){
@@ -585,6 +599,7 @@ function lifeMenu(){
  mystery.innerHTML='<small>СЕГЕД · ГЛАВА 2</small><strong>'+caseMeta[0]+' '+caseMeta[2]+'</strong><span>Расследование · '+trail.marks.filter(Boolean).length+' / 5 →</span>';
  const capital=btn(p,'',bpResume,'tour bpticket');capital.id='bpStart';
  capital.innerHTML='<small>БУДАПЕШТ · ГЛАВА 3</small><strong>♫ Вечер в Будапеште</strong><span>Открыто финалов: '+bp.endings.length+' / 3 →</span>';
+ btn(p,'🗺️ Кечкемет · Прогулка по кварталу',explore,'tour workcard');
  const work=btn(p,'',second?()=>openWeek(false):wkResume,'tour workcard');work.id='wkStart';
  work.innerHTML='<small>КЕЧКЕМЕТ · ГЛАВА 4</small><strong>Первая неделя в Венгрии</strong><span>Жильё, работа и друзья · '+(second?firstCount:wk.days.length)+' / 7 →</span>';
  const follow=btn(p,'',second?wkResume:()=>openWeek(true),'tour bpticket');follow.id='wkNext';
@@ -1113,15 +1128,41 @@ function wkReplay(i){
  lesson({weekGame:true,replayDay:i,idx,pick,key:l+'_2_'+((second?74:60)+idx),title:weekDays[i][0],rows:[spoken(q,tr),spoken(a,task)],i:1,alt})
 }
 
+const district=[['🛒','Bolt','Магазин'],['🍎','Piac','Рынок'],['💼','Munkahely','Работа'],['✉️','Posta','Почта'],['☕','Kávézó','Кафе']];
+const streetAlt=[["Tejet keresek.", "Egy liter tejet szeretnék.", "Hol találom a tejet?", "Meg tudná mondani, hol találom a laktózmentes tejet?"], ["Két dobozt kérek.", "Akkor két dobozt kérek.", "Kettőt kérek, az éppen egy liter.", "Kettőt kérek, ha ugyanannyi a literára."], ["Édes almát.", "Édes almát kérek.", "Édes, ropogós almát szeretnék.", "Melyik édes almafajtát ajánlja, ha fontos, hogy sokáig elálljon?"], ["Köszönöm, igen.", "Örömmel megkóstolom.", "Mielőtt veszek belőle, megkóstolnám.", "Ha lehet, vásárlás előtt a zölddel is összehasonlítanám."], ["Nyolckor kezdek.", "Reggel nyolckor kezdődik.", "Fél nyolcra már beérek, de nyolckor kezdek.", "Ha nem változott a beosztás, nyolckor kezdek."], ["Nem, sajnos.", "Hétkor még a buszon vagyok.", "Fél nyolcra tudok odaérni. Az még megfelel?", "Sajnos hétre nem érek be. Le tudnád adni a kulcsot a portán?"], ["Csomagot.", "Ezt a csomagot szeretném elküldeni.", "Szegedre szeretnék csomagot küldeni a testvéremnek.", "Szeretném nyomon követhető küldeményként feladni ezt a törékeny csomagot."], ["Igen, köszönöm.", "Igen, e-mailben szeretném.", "Kérem, értesítsenek, ha átvették a csomagot.", "Kérem, akkor is értesítsenek, ha nem sikerül kézbesíteni a csomagot."], ["Kérek egy kávét.", "Cukor nélkül kérek egy tejeskávét.", "Ha lehet, zabtejjel kérek egy tejeskávét.", "El tudnák készíteni a kávémat zabtejjel?"], ["Elvitelre.", "Elvitelre szeretném.", "Mindjárt indul a vonatom, ezért elvinném.", "Itt szerettem volna meginni, de közbejött valami, ezért inkább elvitelre kérem."]];
+const streets=[["Mit keres?", "Что вы ищете?", "Tejet.", "Молоко.", "Egy liter tejet keresek.", "Я ищу литр молока.", "Meg tudná mondani, hol találom a tejet?", "Не подскажете, где найти молоко?", "Abban kérném a segítségét, hogy hol találok laktózmentes tejet.", "Помогите, пожалуйста, найти безлактозное молоко."], ["Csak fél literes van. Megfelel?", "Есть только пол-литровые упаковки. Подойдёт?", "Kettőt kérek.", "Две, пожалуйста.", "Akkor két dobozzal kérek.", "Тогда мне две упаковки, пожалуйста.", "Két dobozt kérek, így meglesz az egy liter.", "Дайте две упаковки, так получится литр.", "Ha literenként ugyanannyiba kerül, akkor kettőt vinnék.", "Если цена за литр такая же, я бы взял две упаковки."], ["Milyen almát szeretne?", "Какие яблоки вы хотите?", "Édeset.", "Сладкие.", "Édes almát szeretnék.", "Я хочу сладкие яблоки.", "Olyan almát keresek, ami édes és ropogós.", "Я ищу сладкие и хрустящие яблоки.", "Tudna ajánlani egy édes fajtát, amelyik sokáig eláll?", "Можете посоветовать сладкий сорт, который долго хранится?"], ["Megkóstolja ezt a pirosat?", "Попробуете это красное яблоко?", "Igen, köszönöm.", "Да, спасибо.", "Szívesen megkóstolom.", "С удовольствием попробую.", "Megkóstolnám, mielőtt veszek belőle.", "Я бы попробовал, прежде чем покупать.", "Ha nem gond, vásárlás előtt összehasonlítanám a zölddel is.", "Если можно, перед покупкой я бы сравнил его ещё и с зелёным."], ["Mikor kezdődik a műszakod?", "Когда начинается твоя смена?", "Nyolckor.", "В восемь.", "Reggel nyolckor kezdek.", "Я начинаю в восемь утра.", "Nyolckor kezdek, de már fél nyolcra beérek.", "Я начинаю в восемь, но приду уже к половине восьмого.", "A beosztás szerint nyolckor kezdenék, hacsak nem változott valami.", "По графику я должен начать в восемь, если ничего не изменилось."], ["Át tudnád venni a kulcsot hétkor?", "Сможешь забрать ключ в семь?", "Sajnos nem.", "К сожалению, нет.", "Hétkor még a buszon leszek.", "В семь я ещё буду в автобусе.", "Csak fél nyolcra érek oda. Az még jó?", "Я доберусь только к половине восьмого. Ещё подойдёт?", "Attól tartok, hétre nem érek be. Otthagynád a portán?", "Боюсь, к семи я не успею. Оставишь ключ на вахте?"], ["Mit szeretne feladni?", "Что вы хотите отправить?", "Egy csomagot.", "Посылку.", "Ezt a csomagot szeretném feladni.", "Я хочу отправить эту посылку.", "Egy csomagot küldenék a testvéremnek Szegedre.", "Я бы отправил посылку брату или сестре в Сегед.", "Ezt a törékeny csomagot szeretném úgy feladni, hogy nyomon lehessen követni.", "Я хочу отправить эту хрупкую посылку так, чтобы её можно было отслеживать."], ["Kér értesítést a kézbesítésről?", "Хотите уведомление о вручении?", "Igen, kérek.", "Да, пожалуйста.", "Igen, e-mailben kérem.", "Да, по электронной почте, пожалуйста.", "Kérem, küldjenek üzenetet, amikor átveszik.", "Прошу прислать сообщение, когда её получат.", "Szeretném, ha arról is értesítenének, ha a kézbesítés meghiúsul.", "Я хотел бы, чтобы меня уведомили и в случае неудачной доставки."], ["Mit hozhatok inni?", "Что вам принести из напитков?", "Egy kávét kérek.", "Мне кофе, пожалуйста.", "Egy tejeskávét kérek cukor nélkül.", "Мне кофе с молоком без сахара, пожалуйста.", "Egy tejeskávét szeretnék, ha lehet, zabtejjel.", "Мне кофе с молоком, по возможности с овсяным.", "Megoldható lenne, hogy a kávémat zabtejjel készítsék el?", "Можно ли приготовить мой кофе с овсяным молоком?"], ["Itt fogyasztja vagy elviszi?", "Здесь будете пить или возьмёте с собой?", "Elviszem.", "С собой.", "Elvitelre kérem.", "Мне с собой, пожалуйста.", "Elvinném, mert mindjárt indul a vonatom.", "Я бы взял с собой, потому что мой поезд скоро отправляется.", "Eredetileg itt akartam meginni, de közbejött valami, így inkább elvinném.", "Сначала я хотел выпить здесь, но появились дела, поэтому лучше возьму с собой."]].map(([q,r,...a],i)=>{
+ const j=l*2,n=Math.floor(i/2);
+ return {street:true,step:i,i:1,key:l+'_3_'+(60+i),title:district[n][1],rows:[spoken(q,r),spoken(a[j],a[j+1])],alt:streetAlt[i][l]}
+});
+function explore(){
+ const p=enter('district','Kecskemét · '+level);
+ const done=streets.filter(x=>score(x)>=2).length,total=streets.reduce((a,x)=>a+score(x),0);
+ const next=streets.find(x=>!score(x))||streets.find(x=>score(x)===1)||streets.find(x=>score(x)===2);
+ p.innerHTML=`<div class="wkStats"><div>Без образца<b>${done} / 10</b></div><div>Звёзды<b>★ ${total} / 30</b></div></div>
+ <p>Выберите место на игровой карте. В каждом диалоге две реплики.</p>
+ <div id="blocks"><svg aria-hidden="true" viewBox="0 0 300 380" preserveAspectRatio="none"><path fill="#9adbdc" d="M0 245Q130 300 300 212v31Q120 328 0 279Z"/><path fill="none" stroke="#fff9e7" stroke-width="24" d="M-5 60H305M150 0V380M-5 318H305M0 130L300 250M0 250L300 130"/><path fill="none" stroke="#bcae8c" stroke-dasharray="5 6" stroke-width="2" d="M150 0V380M0 60H300M0 318H300"/><g fill="#579d72"><circle cx="32" cy="188" r="13"/><circle cx="51" cy="201" r="9"/><circle cx="266" cy="180" r="14"/><circle cx="245" cy="165" r="8"/></g></svg></div>
+ <small>○ Впереди · 1★ По образцу · 2★ С помощью · 3★ Самостоятельно</small>`;
+ district.forEach(([icon,name,ru],n)=>{
+  const pair=streets.slice(n*2,n*2+2),marks=pair.map(score);
+  const b=btn($('blocks'),'',()=>lesson(pair.find(x=>!score(x))||pair.find(x=>score(x)===1)||pair[0]),'plot');
+  b.innerHTML='<span>'+icon+' <b lang="hu">'+name+'</b></span><small>'+ru+'</small><strong>'+marks.map(v=>v?v+'★':'○').join(' · ')+'</strong>';
+  if(marks.every(x=>x>=2))b.classList.add('visited')
+ });
+ if(done===10)p.insertAdjacentHTML('beforeend','<p>🏅 Все пять диалогов пройдены!</p>');
+ if(next)btn(p,(score(next)?'Повторить':'Продолжить')+' · '+next.title+' →',()=>lesson(next),'primary');
+ else btn(p,'Вторая неделя в Кечкемете →',()=>openWeek(true),'primary');
+ btn(p,'К другим историям',lifeMenu)
+}
+
 function lesson(c){
  clearVoice();stop();current=c;attempt=0;
  const row=c.rows[c.i],before=c.rows[c.i-1],target=hu(row),n=Number(c.key.split("_")[1]);
  let helped=false,finished=false,issue=null;
- const [, , ,alt,tip]=c.weekGame||c.budapest||c.detective||c.trip||c.life||c.mission?[null,null,null,c.alt,c.tip]:data[l][c.j];
+ const [, , ,alt,tip]=c.street||c.weekGame||c.budapest||c.detective||c.trip||c.life||c.mission?[null,null,null,c.alt,c.tip]:data[l][c.j];
  const equal=(a,b)=>words(a).join(' ')===words(b).join(' ');
  const initial=score(c);
  view.innerHTML=`<section><div class="line"><button id="map">← Карта</button><button id="city">${towns[n]}</button></div>
- <h1>${c.title}</h1>${c.mission?'<p>Вы · <b lang="hu">'+hu(c.choice)+'</b></p>':''}<p class="sub">${c.weekGame?'Кечкемет · '+(Math.floor(c.idx/2)+1)+'/7':c.budapest?'Будапешт · '+(bp.path.length+1)+'/4':c.detective?'Расследование · 4/5':c.trip?'Сегед · '+(journey.path.length+1)+'/4':c.life?'Разговор · 2/3':c.mission?'Анна':practice?(practice.title||'Повторение')+' '+(practice.index+1)+' из '+practice.list.length:'Реплика '+c.i+' из '+(c.rows.length-1)} · Скажите или напишите ответ</p>
+ <h1>${c.title}</h1>${c.mission?'<p>Вы · <b lang="hu">'+hu(c.choice)+'</b></p>':''}<p class="sub">${c.street?'Кечкемет · '+(c.step%2+1)+'/2':c.weekGame?'Кечкемет · '+(Math.floor(c.idx/2)+1)+'/7':c.budapest?'Будапешт · '+(bp.path.length+1)+'/4':c.detective?'Расследование · 4/5':c.trip?'Сегед · '+(journey.path.length+1)+'/4':c.life?'Разговор · 2/3':c.mission?'Анна':practice?(practice.title||'Повторение')+' '+(practice.index+1)+' из '+practice.list.length:'Реплика '+c.i+' из '+(c.rows.length-1)} · Скажите или напишите ответ</p>
  <div class="bubble"><strong lang="hu">${hu(before)}</strong><details><summary>Перевод</summary>${ru(before)}</details>
  <div class="line"><button id="hear">▶ Слушать</button><button id="slow">▶ Медленно</button></div></div>
  <label for="reply">Ваша реплика · <b>${ru(row)}</b></label><input id="reply" maxlength="500" lang="hu" placeholder="Ответьте по-венгерски" autocomplete="off" spellcheck="false">
@@ -1134,6 +1175,7 @@ function lesson(c){
  <p id="recStatus" role="status"></p><audio id="own" controls hidden style="width:100%" aria-label="Моя запись"></audio></details></section>`;
  $('map').onclick=map;$('city').onclick=()=>city(n);
  if(c.mission){$('city').textContent='← Диалог';$('city').onclick=()=>choose(c.index)}
+ if(c.street){$('city').textContent='← Квартал';$('city').onclick=explore}
  if(c.weekGame){
   $('city').textContent=c.replayDay!=null?'← Итоги':'← Выбор';$('city').onclick=()=>{wk.pending=null;wkSave();wkBoard()};
   const [name,,delta,time]=weekDays[Math.floor(c.idx/2)][4][c.pick];
@@ -1164,7 +1206,7 @@ function lesson(c){
  }
  function end(ok){
   if(finished)return;if(c.detective&&view.querySelector('.bubble details[open]'))helped=true;finished=true;stop();const points=!ok?1:helped||attempt>1?2:3;award(points);
-  const earned=register(c,points,c.weekGame||c.budapest||c.detective||c.trip||c.mission||c.life?null:points===3?null:issue||'Фразы');
+  const earned=register(c,points,c.street||c.weekGame||c.budapest||c.detective||c.trip||c.mission||c.life?null:points===3?null:issue||'Фразы');
   for(const id of ['keys','check','mic','hint','show','privacy'])$(id).hidden=true;
   input.readOnly=true;
   msg.className=ok?'bubble':'hint';msg.textContent=(ok?'Совпадает с образцом!':'Повторите вслух и попробуйте ещё раз.')+'\n'+target+'\n'+ru(row);
@@ -1176,7 +1218,8 @@ function lesson(c){
   $('compare').hidden=false;compareVoice(row);
   btn($('more'),'▶ Ответ',()=>play(row));btn($('more'),'Ещё раз',()=>lesson(c));
   const next=routes[n].find(x=>x.j===c.j&&x.i===c.i+1)||routes[n].find(x=>!score(x)&&x!==c);
-  if(c.weekGame)btn($('more'),c.replayDay!=null?'К итогам →':c.idx>=12?'Итоги недели →':'Следующий день →',()=>{
+  if(c.street)btn($('more'),c.step%2?'На карту квартала →':'Дальше →',c.step%2?explore:()=>lesson(streets[c.step+1]),'primary');
+  else if(c.weekGame)btn($('more'),c.replayDay!=null?'К итогам →':c.idx>=12?'Итоги недели →':'Следующий день →',()=>{
     if(c.replayDay!=null){const x=wk.days[c.replayDay];x.points=Math.max(x.points,points);wkSave();wkBoard()}
     else wkFinishDay(c,points)
   },'primary');
@@ -1204,7 +1247,7 @@ function lesson(c){
   const plain=t=>words(t).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const accent=[target,alt].filter(Boolean).find(x=>plain(x)===plain(input.value));
   const [kind,advice]=accent?['Гласные','']:diagnose(a,b);
-  issue=kind;if(!c.weekGame&&!c.budapest&&!c.detective&&!c.trip&&!c.mission&&!c.life)register(c,0,kind);
+  issue=kind;if(!c.street&&!c.weekGame&&!c.budapest&&!c.detective&&!c.trip&&!c.mission&&!c.life)register(c,0,kind);
   if(accent){
    msg.className='hint';msg.textContent='Слова на месте! Проверьте венгерские гласные: ';
    words(accent).forEach((w,i)=>{const tag=document.createElement(w===a[i]?'span':'mark');tag.textContent=w;msg.append(tag,' ')});
@@ -1241,7 +1284,7 @@ async function sync(){
  const res=await fetch(endpoint,{signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(12000):undefined,method:'POST',headers:{apikey:'sb_publishable_FMQmuakxQorQMwsybj1Xvg_ItXuYkxQ','Content-Type':'application/json'},body:JSON.stringify({pair_key:token,marks:stars})});
  if(!res.ok)throw Error();const remote=await res.json();if(id!==seq)return;
  for(const [k,v] of Object.entries(remote))if(/^[0-3]_[0-7]_\d{1,2}$/.test(k)&&[1,2,3].includes(v))stars[k]=Math.max(stars[k]||0,v);
- save('huTripStars',JSON.stringify(stars));$('status').textContent='Звёзды синхронизированы.';if(!current&&!document.querySelector('.sync').open&&window.scrollY===0)map()
+ mergeSzeged();save('huTripStars',JSON.stringify(stars));$('status').textContent='Звёзды синхронизированы.';if(!current&&!document.querySelector('.sync').open&&window.scrollY===0)map()
  }catch{if(id===seq)$('status').textContent='Нет связи. Результат на устройстве. Повторите позже.'}
 }
 $('pair').value=token;
@@ -1250,7 +1293,9 @@ $('connect').onclick=()=>{const t=$('pair').value.trim().toLowerCase();if(!/^[a-
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('pair').value);$('status').textContent='Код скопирован.'}catch{$('pair').select()}};
 $('off').onclick=()=>{seq++;token='';save('huTripCode','');$('pair').value='';$('status').textContent='Синхронизация отключена. Звёзды сохранены.'};
 addEventListener('pagehide',stop);addEventListener('online',sync);addEventListener('focus',()=>{if(!current)sync()});
-if(second||new URLSearchParams(location.search).get('story')==='week'){
+if(new URLSearchParams(location.search).get('story')==='town'){
+ document.querySelectorAll('nav a').forEach(x=>x.href+='&story=town');explore()
+}else if(second||new URLSearchParams(location.search).get('story')==='week'){
  document.querySelectorAll('nav a').forEach(x=>x.href+=(second?'&story=week2':'&story=week'));wkResume()
 }else if(new URLSearchParams(location.search).get('story')==='budapest'){
  document.querySelectorAll('nav a').forEach(x=>x.href+='&story=budapest');bpResume()
