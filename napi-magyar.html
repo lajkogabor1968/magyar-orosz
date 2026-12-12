@@ -1,0 +1,173 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Napi magyar · Практика</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:680px;padding:20px;background:#f4f6ef;color:#143f39;font:17px/1.5 system-ui,sans-serif}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+a{color:#145c50;font-weight:650}main{margin:18px auto;padding:clamp(14px,4vw,30px);background:white;border:1px solid #d5e1dc;border-radius:22px;box-shadow:0 10px 32px #1943360c}
+h1{font-size:clamp(1.25rem,4vw,1.65rem);line-height:1.25;margin:14px 0}h1:focus{outline:none}p{margin:10px 0}
+button,.go{font:inherit;font-weight:650;cursor:pointer;background:white;color:#174e45;min-height:48px;padding:10px 14px;border:1px solid #a2bdb6;border-radius:14px;box-shadow:0 3px #dce5df;text-align:left;overflow-wrap:anywhere}
+button:hover:enabled{border-color:#136556;background:#eff9f3}button:disabled{cursor:default;opacity:.65}
+.go,button.go:hover:enabled{display:block;width:100%;text-align:center;background:#126457;color:white;border:0;box-shadow:0 4px #0e493e;margin:16px 0 6px;text-decoration:none}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #9a5c00;outline-offset:3px}
+small,.meta{font-size:.91rem;color:#486860}.meta{font-weight:700}
+progress{width:100%;accent-color:#147661;height:14px}
+.bubble,.good,.fix{background:#e8f4ef;border-radius:16px 16px 16px 3px;padding:15px;margin:14px 0}
+.bubble{font-size:1.22rem;font-weight:650}.fix{background:#fff1d6;color:#633b09}.good{color:#125036}
+.grid{display:grid;gap:11px;margin:14px 0}.chips{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.slot{min-height:68px;border-bottom:2px dashed #91aaa1;padding-bottom:10px}summary{cursor:pointer;padding:10px 0;font-weight:650}
+[hidden]{display:none!important}#sound{font-size:.9rem}footer{font-size:.85rem;color:#49665d}strong[lang]{display:block;font-size:1.12rem}
+</style>
+<header><a id="back">← К курсу</a><b lang="hu">Napi magyar</b></header>
+<main id="box"></main><footer id="note">Прогресс этой тренировки сохраняется только в этом браузере.</footer>
+<script>
+'use strict';
+// Situation | Hungarian prompt | Russian meaning | reply in learning chunks | meaning | contrasting replies
+const bank={
+A1:`В пекарне|Mit kér?|Что вы хотите заказать?|Két/kiflit/kérek.|Два рогалика, пожалуйста.|Köszönöm, nem kérek semmit.|Viszontlátásra!
+В кафе|Kér cukrot?|Хотите сахар?|Nem,/köszönöm,/cukor nélkül/kérem.|Нет, спасибо, мне без сахара.|Igen, két kockát kérek.|Csak cukrot kérek.
+В автобусе|Hol száll le?|Где вы выходите?|A következő/megállóban/szállok le.|Я выхожу на следующей остановке.|A végállomáson szállok le.|Most szállok fel.
+Знакомство|Hogy hívnak?|Как тебя зовут?|Engem/Annának/hívnak.|Меня зовут Анна.|Ő Anna.|Annát keresem.
+На рынке|Mennyi almát kér?|Сколько яблок вы хотите?|Fél/kilót/kérek.|Полкило, пожалуйста.|Egy kilót kérek.|Fél kiló körtét kérek.
+На кассе|Hogyan fizet?|Как будете платить?|Kártyával/szeretnék/fizetni.|Я хочу заплатить картой.|Készpénzzel fizetek.|Már fizettem.
+В городе|Elnézést, hol a posta?|Извините, где почта?|A bank/mellett/van.|Она рядом с банком.|A bank mögött van.|A bankkal szemben van.
+Утром|Mikor indulsz?|Когда ты выходишь?|Fél/nyolckor/indulok.|Я выхожу в половине восьмого.|Nyolckor indulok.|Fél kilenckor indulok.`,
+A2:`Получение посылки|Elhozta az átvételi kódot?|Вы принесли код получения?|Igen,/itt van/a telefonomon.|Да, он у меня в телефоне.|Otthon maradt a telefonom.|Még nem kaptam kódot.
+У парикмахера|Megfelel a kedd délelőtt?|Вам удобно во вторник до обеда?|Inkább/délután/szeretnék/jönni.|Я предпочитаю прийти после обеда.|Igen, reggel jövök.|Csak délelőtt érek rá.
+На вокзале|Oda-vissza kéri a jegyet?|Вам билет туда и обратно?|Csak/oda/kérem,/Szegedig.|Только туда, до Сегеда.|Igen, oda-vissza kérem.|Csak a visszaútra kérem.
+В магазине|Jó ez a méret?|Этот размер подходит?|Van/ebből/egy számmal/nagyobb?|Есть такой на размер больше?|Pont jó a méret.|Egy számmal kisebbet kérek.
+В гостях|Kér még egy kis levest?|Хотите ещё немного супа?|Köszönöm,/már/jóllaktam.|Спасибо, я уже сыт(а).|Igen, még egy tányérral.|Még nem ettem.
+По телефону|Átadjak neki egy üzenetet?|Передать сообщение?|Kérem,/mondja meg/neki,/hogy hívjon vissza.|Попросите перезвонить мне.|Majd én hívom vissza.|Nem kell üzenetet hagyni.
+В пути|Miért késel?|Почему ты опаздываешь?|Lekéstem/a buszt,/ezért/gyalog megyek.|Я опоздал(а) на автобус и поэтому иду пешком.|Már a buszon ülök.|Korábban érkeztem.
+У соседей|Tudsz segíteni a költözésben?|Поможешь с переездом?|Szombaton/ráérek,/de/vasárnap nem.|В субботу могу, а в воскресенье нет.|Csak vasárnap érek rá.|Egész hétvégén dolgozom.`,
+B1:`Аренда жилья|Mikor tudna beköltözni?|Когда вы могли бы въехать?|Ha megkapom/a kulcsot,/akár holnap/beköltözöm.|Если получу ключ, могу въехать хоть завтра.|Holnap kiköltözöm.|Csak jövő hónapban tudok költözni.
+На работе|Vállalnád a pénteki műszakot?|Возьмёшь пятничную смену?|Szívesen,/ha cserébe/átveszed/a hétfőit.|С удовольствием, если взамен возьмёшь понедельник.|Hétfőn is én dolgozom.|Pénteken nem tudok bejönni.
+В сервисе|Mi a gond a telefonnal?|Что с телефоном?|Hiába/töltöm/egész éjjel,/gyorsan lemerül.|Хотя я заряжаю его всю ночь, он быстро разряжается.|A kijelzője tört el.|Egyáltalán nem tudom tölteni.
+На собрании|Miért maradt el a találkozó?|Почему встреча не состоялась?|Azért,/mert/a résztvevők fele/megbetegedett.|Потому что половина участников заболела.|Mindenki időben megérkezett.|A terem foglalt volt.
+В гостинице|Miben segíthetek?|Чем могу помочь?|Szeretnék/egy csendesebb szobát,/ha/lehetséges.|Хотелось бы номер потише, если возможно.|Megfelel a szobám.|Tágasabb szobát szeretnék.
+У друзей|Eljössz velünk kirándulni?|Пойдёшь с нами в поход?|Attól függ,/hogy/milyen lesz/az idő.|Зависит от погоды.|Mindenképpen veletek megyek.|Biztosan otthon maradok.
+В учреждении|Sikerült kitöltenie az űrlapot?|Удалось заполнить бланк?|Az utolsó kérdést/nem értem,/elmagyarázná?|Не понимаю последний вопрос, не могли бы вы объяснить?|Már be is adtam.|Az első kérdés nem világos.
+В поезде|Elérjük még a csatlakozást?|Мы ещё успеем на пересадку?|Csak akkor,/ha/a másik vonat/is késik.|Только если другой поезд тоже опоздает.|Biztosan elérjük.|Már elment a másik vonat.`,
+B2:`Переговоры|Elfogadható ez a határidő?|Этот срок приемлем?|Csak azzal/a feltétellel,/hogy a feladatokat/újra elosztjuk.|Только при условии, что мы перераспределим задачи.|Feltétel nélkül elfogadom.|A határidő semmiképp sem tartható.
+Обсуждение проекта|Támogatod a javaslatot?|Ты поддерживаешь предложение?|Elvben igen,/bár/a költségeket/túl magasnak tartom.|В принципе да, хотя расходы считаю слишком высокими.|A költségek miatt teljesen elutasítom.|Fenntartás nélkül támogatom.
+Работа из дома|Mi szól a távmunka mellett?|Что говорит в пользу удалённой работы?|Többek között/az, hogy/kevesebb idő/megy el ingázásra.|В частности, меньше времени уходит на дорогу до работы.|Nehezebb személyesen egyeztetni.|Többet kell utazni.
+Обратная связь|Miért nem szóltál hamarabb?|Почему ты не сказал(а) раньше?|Ha tudtam volna,/hogy ennyire sürgős,/azonnal/jeleztem volna.|Если бы я знал(а), что это так срочно, то сразу сообщил(а) бы.|Szándékosan vártam vele.|Már tegnap jeleztem.
+На совещании|Egyetért a döntéssel?|Вы согласны с решением?|A céllal/egyetértek,/a módszerrel/viszont nem.|С целью согласен, а с методом нет.|A módszert támogatom, a célt nem.|Mindkettőt elfogadhatatlannak tartom.
+Оценка данных|Biztosan ez okozta a változást?|Изменение точно вызвано этим?|Ezt/a rendelkezésünkre álló adatok/alapján/nem állíthatjuk biztosan.|По имеющимся данным мы не можем утверждать это с уверенностью.|Az adatok egyértelműen igazolják.|Ezt teljesen kizárhatjuk.
+Примирение|Hogyan oldanád fel a vitát?|Как бы ты разрешил(а) спор?|Ahelyett, hogy/hibást keresnénk,/próbáljunk/közös megoldást találni.|Вместо поиска виноватого давайте попробуем найти общее решение.|Először nevezzük meg a felelőst.|Szerintem kár tovább egyeztetni.
+Выбор предложения|Miért a drágább ajánlatot választották?|Почему вы выбрали более дорогое предложение?|Bár/többe kerül,/hosszú távon/jobban megéri.|Хотя оно дороже, в долгосрочной перспективе оно выгоднее.|Kizárólag az ár alapján döntöttünk.|Rövid távon olcsóbb, később viszont drágább.`
+};
+const $=id=>document.getElementById(id),box=$('box');
+const param=new URLSearchParams(location.search).get('level'),level=Object.hasOwn(bank,param)?param:'A1';
+$('back').href='./?level='+level;
+const cards=bank[level].split('\n').map((line,id)=>{
+ const [scene,question,translation,phrase,meaning,...wrong]=line.split('|');
+ return {id,scene,question,translation,parts:phrase.split('/'),answer:phrase.replaceAll('/',' '),meaning,wrong};
+});
+function shuffle(a){
+ const b=a.slice();
+ for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}
+ return b;
+}
+function today(){const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
+const key='napi-hu-v1-'+level;
+let state={cards:{},days:[],xp:0};
+function warn(){$('note').textContent='Хранилище недоступно. После закрытия страницы результат может пропасть.'}
+try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.cards&&Array.isArray(saved.days))state=saved}catch{warn()}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}}
+function stop(){if(window.speechSynthesis)speechSynthesis.cancel()}
+addEventListener('pagehide',stop);
+function sound(text,rate){
+ stop();
+ const failed=()=>{if($('sound'))$('sound').textContent='Нет венгерского голоса. Откройте текст и прочитайте реплику вслух.'};
+ if(!window.speechSynthesis)return failed();
+ const u=new SpeechSynthesisUtterance(text);u.lang='hu-HU';u.rate=rate;
+ const vs=speechSynthesis.getVoices().filter(v=>/^hu/i.test(v.lang));
+ const voice=vs.find(v=>/female|noemi|noémi|eszter|tünde/i.test(v.name))||vs[0];
+ if(voice)u.voice=voice;
+ u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))failed()};
+ speechSynthesis.speak(u);
+}
+function button(parent,label,fn,cls=''){
+ const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;parent.append(b);return b
+}
+function start(){
+ const due=c=>state.cards[c.id]?.due??today();
+ const rank=c=>due(c)<=today()?(state.cards[c.id]?0:1):2;
+ const list=shuffle(cards).sort((a,b)=>rank(a)-rank(b)||due(a)-due(b)).slice(0,5);
+ state.run={ids:list.map(c=>c.id),i:0,miss:[],points:0,mode:list.map((c,i)=>((state.cards[c.id]?.tries||0)+i)%3),day:today()};
+ save();render()
+}
+function render(){
+ stop();
+ const r=state.run;
+ if(!r)return finish();
+ if(r.i>=r.ids.length){
+  if(!state.days.includes(today()))state.days.push(today());
+  state.last=r;delete state.run;save();return finish()
+ }
+ const c=cards[r.ids[r.i]],mode=r.mode[r.i],retry=r.i>=5;
+ box.innerHTML=`<div class="row meta"><span>${level} · ${c.scene}</span><span>${retry?'Повторение':'Задание'} ${retry?r.i-4:r.i+1} / ${retry?r.ids.length-5:5}</span></div>
+ <progress aria-label="Пройдено" max="${retry?r.ids.length-5:5}" value="${retry?r.i-5:r.i}"></progress>
+ <h1 tabindex="-1">${['Как ответить по-венгерски?','Послушайте и выберите смысл реплики','Соберите ответ из фрагментов'][mode]}</h1>
+ <div class="row"><button id="play">▶ Послушать</button><button id="slow">▶ Медленно</button></div><div role="status" id="sound"></div>
+ ${mode===1?'<details><summary>Показать текст</summary><p lang="hu">'+c.question+'</p></details>':'<div class="bubble" lang="hu">'+c.question+'</div><details><summary>Перевод вопроса</summary>'+c.translation+'</details><p>Ваш ответ · <b>'+c.meaning+'</b></p>'}
+ <div id="actions"></div><div id="feedback" aria-live="polite"></div>`;
+ $('play').onclick=()=>sound(c.question,1);$('slow').onclick=()=>sound(c.question,.72);
+ const actions=$('actions');
+ let locked=false;
+ function check(ok,chosen){
+  if(locked)return;locked=true;stop();
+  const old=state.cards[c.id]||{tries:0,stage:0};
+  const early=old.due>today();const stage=ok&&!retry&&early?old.stage:ok&&!retry?Math.min(5,old.stage+1):0;
+  state.cards[c.id]={tries:old.tries+1,stage,due:ok&&!retry&&early?old.due:today()+(stage?[1,3,7,14,30][stage-1]:ok?1:0)};
+  if(!ok&&!retry){r.miss.push(c.id);r.ids.push(c.id);r.mode.push(0)}
+  const points=ok&&!retry&&old.awarded!==today()?10:0;
+  state.cards[c.id].awarded=points?today():old.awarded;
+  state.xp+=points;r.points+=points;r.i++;save();
+  actions.replaceChildren();
+  const f=$('feedback');
+  f.innerHTML=`<div class="${ok?'good':'fix'}"><b>${ok?'Верно!'+(points?' +10 XP':''):mode===2?'Сравните с образцом. Другой порядок слов тоже может быть верным.':'Разберём ответ.'}</b>
+  ${ok?'':'<p>Ваш вариант · '+chosen+'</p>'}
+  <p><strong lang="hu">${c.question}</strong>${c.translation}</p>
+  <p><strong lang="hu">${c.answer}</strong>${c.meaning}</p>
+  ${!ok?(retry?'Повторите в следующем раунде.':'Вернёмся к этой фразе в конце раунда.'):'Повторите ответ вслух.'}</div>`;
+  button(f,'▶ Послушать ответ',()=>sound(c.answer,.85));
+  button(f,r.i===r.ids.length?'Мой результат':'Дальше →',render,'go').focus({preventScroll:true});
+  f.scrollIntoView({block:'nearest'});
+  if(r.i===r.ids.length){if(!state.days.includes(today()))state.days.push(today());state.last=r;delete state.run;save()}
+ }
+ if(mode===2){
+  actions.innerHTML='<div class="chips slot" id="slot"></div><div class="chips" id="parts"></div><small>Нажмите на фрагмент, чтобы вернуть его. Возможны и другие порядки слов. Здесь тренируем один вариант.</small>';
+  let selected=[];
+  const submit=button(actions,'Проверить',()=>{const v=selected.map(i=>c.parts[i]).join(' ');check(v===c.answer,v)},'go');
+  submit.disabled=true;
+  const order=shuffle(c.parts.map((_,i)=>i));if(order.every((x,i)=>x===i))order.reverse();
+  function draw(){
+   $('slot').replaceChildren();$('parts').replaceChildren();
+   for(const i of selected)button($('slot'),c.parts[i],()=>{selected=selected.filter(j=>i!==j);draw()}).lang='hu';
+   for(const i of order)if(!selected.includes(i))button($('parts'),c.parts[i],()=>{selected.push(i);draw()}).lang='hu';
+   submit.disabled=selected.length!==order.length;
+  }draw()
+ }else{
+  actions.className='grid';
+  const correct=mode?c.translation:c.answer;
+  const others=mode?shuffle(cards.filter(x=>x!==c)).slice(0,2).map(x=>x.translation):c.wrong;
+  for(const v of shuffle([correct,...others]))button(actions,v,()=>check(v===correct,v)).lang=mode?'ru':'hu'
+ }
+ window.scrollTo(0,0);box.querySelector('h1').focus({preventScroll:true})
+}
+function finish(){
+ const r=state.last;if(!r)return start();
+ let streak=0,d=today();if(!state.days.includes(d))d--;while(state.days.includes(d--))streak++;
+ box.innerHTML=`<div class="meta">${level} · ${state.xp} XP · Дней подряд: ${streak}</div><h1 tabindex="-1">Раунд завершён!</h1>
+ <p class="bubble">С первой попытки: ${5-r.miss.length} из 5 · +${r.points} XP</p>
+ <p>Сегодня цель достигнута. За каждый правильный ответ с первой попытки начисляется 10 XP один раз в день.</p>
+ <p>Знакомые фразы возвращаются через 1, 3, 7, 14 и 30 дней. Если вы ошиблись, фраза вернётся раньше.</p>`;
+ if(r.miss.length){
+  const h=document.createElement('h2');h.textContent='Стоит повторить';box.append(h);
+  for(const id of r.miss){const c=cards[id],item=document.createElement('details');item.innerHTML='<summary lang="hu">'+c.question+'</summary>'+c.translation+'<strong lang="hu">'+c.answer+'</strong>'+c.meaning;box.append(item)}
+ }
+ button(box,'Ещё пять заданий',start,'go');
+ const a=document.createElement('a');a.href=$('back').href;a.textContent='Вернуться к урокам '+level;box.append(document.createElement('br'),a);
+ window.scrollTo(0,0);box.querySelector('h1').focus({preventScroll:true})
+}
+if(state.run)render();else start();
+</script></html>
