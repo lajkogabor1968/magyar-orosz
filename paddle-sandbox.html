@@ -6,8 +6,9 @@
 <a href="./">← Vissza a tanfolyamhoz / К курсу</a>
 <h1>Tanműhely – Learn Hungarian Premium</h1>
 <p class="notice"><strong>TESZTÜZEM / ТЕСТОВЫЙ РЕЖИМ</strong><br>Nem történik valódi fizetés, és nem jön létre prémium hozzáférés. Csak tesztkártyát használj. / Реальные платежи не проводятся; используйте только тестовую карту.</p>
-<div class="plans"><section class="plan"><h2>Havi / Месяц</h2><p class="price">2 990 Ft</p><p>Havonta megújuló tesztelőfizetés.</p><button disabled type="button" data-plan="monthly">Havi próbafizetés</button></section>
-<section class="plan"><h2>Éves / Год</h2><p class="price">24 990 Ft</p><p>Évente megújuló tesztelőfizetés.</p><button disabled type="button" data-plan="yearly">Éves próbafizetés</button></section></div>
+<div class="plans"><section class="plan"><h2>Havi / Месячная подписка</h2><p class="price">2 990 Ft</p><p>Havonta megújuló tesztelőfizetés. / Продление каждый месяц.</p><button disabled type="button" data-plan="monthly">Havi próbafizetés / Тест оплаты</button></section>
+<section class="plan"><h2>Éves / Годовая подписка</h2><p class="price">24 990 Ft</p><p>Évente megújuló tesztelőfizetés. / Продление каждый год.</p><button disabled type="button" data-plan="yearly">Éves próbafizetés / Тест оплаты</button></section></div>
+<p><strong>Éves tesztcsomag:</strong> 10 890 Ft megtakarítás a 12 havi tesztdíjhoz képest (30,35%). / Экономия 30,35% при оплате за год.</p>
 <p>A fenti összegek a beállított tesztárak; a fizetési ablakban ellenőrizd a tényleges összeget és az időszakot.</p>
 <p id="status" role="status" aria-live="polite">A tesztfizetési felület betöltése…</p>
 <details><summary>Tesztkártya adatai</summary><p>Kártyaszám: <code>4242 4242 4242 4242</code><br>Lejárat: bármely jövőbeli dátum<br>CVC: <code>100</code><br>Saját e-mail-cím, valós tesztország és irányítószám. Valódi kártyaadatot ne adj meg.</p></details>
@@ -19,15 +20,17 @@ const statusEl=document.getElementById("status");
 const buttons=Array.from(document.querySelectorAll("button[data-plan]"));
 const status=(message)=>{statusEl.textContent=message};
 let completed=false;
+let busy=false;
+function setBusy(value){busy=value;buttons.forEach(b=>b.disabled=value);}
 try{
  if(!window.Paddle)throw new Error("Paddle.js unavailable");
  Paddle.Environment.set("sandbox");
  Paddle.Initialize({token:"test_0af87899280db4dfd0b48f8cc2d",checkout:{settings:{displayMode:"overlay",theme:"light"}},eventCallback:function(event){
   if(event.name==="checkout.completed"){completed=true;status("A Paddle tesztfizetés teljesülését jelezte. Ellenőrizd a Sandbox Transactions menüjében. Prémium hozzáférés nem aktiválódott.");}
-  else if(event.name==="checkout.closed"&&!completed){status("A fizetési ablak bezárult. A tranzakció állapotát a Sandbox kezelőfelületén ellenőrizheted.");}
-  else if(event.name==="checkout.error"||event.name==="checkout.payment.failed"){status("A tesztfizetés hibát jelzett. Ellenőrizd a beállításokat, a tesztkártyát és a Sandbox fizetési linket.");}
+  else if(event.name==="checkout.closed"){setBusy(false);if(!completed)status("A fizetési ablak bezárult. A tranzakció állapotát a Sandbox kezelőfelületén ellenőrizheted.");}
+  else if(event.name==="checkout.error"||event.name==="checkout.payment.failed"){if(event.name==="checkout.error")setBusy(false);status("A tesztfizetés hibát jelzett. Ellenőrizd a beállításokat, a tesztkártyát és a Sandbox fizetési linket.");}
  }});
- buttons.forEach(button=>{button.disabled=false;button.addEventListener("click",()=>{try{completed=false;status("Tesztfizetési ablak megnyitása…");Paddle.Checkout.open({items:[{priceId:prices[button.dataset.plan],quantity:1}]});}catch(error){status("A fizetési ablak nem nyitható meg. Ellenőrizd a Sandbox konfigurációját.");console.error(error);}});});
+ buttons.forEach(button=>{button.disabled=false;button.addEventListener("click",()=>{if(busy)return;try{completed=false;setBusy(true);status("Tesztfizetési ablak megnyitása…");Paddle.Checkout.open({items:[{priceId:prices[button.dataset.plan],quantity:1}]});}catch(error){setBusy(false);status("A fizetési ablak nem nyitható meg. Ellenőrizd a Sandbox konfigurációját.");console.error(error);}});});
  status("A próbafizetés indítható. Valódi pénzt nem vonunk le.");
 }catch(error){status("A Paddle tesztfelület nem tölthető be. Ellenőrizd az internetkapcsolatot és a böngésző beállításait.");console.error(error);}
 </script></body></html>
