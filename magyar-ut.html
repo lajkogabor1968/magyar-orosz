@@ -22,6 +22,7 @@ progress{width:100%;accent-color:#147562}mark{background:#ffe5af;color:#5a3109;b
 .tour.mystery{background:#453565;color:white}.caseBook{background:#fff5da;padding:6px 12px;border-radius:12px;margin:12px 0}
 #caseOptions button{display:block;text-align:left;margin:10px 0}#caseOptions .caseRight{opacity:1;color:#154934;background:#ddf6e8}
 #body a.primary{display:block;padding:14px;border-radius:12px;text-align:center;margin:10px 0;text-decoration:none}
+.bpticket{background:linear-gradient(115deg,#182952,#473772);color:#fff;border-radius:16px;padding:18px;margin:12px 0;display:grid;gap:6px}.bpticket strong{font-size:1.28rem;color:#ffe9a8}.bpticket small{display:block;color:#ede9ff}.bpticket>div{letter-spacing:.08em;font-size:.81rem;border-bottom:1px dashed #bdaedf;padding-bottom:8px}.bpstrip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:10px;border-radius:12px;background:#ffecc3;color:#30304d;font-weight:650;margin:10px 0}.bpCorrect{opacity:1!important;background:#d3f0e2;width:100%}#bpChoices button{display:block;margin:10px 0}
 </style>
 <header><a id="home">← К курсу</a><b lang="hu">Magyar út</b></header><nav></nav>
 <main id="view"></main><p id="audioStatus" role="status"></p>
@@ -101,6 +102,7 @@ addEventListener('pagehide',()=>clearVoice());
 addEventListener('pageshow',e=>{if(e.persisted&&current?.rows&&$('compare')&&!$('compare').hidden){$('own').hidden=true;$('recStatus').textContent='';compareVoice(current.rows[current.i])}});
 
 function stop(){
+ silenceConcert();
  pauseVoice();
  generation++;if(player){player.pause();player=null}
  if(window.speechSynthesis)speechSynthesis.cancel();
@@ -305,7 +307,7 @@ function map(){
  <button id="goals" class="stop">Цель дня · ${report().daily.length>=5?'✓':report().daily.length+'/5'} <span>🏅 ${Object.keys(journal.badges).length}/5 →</span></button><div id="review"></div>
  <div class="journey"><button id="talks">Диалоги с Анной <small>${pack.flatMap((_,i)=>branches(i)).filter(c=>score(c)>=2).length} / 6 · ${level}</small></button><button id="vocab">Моя карта слов <small>${lex.filter(c=>score(c)===3).length} / 56 · ${level}</small></button></div>
  <button class="stop" id="ear">🎧 На слух <span>${earBank.filter(c=>score(c)>=2).length} / 10 →</span></button>
- <button class="stop" id="life"><div>🧳 День в Венгрии<br><small>Сегед · 2 главы и 4 задания</small></div> <span>${lifeSet.filter((_,i)=>lifeDone(i)).length} / 4 →</span></button>
+ <button class="stop" id="life"><div>🧳 День в Венгрии<br><small>Сегед · Будапешт · 4 задания</small></div> <span>${lifeSet.filter((_,i)=>lifeDone(i)).length} / 4 →</span></button>
  <svg viewBox="0 0 530 300" role="group" aria-label="Схема маршрута">
  <path d="M25 92L87 41 166 62 214 47 250 65 329 20 403 38 495 24 513 108 462 163 406 175 372 248 251 261 153 288 64 246 18 174Z" fill="#fffbeb" stroke="#b6d2c0" stroke-width="2"/>
  <path d="M150 55Q225 65 231 110T225 255M480 35Q382 60 372 130T337 240M90 179L163 149" fill="none" stroke="#96cee0" stroke-width="6" stroke-linecap="round"/>
@@ -578,6 +580,8 @@ function lifeMenu(){
  start.innerHTML='<small>СЕГЕД · 09:00 — 10:15</small><strong>Утро в Сегеде</strong><span>75 минут · 4 000 Ft · '+(journey.path.length===4?'Итоги':journey.path.length||journey.pending!==null?'Продолжить':'Начать')+' →</span>';
  const mystery=btn(p,'',caseResume,'tour mystery');mystery.id='caseButton';
  mystery.innerHTML='<small>СЕГЕД · ГЛАВА 2</small><strong>'+caseMeta[0]+' '+caseMeta[2]+'</strong><span>Расследование · '+trail.marks.filter(Boolean).length+' / 5 →</span>';
+ const capital=btn(p,'',bpResume,'tour bpticket');capital.id='bpStart';
+ capital.innerHTML='<small>БУДАПЕШТ · ГЛАВА 3</small><strong>♫ Вечер в Будапеште</strong><span>Открыто финалов: '+bp.endings.length+' / 3 →</span>';
  lifeSet.forEach(([[title]],n)=>{
   const b=btn(p,'',()=>lifeStart(n),'stop');
   const label=document.createElement('div'),desc=document.createElement('small'),state=document.createElement('span');
@@ -698,6 +702,7 @@ function caseIntro(){
  caseNotes(p);
  if(found===5){
   btn(p,'Расследовать заново',()=>{trail=emptyCase();rememberCase();caseIntro()},'stop');
+  if(done)btn(p,'Глава 3 · Вечер в Будапеште →',bpResume,'tour bpticket');
   if(l<3){const link=document.createElement('a');link.href='?level='+L[l+1]+'&story=case';link.textContent='Следующее дело · '+L[l+1]+' →';link.className='primary';p.append(link)}
  }
  btn(p,'К другим историям',lifeMenu)
@@ -756,15 +761,172 @@ function caseReply(points){
  if(trail.marks[4])caseIntro();else caseStep(4)
 }
 
+const bpLines=[[["Mivel mész a szállásra?", "На чём ты поедешь к месту ночлега?", "Я поеду на метро.", "Metróval megyek.", "Én metróval megyek."], ["Mit látsz a villamosból?", "Что ты видишь из трамвая?", "Я вижу Дунай.", "Látom a Dunát.", "A Dunát látom."], ["Hány ágyat kér?", "Сколько мест вам нужно?", "Одно место, пожалуйста.", "Egy ágyat kérek.", "Kérek egy ágyat."], ["Milyen szobát kér?", "Какой номер вы хотите?", "Отдельный номер, пожалуйста.", "Külön szobát kérek.", "Kérek egy külön szobát."], ["Mit kér vacsorára?", "Что будете на ужин?", "Суп, пожалуйста.", "Egy levest kérek.", "Levest kérek."], ["Mit választ?", "Что вы выбираете?", "Я возьму меню.", "A menüt kérem.", "Kérem a menüt."], ["Gyalog mész a koncertre?", "Ты идёшь на концерт пешком?", "Да, пешком.", "Igen, gyalog.", "Igen, gyalog megyek."], ["Hová kér jegyet?", "Куда вам билет?", "К концертному залу, пожалуйста.", "A koncertteremhez kérek jegyet.", "A koncertteremhez, kérem."]], [["Miért a metrót választod?", "Почему ты выбираешь метро?", "Потому что так быстрее.", "Mert így gyorsabb.", "Mert így hamarabb odaérek."], ["Melyik oldalon szeretnél ülni?", "С какой стороны ты хочешь сесть?", "Хочу сесть у окна.", "Az ablak mellett szeretnék ülni.", "Szeretnék az ablak mellett ülni."], ["Hány éjszakára foglal ágyat?", "На сколько ночей бронируете место?", "На одну ночь, пожалуйста.", "Egy éjszakára kérem.", "Egy éjszakára, kérem."], ["Megfelel az utcára néző szoba?", "Подойдёт номер с окнами на улицу?", "Да, если не слишком шумно.", "Igen, ha nem túl zajos.", "Igen, ha nincs túl nagy zaj."], ["Kér kenyeret a leveshez?", "Хотите хлеба к супу?", "Да, один ломтик.", "Igen, egy szeletet kérek.", "Igen, kérek egy szeletet."], ["Mit kér a menühöz inni?", "Что будете пить к обеду?", "Стакан воды, пожалуйста.", "Egy pohár vizet kérek.", "Kérek egy pohár vizet."], ["Van nálad esernyő?", "У тебя есть зонт?", "Да, он в сумке.", "Igen, a táskámban van.", "Igen, a táskámban."], ["Hol szeretne leszállni?", "Где вы хотите выйти?", "Хочу выйти у концертного зала.", "A koncertteremnél szeretnék leszállni.", "Szeretnék a koncertteremnél leszállni."]], [["Miért sietsz ennyire?", "Почему ты так торопишься?", "Не хочу пропустить начало концерта.", "Nem szeretnék lemaradni a koncert elejéről.", "Nem akarok lemaradni a koncert elejéről."], ["Nem zavar, hogy tovább tart az út?", "Тебя не смущает, что ехать дольше?", "Нет, по дороге я могу любоваться Дунаем.", "Nem, útközben gyönyörködhetek a Dunában.", "Nem, útközben megcsodálhatom a Dunát."], ["Nem zavarja, hogy másokkal osztozik a szobán?", "Вас не смущает, что в комнате будут и другие люди?", "Нет, я останусь всего на одну ночь.", "Nem, csak egy éjszakára maradok.", "Nem, mindössze egy éjszakát maradok."], ["Miért szeretne külön szobát?", "Почему вам нужен отдельный номер?", "Завтра мне рано вставать.", "Holnap korán kell kelnem.", "Holnap korán kell felkelnem."], ["Főételt nem kér?", "Основное блюдо не хотите?", "Спасибо, мне хватит супа.", "Köszönöm, nekem elég lesz a leves.", "Köszönöm, a leves elég lesz."], ["Mikorra kéri a számlát?", "Когда принести счёт?", "Принесите, пожалуйста, вместе с десертом.", "A desszerttel együtt hozza, kérem.", "Kérem, hozza a desszerttel együtt."], ["Biztosan jó irányba megyünk?", "Мы точно идём в правильном направлении?", "По карте нам нужно повернуть налево.", "A térkép szerint balra kell fordulnunk.", "A térkép alapján balra kell fordulnunk."], ["Hogyan találom meg a különbuszt?", "Как мне найти специальный автобус?", "Он останавливается перед главным входом.", "A főbejárat előtt áll meg.", "A főbejárat előtt van a megállója."]], [["Mennyire számít most a menetidő?", "Насколько сейчас важно время в пути?", "Чем раньше я приеду, тем лучше.", "Minél hamarabb odaérek, annál jobb.", "Minél előbb odaérek, annál jobb."], ["Megéri a kerülő a kilátásért?", "Стоит ли делать крюк ради вида?", "По-моему, ради такого вида стоит сделать крюк.", "Szerintem ilyen kilátásért érdemes kerülőt tenni.", "Ilyen kilátásért szerintem megéri a kerülő."], ["Mi alapján választott közös szobát?", "Почему вы выбрали общую комнату?", "Я бы предпочёл потратить разницу на культурные программы.", "A különbözetet inkább kulturális programokra költeném.", "Inkább kulturális programokra költeném a különbözetet."], ["A külön szoba felára elfogadható önnek?", "Вас устраивает доплата за отдельную комнату?", "Да, при условии, что в цену уже входит завтрак.", "Igen, feltéve, hogy az ár már tartalmazza a reggelit.", "Igen, ha a reggeli már benne van az árban."], ["Miért mond le a főételről?", "Почему вы отказываетесь от основного блюда?", "Я бы предпочёл не рисковать и не опоздать.", "Inkább nem kockáztatnám meg, hogy elkések.", "Nem szeretném megkockáztatni, hogy elkéssek."], ["Megfelel a menü így, ahogy van?", "Вас устраивает комплексный обед в таком виде?", "Можно было бы заменить гарнир салатом?", "Ki lehetne cserélni a köretet salátára?", "Lehetne a köret helyett salátát kérni?"], ["Miért indulsz el gyalog ebben az időben?", "Почему ты идёшь пешком в такую погоду?", "Дождь не помешает мне прогуляться.", "Az eső nem akadályoz meg abban, hogy sétáljak.", "Az eső nem tart vissza attól, hogy sétáljak."], ["Miért választotta a különbuszt?", "Почему вы выбрали специальный автобус?", "Так больше шансов, что я успею вовремя.", "Így nagyobb az esélye, hogy időben odaérek.", "Így nagyobb eséllyel érek oda időben."]]][l],bpStore='bp-evening-v1-'+level;
+const bpStages=[
+ ['В город','Выберите транспорт от вокзала к гостинице. На трамвае можно полюбоваться Дунаем.',[['Metró',18,500],['Villamos a Duna mentén',37,500]]],
+ ['Ночлег','Забронируйте ночлег. В общей комнате дешевле, а в отдельном номере завтрак включён и заселение быстрее.',[['Ágy közös szobában',25,12500],['Külön szoba reggelivel',12,17500]]],
+ ['Ужин','До концерта нужно поужинать. Сравните, сколько времени и денег останется после заказа.',[['Leves kenyérrel',15,2400],['Menü desszerttel',35,4700]]],
+ ['Новый маршрут','Специальный автобус ждёт перед главным входом. Можно пойти пешком под зонтом. Все расходы на вечер уже учтены.',[['Gyalog a koncertteremig',32,0],['Különbusz a koncertteremhez',12,1800]]]
+];
+const bpEnd=[
+ ['🎻','С первой ноты','Még a kezdés előtt vagy éppen időben érkeztél. Együtt hallgatjuk az első dalt!','Ты успел к началу. Первую песню мы слушаем вместе!','Az első dalt is hallottam.','Я услышал и первую песню.'],
+ ['🎹','После антракта','Az első rész már elkezdődött. A szünetben találkozunk, aztán együtt megyünk be.','Первая часть уже началась. Встретимся в антракте и войдём вместе.','A szünetben jutottam be.','Я попал в зал в антракте.'],
+ ['🎧','Музыка в фойе','A szünet már véget ért. Gyere az előcsarnokba, itt élőben közvetítik a koncertet!','Антракт уже закончился. Заходи в фойе, здесь идёт прямая трансляция концерта!','Az előcsarnokban követtem a koncertet.','Я смотрел трансляцию в фойе.']
+];
+function blankBP(endings=[]){return {path:[],pending:null,notice:0,help:false,final:0,endings}}
+let bp=blankBP();
+try{
+ const s=JSON.parse(localStorage.getItem(bpStore));
+ if(s&&Array.isArray(s.path)&&s.path.length<=4&&s.path.every(x=>[0,1].includes(x.pick)&&[1,2,3].includes(x.points))&&[null,0,1].includes(s.pending)&&Array.isArray(s.endings))bp=s
+}catch{}
+function saveBP(){save(bpStore,JSON.stringify(bp))}
+function bpBudget(path=bp.path){
+ let time=1050,cash=24000;
+ path.forEach(({pick},i)=>{const [,min,price]=bpStages[i][2][pick];time+=min;cash-=price});
+ return {time,cash,end:time<=1140?0:time<=1165?1:2}
+}
+function bpStrip(){
+ const {time,cash}=bpBudget();
+ return `<div class="bpstrip"><span>◷ ${clock(time)}</span><b>${cash.toLocaleString('hu-HU')} Ft</b><span>♪ 19:00</span></div>`
+}
+function bpResume(){
+ if(bp.path.length<4&&bp.pending!==null)bpSpeak(bp.pending);else bpBoard()
+}
+function bpSpeak(pick){
+ const stage=bp.path.length,idx=stage*2+pick,[q,tr,task,a,alt]=bpLines[idx];
+ if(bpStages[stage][2][pick][2]>bpBudget().cash)return bpBoard();
+ bp.pending=pick;saveBP();
+ lesson({budapest:true,idx,pick,key:l+'_1_'+(50+idx),title:bpStages[stage][0],rows:[spoken(q,tr),spoken(a,task)],i:1,alt})
+}
+function bpAdvance(c,points){
+ if(bp.path.length!==Math.floor(c.idx/2)||bp.pending!==c.pick)return bpResume();
+ bp.path.push({pick:c.pick,points});bp.pending=null;saveBP();bpBoard()
+}
+function bpQuiz(p,final){
+ const {end}=bpBudget();
+ const row=final?bpEnd[end]:null;
+ const sayBox=document.createElement('div');p.append(sayBox);
+ if(final)say(sayBox,'Anna · '+clock(bpBudget().time),spoken(row[2],row[3]));
+ else{
+ const notice=[
+ ['Esik az eső. A koncert a nagyteremben lesz, nem a kertben. A jegyed jó.','Идёт дождь. Концерт будет в большом зале, а не в саду. Твой билет действителен.'],
+ ['Az eső miatt a koncertet a kertből a nagyterembe tették át. Nem kell új jegyet venned.','Из-за дождя концерт перенесли из сада в большой зал. Новый билет покупать не нужно.'],
+ ['Bár eleredt az eső, a koncert nem marad el. A kerti színpad helyett a nagyteremben lesz, az eredeti jeggyel lehet bemenni.','Хотя начался дождь, концерт не отменяется. Вместо сцены в саду он пройдёт в большом зале. Вход по прежнему билету.'],
+ ['A korábbi hírekkel ellentétben az előadást nem halasztják el. Az időjárásra való tekintettel a szabadtéri helyszín helyett a nagyterem fogadja a közönséget. A megváltott jegyek érvényesek.','Вопреки прежним сообщениям выступление не откладывают. Из-за погоды зрителей примут в большом зале вместо открытой площадки. Купленные билеты действительны.']
+ ][l];
+ say(sayBox,'Anna · Важное сообщение',spoken(...notice))
+ }
+ const translation=sayBox.querySelector('details');
+ const q=document.createElement('h2');q.textContent=final?'Как вы расскажете об этом вечере?':'Куда идти с вашим билетом?';p.append(q);
+ const choices=(final?bpEnd.map(x=>x[4]):['A nagyterembe.','A kertbe.','A pénztárhoz új jegyért.']);
+ const right=final?end:0,order=[0,1,2],box=document.createElement('div'),response=document.createElement('p');box.id='bpChoices';response.setAttribute('role','status');p.append(box,response);
+ let locked=false;
+ translation.ontoggle=()=>{if(!locked&&translation.open){bp.help=true;saveBP()}};
+ for(let j=2;j>0;j--){const k=Math.floor(Math.random()*(j+1));[order[j],order[k]]=[order[k],order[j]]}
+ order.forEach(i=>{
+ const b=btn(box,choices[i],()=>{
+  if(locked)return;stop();
+  if(i!==right){
+   bp.help=true;saveBP();b.disabled=true;b.textContent='✗ '+choices[i];response.className='hint';
+   response.textContent=final?'Сравните время прибытия с началом концерта и окончанием антракта.':'Проверьте, где теперь проходит концерт. Действует ли прежний билет?';return
+  }
+  locked=true;const points=bp.help||translation.open?2:3;bp.help=false;
+  if(final){bp.final=points;if(!bp.endings.includes(end))bp.endings.push(end)}else bp.notice=points;
+  saveBP();const c={key:l+'_1_'+(final?59:58)};stars[c.key]=Math.max(score(c),points);save('huTripStars',JSON.stringify(stars));sync();
+  const medals=register(c,points,null);
+  for(const x of box.children)x.disabled=true;b.textContent='✓ '+choices[i];b.className='bpCorrect';
+  response.className='bubble';response.textContent='★'.repeat(points)+' '+(final?row[5]:'Nagyterem — большой зал. Билет менять не нужно.')+' '+medals.join(' ');
+  btn(p,final?'Финал вечера →':'Выбрать маршрут →',bpBoard,'primary');response.scrollIntoView({block:'nearest'})
+ },'stop');b.lang='hu'
+ })
+}
+let bpAudio=null;
+function silenceConcert(){
+ if(!bpAudio)return;
+ const old=bpAudio;bpAudio=null;clearTimeout(old.timer);
+ old.ctx.close().catch(()=>{});old.button.textContent='♫ Послушать фрагмент';old.button.setAttribute('aria-pressed','false')
+}
+function concertButton(parent,end){
+ const b=btn(parent,'♫ Послушать фрагмент',async()=>{
+  if(bpAudio){silenceConcert();return}
+  stop();
+  try{
+   const ctx=new (window.AudioContext||window.webkitAudioContext)();
+   const song=bpAudio={ctx,button:b};b.textContent='■ Остановить музыку';b.setAttribute('aria-pressed','true');
+   await ctx.resume();if(song!==bpAudio)return;
+   const mix=ctx.createGain();mix.gain.value=.12;mix.connect(ctx.destination);
+   const beats=[.32,.42,.37][end],start=ctx.currentTime+.06;
+   const tunes=[
+    [67,71,74,0,76,74,71,69,67,0,64,67,69,71,74,0,76,79,78,74,71,74,69,0,64,67,69,71,67,0,0,0],
+    [64,67,71,0,69,67,66,0,62,66,69,0,71,69,67,0,60,64,67,71,74,71,69,67,66,62,59,62,64,0,0,0],
+    [71,0,67,64,62,0,67,69,72,0,71,67,69,0,64,62,60,64,67,0,71,69,67,64,62,0,66,69,67,0,0,0]
+   ];
+   const roots=[[43,40,36,38,40,43,36,43],[40,36,38,43,36,38,35,40],[40,43,36,33,36,40,38,43]][end];
+   function note(n,i,len,gain,type){
+    const t=start+beats*i,osc=ctx.createOscillator(),amp=ctx.createGain();
+    osc.type=type;osc.frequency.value=440*2**((n-69)/12);
+    amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(gain,t+.022);amp.gain.exponentialRampToValueAtTime(.0001,t+len);
+    osc.connect(amp);amp.connect(mix);osc.start(t);osc.stop(t+len+.02)
+   }
+   tunes[end].forEach((n,i)=>{if(n)note(n,i,i===28?beats*5:beats*2.7,.7,end===1?'sine':'triangle')});
+   roots.forEach((root,i)=>{note(root,i*4,beats*4,.62,'sine');note(root+7,i*4+1,beats*3,.27,'sine')});
+   song.timer=setTimeout(()=>{if(bpAudio===song)silenceConcert()},beats*34000+200)
+  }catch{silenceConcert();b.textContent='Звук недоступен. Попробовать снова'}
+ },'stop');
+ b.setAttribute('aria-pressed','false')
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silenceConcert()});
+
+function bpBoard(){
+ const step=bp.path.length,{cash,time,end}=bpBudget(),p=enter('budapest','Вечер в Будапеште');
+ p.innerHTML=`<div class="bpticket"><div>♫ &nbsp; BUDAPEST &nbsp; • &nbsp; DUNA EST</div><strong>Koncertjegy &nbsp; 19:00</strong><small>Belépés kezdésig vagy a szünetben · 19:20–19:25</small></div>
+ ${bpStrip()}<progress value="${step+(bp.notice?1:0)+(bp.final?1:0)}" max="6" aria-label="Пройдено этапов"></progress>
+ <p>Билет уже куплен. В зал пускают до 19:00 включительно и в антракте с 19:20 до 19:25. Анна ждёт вас на концерте.</p>`;
+ if(!step)p.insertAdjacentHTML('beforeend','<small>Старт в 17:30. У вас 24 000 Ft на транспорт, ночлег и ужин. Цены и расписание игровые.</small>');
+ if(step){
+ const d=document.createElement('details');d.innerHTML='<summary>Ваши решения · '+step+' / 4</summary>';
+ bp.path.forEach((v,i)=>{const [title,m,f]=bpStages[i][2][v.pick],r=document.createElement('p');r.textContent=title+' · '+m+' мин · '+f+' Ft · '+'★'.repeat(v.points);d.append(r)});
+ p.append(d)
+ }
+ if(step===4&&bp.final){
+ const [icon,name]=bpEnd[end],total=bp.path.reduce((sum,c)=>sum+c.points,0)+bp.notice+bp.final;
+ const result=document.createElement('div');result.className='bubble';
+ result.innerHTML=`<h2>${icon} ${name}</h2><p>Прибытие в ${clock(time)} · Осталось ${cash} Ft</p><strong>★ ${total} / 18</strong><p>Открыто финалов: ${bp.endings.length} / 3</p>`;
+ bpEnd.forEach(([symbol,title],i)=>{const line=document.createElement('div');line.textContent=bp.endings.includes(i)?symbol+' '+title:'○ Пока не открыто';result.append(line)});p.append(result);concertButton(p,end);
+ const speech=bp.path.findIndex(c=>c.points===1);
+ if(speech>=0)btn(p,'Повторить с реплики, где понадобился образец',()=>bpBack(speech),'stop');
+ btn(p,'Изменить последний выбор',()=>bpBack(3),'stop');
+ btn(p,'Начать новый вечер',()=>{bp=blankBP(bp.endings);saveBP();bpBoard()},'primary');
+ btn(p,'Другие истории',lifeMenu);
+ return
+ }
+ if(step===4||step===3&&!bp.notice){bpQuiz(p,step===4);return}
+ const [title,desc,options]=bpStages[step];
+ const h=document.createElement('h2');h.textContent=title;p.append(h);
+ const text=document.createElement('p');text.textContent=desc;p.append(text);
+ const list=document.createElement('div');list.id='bpRoutes';p.append(list);
+ options.forEach(([name,minutes,price],pick)=>{
+  const left=cash-price;
+  const b=btn(list,'',()=>bpSpeak(pick),'routeOption');
+  b.innerHTML=`<strong lang="hu">${name}</strong><small>${minutes} мин · ${price} Ft</small><span>${left<0?'Не хватает '+(-left)+' Ft':'→ '+clock(time+minutes)+' · останется '+left+' Ft'}</span>`;
+  if(left<0){b.disabled=true;b.classList.add('over')}
+ });
+ if(step)btn(p,'↶ Изменить предыдущий выбор',()=>bpBack(step-1),'stop')
+}
+function bpBack(step){
+ bp.path.length=step;bp.pending=null;bp.help=false;bp.final=0;
+ if(step<3)bp.notice=0;saveBP();bpBoard()
+}
+
 function lesson(c){
  clearVoice();stop();current=c;attempt=0;
  const row=c.rows[c.i],before=c.rows[c.i-1],target=hu(row),n=Number(c.key.split("_")[1]);
  let helped=false,finished=false,issue=null;
- const [, , ,alt,tip]=c.detective||c.trip||c.life||c.mission?[null,null,null,c.alt,c.tip]:data[l][c.j];
+ const [, , ,alt,tip]=c.budapest||c.detective||c.trip||c.life||c.mission?[null,null,null,c.alt,c.tip]:data[l][c.j];
  const equal=(a,b)=>words(a).join(' ')===words(b).join(' ');
  const initial=score(c);
  view.innerHTML=`<section><div class="line"><button id="map">← Карта</button><button id="city">${towns[n]}</button></div>
- <h1>${c.title}</h1>${c.mission?'<p>Вы · <b lang="hu">'+hu(c.choice)+'</b></p>':''}<p class="sub">${c.detective?'Расследование · 4/5':c.trip?'Сегед · '+(journey.path.length+1)+'/4':c.life?'Разговор · 2/3':c.mission?'Анна':practice?(practice.title||'Повторение')+' '+(practice.index+1)+' из '+practice.list.length:'Реплика '+c.i+' из '+(c.rows.length-1)} · Скажите или напишите ответ</p>
+ <h1>${c.title}</h1>${c.mission?'<p>Вы · <b lang="hu">'+hu(c.choice)+'</b></p>':''}<p class="sub">${c.budapest?'Будапешт · '+(bp.path.length+1)+'/4':c.detective?'Расследование · 4/5':c.trip?'Сегед · '+(journey.path.length+1)+'/4':c.life?'Разговор · 2/3':c.mission?'Анна':practice?(practice.title||'Повторение')+' '+(practice.index+1)+' из '+practice.list.length:'Реплика '+c.i+' из '+(c.rows.length-1)} · Скажите или напишите ответ</p>
  <div class="bubble"><strong lang="hu">${hu(before)}</strong><details><summary>Перевод</summary>${ru(before)}</details>
  <div class="line"><button id="hear">▶ Слушать</button><button id="slow">▶ Медленно</button></div></div>
  <label for="reply">Ваша реплика · <b>${ru(row)}</b></label><input id="reply" maxlength="500" lang="hu" placeholder="Ответьте по-венгерски" autocomplete="off" spellcheck="false">
@@ -777,6 +939,11 @@ function lesson(c){
  <p id="recStatus" role="status"></p><audio id="own" controls hidden style="width:100%" aria-label="Моя запись"></audio></details></section>`;
  $('map').onclick=map;$('city').onclick=()=>city(n);
  if(c.mission){$('city').textContent='← Диалог';$('city').onclick=()=>choose(c.index)}
+ if(c.budapest){
+  $('city').textContent='← Выбор';$('city').onclick=()=>{bp.pending=null;saveBP();bpBoard()};
+  const [title,min,cost]=bpStages[bp.path.length][2][c.pick];
+  view.querySelector('h1').insertAdjacentHTML('afterend',bpStrip()+'<small>'+title+' · '+min+' мин · '+cost+' Ft</small>')
+ }
  if(c.detective){
   $('city').textContent='← Дело';$('city').onclick=caseIntro;
   const help=view.querySelector('.bubble details');help.ontoggle=()=>{if(help.open&&!finished){helped=true;trail.help[3]=true;rememberCase()}};
@@ -797,7 +964,7 @@ function lesson(c){
  }
  function end(ok){
   if(finished)return;if(c.detective&&view.querySelector('.bubble details[open]'))helped=true;finished=true;stop();const points=!ok?1:helped||attempt>1?2:3;award(points);
-  const earned=register(c,points,c.detective||c.trip||c.mission||c.life?null:points===3?null:issue||'Фразы');
+  const earned=register(c,points,c.budapest||c.detective||c.trip||c.mission||c.life?null:points===3?null:issue||'Фразы');
   for(const id of ['keys','check','mic','hint','show','privacy'])$(id).hidden=true;
   input.readOnly=true;
   msg.className=ok?'bubble':'hint';msg.textContent=(ok?'Совпадает с образцом!':'Повторите вслух и попробуйте ещё раз.')+'\n'+target+'\n'+ru(row);
@@ -809,7 +976,8 @@ function lesson(c){
   $('compare').hidden=false;compareVoice(row);
   btn($('more'),'▶ Ответ',()=>play(row));btn($('more'),'Ещё раз',()=>lesson(c));
   const next=routes[n].find(x=>x.j===c.j&&x.i===c.i+1)||routes[n].find(x=>!score(x)&&x!==c);
-  if(c.detective){
+  if(c.budapest)btn($('more'),c.idx>=6?'К концерту →':'Дальше →',()=>bpAdvance(c,points),'primary');
+  else if(c.detective){
    trail.help[3]=false;rememberCase();
    btn($('more'),'К проверке находки →',()=>caseReply(points),'primary')
   }
@@ -832,7 +1000,7 @@ function lesson(c){
   const plain=t=>words(t).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const accent=[target,alt].filter(Boolean).find(x=>plain(x)===plain(input.value));
   const [kind,advice]=accent?['Гласные','']:diagnose(a,b);
-  issue=kind;if(!c.detective&&!c.trip&&!c.mission&&!c.life)register(c,0,kind);
+  issue=kind;if(!c.budapest&&!c.detective&&!c.trip&&!c.mission&&!c.life)register(c,0,kind);
   if(accent){
    msg.className='hint';msg.textContent='Слова на месте! Проверьте венгерские гласные: ';
    words(accent).forEach((w,i)=>{const tag=document.createElement(w===a[i]?'span':'mark');tag.textContent=w;msg.append(tag,' ')});
@@ -878,7 +1046,9 @@ $('connect').onclick=()=>{const t=$('pair').value.trim().toLowerCase();if(!/^[a-
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('pair').value);$('status').textContent='Код скопирован.'}catch{$('pair').select()}};
 $('off').onclick=()=>{seq++;token='';save('huTripCode','');$('pair').value='';$('status').textContent='Синхронизация отключена. Звёзды сохранены.'};
 addEventListener('pagehide',stop);addEventListener('online',sync);addEventListener('focus',()=>{if(!current)sync()});
-if(new URLSearchParams(location.search).get('story')==='case'){
+if(new URLSearchParams(location.search).get('story')==='budapest'){
+ document.querySelectorAll('nav a').forEach(x=>x.href+='&story=budapest');bpResume()
+}else if(new URLSearchParams(location.search).get('story')==='case'){
  document.querySelectorAll('nav a').forEach(x=>x.href+='&story=case');caseResume()
 }else map();
 sync()
