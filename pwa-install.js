@@ -1,0 +1,18 @@
+"use strict";
+(function(){
+ let promptEvent=null;
+ const button=document.getElementById("tanmuhelyInstall");
+ const help=document.getElementById("tanmuhelyInstallHelp");
+ if(!button||!help)return;
+ const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ function refresh(){button.hidden=standalone();if(standalone())help.hidden=true;}
+ window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();promptEvent=event;refresh();});
+ window.addEventListener("appinstalled",()=>{promptEvent=null;button.hidden=true;help.hidden=true;});
+ button.addEventListener("click",async()=>{
+  if(standalone()){refresh();return;}
+  if(promptEvent){const event=promptEvent;promptEvent=null;try{await event.prompt();await event.userChoice;}catch(e){help.hidden=false;}refresh();}
+  else{help.hidden=!help.hidden;}
+ });
+ refresh();
+ if("serviceWorker" in navigator&&window.isSecureContext){window.addEventListener("load",()=>navigator.serviceWorker.register("./pwa-sw.js",{scope:"./"}).catch(error=>console.warn("Tanműhely PWA:",error)));}
+})();
