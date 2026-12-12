@@ -16,6 +16,8 @@ progress{width:100%;accent-color:#147562}mark{background:#ffe5af;color:#5a3109;b
 .journey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.journey button{background:#ffedbd;border-color:#cdbb8e}.journey button+button{background:#e5f4ed;border-color:#92bdb0}.journey small{display:block;margin-top:5px}#filters button{margin-right:5px}#filters button[aria-pressed=true]{color:white;background:#12584d}#groups summary{padding:14px 0;border-bottom:1px solid #d5e0dc}.bubble button{margin-right:5px}@media(max-width:400px){.journey{grid-template-columns:1fr}.journey button{display:flex;align-items:center;justify-content:space-between;font-size:1rem}}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;color:#164a42}.week div{background:#e8f4ec;padding:6px 0;border-radius:8px}.week .now{box-shadow:inset 0 0 0 2px #116b56}#goals{background:#f1f0ff;color:#34346a;border-color:#aaa9c8;margin:8px 0}#goals span{font-size:.85rem}#msg{overflow-wrap:anywhere}
 #ear{background:#e5f1ff;border-color:#94b1ca;color:#184767}#options .stop{display:block}#options .rightEar{background:#d6f1dc;color:#175333;opacity:1}#scriptText p{font-size:1.07rem}#clipInfo{display:block;margin:7px 0}
+#life{background:#ffeadb;border-color:#d6a177;color:#763715}.ticket{font-weight:750;background:#193e42;color:#fff4bb;padding:13px;border-radius:14px 14px 0 0}
+#lifeOptions button{display:block;margin:7px 0;min-height:56px}#lifeOptions .rightLife{background:#ddf4e3;color:#144d39;opacity:1}#lifeFeedback{overflow-wrap:anywhere}
 </style>
 <header><a id="home">← К курсу</a><b lang="hu">Magyar út</b></header><nav></nav>
 <main id="view"></main><p id="audioStatus" role="status"></p>
@@ -299,13 +301,14 @@ function map(){
  <button id="goals" class="stop">Цель дня · ${report().daily.length>=5?'✓':report().daily.length+'/5'} <span>🏅 ${Object.keys(journal.badges).length}/5 →</span></button><div id="review"></div>
  <div class="journey"><button id="talks">Диалоги с Анной <small>${pack.flatMap((_,i)=>branches(i)).filter(c=>score(c)>=2).length} / 6 · ${level}</small></button><button id="vocab">Моя карта слов <small>${lex.filter(c=>score(c)===3).length} / 56 · ${level}</small></button></div>
  <button class="stop" id="ear">🎧 На слух <span>${earBank.filter(c=>score(c)>=2).length} / 10 →</span></button>
+ <button class="stop" id="life">🧳 День в Венгрии <span>${lifeSet.filter((_,i)=>lifeDone(i)).length} / 4 →</span></button>
  <svg viewBox="0 0 530 300" role="group" aria-label="Схема маршрута">
  <path d="M25 92L87 41 166 62 214 47 250 65 329 20 403 38 495 24 513 108 462 163 406 175 372 248 251 261 153 288 64 246 18 174Z" fill="#fffbeb" stroke="#b6d2c0" stroke-width="2"/>
  <path d="M150 55Q225 65 231 110T225 255M480 35Q382 60 372 130T337 240M90 179L163 149" fill="none" stroke="#96cee0" stroke-width="6" stroke-linecap="round"/>
  <polyline points="${coords.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#39746a" stroke-dasharray="6 6" stroke-width="3"/>
  ${coords.map(([x,y],i)=>`<a href="#town${i}" data-place="${i}"><circle cx="${x}" cy="${y}" r="17" fill="${routes[i].every(c=>score(c)>=2)?'#11705a':routes[i].includes(next)?'#f2b844':'#26474b'}"/><text x="${x}" y="${y+6}" fill="${routes[i].includes(next)&&!routes[i].every(c=>score(c)>=2)?'#132f2c':'white'}" text-anchor="middle" font-size="17">${i+1}</text><text x="${x}" y="${y+37}" font-weight="700" font-size="18" text-anchor="middle" fill="#103f38">${towns[i]}</text></a>`).join('')}</svg>
  <small>Выберите город на схеме или в списке. Каждая остановка открыта.</small><div id="list"></div></section>`;
- $('next').onclick=()=>lesson(next);$('goals').onclick=goals;$('ear').onclick=earMenu;$('talks').onclick=missions;$('vocab').onclick=()=>vocabulary();
+ $('next').onclick=()=>lesson(next);$('goals').onclick=goals;$('ear').onclick=earMenu;$('life').onclick=lifeMenu;$('talks').onclick=missions;$('vocab').onclick=()=>vocabulary();
  const weak=all.filter(x=>score(x)>0&&score(x)<3);
  if(weak.length)btn($('review'),'Повторить без подсказки · '+weak.length,()=>beginReview(weak),'stop');
  view.querySelectorAll('[data-place]').forEach(a=>a.onclick=e=>{e.preventDefault();city(+a.dataset.place)});
@@ -432,15 +435,95 @@ function vocabulary(filter='all'){
  if(!$('groups').children.length)$('groups').textContent='Здесь пока нет слов. Выберите другую группу.'
 }
 
+const lifeSet=[[[["Обед до 2 000 Ft", "Вы хотите горячий суп. Выберите подходящее блюдо.", "Étlap", "Paradicsomleves · 1 400 Ft", "Almás pite · 900 Ft", "Gulyásleves · 2 300 Ft", "Leves — суп. Пирог дешевле, но гуляш не укладывается в бюджет."], ["Mit kér ebédre?", "Что будете на обед?", "Томатный суп, пожалуйста.", "Paradicsomlevest kérek.", "Kérek egy paradicsomlevest.", "После kérek название блюда получает окончание -t."], ["Sajnos elfogyott. Van zöldségleves 1 600 forintért.", "Суп закончился. Закажите другой суп в пределах бюджета.", "Akkor zöldséglevest kérek.", "Akkor almás pitét kérek.", "Gulyáslevest kérek.", "Elfogyott — закончилось. Овощной суп стоит 1 600 форинтов."]], [["Утренний поезд", "Сейчас 8:00. Уезжайте в Сегед до девяти.", "Indulások", "08:35 · Szeged · 3. vágány", "08:15 · Pécs · 2. vágány", "09:10 · Szeged · 1. vágány", "Indulás — отправление. Время и направление должны совпасть."], ["Hová kér jegyet?", "Куда вам билет?", "Один билет в Сегед, пожалуйста.", "Egy jegyet kérek Szegedre.", "Szegedre kérek egy jegyet.", "Szegedre отвечает на вопрос hová?, а Szegeden — на hol?"], ["Figyelem! A szegedi vonat az ötödik vágányról indul.", "С какого пути отправится поезд по новому объявлению?", "Az ötödikről.", "A harmadikról.", "Az elsőről.", "Ötödik — пятый. Объявление изменило номер пути."]], [["Покупка молока", "Нужен один литр молока.", "Árlista", "Tej · 1 l · 420 Ft", "Tej · 0,5 l · 250 Ft", "Almalé · 1 l · 490 Ft", "Tej — молоко. Проверьте и объём упаковки."], ["Mit adhatok?", "Что вам дать?", "Литр молока, пожалуйста.", "Egy liter tejet kérek.", "Kérek egy liter tejet.", "Tej превращается в tejet, а не в tejt."], ["Kér egy zacskót is? Száz forintba kerül.", "У вас своя сумка. Вежливо откажитесь от пакета.", "Köszönöm, nem kérek.", "Igen, kérek egyet.", "Két zacskót kérek.", "Nem kérek — не нужно, спасибо. За пакет платить не придётся."]], [["Взять талон", "Вы пришли за готовым документом. Выберите пункт на экране.", "Sorszámhúzás", "Okmány átvétele · A", "Befizetés · B", "Tájékoztatás · C", "Átvétel — получение. Befizetés означает оплату."], ["Miért jött?", "Зачем вы пришли?", "Я пришёл за документом.", "Az okmányért jöttem.", "Az okmányomért jöttem.", "Окончание -ért в этом выражении передаёт цель визита."], ["Az A tizenkettő következik a négyes ablaknál.", "Ваш талон A12. К какому окну подойти?", "A négyes ablakhoz.", "A kettes ablakhoz.", "A tizenkettes ablakhoz.", "Двенадцать — номер талона, négyes ablak — окно номер четыре."]]], [[["Меню без мяса", "Выберите обед без мяса с напитком в пределах 3 000 Ft.", "Napi ajánlat", "Gombás tészta és limonádé · 2 800 Ft", "Csirkés saláta és víz · 2 600 Ft", "Sajtos tészta és tea · 3 200 Ft", "Gombás — с грибами. Csirkés — с курицей."], ["Mit hozhatok inni a tészta mellé?", "Что принести к пасте из напитков?", "Лимонад без льда, пожалуйста.", "Limonádét kérek jég nélkül.", "Jég nélkül kérem a limonádét.", "Nélkül ставится после существительного."], ["A limonádé elfogyott. Vizet ingyen adunk, a tea felára 300 forint.", "Оставайтесь в пределах бюджета. Что выбрать вместо лимонада?", "Akkor vizet kérek.", "Akkor teát kérek.", "Kérek még egy limonádét.", "Ingyen — бесплатно. С доплатой за чай получилось бы 3 100 Ft."]], [["Без пересадки", "Выберите прямой поезд в Печ с прибытием до полудня.", "Úti terv", "Pécs · közvetlen · érkezés 11:45", "Pécs · 1 átszállás · érkezés 11:20", "Pécs · közvetlen · érkezés 12:15", "Közvetlen — прямой. Érkezés означает прибытие."], ["Csak oda vagy oda-vissza?", "Только туда или туда и обратно?", "Мне нужен билет туда и обратно.", "Oda-vissza kérek jegyet.", "Oda-vissza kérem.", "Oda означает туда, vissza — обратно."], ["A vonat húsz percet késik.", "Успеете ли вы приехать до полудня?", "Nem, öt perccel dél után érkezem.", "Igen, még marad öt percem.", "Pontosan délben érkezem.", "11:45 плюс 20 минут — 12:05. Késik — опаздывает."]], [["Примерка", "Нужна синяя куртка 42-го размера дешевле 20 000 Ft.", "Téli akció", "Kék kabát · 42 · 18 900 Ft", "Kék kabát · 44 · 17 900 Ft", "Fekete kabát · 42 · 16 900 Ft", "Kék — синий, fekete — чёрный. Сравните размеры."], ["Melyiket szeretné felpróbálni?", "Какую хотите примерить?", "Синюю куртку, пожалуйста.", "A kék kabátot kérem.", "A kéket kérem.", "Если предмет уже назван, a kéket заменяет a kék kabátot."], ["Ez a kabát egy kicsit szűk a vállánál.", "Попросите на размер больше.", "Van ebből negyvennégyes?", "Van ebből negyvenes?", "Hol a pénztár?", "Szűk — тесный. Следующий доступный размер — 44."]], [["Согласовать время", "Вы свободны в среду только после 15 часов. Выберите запись.", "Szabad időpontok", "Szerda · 15:30", "Szerda · 14:45", "Csütörtök · 16:00", "Szerda — среда. Время должно быть позже трёх."], ["Mikor szeretne jönni?", "Когда вы хотели бы прийти?", "В среду в половине четвёртого.", "Szerdán fél négykor.", "Szerdán fél négykor szeretnék jönni.", "Fél négy — 15:30 в данном контексте."], ["Fél négy már foglalt, de négykor még van hely.", "Вы свободны до 17 часов. Подтвердите новое время.", "A négy óra is megfelel.", "Akkor jövök fél háromkor.", "Csütörtökön jövök.", "Foglalt — занято, megfelel — подходит. Вам предлагают 16:00."]]], [[["Общий счёт", "Каждый из трёх гостей берёт одно меню. Общий бюджет 9 000 Ft, обслуживание должно быть включено.", "Ebédmenü személyenként", "2 950 Ft · szervizdíjjal együtt", "2 900 Ft · plusz 10% szervizdíj", "3 100 Ft · szervizdíj nélkül", "Szervizdíjjal együtt — с обслуживанием. Три меню стоят 8 850 Ft."], ["Együtt fizetnek?", "Будете платить вместе?", "Мы хотели бы заплатить отдельно.", "Külön szeretnénk fizetni.", "Szeretnénk külön fizetni.", "Форма szeretnénk передаёт вежливую просьбу от нескольких лиц."], ["A terminál nem működik. Készpénzzel tudnak fizetni?", "У каждого есть 3 000 Ft наличными. Сохраните договорённость об оплате.", "Igen, fejenként fizetünk készpénzzel.", "Együtt fizetünk kártyával.", "Sajnos senkinél sincs készpénz.", "Fejenként — с человека. Каждому хватит наличных."]], [["Пересадка", "Вы прибываете в 10:20. До следующего поезда в Эгер нужно не меньше 12 минут на пересадку. Выберите самый ранний подходящий рейс.", "Csatlakozások", "10:35 · Eger", "10:28 · Eger", "10:45 · Eger", "Самое раннее возможное время — 10:32. Следующий поезд отходит через три минуты."], ["Miben segíthetek?", "Чем могу помочь?", "Я хотел бы узнать, с какого пути отправляется поезд в Эгер.", "Szeretném tudni, melyik vágányról indul az egri vonat.", "Melyik vágányról indul az egri vonat?", "Egri — прилагательное от Eger. Vágányról указывает на путь отправления."], ["A beérkező vonat tíz percet késik. A csatlakozás nem vár.", "Время на пересадку остаётся прежним. Какой поезд теперь подходит?", "A tíz óra negyvenötös.", "A tíz óra harmincötös.", "A tíz óra huszonnyolcas.", "Прибытие теперь в 10:30. До 10:45 остаётся 15 минут."]], [["Обмен покупки", "В этом магазине по условиям акции меняют только неношеную обувь с чеком в течение 14 дней. Какую пару примут?", "Cserefeltételek · 14 nap, blokk, használatlan állapot", "10 napja vett cipő · blokk megvan · nem hordták", "5 napja vett cipő · nincs blokk · nem hordták", "20 napja vett cipő · blokk megvan · nem hordták", "Mindhárom feltétel — все три условия должны выполняться одновременно."], ["Miért szeretné kicserélni?", "Почему хотите обменять?", "Обувь слишком мала, нужна на размер больше.", "Túl kicsi a cipő, egy számmal nagyobbat kérek.", "A cipő túl kicsi, egy számmal nagyobbat szeretnék.", "Nagyobbat заменяет выражение nagyobb cipőt."], ["A nagyobb méret csak pénteken érkezik.", "Попросите отложить пару до субботы.", "Félretennék nekem szombatig?", "Átvehetem már csütörtökön?", "Visszavinném a kisebb méretet hétfőn.", "Félretenni — отложить для покупателя. Szombatig — до субботы."]], [["Запись без очереди", "Вам нужна справка. Записаться заранее вы не успели. Найдите подходящее окно.", "Ügyfélfogadás", "2. ablak · igazolások · időpont nélkül", "3. ablak · igazolások · csak időponttal", "1. ablak · befizetések", "Időpont nélkül — без предварительной записи."], ["Hogyan szeretné megkapni az igazolást?", "Как хотите получить справку?", "Если возможно, я хотел бы получить её по электронной почте.", "Ha lehet, e-mailben szeretném megkapni.", "Ha lehetséges, e-mailben kérem.", "Ha lehet смягчает просьбу."], ["Elektronikusan csak holnap küldjük, papíron most átveheti.", "Справка нужна через час. Что скажете?", "Akkor most átvenném papíron.", "Holnap is ráérek.", "Megvárom a holnapi e-mailt.", "Most átveheti — можно забрать сейчас. Важнее успеть к сроку."]]], [[["Бронирование зала", "Нужно тихое помещение на 12 человек без обязательной минимальной суммы заказа.", "Csoportos foglalás", "Különterem · 14 fő · nincs kötelező fogyasztás", "Terasz · 20 fő · élőzene", "Különterem · 12 fő · minimum 80 000 Ft", "Különterem — отдельный зал. Kötelező fogyasztás — обязательная сумма заказа."], ["Milyen feltétellel foglalnák le a termet?", "На каком условии вы бы забронировали зал?", "Мы забронируем, если нет обязательной минимальной суммы заказа.", "Lefoglaljuk, ha nincs kötelező minimumfogyasztás.", "Ha nincs kötelező minimumfogyasztás, lefoglaljuk.", "Условие можно поставить до или после главной части."], ["Minimumfogyasztás nincs, de tízezer forint előleget kérünk.", "Как уточнить, вычтут ли предоплату из итогового счёта?", "Az előleget levonják majd a végösszegből?", "Akkor tízezer forint a minimumfogyasztás?", "Hányan férnek el a teraszon?", "Előleg — предоплата, levonják — вычтут. Это отдельный вопрос от минимальной суммы заказа."]], [["Изменение маршрута", "Нужно прибыть до 18 часов. Вы не можете пользоваться лестницей, а лифт на пересадочном узле не работает.", "Forgalmi változás", "Közvetlen, akadálymentes · 17:55", "Átszállás csak lépcsőn · 17:20", "Akadálymentes pótlóbusz · 18:10", "Оба условия выполняет прямой доступный рейс. Akadálymentes — безбарьерный."], ["Miért nem megfelelő a korábbi járat?", "Почему более ранний рейс не подходит?", "Из-за неисправности лифта я не могу сделать пересадку.", "A lift hibája miatt nem tudok átszállni.", "Nem tudok átszállni, mert nem működik a lift.", "Miatt следует за существительным, mert вводит объяснение с глаголом."], ["A közvetlen járat várhatóan tíz percet késik.", "Как сообщить о риске опоздания, не выдавая прогноз за факт?", "Előfordulhat, hogy csak hat után érek oda.", "Biztosan hat előtt ott leszek.", "A vonatot végleg törölték.", "Várhatóan — предположительно. Előfordulhat выражает возможность."]], [["Сравнить предложения", "Выберите самый дешёвый вариант с доставкой и установкой. Обе услуги необходимы.", "Végösszeg és szolgáltatások", "95 000 Ft · szállítás és beszerelés az árban", "89 000 Ft · szállítás 4 000 Ft · beszerelés 5 000 Ft", "92 000 Ft · szállítás ingyenes · beszerelés 6 000 Ft", "Два последних предложения в итоге стоят по 98 000 Ft каждое."], ["Mit szeretne írásban megerősíttetni?", "Что вы хотите подтвердить письменно?", "Что цена включает также установку.", "Azt, hogy az ár a beszerelést is tartalmazza.", "Azt, hogy a beszerelés is benne van az árban.", "Az ár tartalmazza и benne van az árban передают одну и ту же мысль."], ["A díjmentes beszerelés csak hétköznap érhető el.", "Вам нужна установка в субботу. Как запросить окончательную цену?", "A szombati felárral együtt mennyibe kerülne?", "Akkor a szombat is díjmentes, ugye?", "Melyik hétköznap tudnak jönni?", "Felár — доплата. Уточните полную стоимость с учётом субботы."]], [["Уточнить срок", "Нужен письменный ответ до пятницы. Сегодня понедельник. Какой канал прямо обещает соблюдение срока?", "Tájékoztatási lehetőségek", "Online űrlap · írásos válasz legkésőbb csütörtökön", "Telefon · azonnali szóbeli tájékoztatás", "Levél · válasz a jövő héten", "Legkésőbb — не позднее. Szóbeli означает устный."], ["Miért kér írásos választ?", "Почему вам нужен письменный ответ?", "Потому что я должен приложить его к заявлению.", "Azért, mert csatolnom kell a kérelmemhez.", "Mert a kérelmemhez kell csatolnom.", "Csatolnom kell — мне нужно приложить. Kérelmemhez — к моему заявлению."], ["Csütörtökig csak a beérkezést tudjuk visszaigazolni.", "Как уточнить срок ответа по существу?", "Mikorra várható érdemi válasz?", "Mikor igazolják vissza a beérkezést?", "Melyik telefonszámon adnak szóbeli tájékoztatást?", "Érdemi válasz — ответ по существу. Подтверждение получения его не заменяет."]]]][l],lifeTitles=['🍽 В ресторане','🚆 На вокзале','🛍 В магазине','📄 В учреждении'];
+const turnText=[["К сожалению, он закончился. Есть овощной суп за 1 600 форинтов.", "Тогда я возьму овощной суп."], ["Внимание! Поезд в Сегед отправляется с пятого пути.", "С пятого."], ["Вам ещё пакет? Он стоит сто форинтов.", "Спасибо, не нужно."], ["Талон A12 вызывают к четвёртому окну.", "К четвёртому окну."], ["Лимонад закончился. Вода бесплатная, а за чай нужно доплатить 300 форинтов.", "Тогда я возьму воду."], ["Поезд опаздывает на двадцать минут.", "Нет, я приеду через пять минут после полудня."], ["Эта куртка вам немного тесна в плечах.", "У вас есть такая же 44-го размера?"], ["На половину четвёртого уже занято, но на четыре ещё есть место.", "Мне подходит и в четыре часа."], ["Терминал не работает. Вы можете заплатить наличными?", "Да, каждый заплатит за себя наличными."], ["Прибывающий поезд опаздывает на десять минут. Следующий поезд не будет ждать.", "На 10:45."], ["Размер побольше поступит только в пятницу.", "Вы не могли бы отложить для меня до субботы?"], ["В электронном виде мы отправим справку только завтра, на бумаге можно забрать сейчас.", "Тогда я бы сейчас взял справку на бумаге."], ["Минимальной суммы заказа нет, но мы просим внести аванс в размере десяти тысяч форинтов.", "Вы потом вычтете предоплату из общей суммы?"], ["Ожидается, что прямой рейс задержится на десять минут.", "Возможно, я доберусь только после шести."], ["Бесплатная установка доступна только в будние дни.", "Сколько это будет стоить вместе с доплатой за субботу?"], ["До четверга мы сможем лишь подтвердить получение обращения.", "Когда можно ожидать ответа по существу?"]].slice(l*4,l*4+4);
+const lifeStore='magyar-ut-scenes-v1-'+level;
+let lifeRuns={};
+try{lifeRuns=JSON.parse(localStorage.getItem(lifeStore)||'{}')||{}}catch{}
+const lifeCard=(n,step)=>({key:l+'_'+n+'_'+(80+step)});
+const lifeDone=n=>[0,1,2].every(i=>score(lifeCard(n,i))>=2);
+function persistLife(){save(lifeStore,JSON.stringify(lifeRuns))}
+function lifeMenu(){
+ const p=enter('life','День в Венгрии');
+ p.innerHTML='<p>Выберите место. Прочитайте объявление, ответьте собеседнику и решите, как поступить, если планы изменятся.</p><small>Цены, расписания и условия придуманы для занятий.</small>';
+ lifeSet.forEach(([[title]],n)=>{
+  const b=btn(p,'',()=>lifeStart(n),'stop');
+  const label=document.createElement('div'),desc=document.createElement('small'),state=document.createElement('span');
+  label.textContent=lifeTitles[n];desc.textContent=title;label.append(document.createElement('br'),desc);
+  state.textContent=lifeRuns[n]?'Шаг '+(lifeRuns[n].step+1)+'/3':lifeDone(n)?'✓ Ещё раз':'Начать →';b.append(label,state)
+ })
+}
+function lifeStart(n){
+ const run=lifeRuns[n]??={step:0,points:[],wrong:false};persistLife();
+ const [start,dialog,change]=lifeSet[n],step=run.step;
+ if(step===1){
+  const [q,tr,task,a,b,tip]=dialog;
+  return lesson({...lifeCard(n,1),life:true,index:n,title:start[0],rows:[spoken(q,tr),spoken(a,task)],i:1,alt:b,tip})
+ }
+ const p=enter('scene',start[0]);
+ p.innerHTML='<div class="line"><small>'+lifeTitles[n]+' · '+(step+1)+'/3</small><button id="leaveLife">К заданиям</button></div>';
+ $('leaveLife').onclick=lifeMenu;
+ const opts=step===0?start.slice(3,6):change.slice(2,5);
+ const reason=step===0?start[6]:change[5];
+ if(step===0){
+  const t=document.createElement('p');t.textContent=start[1];p.append(t);
+  const title=document.createElement('div');title.className='ticket';title.lang='hu';title.textContent=start[2];p.append(title);
+ }else{
+  say(p,'Изменение ситуации',spoken(change[0],turnText[n][0]));
+  const translate=p.querySelector('.bubble details');
+  translate.querySelector('summary').textContent='Перевод · подсказка';
+  translate.addEventListener('toggle',()=>{if(translate.open&&lifeRuns[n]===run){run.wrong=true;persistLife()}});
+  const task=document.createElement('p');task.textContent=change[1];p.append(task)
+ }
+ const buttons=document.createElement('div');buttons.id='lifeOptions';p.append(buttons);
+ const feedback=document.createElement('div');feedback.id='lifeFeedback';feedback.setAttribute('role','status');p.append(feedback);
+ const order=[0,1,2];
+ for(let i=2;i;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ let locked=false;
+ for(const i of order){
+  const b=btn(buttons,opts[i],()=>{
+   if(locked)return;
+   stop();
+   if(i!==0){
+    run.wrong=true;persistLife();b.disabled=true;b.textContent='✗ '+opts[i];
+    feedback.className='hint';feedback.textContent=reason+' Попробуйте ещё раз.';return
+   }
+   locked=true;for(const x of buttons.children)x.disabled=true;
+   b.textContent='✓ '+opts[i];b.classList.add('rightLife');
+   const points=(run.wrong||p.querySelector('.bubble details[open]'))?2:3;
+   const c=lifeCard(n,step);stars[c.key]=Math.max(score(c),points);save('huTripStars',JSON.stringify(stars));
+   const medals=register(c,points,null);sync();
+   feedback.className='bubble';feedback.textContent='★'.repeat(points)+' '+reason+(medals.length?' · '+medals.join(' '):'');
+   run.points[step]=points;run.wrong=false;
+   if(step===0)run.step=1;else delete lifeRuns[n];
+   persistLife();
+   btn(p,step===0?'Ответить по-венгерски →':'Итоги →',()=>step===0?lifeStart(n):lifeResult(n,run.points),'primary');
+   feedback.scrollIntoView({block:'nearest'})
+  },'stop');b.lang='hu'
+ }
+}
+function lifeResult(n,points){
+ const p=enter('lifeResult',lifeSet[n][0][0]);
+ const rows=['Выбор по информации','Ответ по-венгерски','Решение в новой ситуации'];
+ const complete=points.every(x=>x>=2);
+ p.innerHTML='<h2>'+(complete?'Задание выполнено!':'Ещё раз попробуйте ответить без образца.')+'</h2>';
+ rows.forEach((title,i)=>{const line=document.createElement('p');line.className='line';line.textContent=title;const value=document.createElement('b');value.textContent='★'.repeat(points[i])+'☆'.repeat(3-points[i]);line.append(value);p.append(line)});
+ const phrase=lifeSet[n][1];say(p,'Ваша ключевая фраза',spoken(phrase[3],phrase[2]));
+ say(p,'Ваше решение',spoken(lifeSet[n][2][2],turnText[n][1]));
+ if(!complete)btn(p,'Повторить реплику',()=>{lifeRuns[n]={step:1,points:[points[0]],wrong:false};lifeStart(n)},'primary');
+ else if(lifeSet.every((_,i)=>lifeDone(i)))p.append('🏅 Все четыре места пройдены!');
+ btn(p,'Выбрать место',lifeMenu,'primary')
+}
+
 function lesson(c){
  clearVoice();stop();current=c;attempt=0;
  const row=c.rows[c.i],before=c.rows[c.i-1],target=hu(row),n=Number(c.key.split("_")[1]);
  let helped=false,finished=false,issue=null;
- const [, , ,alt,tip]=c.mission?[null,null,null,c.alt]:data[l][c.j];
+ const [, , ,alt,tip]=c.life||c.mission?[null,null,null,c.alt,c.tip]:data[l][c.j];
  const equal=(a,b)=>words(a).join(' ')===words(b).join(' ');
  const initial=score(c);
  view.innerHTML=`<section><div class="line"><button id="map">← Карта</button><button id="city">${towns[n]}</button></div>
- <h1>${c.title}</h1>${c.mission?'<p>Вы · <b lang="hu">'+hu(c.choice)+'</b></p>':''}<p class="sub">${c.mission?'Анна':practice?(practice.title||'Повторение')+' '+(practice.index+1)+' из '+practice.list.length:'Реплика '+c.i+' из '+(c.rows.length-1)} · Скажите или напишите ответ</p>
+ <h1>${c.title}</h1>${c.mission?'<p>Вы · <b lang="hu">'+hu(c.choice)+'</b></p>':''}<p class="sub">${c.life?'Разговор · 2/3':c.mission?'Анна':practice?(practice.title||'Повторение')+' '+(practice.index+1)+' из '+practice.list.length:'Реплика '+c.i+' из '+(c.rows.length-1)} · Скажите или напишите ответ</p>
  <div class="bubble"><strong lang="hu">${hu(before)}</strong><details><summary>Перевод</summary>${ru(before)}</details>
  <div class="line"><button id="hear">▶ Слушать</button><button id="slow">▶ Медленно</button></div></div>
  <label for="reply">Ваша реплика · <b>${ru(row)}</b></label><input id="reply" maxlength="500" lang="hu" placeholder="Ответьте по-венгерски" autocomplete="off" spellcheck="false">
@@ -453,6 +536,7 @@ function lesson(c){
  <p id="recStatus" role="status"></p><audio id="own" controls hidden style="width:100%" aria-label="Моя запись"></audio></details></section>`;
  $('map').onclick=map;$('city').onclick=()=>city(n);
  if(c.mission){$('city').textContent='← Диалог';$('city').onclick=()=>choose(c.index)}
+ if(c.life){$('city').textContent='К заданиям';$('city').onclick=lifeMenu}
  if(c.fromVocab){$('city').textContent='← Слова';$('city').onclick=()=>vocabulary(c.fromVocab)}
  $('hear').onclick=()=>play(before);$('slow').onclick=()=>play(before,.78);
  const input=$('reply'),msg=$('msg');
@@ -462,7 +546,7 @@ function lesson(c){
  }
  function end(ok){
   if(finished)return;finished=true;stop();const points=!ok?1:helped||attempt>1?2:3;award(points);
-  const earned=register(c,points,c.mission?null:points===3?null:issue||'Фразы');
+  const earned=register(c,points,c.mission||c.life?null:points===3?null:issue||'Фразы');
   for(const id of ['keys','check','mic','hint','show','privacy'])$(id).hidden=true;
   input.readOnly=true;
   msg.className=ok?'bubble':'hint';msg.textContent=(ok?'Совпадает с образцом!':'Повторите вслух и попробуйте ещё раз.')+'\n'+target+'\n'+ru(row);
@@ -474,7 +558,8 @@ function lesson(c){
   $('compare').hidden=false;compareVoice(row);
   btn($('more'),'▶ Ответ',()=>play(row));btn($('more'),'Ещё раз',()=>lesson(c));
   const next=routes[n].find(x=>x.j===c.j&&x.i===c.i+1)||routes[n].find(x=>!score(x)&&x!==c);
-  if(c.mission)btn($('more'),'Ответ Анны →',()=>closing(c,points),'primary');
+  if(c.life)btn($('more'),'Что изменилось? →',()=>{const r=lifeRuns[c.index];r.points[1]=points;r.step=2;persistLife();lifeStart(c.index)},'primary');
+  else if(c.mission)btn($('more'),'Ответ Анны →',()=>closing(c,points),'primary');
   else if(c.fromVocab)btn($('more'),'К карте слов →',()=>vocabulary(c.fromVocab),'primary');
   else if(practice)btn($('more'),practice.index+1===practice.list.length?'Мой результат':'Следующая фраза →',()=>{if(points===3)practice.independent++;if(practice.title&&points>=2)practice.passed++;advanceReview()},'primary');
   else btn($('more'),next?'Дальше →':'Выбрать следующую тему →',()=>next?lesson(next):map(),'primary');
@@ -491,7 +576,7 @@ function lesson(c){
   const plain=t=>words(t).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const accent=[target,alt].filter(Boolean).find(x=>plain(x)===plain(input.value));
   const [kind,advice]=accent?['Гласные','']:diagnose(a,b);
-  issue=kind;if(!c.mission)register(c,0,kind);
+  issue=kind;if(!c.mission&&!c.life)register(c,0,kind);
   if(accent){
    msg.className='hint';msg.textContent='Слова на месте! Проверьте венгерские гласные: ';
    words(accent).forEach((w,i)=>{const tag=document.createElement(w===a[i]?'span':'mark');tag.textContent=w;msg.append(tag,' ')});
