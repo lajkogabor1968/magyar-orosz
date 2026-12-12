@@ -38,6 +38,7 @@ create or replace function public.tm_apply_payment(p_tx text,p_sub text,p_price 
 returns boolean language plpgsql security invoker set search_path = '' as $$
 declare owner_id uuid; expected_price text; existing_owner uuid;
 begin
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_tx,1));
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_sub,0));
  select user_id,price_id into owner_id,expected_price from public.tm_subscription where subscription_id=p_sub;
  if owner_id is null then
@@ -61,6 +62,7 @@ end $$;
 create or replace function public.tm_hold_adjustment(p_id text,p_tx text)
 returns void language plpgsql security invoker set search_path = '' as $$
 begin
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_tx,1));
  insert into public.tm_adjustment(adjustment_id,transaction_id) values(p_id,p_tx) on conflict do nothing;
  update public.tm_subscription s set review_hold=true from public.tm_payment t where t.transaction_id=p_tx and t.subscription_id=s.subscription_id;
 end $$;

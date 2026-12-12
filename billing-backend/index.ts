@@ -13,7 +13,7 @@ const date=(v:unknown)=>typeof v==="string"&&Number.isFinite(Date.parse(v));
 const headers=(origin:string)=>({"Content-Type":"application/json","Cache-Control":"no-store","Vary":"Origin",...(origin===ORIGIN?{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, content-type, apikey","Access-Control-Allow-Methods":"POST, OPTIONS"}:{})});
 function reply(status:number,body:unknown,origin=""){return new Response(JSON.stringify(body),{status,headers:headers(origin)});}
 async function json(url:string,init:RequestInit){
- const r=await fetch(url,init);if(!r.ok)throw Error("Upstream "+r.status);return r.status===204?null:await r.json();
+ const r=await fetch(url,init);if(!r.ok)throw Error("Upstream "+r.status);const raw=await r.text();return raw?JSON.parse(raw):null;
 }
 function db(path:string,method="GET",body?:unknown){
  return json(URL_ROOT+"/rest/v1/"+path,{method,headers:{apikey:DB,Authorization:"Bearer "+DB,"Content-Type":"application/json",Prefer:path.startsWith("rpc/")?"return=representation":"return=minimal"},...(body===undefined?{}:{body:JSON.stringify(body)})});
@@ -58,17 +58,17 @@ async function webhook(req:Request){
   const pending=await db("tm_checkout?select=transaction_id&transaction_id=eq."+d.id);
   const known=await db("tm_subscription?select=subscription_id&subscription_id=eq."+d.subscription_id);
   if(!pending.length&&!known.length)return reply(200,{ignored:true});
-  const ok=await db("rpc/tm_apply_payment","POST",{p_tx:d.id,p_sub:d.subscription_id,p_price:price,p_status:sub.status,p_updated:sub.updated_at,p_until:d.billing_period.ends_at});
+  const ok=await db("rpc/tm_apply_payment","POST",{p_tx:d.id,p_sub:d.subscription_id,p_price:price,p_status:sub.items?.length===1&&sub.items[0].price?.id===price?sub.status:"review",p_updated:sub.updated_at,p_until:d.billing_period.ends_at});
   if(ok!==true)return reply(409,{error:"Payment mapping failed"});
  }else if(typeof type==="string"&&type.startsWith("subscription.")){
   if(!ident(d.id,"sub"))return reply(200,{ignored:true});
-  const known=await db("tm_subscription?select=subscription_id&subscription_id=eq."+d.id);
+  const known=await db("tm_subscription?select=subscription_id,price_id&subscription_id=eq."+d.id);
   if(!known.length)return reply(200,{ignored:true});
   const sub=(await paddle("/subscriptions/"+d.id)).data;
   if(!date(sub.updated_at))return reply(503,{error:"Subscription state unavailable"});
   const price=sub.items?.length===1?sub.items[0].price?.id:null;
   // Plan changes and unknown plans fail closed; manually review before supporting migrations.
-  await db("tm_subscription?subscription_id=eq."+d.id+"&provider_updated_at=lte."+encodeURIComponent(sub.updated_at),"PATCH",{status:allowed(price)?sub.status:"review",provider_updated_at:sub.updated_at});
+  await db("tm_subscription?subscription_id=eq."+d.id+"&provider_updated_at=lte."+encodeURIComponent(sub.updated_at),"PATCH",{status:allowed(price)&&known[0].price_id===price?sub.status:"review",provider_updated_at:sub.updated_at});
  }else if((type==="adjustment.created"||type==="adjustment.updated")&&ident(d.id,"adj")&&ident(d.transaction_id,"txn")&&(d.status==="approved"||d.action==="chargeback")){
   // Conservative: any approved adjustment blocks premium until reviewed.
   await db("rpc/tm_hold_adjustment","POST",{p_id:d.id,p_tx:d.transaction_id});
