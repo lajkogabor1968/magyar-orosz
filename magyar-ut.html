@@ -14,6 +14,7 @@ svg{display:block;width:100%;height:auto;background:#e1f1ec;border-radius:18px;m
 .stop{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;gap:8px}.stop span{flex:none;font-size:.9rem}
 progress{width:100%;accent-color:#147562}mark{background:#ffe5af;color:#5a3109;border-radius:4px}#msg{white-space:pre-line}#pair{font-family:monospace;font-size:16px}#keys button{min-width:40px;padding:7px;margin:2px}
 .journey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.journey button{background:#ffedbd;border-color:#cdbb8e}.journey button+button{background:#e5f4ed;border-color:#92bdb0}.journey small{display:block;margin-top:5px}#filters button{margin-right:5px}#filters button[aria-pressed=true]{color:white;background:#12584d}#groups summary{padding:14px 0;border-bottom:1px solid #d5e0dc}.bubble button{margin-right:5px}@media(max-width:400px){.journey{grid-template-columns:1fr}.journey button{display:flex;align-items:center;justify-content:space-between;font-size:1rem}}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;color:#164a42}.week div{background:#e8f4ec;padding:6px 0;border-radius:8px}.week .now{box-shadow:inset 0 0 0 2px #116b56}#goals{background:#f1f0ff;color:#34346a;border-color:#aaa9c8;margin:8px 0}#goals span{font-size:.85rem}#msg{overflow-wrap:anywhere}
 </style>
 <header><a id="home">← К курсу</a><b lang="hu">Magyar út</b></header><nav></nav>
 <main id="view"></main><p id="audioStatus" role="status"></p>
@@ -110,11 +111,95 @@ function advanceReview(){
  if(++practice.index<practice.list.length)return lesson(practice.list[practice.index]);
  clearVoice();stop();current='result';
  const count=practice.list.length;
+ if(practice.title){
+  const summary=practice;practice=null;
+  view.innerHTML=`<section><h1>${summary.title}</h1><p class="bubble">Верных ответов: ${summary.passed} из ${count}<br>Самостоятельно: ${summary.independent}</p>
+  <p>${report().daily.length>=5?'Цель дня достигнута!':'До цели осталось: '+dailySet().length}</p><button class="primary" id="results">Мои задания и награды</button><button id="return">К карте</button></section>`;
+  $('results').onclick=goals;$('return').onclick=map;topView();return
+ }
  view.innerHTML=`<section><h1>Повторение завершено</h1><p class="bubble">Самостоятельно: ${practice.independent} из ${count}</p><div id="again"></div><button id="return" class="primary">К карте</button></section>`;
  const remaining=practice.list.filter(x=>score(x)<3);
  if(remaining.length)btn($('again'),'Повторить ещё раз · '+remaining.length,()=>beginReview(remaining));
  $('return').onclick=map;topView()
 }
+const logKey='hu-trip-goals-v1-'+level;
+let journal={days:{},errors:{},badges:{}};
+try{const j=JSON.parse(localStorage.getItem(logKey));if(j?.days&&j.errors&&j.badges)journal=j}catch{}
+function localDay(d=new Date()){return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
+function report(day=localDay()){
+ const monday=day-(day+3)%7,week=Object.keys(journal.days).filter(x=>+x>=monday&&+x<=day);
+ const daily=Object.keys(journal.days[day]||{}),unique=new Set(week.flatMap(x=>Object.keys(journal.days[x])));
+ const days=week.length,total=unique.size;
+ return {daily,days,total,monday,complete:days>=3&&total>=15}
+}
+const badges=[['🌱','Первый шаг','Ответьте на первую реплику'],['☀️','Пятёрка','Дайте 5 разных ответов за день'],['💬','Собеседник','Пройдите оба варианта одного диалога с Анной'],['🧭','Путешественник','Ответьте самостоятельно во всех 8 городах'],['🏆','Ритм недели','15 разных ответов за неделю, минимум 3 дня занятий']];
+function register(c,value,problem){
+ const day=localDay(),j=journal;
+ if(problem)j.errors[c.key]={day,problem};
+ if(value>=2){
+  const done=j.days[day]??={};done[c.key]=Math.max(done[c.key]||0,value);
+  if(value===3)delete j.errors[c.key]
+ }
+ const r=report(day),newly=[];
+ const flags=[r.daily.length>0,r.daily.length>=5,pack.some((_,i)=>branches(i).every(x=>score(x)>=2)),routes.every(pool=>pool.some(x=>score(x)===3)),r.complete];
+ flags.forEach((v,i)=>{if(v&&!j.badges[i]){j.badges[i]=day;newly.push(badges[i].slice(0,2).join(' '))}});
+ for(const k of Object.keys(j.days))if(+k<day-28)delete j.days[k];
+ save(logKey,JSON.stringify(j));return newly
+}
+function dailySet(){
+ const r=report(),used=new Set(r.daily),day=localDay();
+ const thisWeek=new Set(Object.keys(journal.days).filter(d=>d>=r.monday&&d<=day).flatMap(d=>Object.keys(journal.days[d])));
+ const rank=c=>journal.errors[c.key]?0:score(c)===1?1:score(c)===2?2:!score(c)?3:4;
+ const rotated=all.slice(day%all.length).concat(all.slice(0,day%all.length));
+ const pool=rotated.filter(c=>!used.has(c.key)).sort((a,b)=>Number(thisWeek.has(a.key))-Number(thisWeek.has(b.key))||rank(a)-rank(b));
+ const selected=[],cities=new Set(),goal=Math.max(0,5-used.size);
+ for(const c of pool)if(selected.length<goal&&!cities.has(c.key.split('_')[1])){selected.push(c);cities.add(c.key.split('_')[1])}
+ return [...selected,...pool.filter(c=>!selected.includes(c))].slice(0,goal)
+}
+function runGoal(list,title){
+ if(!list.length)return goals();
+ practice={list,index:0,independent:0,title,passed:0};lesson(list[0])
+}
+function goals(){
+ const p=enter('goals','Мои задания · '+level),r=report(),remaining=dailySet();
+ const count=Object.keys(journal.badges).length;
+ const title=['Первый маршрут','Путник','Исследователь','Знаток маршрутов','Проводник','Мастер путешествий'][count];
+ p.innerHTML=`<div class="bubble"><strong>${remaining.length?'Сегодня · '+r.daily.length+' из 5':'Сегодня цель достигнута ✓'}</strong>
+ <progress aria-label="Сегодня" max="5" value="${Math.min(5,r.daily.length)}"></progress>
+ Пять разных реплик в «Magyar út». Подсказки разрешены. Просмотр образца без ответа не засчитывается.</div>
+ <div id="startDay"></div><h2>За неделю · ${r.complete?'выполнено ✓':'с понедельника'}</h2>
+ <div class="week">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((name,i)=>'<div class="'+(r.monday+i===localDay()?'now':'')+'">'+name+'<br><b>'+(journal.days[r.monday+i]?'✓':'·')+'</b></div>').join('')}</div>
+ <p>Дней занятий: ${r.days} (цель 3) ${r.days>=3?"✓":""} · Разных реплик: ${r.total} (цель 15) ${r.total>=15?"✓":""}</p><div id="focus"></div>
+ <h2>Мои награды · ${count}/5</h2><p>Звание в игре · <b>${title}</b></p>${badges.map(([icon,name,task],i)=>'<p class="'+(journal.badges[i]?'bubble':'')+'">'+(journal.badges[i]?icon+' ✓ ':'○ ')+'<b>'+name+'</b><br><small>'+task+'</small></p>').join('')}
+ <small>Дневник и награды сохраняются в этом браузере для выбранного уровня. Время определяется по устройству.</small>`;
+ if(remaining.length)btn($('startDay'),'Начать · осталось '+remaining.length,()=>runGoal(remaining,'Цель дня'),'primary');
+ else btn($('startDay'),'Попрактиковаться с Анной',missions,'primary');
+ const trouble=all.filter(x=>journal.errors[x.key]);
+ if(trouble.length){
+  $('focus').innerHTML='<h2>Что повторить</h2><small>Ответьте без подсказки, чтобы убрать фразу из списка.</small>';
+  for(const kind of new Set(trouble.map(x=>journal.errors[x.key].problem))){
+   const group=trouble.filter(x=>journal.errors[x.key].problem===kind);
+   btn($('focus'),kind+' · '+group.length,()=>runGoal(group.slice(0,5),kind),'stop')
+  }
+ }
+}
+function diagnose(a,b){
+ const pairs=[
+ ['ищу','keresek','keresem'],['читаю','olvasok','olvasom'],['прошу','kérek','kérem'],['вижу','látok','látom']
+ ];
+ for(const [meaning,x,y] of pairs){
+  for(const [got,want] of [[x,y],[y,x]])if(a.includes(got)&&b.includes(want)&&!b.includes(got))
+   return ['Спряжение',got+' → '+want+'. Здесь «'+meaning+'» требует '+(want===y?'определённого':'неопределённого')+' спряжения.']
+ }
+ for(const [base,to] of [['Szeged','Szegedre'],['Győr','Győrbe'],['Eger','Egerbe'],['Sopron','Sopronba'],['Pécs','Pécsre'],['Budapest','Budapestre'],['Debrecen','Debrecenbe']]){
+  const word=to.toLowerCase(),got=a.find(t=>t.startsWith(base.toLowerCase())&&t!==word);
+  if(got&&b.includes(word)&&!a.includes(word))return ['Направление','Куда? Hová? Для этого города: '+base+' → '+to+'.']
+ }
+ for(const [base,obj] of Object.entries({kenyér:'kenyeret',tej:'tejet',sajt:'sajtot',liszt:'lisztet',cukor:'cukrot',vaj:'vajat',méz:'mézet',alma:'almát',jegy:'jegyet',könyv:'könyvet'}))
+ if(a.includes(base)&&b.includes(obj)&&!a.includes(obj))return ['Винительный падеж','Что? Mit? Обратите внимание на окончание и основу: '+base+' → '+obj+'.'];
+ return ['Фразы','']
+}
+
 function map(){
  practice=null;
  clearVoice();stop();current=null;
@@ -122,15 +207,15 @@ function map(){
  view.innerHTML=`<section><div class="line"><b>Разговорный маршрут</b><span>★ ${all.reduce((a,c)=>a+score(c),0)}</span></div>
  <h1>Путешествие по Венгрии</h1><label for="prog">Освоено реплик: ${done} из ${all.length}</label><progress id="prog" value="${done}" max="${all.length}"></progress>
  <button class="primary" id="next">${score(next)===1?'Разберём трудную фразу':score(next)?'Повторим':'Начать'} · ${next.title} →</button>
- <div id="review"></div>
- <div class="journey"><button id="talks">Диалоги с Анной <small>${pack.flatMap((_,i)=>branches(i)).filter(c=>score(c)>=2).length} / 4 · ${level}</small></button><button id="vocab">Моя карта слов <small>${lex.filter(c=>score(c)===3).length} / 56 · ${level}</small></button></div>
+ <button id="goals" class="stop">Цель дня · ${report().daily.length>=5?'✓':report().daily.length+'/5'} <span>🏅 ${Object.keys(journal.badges).length}/5 →</span></button><div id="review"></div>
+ <div class="journey"><button id="talks">Диалоги с Анной <small>${pack.flatMap((_,i)=>branches(i)).filter(c=>score(c)>=2).length} / 6 · ${level}</small></button><button id="vocab">Моя карта слов <small>${lex.filter(c=>score(c)===3).length} / 56 · ${level}</small></button></div>
  <svg viewBox="0 0 530 300" role="group" aria-label="Схема маршрута">
  <path d="M25 92L87 41 166 62 214 47 250 65 329 20 403 38 495 24 513 108 462 163 406 175 372 248 251 261 153 288 64 246 18 174Z" fill="#fffbeb" stroke="#b6d2c0" stroke-width="2"/>
  <path d="M150 55Q225 65 231 110T225 255M480 35Q382 60 372 130T337 240M90 179L163 149" fill="none" stroke="#96cee0" stroke-width="6" stroke-linecap="round"/>
  <polyline points="${coords.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#39746a" stroke-dasharray="6 6" stroke-width="3"/>
  ${coords.map(([x,y],i)=>`<a href="#town${i}" data-place="${i}"><circle cx="${x}" cy="${y}" r="17" fill="${routes[i].every(c=>score(c)>=2)?'#11705a':routes[i].includes(next)?'#f2b844':'#26474b'}"/><text x="${x}" y="${y+6}" fill="${routes[i].includes(next)&&!routes[i].every(c=>score(c)>=2)?'#132f2c':'white'}" text-anchor="middle" font-size="17">${i+1}</text><text x="${x}" y="${y+37}" font-weight="700" font-size="18" text-anchor="middle" fill="#103f38">${towns[i]}</text></a>`).join('')}</svg>
  <small>Выберите город на схеме или в списке. Каждая остановка открыта.</small><div id="list"></div></section>`;
- $('next').onclick=()=>lesson(next);$('talks').onclick=missions;$('vocab').onclick=()=>vocabulary();
+ $('next').onclick=()=>lesson(next);$('goals').onclick=goals;$('talks').onclick=missions;$('vocab').onclick=()=>vocabulary();
  const weak=all.filter(x=>score(x)>0&&score(x)<3);
  if(weak.length)btn($('review'),'Повторить без подсказки · '+weak.length,()=>beginReview(weak),'stop');
  view.querySelectorAll('[data-place]').forEach(a=>a.onclick=e=>{e.preventDefault();city(+a.dataset.place)});
@@ -165,7 +250,7 @@ function play(row,rate=1){
 }
 const words=s=>s.toLocaleLowerCase('hu').normalize('NFC').match(/[\p{L}\p{N}]+/gu)||[];
 const trips=[[["Завтрак в пекарне", "Mit adhatok?", "Что вам предложить?"], ["Kiflit kérek.", "Рогалики, пожалуйста.", "Hány darabot kér?", "Сколько штук?", "Kettőt kérek.", "Два, пожалуйста.", "Két darabot kérek.", "Tessék, itt a két kifli.", "Вот ваши два рогалика."], ["Kenyeret kérek.", "Хлеб, пожалуйста.", "Egészet vagy felet?", "Целую буханку или половину?", "Fél kenyeret kérek.", "Полбуханки, пожалуйста.", "Felet kérek.", "Tessék, itt a fél kenyér.", "Вот ваша половина буханки."]], [["Билет из Будапешта", "Hová utazik?", "Куда вы едете?"], ["Szegedre utazom.", "Еду в Сегед.", "Oda-vissza kéri?", "Туда и обратно?", "Csak oda kérem.", "Только туда, пожалуйста.", "Csak oda.", "A szegedi vonat a harmadik vágányról indul.", "Поезд в Сегед отправляется с третьего пути."], ["Egerbe megyek.", "Еду в Эгер.", "Mikor szeretne indulni?", "Когда вы хотите отправиться?", "Holnap reggel.", "Завтра утром.", "Holnap reggel szeretnék indulni.", "Akkor a reggeli vonatra adok jegyet.", "Тогда дам вам билет на утренний поезд."]], [["Встреча в Эгере", "Hol találkozzunk délután?", "Где встретимся после обеда?"], ["A vár előtt.", "Перед крепостью.", "Hány órakor legyek ott?", "К которому часу мне прийти?", "Fél négykor találkozzunk.", "Встретимся в половине четвёртого.", "Találkozzunk fél négykor.", "Jó, három óra harminckor ott leszek.", "Хорошо, в 15:30 буду там."], ["A kávézóban.", "В кафе.", "Foglaljak asztalt?", "Забронировать столик?", "Igen, két főre, kérlek.", "Да, на двоих, пожалуйста.", "Igen, kérlek, két főre.", "Rendben, máris felhívom őket.", "Хорошо, сейчас им позвоню."]], [["Заселение в гостиницу", "Milyen szobát szeretne?", "Какой номер вы хотите?"], ["Csendes szobát szeretnék.", "Хочу тихий номер.", "Megfelel az udvarra néző szoba?", "Подойдёт номер с окнами во двор?", "Igen, az jó lesz.", "Да, он подойдёт.", "Igen, jó lesz.", "Akkor itt a kulcsa.", "Тогда вот ваш ключ."], ["Kétágyas szobát kérek.", "Номер на двоих, пожалуйста.", "Hány éjszakára maradnak?", "На сколько ночей вы остаётесь?", "Két éjszakára maradunk.", "Мы остаёмся на две ночи.", "Két éjszakára.", "Akkor vasárnap reggelig önöké a szoba.", "Тогда номер ваш до утра воскресенья."]], [["Изменение планов в Сегеде", "Esni fog. Mi legyen a sétával?", "Будет дождь. Как быть с прогулкой?"], ["Halasszuk el a sétát!", "Давай отложим прогулку!", "Mikor érnél rá helyette?", "Когда ты мог бы вместо этого?", "Ha neked is jó, holnap délután.", "Если тебе удобно, завтра после обеда.", "Holnap délután, ha neked is jó.", "Rendben, akkor holnap találkozunk.", "Хорошо, тогда до завтра."], ["Menjünk inkább múzeumba!", "Давай лучше в музей!", "Melyik kiállítás érdekel?", "Какая выставка тебя интересует?", "A helytörténeti kiállítást nézném meg.", "Я бы посмотрел краеведческую выставку.", "Megnézném a helytörténeti kiállítást.", "Engem is érdekel a város múltja.", "Мне тоже интересна история города."]], [["Проблема с заказом", "Mi a gond a rendeléssel?", "Что не так с заказом?"], ["Sérült a csomag.", "Посылка повреждена.", "Készült fénykép a sérülésről?", "Есть фотография повреждения?", "Igen, már el is küldtem.", "Да, я уже отправил её.", "Igen, már elküldtem.", "Köszönöm, látom a képet.", "Спасибо, вижу фотографию."], ["Hiányzik egy termék.", "Не хватает одного товара.", "Pótoljuk, vagy visszakéri az árát?", "Дослать его или вернуть деньги?", "Inkább visszakérném az árát.", "Я бы предпочёл вернуть деньги.", "Az árát kérném vissza.", "Rendben, elindítom a visszatérítést.", "Хорошо, оформляю возврат."]], [["Сохранение берега Балатона", "Mit javasol a nyári zsúfoltság enyhítésére?", "Как вы предлагаете уменьшить скопление людей летом?"], ["Sűríteném a buszjáratokat.", "Я бы увеличил частоту автобусных рейсов.", "Miből fedezné a többletköltséget?", "Из каких средств вы бы покрыли дополнительные расходы?", "A parkolási díjakból befolyó összegből.", "Из поступлений от платы за парковку.", "A parkolási díjak bevételéből.", "Ehhez előbb fel kell mérnünk a bevételeket.", "Для этого сначала нужно оценить поступления."], ["Korlátoznám az autóforgalmat.", "Я бы ограничил движение автомобилей.", "Mi lenne a helyi lakosokkal?", "А как быть с местными жителями?", "A helyiek számára kivételt tennék.", "Для местных жителей я бы сделал исключение.", "Kivételt tennék a helyiek számára.", "Akkor lakossági engedélyekre is szükség lesz.", "Тогда понадобятся и пропуска для жителей."]], [["Переговоры о сроках в Шопроне", "Hogyan tudnánk tartani a határidőt?", "Как нам уложиться в срок?"], ["Vonjunk be még egy kollégát!", "Давайте привлечём ещё одного коллегу!", "Nem lassítaná a munkát a betanítása?", "Не замедлит ли работу его обучение?", "Csak akkor, ha nincs tapasztalata.", "Только если у него нет опыта.", "Csak abban az esetben, ha nincs tapasztalata.", "Akkor tapasztalt munkatársat keresünk.", "Тогда поищем опытного сотрудника."], ["Osszuk újra a feladatokat!", "Давайте перераспределим задачи!", "Melyik részt vállalná át?", "Какую часть вы бы взяли на себя?", "Az ellenőrzést szívesen átvállalnám.", "Я охотно взял бы на себя проверку.", "Szívesen átvállalnám az ellenőrzést.", "Köszönöm, így hamarabb végzünk.", "Спасибо, так мы закончим раньше."]]];
-const pack=trips.slice(l*2,l*2+2);
+const pack=trips.slice(l*2,l*2+2);pack.push([[["На рынке в Эгере", "Mit adhatok?", "Что вам предложить?"], ["Almát kérek.", "Яблоки, пожалуйста.", "Pirosat vagy zöldet?", "Красные или зелёные?", "Pirosat kérek.", "Красные, пожалуйста.", "Piros almát kérek.", "Tessék, itt az alma.", "Вот ваши яблоки."], ["Paradicsomot kérek.", "Помидоры, пожалуйста.", "Mennyit adjak?", "Сколько вам дать?", "Fél kilót kérek.", "Полкило, пожалуйста.", "Fél kiló paradicsomot kérek.", "Tessék, ez fél kiló.", "Вот, здесь полкило."]], [["В библиотеке Сегеда", "Miben segíthetek?", "Чем могу помочь?"], ["Szeretnék beiratkozni.", "Я хочу записаться.", "Van önnél igazolvány?", "У вас есть с собой удостоверение личности?", "Igen, itt van.", "Да, вот оно.", "Igen, tessék.", "Köszönöm, elkészítem az olvasójegyét.", "Спасибо, оформлю вам читательский билет."], ["Visszahoztam ezt a könyvet.", "Я принёс эту книгу обратно.", "Szeretne másikat kölcsönözni?", "Хотите взять другую?", "Igen, egy mesekönyvet keresek.", "Да, я ищу книгу сказок.", "Igen, mesekönyvet keresek.", "A mesekönyveket az ablak mellett találja.", "Книги сказок вы найдёте у окна."]], [["Прогулка по Балатону", "A szél miatt elmarad a hajókirándulás. Mit tegyünk?", "Из-за ветра прогулка на теплоходе отменяется. Как поступим?"], ["Váltsuk vissza a jegyeket!", "Давай вернём билеты!", "Tudod, hol van a pénztár?", "Знаешь, где касса?", "Úgy tudom, a bejárat mellett van.", "Насколько я знаю, она у входа.", "Ha jól tudom, a bejárat mellett van.", "Akkor menjünk oda együtt!", "Тогда пойдём туда вместе!"], ["Jöjjünk vissza holnap!", "Давай вернёмся завтра!", "Mi lesz, ha holnap is fúj a szél?", "А если завтра тоже будет ветрено?", "Akkor inkább nézzük meg a kastélyt!", "Тогда давай лучше осмотрим дворец!", "Akkor nézzük meg inkább a kastélyt!", "Jó ötlet, ott még nem jártam.", "Хорошая идея, я там ещё не был."]], [["Обсуждение велодорожки в Дьёре", "Milyen feltétellel támogatná az új kerékpárút építését?", "При каком условии вы бы поддержали строительство новой велодорожки?"], ["Ha megőriznék a fasort.", "Если бы сохранили аллею деревьев.", "Mit tenne, ha emiatt módosítani kellene a terveket?", "Как бы вы поступили, если бы из-за этого пришлось изменить планы?", "Inkább vállalnám a késést, mint a fák kivágását.", "Я бы предпочёл задержку вырубке деревьев.", "Inkább késést vállalnék, mint fakivágást.", "Megvizsgáljuk az alternatív útvonalakat.", "Мы рассмотрим альтернативные маршруты."], ["Ha előbb egyeztetnének a lakókkal.", "Если бы сначала посоветовались с жителями.", "Hogyan vonná be őket a döntésbe?", "Как бы вы привлекли их к принятию решения?", "Azt javasolnám, hogy tartsunk lakossági fórumot.", "Я бы предложил провести встречу с жителями.", "Lakossági fórumot javasolnék.", "Akkor a fórum időpontjáról is egyeztetünk.", "Тогда согласуем и дату встречи."]]][l]);
 const spoken=(a,b)=>[[a,b,voiceClips[a]||null]];
 const voiceClips={};
 function enter(mode,title){
@@ -181,7 +266,7 @@ function say(parent,name,line){
  wrap.append(label,text,d);btn(wrap,'▶ Слушать',()=>play(line));btn(wrap,'▶ 0,8×',()=>play(line,.8));parent.append(wrap)
 }
 function branches(index){
- const [head,...paths]=pack[index],n=l*2+index;
+ const [head,...paths]=pack[index],n=(l*2+index)%8;
  return paths.map(([a,b,q,r,x,y,alt,last,tr],k)=>({
   title:head[0],opening:spoken(head[1],head[2]),choice:spoken(a,b),rows:[spoken(q,r),spoken(x,y)],i:1,key:l+'_'+n+'_'+(90+k),alt,closing:spoken(last,tr),index,k,mission:true
  }))
@@ -189,12 +274,12 @@ function branches(index){
 function missions(){
  const p=enter('missions','Диалоги с Анной');
  const count=pack.flatMap((_,i)=>branches(i)).filter(c=>score(c)>=2).length;
- p.innerHTML=`<p>Выберите, что сказать Анне. От вашего ответа зависит её следующий вопрос. Ответьте на него по-венгерски.</p><b>Пройдено вариантов: ${count} / 4</b><progress value="${count}" max="4"></progress>`;
+ p.innerHTML=`<p>Выберите, что сказать Анне. От вашего ответа зависит её следующий вопрос. Ответьте на него по-венгерски.</p><b>Пройдено вариантов: ${count} / 6</b><progress value="${count}" max="6"></progress>`;
  pack.forEach(([head],i)=>{
-  const n=l*2+i,passed=branches(i).filter(c=>score(c)>=2).length;
+  const n=(l*2+i)%8,passed=branches(i).filter(c=>score(c)>=2).length;
   btn(p,towns[n]+' · '+head[0]+' · '+passed+'/2',()=>choose(i),'stop')
  });
- if(count===4){const medal=document.createElement('p');medal.className='hint';medal.textContent='🏅 Все четыре варианта пройдены · '+level;p.append(medal)}
+ if(count===6){const medal=document.createElement('p');medal.className='hint';medal.textContent='🏅 Все шесть вариантов пройдены · '+level;p.append(medal)}
 }
 function choose(index){
  const paths=branches(index),p=enter('choice',paths[0].title);
@@ -260,12 +345,12 @@ function vocabulary(filter='all'){
 function lesson(c){
  clearVoice();stop();current=c;attempt=0;
  const row=c.rows[c.i],before=c.rows[c.i-1],target=hu(row),n=Number(c.key.split("_")[1]);
- let helped=false,finished=false;
+ let helped=false,finished=false,issue=null;
  const [, , ,alt,tip]=c.mission?[null,null,null,c.alt]:data[l][c.j];
  const equal=(a,b)=>words(a).join(' ')===words(b).join(' ');
  const initial=score(c);
  view.innerHTML=`<section><div class="line"><button id="map">← Карта</button><button id="city">${towns[n]}</button></div>
- <h1>${c.title}</h1>${c.mission?'<p>Вы · <b lang="hu">'+hu(c.choice)+'</b></p>':''}<p class="sub">${c.mission?'Анна':practice?'Повторение '+(practice.index+1)+' из '+practice.list.length:'Реплика '+c.i+' из '+(c.rows.length-1)} · Скажите или напишите ответ</p>
+ <h1>${c.title}</h1>${c.mission?'<p>Вы · <b lang="hu">'+hu(c.choice)+'</b></p>':''}<p class="sub">${c.mission?'Анна':practice?(practice.title||'Повторение')+' '+(practice.index+1)+' из '+practice.list.length:'Реплика '+c.i+' из '+(c.rows.length-1)} · Скажите или напишите ответ</p>
  <div class="bubble"><strong lang="hu">${hu(before)}</strong><details><summary>Перевод</summary>${ru(before)}</details>
  <div class="line"><button id="hear">▶ Слушать</button><button id="slow">▶ Медленно</button></div></div>
  <label for="reply">Ваша реплика · <b>${ru(row)}</b></label><input id="reply" maxlength="500" lang="hu" placeholder="Ответьте по-венгерски" autocomplete="off" spellcheck="false">
@@ -287,19 +372,21 @@ function lesson(c){
  }
  function end(ok){
   if(finished)return;finished=true;stop();const points=!ok?1:helped||attempt>1?2:3;award(points);
+  const earned=register(c,points,c.mission?null:points===3?null:issue||'Фразы');
   for(const id of ['keys','check','mic','hint','show','privacy'])$(id).hidden=true;
   input.readOnly=true;
   msg.className=ok?'bubble':'hint';msg.textContent=(ok?'Совпадает с образцом!':'Повторите вслух и попробуйте ещё раз.')+'\n'+target+'\n'+ru(row);
   if(ok&&alt&&equal(input.value,alt))msg.textContent='Верно! Ещё один вариант ответа: '+target+'\n'+ru(row);
   if(alt&&!equal(input.value,alt))msg.textContent+='\nЕщё можно сказать: '+alt;
   const badge=document.createElement('p');badge.textContent='★'.repeat(points)+' · '+(points===3?'Самостоятельно':points===2?'С помощью':'По образцу')+(initial>points?' · Лучший результат сохранён':'');msg.append(badge);
+  if(earned.length){const medal=document.createElement('p');medal.className='hint';medal.textContent=earned.join(' · ');msg.append(medal)}
   if(tip){const explanation=document.createElement('p');explanation.textContent=tip;msg.append(explanation)}
   $('compare').hidden=false;compareVoice(row);
   btn($('more'),'▶ Ответ',()=>play(row));btn($('more'),'Ещё раз',()=>lesson(c));
   const next=routes[n].find(x=>x.j===c.j&&x.i===c.i+1)||routes[n].find(x=>!score(x)&&x!==c);
   if(c.mission)btn($('more'),'Ответ Анны →',()=>closing(c,points),'primary');
   else if(c.fromVocab)btn($('more'),'К карте слов →',()=>vocabulary(c.fromVocab),'primary');
-  else if(practice)btn($('more'),practice.index+1===practice.list.length?'Мой результат':'Следующая фраза →',()=>{if(points===3)practice.independent++;advanceReview()},'primary');
+  else if(practice)btn($('more'),practice.index+1===practice.list.length?'Мой результат':'Следующая фраза →',()=>{if(points===3)practice.independent++;if(practice.title&&points>=2)practice.passed++;advanceReview()},'primary');
   else btn($('more'),next?'Дальше →':'Выбрать следующую тему →',()=>next?lesson(next):map(),'primary');
   msg.scrollIntoView({block:'nearest'})
  }
@@ -313,6 +400,8 @@ function lesson(c){
   if(equal(input.value,target)||(alt&&equal(input.value,alt)))return end(true);
   const plain=t=>words(t).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const accent=[target,alt].filter(Boolean).find(x=>plain(x)===plain(input.value));
+  const [kind,advice]=accent?['Гласные','']:diagnose(a,b);
+  issue=kind;if(!c.mission)register(c,0,kind);
   if(accent){
    msg.className='hint';msg.textContent='Слова на месте! Проверьте венгерские гласные: ';
    words(accent).forEach((w,i)=>{const tag=document.createElement(w===a[i]?'span':'mark');tag.textContent=w;msg.append(tag,' ')});
@@ -325,7 +414,8 @@ function lesson(c){
   while(i&&j){if(b[i-1]===a[j-1]){hits.add(--i);j--}else if(dp[i-1][j]>=dp[i][j-1])i--;else j--}
   msg.className='hint';msg.textContent=(spoken?'Распознано':'Совпало')+' слов в нужном порядке: '+hits.size+' из '+b.length+'. '+(spoken?'Это сравнение текста, а не оценка произношения. ':'Возможны и другие верные ответы. ')+(hits.size===b.length?'Проверьте лишние слова.':'Повторите выделенные слова.')+'\n';
   b.forEach((w,k)=>{let t=document.createElement(hits.has(k)?'span':'mark');t.textContent=w;msg.append(t,' ')});
-  if(tip)msg.append(document.createElement('br'),tip);helped=true;msg.scrollIntoView({block:'nearest'})
+  if(advice)msg.append(document.createElement('br'),advice);
+  else if(tip)msg.append(document.createElement('br'),tip);helped=true;msg.scrollIntoView({block:'nearest'})
  }
  $('check').onclick=()=>check();input.onkeydown=e=>{if(e.key==='Enter')check()};
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
