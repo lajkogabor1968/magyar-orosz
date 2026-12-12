@@ -568,7 +568,7 @@ function tripBoard(){
 }
 function tripLine(pick){
  const i=journey.path.length,idx=i*2+pick,[q,tr,task,a,alt]=storyLines[idx];
- const c={trip:true,idx,pick,key:l+'_4_'+(60+idx),title:stages[i][0],rows:[spoken(q,tr),spoken(a,task)],i:1,alt};
+ const c={trip:true,idx,pick,key:l+'_4_'+((second?74:60)+idx),title:stages[i][0],rows:[spoken(q,tr),spoken(a,task)],i:1,alt};
  lesson(c)
 }
 function tripNext(c,points){
@@ -585,8 +585,10 @@ function lifeMenu(){
  mystery.innerHTML='<small>СЕГЕД · ГЛАВА 2</small><strong>'+caseMeta[0]+' '+caseMeta[2]+'</strong><span>Расследование · '+trail.marks.filter(Boolean).length+' / 5 →</span>';
  const capital=btn(p,'',bpResume,'tour bpticket');capital.id='bpStart';
  capital.innerHTML='<small>БУДАПЕШТ · ГЛАВА 3</small><strong>♫ Вечер в Будапеште</strong><span>Открыто финалов: '+bp.endings.length+' / 3 →</span>';
- const work=btn(p,'',wkResume,'tour workcard');work.id='wkStart';
- work.innerHTML='<small>КЕЧКЕМЕТ · ГЛАВА 4</small><strong>Первая неделя в Венгрии</strong><span>Жильё, работа и друзья · '+wk.days.length+' / 7 →</span>';
+ const work=btn(p,'',second?()=>openWeek(false):wkResume,'tour workcard');work.id='wkStart';
+ work.innerHTML='<small>КЕЧКЕМЕТ · ГЛАВА 4</small><strong>Первая неделя в Венгрии</strong><span>Жильё, работа и друзья · '+(second?firstCount:wk.days.length)+' / 7 →</span>';
+ const follow=btn(p,'',second?wkResume:()=>openWeek(true),'tour bpticket');follow.id='wkNext';
+ follow.innerHTML='<small>КЕЧКЕМЕТ · ГЛАВА 5</small><strong>Вторая неделя · Смена планов</strong><span>'+((second?firstCount:wk.days.length)===7?'Продолжить свою историю':'Попробовать с готовой историей')+' →</span>';
  lifeSet.forEach(([[title]],n)=>{
   const b=btn(p,'',()=>lifeStart(n),'stop');
   const label=document.createElement('div'),desc=document.createElement('small'),state=document.createElement('span');
@@ -902,7 +904,7 @@ function bpBoard(){
  if(speech>=0)btn(p,'Повторить с реплики, где понадобился образец',()=>bpBack(speech),'stop');
  btn(p,'Изменить последний выбор',()=>bpBack(3),'stop');
  btn(p,'Начать новый вечер',()=>{bp=blankBP(bp.endings);saveBP();bpBoard()},'primary');
- btn(p,'Глава 4 · Первая неделя в Кечкемете →',wkResume,'tour workcard');
+ btn(p,'Глава 4 · Первая неделя в Кечкемете →',second?()=>openWeek(false):wkResume,'tour workcard');
  btn(p,'Другие истории',lifeMenu);
  return
  }
@@ -924,8 +926,8 @@ function bpBack(step){
  if(step<3)bp.notice=0;saveBP();bpBoard()
 }
 
-const weekScript=[[["Mit keres?", "Что вы ищете?", "Я ищу комнату.", "Egy szobát keresek.", "Szobát keresek."], ["Melyik lakást kéri?", "Какую квартиру вы хотите?", "Я хочу маленькую квартиру.", "A kis lakást kérem.", "A kicsi lakást kérem."], ["Hol szeretne dolgozni?", "Где вы хотите работать?", "В пекарне.", "A pékségben.", "A pékségben szeretnék dolgozni."], ["Mikor tud kezdeni?", "Когда вы можете начать?", "Могу начать сегодня.", "Ma tudok kezdeni.", "Már ma tudok kezdeni."], ["Mit kér a zöldség mellé?", "Что вам дать к овощам?", "Ещё яблоки, пожалуйста.", "Almát is kérek.", "Kérek még almát."], ["Mikor vigyük a csomagot?", "Когда доставить заказ?", "Сегодня вечером, пожалуйста.", "Ma este, kérem.", "Ma estére kérem."], ["Mi a neved?", "Как тебя зовут?", "Меня зовут Саша.", "Sasának hívnak.", "A nevem Sasa."], ["Beszélsz magyarul?", "Ты говоришь по-венгерски?", "Да, немного.", "Igen, egy kicsit.", "Igen, kicsit."], ["Maradsz még három órát?", "Останешься ещё на три часа?", "Да, останусь.", "Igen, maradok.", "Igen, még maradok."], ["Ma is tovább dolgozol?", "Сегодня тоже работаешь дольше?", "Нет, я иду домой.", "Nem, hazamegyek.", "Nem, megyek haza."], ["Hol találkozunk?", "Где встретимся?", "В парке.", "A parkban.", "A parkban találkozunk."], ["Mit iszol?", "Что будешь пить?", "Я выпью чай.", "Teát iszom.", "Egy teát iszom."], ["Hová megyünk?", "Куда пойдём?", "Пойдём ко мне!", "Menjünk hozzám!", "Gyerünk hozzám!"], ["Mit csinálunk ma?", "Что мы сегодня делаем?", "Сегодня идём в поход.", "Ma kirándulunk.", "Kirándulni megyünk ma."]], [["Mennyi időre bérelné a szobát?", "На какой срок вы бы сняли комнату?", "На одну неделю.", "Egy hétre.", "Egy hétre szeretném kibérelni."], ["Miért tetszik a lakás?", "Почему вам нравится квартира?", "Потому что она близко к центру.", "Mert közel van a központhoz.", "Mert közel van a belvároshoz."], ["Mikor ér rá dolgozni?", "Когда вы можете работать?", "Я свободен по утрам.", "Reggelente érek rá.", "Reggelente szabad vagyok."], ["Mennyi munkát tud vállalni?", "Сколько работы вы можете взять на себя?", "Двадцать шесть часов в неделю.", "Heti huszonhat órát.", "Hetente huszonhat órát."], ["Mennyi almát adjak?", "Сколько яблок дать?", "Полкило яблок, пожалуйста.", "Fél kiló almát kérek.", "Kérek fél kiló almát."], ["Melyik címre vigyük a rendelést?", "По какому адресу доставить заказ?", "На улицу Петефи, дом пять.", "A Petőfi utca ötbe.", "A Petőfi utca öt szám alá."], ["Segítsek a kertben?", "Помочь тебе в саду?", "Да, давай польём цветы вместе!", "Igen, locsoljuk meg együtt a virágokat!", "Igen, öntözzük meg együtt a virágokat!"], ["Miért jöttél a klubba?", "Почему ты пришёл в клуб?", "Хочу практиковать венгерский.", "Szeretném gyakorolni a magyart.", "Magyarul szeretnék gyakorolni."], ["Ráérsz még három órát dolgozni?", "У тебя есть ещё три часа на работу?", "Да, сегодня есть время.", "Igen, ma ráérek.", "Igen, ma van időm."], ["Miért nem maradsz tovább?", "Почему ты не остаёшься подольше?", "Я устал и хочу отдохнуть.", "Fáradt vagyok, és pihenni szeretnék.", "Elfáradtam, és szeretnék pihenni."], ["Mit hozzak a piknikre?", "Что принести на пикник?", "Принеси хлеба, пожалуйста!", "Hozz kenyeret, kérlek!", "Kérlek, hozz kenyeret!"], ["Meghívhatlak egy kávéra?", "Можно угостить тебя кофе?", "Спасибо, я предпочитаю чай.", "Köszönöm, inkább teát kérek.", "Köszönöm, inkább teát szeretnék."], ["Mikor menjek át hozzád?", "Когда мне зайти к тебе?", "Приходи в три часа!", "Gyere háromkor!", "Háromkor gyere!"], ["Hová kiránduljunk?", "Куда отправимся на прогулку?", "Давай пойдём в лес!", "Menjünk az erdőbe!", "Menjünk ki az erdőbe!"]], [["Nem zavarja, hogy messze van a központ?", "Вас не смущает, что центр далеко?", "Нет, зато дешевле аренда.", "Nem, viszont olcsóbb a bérleti díj.", "Nem, cserébe kevesebb a lakbér."], ["Miért ezt a lakást választotta?", "Почему вы выбрали эту квартиру?", "Так я трачу меньше времени на дорогу.", "Így kevesebb időt töltök utazással.", "Így kevesebb idő megy el utazásra."], ["Miért szeretne részmunkaidőben dolgozni?", "Почему вы хотите работать неполный день?", "Чтобы осталось время учить язык.", "Hogy maradjon időm nyelvet tanulni.", "Azért, hogy maradjon időm a nyelvtanulásra."], ["Dolgozott már üzletben?", "Вы уже работали в магазине?", "Да, два года я работал продавцом.", "Igen, két évig eladóként dolgoztam.", "Igen, két évig dolgoztam eladóként."], ["Miért jársz a piacra?", "Почему ты ходишь на рынок?", "Потому что здесь можно купить свежие овощи.", "Mert itt friss zöldséget lehet venni.", "Mert itt lehet friss zöldséget venni."], ["Mit tegyünk, ha nincs otthon?", "Что делать, если вас нет дома?", "Пожалуйста, позвоните мне до доставки.", "Kérem, hívjanak fel a kiszállítás előtt.", "Kiszállítás előtt kérem, hogy hívjanak fel."], ["Hogyan ismerkedtél meg Rékával?", "Как ты познакомился с Рекой?", "Мы вместе работали в общественном саду.", "Együtt dolgoztunk a közösségi kertben.", "A közösségi kertben dolgoztunk együtt."], ["Mi okoz nehézséget magyarul?", "Что вызывает трудности в венгерском?", "Мне трудно понимать быструю речь.", "Nehezen értem a gyors beszédet.", "A gyors beszédet nehezen értem."], ["Miért vállaltál pluszmunkát?", "Почему ты взял дополнительную работу?", "Я хочу отложить немного денег.", "Szeretnék félretenni egy kis pénzt.", "Egy kis pénzt szeretnék félretenni."], ["Biztosan nem tudsz maradni?", "Ты точно не можешь остаться?", "К сожалению, у меня уже есть планы.", "Sajnos már van programom.", "Sajnos már más programom van."], ["Mi legyen, ha elered az eső?", "Что будем делать, если пойдёт дождь?", "Тогда укроемся под навесом.", "Akkor behúzódunk a tető alá.", "Akkor a tető alá húzódunk."], ["Hol üljünk le?", "Где сядем?", "Сядем к окну, если там есть место.", "Üljünk az ablak mellé, ha van ott hely.", "Ha van ott hely, üljünk az ablak mellé."], ["Vigyek valamit a teához?", "Принести что-нибудь к чаю?", "Если хочешь, можешь принести печенье.", "Ha szeretnél, hozhatsz kekszet.", "Hozhatsz kekszet, ha szeretnél."], ["Mikor érünk vissza a kirándulásról?", "Когда вернёмся из похода?", "Если выйдем в девять, вернёмся к часу.", "Ha kilenckor indulunk, egyre visszaérünk.", "Ha kilenckor indulunk, egy órára visszaérünk."]], [["Milyen kompromisszumot vállalna az alacsonyabb lakbérért?", "На какой компромисс вы готовы ради более низкой аренды?", "Я готов тратить больше времени на дорогу.", "Hajlandó vagyok több időt tölteni utazással.", "Vállalom, hogy több időt töltök utazással."], ["Megéri önnek a magasabb bérleti díj?", "Оправдана ли для вас более высокая арендная плата?", "Да, если учесть сэкономленное время.", "Igen, ha figyelembe vesszük a megtakarított időt.", "Igen, ha számításba vesszük a megtakarított időt."], ["Miért lenne előnyös a rövidebb munkaidő?", "Чем выгоден более короткий рабочий день?", "Мне было бы проще совмещать работу с учёбой.", "Könnyebben össze tudnám egyeztetni a munkát a tanulással.", "Könnyebben tudnám összeegyeztetni a munkát a tanulással."], ["Milyen feltétellel vállalná el az állást?", "При каком условии вы бы согласились на работу?", "При условии, что я заранее узнаю график.", "Feltéve, hogy előre megismerem a beosztást.", "Azzal a feltétellel, hogy előre megkapom a beosztást."], ["Miért ragaszkodik a helyi termékekhez?", "Почему вы отдаёте предпочтение местным продуктам?", "Мне важно знать, откуда продукты.", "Fontos számomra, hogy tudjam, honnan származnak a termékek.", "Nekem fontos, hogy tudjam, honnan származnak a termékek."], ["Elfogad helyettesítő terméket, ha valami elfogyott?", "Согласны ли вы на замену отсутствующего товара?", "Только если сначала согласуете это со мной.", "Csak akkor, ha előbb egyeztetnek velem.", "Csak abban az esetben, ha előzetesen egyeztetnek velem."], ["Miért csatlakozott a közösségi kerthez?", "Почему вы присоединились к общественному саду?", "Я надеялся, что так мне будет проще познакомиться с местными жителями.", "Abban bíztam, hogy így könnyebben megismerem a helyieket.", "Azt reméltem, hogy így könnyebben megismerkedem a helyiekkel."], ["Mit vársz a nyelvi klubtól?", "Чего ты ждёшь от языкового клуба?", "Я хочу увереннее выражать своё мнение.", "Szeretném magabiztosabban kifejezni a véleményemet.", "Magabiztosabban szeretném kifejezni a véleményem."], ["Mikor vállalnál rendszeresen túlórát?", "Когда бы ты согласился регулярно работать сверхурочно?", "Только если бы у меня оставалось достаточно времени на отдых.", "Csak akkor, ha elég időm maradna pihenésre.", "Csak akkor, ha elegendő időm maradna a pihenésre."], ["Miért utasítottad vissza a pluszmunkát?", "Почему ты отказался от дополнительной работы?", "В долгосрочной перспективе мне важнее сохранять равновесие.", "Hosszú távon fontosabb számomra az egyensúly megőrzése.", "Hosszú távon nekem fontosabb, hogy megőrizzem az egyensúlyt."], ["Hogyan osszuk el a piknik költségeit?", "Как разделим расходы на пикник?", "Предлагаю, чтобы каждый принёс что-нибудь.", "Azt javaslom, hogy mindenki hozzon valamit.", "Javaslom, hogy mindenki hozzon valamit."], ["Nem lenne jobb egy csendesebb hely?", "Не лучше ли было бы найти место потише?", "Согласен, здесь мы едва слышим друг друга.", "Egyetértek, itt alig halljuk egymást.", "Igazad van, itt alig halljuk egymást."], ["Nem okoz gondot, ha átmegyek?", "Ты не против, если я зайду?", "Наоборот, буду рад, если зайдёшь.", "Épp ellenkezőleg, örülök, ha átjössz.", "Ellenkezőleg, örülnék, ha átjönnél."], ["Miért választottad a rövidebb túrát?", "Почему ты выбрал более короткий поход?", "Я хочу, чтобы у всех остались силы на обратный путь.", "Szeretném, ha mindenkinek maradna ereje a visszaútra.", "Azt szeretném, hogy mindenkinek maradjon ereje a visszaútra."]]][l],weekKey='hu-kecskemet-week-v1-'+level;
-const weekDays=[
+let weekScript=[[["Mit keres?", "Что вы ищете?", "Я ищу комнату.", "Egy szobát keresek.", "Szobát keresek."], ["Melyik lakást kéri?", "Какую квартиру вы хотите?", "Я хочу маленькую квартиру.", "A kis lakást kérem.", "A kicsi lakást kérem."], ["Hol szeretne dolgozni?", "Где вы хотите работать?", "В пекарне.", "A pékségben.", "A pékségben szeretnék dolgozni."], ["Mikor tud kezdeni?", "Когда вы можете начать?", "Могу начать сегодня.", "Ma tudok kezdeni.", "Már ma tudok kezdeni."], ["Mit kér a zöldség mellé?", "Что вам дать к овощам?", "Ещё яблоки, пожалуйста.", "Almát is kérek.", "Kérek még almát."], ["Mikor vigyük a csomagot?", "Когда доставить заказ?", "Сегодня вечером, пожалуйста.", "Ma este, kérem.", "Ma estére kérem."], ["Mi a neved?", "Как тебя зовут?", "Меня зовут Саша.", "Sasának hívnak.", "A nevem Sasa."], ["Beszélsz magyarul?", "Ты говоришь по-венгерски?", "Да, немного.", "Igen, egy kicsit.", "Igen, kicsit."], ["Maradsz még három órát?", "Останешься ещё на три часа?", "Да, останусь.", "Igen, maradok.", "Igen, még maradok."], ["Ma is tovább dolgozol?", "Сегодня тоже работаешь дольше?", "Нет, я иду домой.", "Nem, hazamegyek.", "Nem, megyek haza."], ["Hol találkozunk?", "Где встретимся?", "В парке.", "A parkban.", "A parkban találkozunk."], ["Mit iszol?", "Что будешь пить?", "Я выпью чай.", "Teát iszom.", "Egy teát iszom."], ["Hová megyünk?", "Куда пойдём?", "Пойдём ко мне!", "Menjünk hozzám!", "Gyerünk hozzám!"], ["Mit csinálunk ma?", "Что мы сегодня делаем?", "Сегодня идём в поход.", "Ma kirándulunk.", "Kirándulni megyünk ma."]], [["Mennyi időre bérelné a szobát?", "На какой срок вы бы сняли комнату?", "На одну неделю.", "Egy hétre.", "Egy hétre szeretném kibérelni."], ["Miért tetszik a lakás?", "Почему вам нравится квартира?", "Потому что она близко к центру.", "Mert közel van a központhoz.", "Mert közel van a belvároshoz."], ["Mikor ér rá dolgozni?", "Когда вы можете работать?", "Я свободен по утрам.", "Reggelente érek rá.", "Reggelente szabad vagyok."], ["Mennyi munkát tud vállalni?", "Сколько работы вы можете взять на себя?", "Двадцать шесть часов в неделю.", "Heti huszonhat órát.", "Hetente huszonhat órát."], ["Mennyi almát adjak?", "Сколько яблок дать?", "Полкило яблок, пожалуйста.", "Fél kiló almát kérek.", "Kérek fél kiló almát."], ["Melyik címre vigyük a rendelést?", "По какому адресу доставить заказ?", "На улицу Петефи, дом пять.", "A Petőfi utca ötbe.", "A Petőfi utca öt szám alá."], ["Segítsek a kertben?", "Помочь тебе в саду?", "Да, давай польём цветы вместе!", "Igen, locsoljuk meg együtt a virágokat!", "Igen, öntözzük meg együtt a virágokat!"], ["Miért jöttél a klubba?", "Почему ты пришёл в клуб?", "Хочу практиковать венгерский.", "Szeretném gyakorolni a magyart.", "Magyarul szeretnék gyakorolni."], ["Ráérsz még három órát dolgozni?", "У тебя есть ещё три часа на работу?", "Да, сегодня есть время.", "Igen, ma ráérek.", "Igen, ma van időm."], ["Miért nem maradsz tovább?", "Почему ты не остаёшься подольше?", "Я устал и хочу отдохнуть.", "Fáradt vagyok, és pihenni szeretnék.", "Elfáradtam, és szeretnék pihenni."], ["Mit hozzak a piknikre?", "Что принести на пикник?", "Принеси хлеба, пожалуйста!", "Hozz kenyeret, kérlek!", "Kérlek, hozz kenyeret!"], ["Meghívhatlak egy kávéra?", "Можно угостить тебя кофе?", "Спасибо, я предпочитаю чай.", "Köszönöm, inkább teát kérek.", "Köszönöm, inkább teát szeretnék."], ["Mikor menjek át hozzád?", "Когда мне зайти к тебе?", "Приходи в три часа!", "Gyere háromkor!", "Háromkor gyere!"], ["Hová kiránduljunk?", "Куда отправимся на прогулку?", "Давай пойдём в лес!", "Menjünk az erdőbe!", "Menjünk ki az erdőbe!"]], [["Nem zavarja, hogy messze van a központ?", "Вас не смущает, что центр далеко?", "Нет, зато дешевле аренда.", "Nem, viszont olcsóbb a bérleti díj.", "Nem, cserébe kevesebb a lakbér."], ["Miért ezt a lakást választotta?", "Почему вы выбрали эту квартиру?", "Так я трачу меньше времени на дорогу.", "Így kevesebb időt töltök utazással.", "Így kevesebb idő megy el utazásra."], ["Miért szeretne részmunkaidőben dolgozni?", "Почему вы хотите работать неполный день?", "Чтобы осталось время учить язык.", "Hogy maradjon időm nyelvet tanulni.", "Azért, hogy maradjon időm a nyelvtanulásra."], ["Dolgozott már üzletben?", "Вы уже работали в магазине?", "Да, два года я работал продавцом.", "Igen, két évig eladóként dolgoztam.", "Igen, két évig dolgoztam eladóként."], ["Miért jársz a piacra?", "Почему ты ходишь на рынок?", "Потому что здесь можно купить свежие овощи.", "Mert itt friss zöldséget lehet venni.", "Mert itt lehet friss zöldséget venni."], ["Mit tegyünk, ha nincs otthon?", "Что делать, если вас нет дома?", "Пожалуйста, позвоните мне до доставки.", "Kérem, hívjanak fel a kiszállítás előtt.", "Kiszállítás előtt kérem, hogy hívjanak fel."], ["Hogyan ismerkedtél meg Rékával?", "Как ты познакомился с Рекой?", "Мы вместе работали в общественном саду.", "Együtt dolgoztunk a közösségi kertben.", "A közösségi kertben dolgoztunk együtt."], ["Mi okoz nehézséget magyarul?", "Что вызывает трудности в венгерском?", "Мне трудно понимать быструю речь.", "Nehezen értem a gyors beszédet.", "A gyors beszédet nehezen értem."], ["Miért vállaltál pluszmunkát?", "Почему ты взял дополнительную работу?", "Я хочу отложить немного денег.", "Szeretnék félretenni egy kis pénzt.", "Egy kis pénzt szeretnék félretenni."], ["Biztosan nem tudsz maradni?", "Ты точно не можешь остаться?", "К сожалению, у меня уже есть планы.", "Sajnos már van programom.", "Sajnos már más programom van."], ["Mi legyen, ha elered az eső?", "Что будем делать, если пойдёт дождь?", "Тогда укроемся под навесом.", "Akkor behúzódunk a tető alá.", "Akkor a tető alá húzódunk."], ["Hol üljünk le?", "Где сядем?", "Сядем к окну, если там есть место.", "Üljünk az ablak mellé, ha van ott hely.", "Ha van ott hely, üljünk az ablak mellé."], ["Vigyek valamit a teához?", "Принести что-нибудь к чаю?", "Если хочешь, можешь принести печенье.", "Ha szeretnél, hozhatsz kekszet.", "Hozhatsz kekszet, ha szeretnél."], ["Mikor érünk vissza a kirándulásról?", "Когда вернёмся из похода?", "Если выйдем в девять, вернёмся к часу.", "Ha kilenckor indulunk, egyre visszaérünk.", "Ha kilenckor indulunk, egy órára visszaérünk."]], [["Milyen kompromisszumot vállalna az alacsonyabb lakbérért?", "На какой компромисс вы готовы ради более низкой аренды?", "Я готов тратить больше времени на дорогу.", "Hajlandó vagyok több időt tölteni utazással.", "Vállalom, hogy több időt töltök utazással."], ["Megéri önnek a magasabb bérleti díj?", "Оправдана ли для вас более высокая арендная плата?", "Да, если учесть сэкономленное время.", "Igen, ha figyelembe vesszük a megtakarított időt.", "Igen, ha számításba vesszük a megtakarított időt."], ["Miért lenne előnyös a rövidebb munkaidő?", "Чем выгоден более короткий рабочий день?", "Мне было бы проще совмещать работу с учёбой.", "Könnyebben össze tudnám egyeztetni a munkát a tanulással.", "Könnyebben tudnám összeegyeztetni a munkát a tanulással."], ["Milyen feltétellel vállalná el az állást?", "При каком условии вы бы согласились на работу?", "При условии, что я заранее узнаю график.", "Feltéve, hogy előre megismerem a beosztást.", "Azzal a feltétellel, hogy előre megkapom a beosztást."], ["Miért ragaszkodik a helyi termékekhez?", "Почему вы отдаёте предпочтение местным продуктам?", "Мне важно знать, откуда продукты.", "Fontos számomra, hogy tudjam, honnan származnak a termékek.", "Nekem fontos, hogy tudjam, honnan származnak a termékek."], ["Elfogad helyettesítő terméket, ha valami elfogyott?", "Согласны ли вы на замену отсутствующего товара?", "Только если сначала согласуете это со мной.", "Csak akkor, ha előbb egyeztetnek velem.", "Csak abban az esetben, ha előzetesen egyeztetnek velem."], ["Miért csatlakozott a közösségi kerthez?", "Почему вы присоединились к общественному саду?", "Я надеялся, что так мне будет проще познакомиться с местными жителями.", "Abban bíztam, hogy így könnyebben megismerem a helyieket.", "Azt reméltem, hogy így könnyebben megismerkedem a helyiekkel."], ["Mit vársz a nyelvi klubtól?", "Чего ты ждёшь от языкового клуба?", "Я хочу увереннее выражать своё мнение.", "Szeretném magabiztosabban kifejezni a véleményemet.", "Magabiztosabban szeretném kifejezni a véleményem."], ["Mikor vállalnál rendszeresen túlórát?", "Когда бы ты согласился регулярно работать сверхурочно?", "Только если бы у меня оставалось достаточно времени на отдых.", "Csak akkor, ha elég időm maradna pihenésre.", "Csak akkor, ha elegendő időm maradna a pihenésre."], ["Miért utasítottad vissza a pluszmunkát?", "Почему ты отказался от дополнительной работы?", "В долгосрочной перспективе мне важнее сохранять равновесие.", "Hosszú távon fontosabb számomra az egyensúly megőrzése.", "Hosszú távon nekem fontosabb, hogy megőrizzem az egyensúlyt."], ["Hogyan osszuk el a piknik költségeit?", "Как разделим расходы на пикник?", "Предлагаю, чтобы каждый принёс что-нибудь.", "Azt javaslom, hogy mindenki hozzon valamit.", "Javaslom, hogy mindenki hozzon valamit."], ["Nem lenne jobb egy csendesebb hely?", "Не лучше ли было бы найти место потише?", "Согласен, здесь мы едва слышим друг друга.", "Egyetértek, itt alig halljuk egymást.", "Igazad van, itt alig halljuk egymást."], ["Nem okoz gondot, ha átmegyek?", "Ты не против, если я зайду?", "Наоборот, буду рад, если зайдёшь.", "Épp ellenkezőleg, örülök, ha átjössz.", "Ellenkezőleg, örülnék, ha átjönnél."], ["Miért választottad a rövidebb túrát?", "Почему ты выбрал более короткий поход?", "Я хочу, чтобы у всех остались силы на обратный путь.", "Szeretném, ha mindenkinek maradna ereje a visszaútra.", "Azt szeretném, hogy mindenkinek maradjon ereje a visszaútra."]]][l],weekKey='hu-kecskemet-week-v1-'+level;
+let weekDays=[
  ['Hétfő','Понедельник','Найдите жильё на неделю','Жильё в центре дороже, зато вы сэкономите три часа на дороге за неделю. Время на дорогу учитывается сразу.',[['Szoba a külvárosban','Комната на окраине',-28000,4],['Kis lakás a központban','Студия в центре',-48000,1]]],
  ['Kedd','Вторник','Выберите работу','Оплата за неделю поступит в пятницу. До этого нужно купить продукты. Часы работы резервируются сегодня.',[['Pékség','Пекарня · 48 000 Ft в пятницу',0,16],['Élelmiszerbolt','Продуктовый магазин · 72 000 Ft в пятницу',0,26]]],
  ['Szerda','Среда','Купите продукты','На рынке дешевле. С доставкой вы сэкономите час. Оба набора рассчитаны на неделю.',[['Piaci bevásárlás','Покупки на рынке',-8000,2],['Házhoz szállítás','Доставка на дом',-13000,1]]],
@@ -934,7 +936,7 @@ const weekDays=[
  ['Szombat','Суббота','Договоритесь о встрече','Предложите совместный план. На воскресенье нужно оставить хотя бы один час.',[['Piknik a parkban','Пикник в парке',-2200,3],['Találkozó a kávézóban','Встреча в кафе',-3900,2]]],
  ['Vasárnap','Воскресенье','Пригласите друга','Последнее решение недели. Вы можете устроить чаепитие дома или выбраться за город.',[['Tea otthon','Чай у вас дома',-900,1],['Erdei kirándulás','Прогулка по лесу',-3600,4]]]
 ];
-const weekMemory=[
+let weekMemory=[
  ['A külvárosban béreltem szobát.','A központban béreltem lakást.'],
  ['Egy pékségben dolgoztam.','Egy élelmiszerboltban dolgoztam.'],
  ['A piacon vásároltam.','Házhoz rendeltem az élelmiszert.'],
@@ -943,7 +945,7 @@ const weekMemory=[
  ['Szombaton piknikeztünk.','Szombaton kávézóba mentünk.'],
  ['Vasárnap nálam teáztunk.','Vasárnap az erdőben kirándultunk.']
 ];
-const weekRu=[
+let weekRu=[
  ['Я снял комнату на окраине.','Я снял квартиру в центре.'],
  ['Я работал в пекарне.','Я работал в продуктовом магазине.'],
  ['Я делал покупки на рынке.','Я заказал продукты на дом.'],
@@ -955,14 +957,52 @@ const weekRu=[
 const freshWeek=()=>({days:[],pending:null,review:[],help:false});
 let wk=freshWeek();
 try{const x=JSON.parse(localStorage.getItem(weekKey));if(x&&Array.isArray(x.days)&&x.days.length<=7&&x.days.every(a=>[0,1].includes(a.pick)&&[1,2,3].includes(a.points))&&[null,0,1].includes(x.pending)&&Array.isArray(x.review)&&x.review.length<=7)wk=x}catch{}
+
+const second=new URLSearchParams(location.search).get('story')==='week2',firstCount=wk.days.length;
+function openWeek(two){const u=new URL(location.href);u.searchParams.set('story',two?'week2':'week');location.assign(u)}
+let startingCash=65000,previous,contact,events;
+if(second){
+ const ready=firstCount===7;
+ previous=ready?wk.days.map(x=>x.pick):[0,0,0,0,1,0,0];
+ if(!ready)wk.days=previous.map(pick=>({pick,points:3}));
+ startingCash=wkBalance().cash;
+ const [flat,job,shop,pal,extra,out,tea]=previous;
+ contact=pal?'Bence':'Réka';
+ weekKey='hu-kecskemet-second-v1-'+level+'-'+(ready?previous.join(''):'demo');
+ wk=freshWeek();
+ try{const x=JSON.parse(localStorage.getItem(weekKey));if(x&&Array.isArray(x.days)&&x.days.length<=7&&x.days.every(a=>[0,1].includes(a.pick)&&[1,2,3].includes(a.points))&&[null,0,1].includes(x.pending)&&Array.isArray(x.review)&&x.review.length<=7)wk=x}catch{}
+ const data2=[["Mikor jöhet a szerelő?", "Когда может прийти мастер?"], ["Reggel", "Утром", "0", "2", "Reggel jött a szerelő.", "Мастер пришёл утром.", "Reggel.", "Утром.", "Reggel jöhet.", "Он может прийти утром.", "Jöjjön reggel, mert délután dolgozom.", "Пусть придёт утром, потому что днём я работаю.", "Ha megoldható, még reggel, a műszakom előtt fogadnám.", "Если возможно, я бы принял мастера утром, ещё до начала смены."], ["Este", "Вечером", "0", "1", "Este jött a szerelő.", "Мастер пришёл вечером.", "Este.", "Вечером.", "Este jó lesz.", "Вечером будет удобно.", "Este már otthon leszek, akkor jöhet.", "Вечером я уже буду дома, тогда он может прийти.", "Annak örülnék, ha csak hat után jönne.", "Я был бы рад, если бы он пришёл только после шести вечера."], ["Be tudsz ugrani helyettem?", "Сможешь меня подменить?"], ["Helyettesítés", "Подменить коллегу", "9000", "3", "Beugrottam a kollégám helyett.", "Я подменил коллегу.", "Igen, tudok.", "Да, могу.", "Ma be tudok ugrani.", "Сегодня я могу подменить тебя.", "Szívesen segítek, de csak három órára.", "Охотно помогу, но только на три часа.", "Át tudom venni a műszakod egy részét, ha az is segítség.", "Могу взять часть твоей смены, если это тоже поможет."], ["Udvarias elutasítás", "Вежливо отказаться", "0", "0", "Nem vállaltam pluszmunkát.", "Я не взял дополнительную работу.", "Sajnos nem.", "К сожалению, нет.", "Ma sajnos nem érek rá.", "Сегодня я, к сожалению, занят.", "Ne haragudj, már van programom.", "Извини, у меня уже есть планы.", "Bármennyire szeretnék segíteni, most nem fér bele az időmbe.", "Как бы мне ни хотелось помочь, сейчас у меня на это нет времени."], ["Hiányzik valami a csomagból?", "В пакете чего-то не хватает?"], ["Pótlás", "Попросить недостающее яблоко", "-2100", "2", "Megkaptam a hiányzó almát.", "Я получил недостающее яблоко.", "Egy alma.", "Одного яблока.", "Egy alma hiányzik.", "Не хватает одного яблока.", "Kérem, tegye be a hiányzó almát is.", "Пожалуйста, положите и недостающее яблоко.", "Megköszönném, ha pótolná a kimaradt almát.", "Буду признателен, если вы добавите яблоко, которое забыли положить."], ["Árkorrekció", "Вычесть стоимость яблока", "-1900", "1", "Kevesebbet fizettem a csomagért.", "Я заплатил за пакет меньше.", "Az alma. Nem kérem.", "Яблока. Оно мне не нужно.", "Az alma árát kérem vissza.", "Я прошу вернуть деньги за яблоко.", "Inkább vonja le az alma árát.", "Лучше вычтите стоимость яблока.", "Jobban örülnék, ha levonná a hiányzó alma árát.", "Я бы предпочёл, чтобы вы вычли стоимость недостающего яблока."], ["Hol tartsuk a találkozót, ha esik?", "Где проведём встречу, если пойдёт дождь?"], ["Könyvtár", "В библиотеке", "0", "2", "A könyvtárat javasoltam.", "Я предложил библиотеку.", "A könyvtárban.", "В библиотеке.", "Menjünk a könyvtárba!", "Пойдём в библиотеку!", "Ha esik, a könyvtárban is találkozhatunk.", "Если пойдёт дождь, можно встретиться и в библиотеке.", "Mit szólnál hozzá, ha lefoglalnánk a könyvtár különtermét?", "Как ты смотришь на то, чтобы забронировать отдельный зал в библиотеке?"], ["Teázó", "В чайной", "-1600", "1", "A teázót javasoltam.", "Я предложил чайную.", "A teázóban.", "В чайной.", "Menjünk a teázóba!", "Пойдём в чайную!", "A teázót ajánlom, mert közel van.", "Предлагаю чайную, потому что она близко.", "Én a teázó mellett döntenék, feltéve, hogy van még szabad asztal.", "Я бы выбрал чайную при условии, что там ещё есть свободный столик."], ["Hogyan szeretne fizetni?", "Как вы хотите заплатить?"], ["Átutalás", "Банковским переводом", "0", "0", "Átutaltam a lakbért.", "Я перевёл плату за жильё.", "Utalással.", "Переводом.", "Átutalással fizetek.", "Заплачу переводом.", "Még ma átutalom a teljes összeget.", "Я переведу всю сумму ещё сегодня.", "Amint megkapom a számlaszámot, elindítom az utalást.", "Как только получу номер счёта, отправлю перевод."], ["Készpénz", "Наличными", "0", "1", "Készpénzben fizettem a lakbért.", "Я заплатил за жильё наличными.", "Készpénzzel.", "Наличными.", "Készpénzben fizetek.", "Заплачу наличными.", "Készpénzzel fizetnék, kérek egy elismervényt.", "Я бы заплатил наличными, прошу выдать расписку.", "Ha önnek is megfelel, átvételi elismervény ellenében készpénzben fizetnék.", "Если вас устраивает, я бы заплатил наличными под расписку."], ["Lekéstük a buszt. Most mi legyen?", "Мы опоздали на автобус. Что теперь делать?"], ["Séta", "Пойти пешком", "0", "2", "Gyalog mentünk tovább.", "Мы пошли дальше пешком.", "Sétáljunk!", "Давай прогуляемся!", "Menjünk gyalog!", "Пойдём пешком!", "Menjünk gyalog, így is odaérünk.", "Пойдём пешком, мы и так успеем.", "Mire befut a következő busz, gyalog is odaérünk.", "К тому времени, как придёт следующий автобус, мы и пешком дойдём."], ["Taxi", "Вызвать такси", "-3400", "1", "Taxival mentünk tovább.", "Мы поехали дальше на такси.", "Taxit kérek.", "Мне нужно такси.", "Hívjunk egy taxit!", "Вызовем такси!", "Hívok egy taxit, hogy ne késsünk el.", "Вызову такси, чтобы мы не опоздали.", "Inkább költenék taxira, mint hogy lekéssük az előadást.", "Я бы лучше потратился на такси, чем опоздал на спектакль."], ["Mit hozzak a közös vacsorára?", "Что мне принести на общий ужин?"], ["Kenyér", "Попросить хлеб", "-1800", "2", "Kenyeret kértem a vacsorához.", "Я попросил хлеб к ужину.", "Kenyeret.", "Хлеб.", "Hozz egy kis kenyeret!", "Принеси немного хлеба!", "Jó lenne, ha hoznál friss kenyeret.", "Было бы хорошо, если бы ты принёс свежий хлеб.", "Ha útba esik a pékség, hoznál egy vekni kenyeret?", "Если пекарня будет по пути, принесёшь буханку хлеба?"], ["Gyümölcs", "Попросить фрукты", "-1400", "1", "Gyümölcsöt kértem vacsorára.", "Я попросил фрукты к ужину.", "Gyümölcsöt.", "Фрукты.", "Hozz egy kis gyümölcsöt!", "Принеси немного фруктов!", "Hoznál gyümölcsöt a desszerthez?", "Принесёшь фрукты для десерта?", "A desszert már kész, de jól jönne mellé némi gyümölcs.", "Десерт уже готов, но к нему пригодилось бы немного фруктов."]];
+ const rent=flat?48000:28000;
+ events=[
+ [flat?'A belvárosi lakásban nincs meleg víz.':'A külvárosi szobában nem működik a fűtés.',flat?'В квартире в центре нет горячей воды.':'В комнате на окраине не работает отопление.'],
+ [job?'A boltban ma egy emberrel kevesebben vagyunk.':'A pékségben ma sok a rendelés.',job?'В магазине сегодня на одного сотрудника меньше.':'В пекарне сегодня много заказов.'],
+ [shop?'Megjött a futár. Nézd meg a csomagot!':'Újra a piacon vagyunk. Nézd meg a csomagot!',shop?'Курьер приехал. Проверь пакет!':'Мы снова на рынке. Проверь пакет!'],
+ [pal?'A klub ma zárva van.':'Vihar lesz, a kertben nem maradhatunk.',pal?'Клуб сегодня закрыт.':'Будет гроза, мы не можем остаться в саду.'],
+ null,
+ [out?'A múltkori kávézónál várlak. Siess, kezdődik az előadás!':'A piknik helyén várlak. Siess, kezdődik az előadás!',out?'Жду у того кафе. Скорее, спектакль начинается!':'Жду на месте пикника. Скорее, спектакль начинается!'],
+ [tea?'Emlékszel a múlt heti kirándulásra? Most én főzök!':'Múlt héten te hívtál meg teára. Ma én főzök!',tea?'Помнишь поход на прошлой неделе? Сегодня готовлю я!':'На прошлой неделе ты пригласил меня на чай. Сегодня готовлю я!']
+ ];
+ const titles=['Вызов мастера','Просьба коллеги','Не хватает яблока','Встреча под дождём','Пора платить за жильё','Успеть на спектакль','Общий ужин'];
+ weekScript=[];weekMemory=[];weekRu=[];
+ weekDays=weekDays.map(([day,ru],i)=>{
+  const pair=data2.slice(i*3+1,i*3+3);
+  weekMemory.push(pair.map(x=>x[4]));weekRu.push(pair.map(x=>x[5]));
+  const options=pair.map(x=>{
+   const j=6+2*l;
+   weekScript.push([...data2[i*3],x[j+1],x[j],x[j===6?8:j-2]]);
+   return [x[0],x[1],i===4?-rent:+x[2],+x[3]]
+  });
+  return [day,ru,titles[i],['Ремонт оплачивает хозяин.',extra?'На прошлой неделе вы уже брали дополнительные часы.':'В прошлую пятницу вы отдыхали.','В пакете на одно яблоко меньше. Полная цена — 2100 Ft.','Предложите другое место.', 'Аренда за неделю — '+wkMoney(rent)+'.','Выберите, как добраться до театра.','Расходы на вашу часть ужина зависят от того, что принесёт '+contact+'.'][i],options]
+ })
+}
 function wkSave(){save(weekKey,JSON.stringify(wk))}
 function wkMoney(n){return n.toLocaleString('hu-HU')+' Ft'}
 function wkBalance(){
- let cash=65000,hours=42,spent=0,wage=0,extra=0;
+ let cash=startingCash,hours=second?42-(previous[0]?1:4)-(previous[1]?26:16):42,spent=0,wage=second?(previous[1]?72000:48000):0,extra=0;
  wk.days.forEach(({pick},i)=>{
   const [,,delta,duration]=weekDays[i][4][pick];
   cash+=delta;hours-=duration;spent+=Math.max(0,-delta);extra+=Math.max(0,delta);
-  if(i===1)wage=pick===0?48000:72000
+  if(!second&&i===1)wage=pick===0?48000:72000
  });
  const paid=wk.days.length>=4?wage:0;
  return {cash:cash+paid,hours,spent,wage,paid,extra}
@@ -981,7 +1021,7 @@ function wkHistory(p){
   entry.textContent=weekDays[i][0]+' · '+title+' · '+(delta>0?'+':'')+wkMoney(delta)+' · '+time+' ч';d.append(entry)
  });
  const {paid,spent,extra,cash}=wkBalance();
- const line=document.createElement('strong');line.textContent='65 000 + '+paid+' + '+extra+' − '+spent+' = '+wkMoney(cash);d.append(line);p.append(d)
+ const line=document.createElement('strong');line.textContent=startingCash+' + '+paid+' + '+extra+' − '+spent+' = '+wkMoney(cash);d.append(line);p.append(d)
 }
 function wkResume(){
  if(wk.pending!==null&&wk.days.length<7)wkSpeak(wk.pending);else wkBoard()
@@ -989,21 +1029,27 @@ function wkResume(){
 function wkSpeak(pick){
  const day=wk.days.length,idx=day*2+pick,[q,tr,task,a,alt]=weekScript[idx];
  wk.pending=pick;wkSave();
- lesson({weekGame:true,idx,pick,key:l+'_2_'+(60+idx),title:weekDays[day][0],rows:[spoken(q,tr),spoken(a,task)],i:1,alt})
+ lesson({weekGame:true,idx,pick,key:l+'_2_'+((second?74:60)+idx),title:weekDays[day][0],rows:[spoken(q,tr),spoken(a,task)],i:1,alt})
 }
 function wkFinishDay(c,points){
  if(wk.days.length!==Math.floor(c.idx/2)||wk.pending!==c.pick)return wkResume();
  wk.days.push({pick:c.pick,points});wk.pending=null;wkSave();wkBoard()
 }
 function wkBoard(){
- const i=wk.days.length,{cash,hours}=wkBalance(),p=enter('workweek','Первая неделя в Кечкемете');
+ const i=wk.days.length,{cash,hours}=wkBalance(),p=enter('workweek',second?'Вторая неделя · Кечкемет':'Первая неделя в Кечкемете');
  p.innerHTML=wkStats();
  if(i===7)return wkResult(p);
  const [day,ruDay,title,desc,options]=weekDays[i];
- if(!i)p.insertAdjacentHTML('beforeend','<p>У вас 65 000 Ft и 42 часа на дела недели. Остальное время уже отведено на сон и повседневные нужды. Цены и зарплаты условные.</p>');
+ if(second){
+ if(firstCount!==7){p.insertAdjacentHTML('beforeend','<small>Пробная история · сохраняется отдельно</small>');btn(p,'← Пройти первую неделю со своими решениями',()=>openWeek(false))}
+ p.insertAdjacentHTML('beforeend','<p>'+(previous[0]?'Центр':'Окраина')+' · '+(previous[1]?'Магазин':'Пекарня')+' · '+contact+'</p>');
+ if(!i)p.insertAdjacentHTML('beforeend','<p>Остаток прошлой недели — '+wkMoney(startingCash)+'. Из 42 часов уже вычтены работа и дорога. Цены условные.</p>');
+ if(i===4)events[4]=wk.days[1].pick===0?['Köszönöm a helyettesítést!','Спасибо за подмену!']:['Megérkezett a heti fizetésünk!','Нам пришла зарплата за неделю!'];
+ say(p,['Tulajdonos','Kolléga',contact,contact,'Kolléga',contact,contact][i],spoken(...events[i]))
+ }else if(!i)p.insertAdjacentHTML('beforeend','<p>У вас 65 000 Ft и 42 часа на дела недели. Остальное время уже отведено на сон и повседневные нужды. Цены и зарплаты условные.</p>');
  p.insertAdjacentHTML('beforeend','<div class="wkDay"><b>'+day+' · '+ruDay+'</b><h2>'+title+'</h2>'+desc+'</div>');
- if(i===2)p.insertAdjacentHTML('beforeend','<p class="sub">Смена · '+weekDays[1][4][wk.days[1].pick][0]+'</p>');
- if(i>=4){
+ if(!second&&i===2)p.insertAdjacentHTML('beforeend','<p class="sub">Смена · '+weekDays[1][4][wk.days[1].pick][0]+'</p>');
+ if(!second&&i>=4){
   const friend=wk.days[3].pick?'Bence':'Réka';
   const lines=[
     ['Szombaton ráérsz?','Ты свободен в субботу?'],
@@ -1015,7 +1061,7 @@ function wkBoard(){
  const list=document.createElement('div');list.id='wkOptions';p.append(list);
  options.forEach(([name,ruName,delta,duration],pick)=>{
   const b=btn(list,'',()=>wkSpeak(pick),'routeOption');
-  const reserve=i===5?1:0,low=hours-duration<reserve;
+  const reserve=second?[4,4,3,2,2,1,0][i]:i===5?1:0,low=hours-duration<reserve;
   const label=low?'Не хватит времени. Измените одно из решений.':cash+delta<0?'Не хватает денег.':(delta>0?'+':'')+wkMoney(delta)+' · '+duration+' ч';
   b.innerHTML='<strong lang="hu">'+name+'</strong><small>'+ruName+'</small><span>'+label+'</span>';
   b.disabled=low||cash+delta<0;if(b.disabled)b.classList.add('over')
@@ -1025,11 +1071,11 @@ function wkBoard(){
  btn(p,'К другим историям',lifeMenu)
 }
 function wkResult(p){
- const {cash,hours,spent,extra,paid}=wkBalance(),friend=wk.days[3].pick?'Бенце':'Река';
+ const {cash,hours,spent,extra,paid}=wkBalance(),friend=second?contact:wk.days[3].pick?'Бенце':'Река';
  const total=wk.days.reduce((a,x)=>a+x.points,0);
  p.insertAdjacentHTML('beforeend',`<div class="bubble"><strong>Неделя завершена · ★ ${total} / 21</strong>
  <p>Доход: ${wkMoney(paid+extra)} · Расходы: ${wkMoney(spent)}</p>
- <p>Свободное время: ${hours} ч · Новое знакомство: ${friend}</p>
+ <p>Свободное время: ${hours} ч · ${second?'Друг':'Новое знакомство'}: ${friend}</p>
  <p>Без подсказки: ${wk.days.filter(x=>x.points===3).length} / 7</p></div>`);
  wkHistory(p);
  const test=document.createElement('div');test.id='wkTest';p.append(test);
@@ -1037,7 +1083,7 @@ function wkResult(p){
   const i=wk.review.length;
   if(i===7){
    test.innerHTML='<h2>Мой дневник · ★ '+wk.review.reduce((a,x)=>a+x,0)+' / 21</h2>';
-   say(test,'Az első hetem',wk.days.map(({pick},j)=>spoken(weekMemory[j][pick],weekRu[j][pick])[0]));
+   say(test,second?'A második hetem':'Az első hetem',wk.days.map(({pick},j)=>spoken(weekMemory[j][pick],weekRu[j][pick])[0]));
    return
   }
   test.innerHTML='<h2>Дневник · '+weekDays[i][0]+'</h2><p>Какая фраза соответствует вашему дню?</p>';
@@ -1045,13 +1091,14 @@ function wkResult(p){
   for(const k of Math.random()>.5?[0,1]:[1,0]){
    const b=btn(test,weekMemory[i][k],()=>{
     if(k!==wk.days[i].pick){b.disabled=true;wk.help=true;wkSave();note.textContent='Вспомните свой выбор: '+weekDays[i][4][wk.days[i].pick][0]+'.';return}
-    const c={key:l+'_2_'+(40+i)},points=wk.help?2:3;
+    const c={key:l+'_2_'+((second?47:40)+i)},points=wk.help?2:3;
     wk.review.push(points);wk.help=false;wkSave();stars[c.key]=Math.max(score(c),points);save('huTripStars',JSON.stringify(stars));sync();register(c,points,null);diary()
    },'stop');b.lang='hu'
   }
   test.append(note)
  }
  diary();
+ if(!second)btn(p,'Вторая неделя · Продолжить с моими решениями →',()=>openWeek(true),'primary');else btn(p,'← Первая неделя',()=>openWeek(false));
  const missing=wk.days.map((x,i)=>x.points<3?i:-1).filter(i=>i>=0);
  if(missing.length){
   const practiceBox=document.createElement('details');practiceBox.innerHTML='<summary>Улучшить ответы без изменения расходов</summary>';
@@ -1063,7 +1110,7 @@ function wkResult(p){
 }
 function wkReplay(i){
  const pick=wk.days[i].pick,idx=i*2+pick,[q,tr,task,a,alt]=weekScript[idx];
- lesson({weekGame:true,replayDay:i,idx,pick,key:l+'_2_'+(60+idx),title:weekDays[i][0],rows:[spoken(q,tr),spoken(a,task)],i:1,alt})
+ lesson({weekGame:true,replayDay:i,idx,pick,key:l+'_2_'+((second?74:60)+idx),title:weekDays[i][0],rows:[spoken(q,tr),spoken(a,task)],i:1,alt})
 }
 
 function lesson(c){
@@ -1203,8 +1250,8 @@ $('connect').onclick=()=>{const t=$('pair').value.trim().toLowerCase();if(!/^[a-
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('pair').value);$('status').textContent='Код скопирован.'}catch{$('pair').select()}};
 $('off').onclick=()=>{seq++;token='';save('huTripCode','');$('pair').value='';$('status').textContent='Синхронизация отключена. Звёзды сохранены.'};
 addEventListener('pagehide',stop);addEventListener('online',sync);addEventListener('focus',()=>{if(!current)sync()});
-if(new URLSearchParams(location.search).get('story')==='week'){
- document.querySelectorAll('nav a').forEach(x=>x.href+='&story=week');wkResume()
+if(second||new URLSearchParams(location.search).get('story')==='week'){
+ document.querySelectorAll('nav a').forEach(x=>x.href+=(second?'&story=week2':'&story=week'));wkResume()
 }else if(new URLSearchParams(location.search).get('story')==='budapest'){
  document.querySelectorAll('nav a').forEach(x=>x.href+='&story=budapest');bpResume()
 }else if(new URLSearchParams(location.search).get('story')==='case'){
