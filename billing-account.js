@@ -1,20 +1,28 @@
 "use strict";
 (()=>{
  const $=id=>document.getElementById(id), cfg=window.TANMUHELY_BILLING||{};
+ if(!$("forgot")){if(location.search!=="?v=3")location.replace(location.pathname+"?v=3"+location.hash);return;}
  const say=s=>$("status").textContent=s;
  if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(cfg.projectUrl||"")||!cfg.publishableKey||!/^test_/.test(cfg.sandboxClientToken||"")){
   say("A biztonságos fiókrendszer konfigurálásra vár. / Настройка аккаунтов ещё не завершена. A meglévő tanfolyam továbbra is használható.");return;
  }
 
  let token="", busy=false, ready=false, generation=0, pending=false;
- const auth=async(path,body)=>{const r=await fetch(cfg.projectUrl+"/auth/v1/"+path,{method:"POST",cache:"no-store",signal:AbortSignal.timeout(15000),headers:{apikey:cfg.publishableKey,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw Error("Ellenőrizd az adatokat, vagy az e-mail megerősítését.");return r.json();};
+ const auth=async(path,body,access="")=>{const r=await fetch(cfg.projectUrl+"/auth/v1/"+path,{method:path==="user"?"PUT":"POST",cache:"no-store",signal:AbortSignal.timeout(15000),headers:{...(access?{Authorization:"Bearer "+access}:{}),apikey:cfg.publishableKey,"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await r.json().catch(()=>({}));if(!r.ok){
+ if(r.status===429)throw Error("Túl sok kérés. Próbáld később. / Слишком много запросов. Попробуйте позже.");
+ if(data.code==="invalid_credentials"||data.error_code==="invalid_credentials")throw Error("Az e-mail-cím és a jelszó nem egyezik. Ellenőrizd a szem ikonnal, vagy kérj új jelszót. / Неверная почта или пароль.");
+ if(data.code==="email_not_confirmed")throw Error("Előbb erősítsd meg az e-mail-címed. / Сначала подтвердите почту.");
+ if(path==="user"&&r.status===422)throw Error("Válassz másik, erősebb jelszót. / Выберите другой, более надёжный пароль.");
+ if(path.includes("pkce")||r.status===401)throw Error(expired);
+ throw Error("Sikertelen kérés / Ошибка ("+r.status+").");
+ }return data;};
  const call=async(body)=>{const r=await fetch(cfg.projectUrl+"/functions/v1/tanmuhely-billing",{method:"POST",cache:"no-store",signal:AbortSignal.timeout(15000),headers:{apikey:cfg.publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});if(r.status===401){clear();throw Error("Jelentkezz be újra, és erősítsd meg az e-mail-címed. / Войдите снова и подтвердите почту.");}
  if(r.status===429)throw Error("Várj egy percet az újabb próbával. / Повторите через минуту.");
  if(!r.ok)throw Error("A kérés nem teljesült ("+r.status+").");return r.json();};
- function clear(){generation++;token="";pending=false;show(false);$("password").value="";}
+ function clear(){wipe();generation++;token="";pending=false;show(false);}
  function show(signed){$("access").textContent="";plans(false);$("login").hidden=signed;$("member").hidden=!signed;$("lesson").hidden=true;$("lessonText").textContent="";}
- function lock(v){busy=v;["signin","signup","monthly","yearly","refresh","lesson","signout"].forEach(id=>$(id).disabled=v);}
- async function work(fn){if(busy)return;lock(true);try{await fn();}catch(e){say(e.message);}finally{lock(false);}}
+ function lock(v){busy=v;["forgot","saveReset","cancelReset","signin","signup","monthly","yearly","refresh","lesson","signout"].forEach(id=>$(id).disabled=v);}
+ async function work(fn){if(busy)return;lock(true);try{await fn();}catch(e){say(e.name==="TimeoutError"||e.name==="TypeError"?"Kapcsolati hiba. Próbáld újra. / Ошибка подключения.":e.message);$("status").scrollIntoView({block:"nearest"});}finally{lock(false);}}
  function plans(visible){for(const id of ["plans","monthly","yearly"])$(id).hidden=!visible||!ready||pending;}
  async function refresh(){const session=generation;const r=await call({action:"status"});if(session!==generation)return false;$("access").textContent=r.premium?"Aktív tesztelőfizetés / Активна":"Nincs aktív előfizetés / Нет подписки";$("lesson").hidden=!r.premium;if(r.premium)pending=false;plans(!r.premium);if(!r.premium)$("lessonText").textContent="";return r.premium;}
  async function verify(){
@@ -28,19 +36,81 @@
   }
   if(session===generation&&pending)say("Még nincs visszaigazolás. Ne fizess újra, ellenőrizd később az állapotot. / Подождите подтверждения. Не платите повторно.");
  }
- try{Paddle.Environment.set("sandbox");Paddle.Initialize({token:cfg.sandboxClientToken,eventCallback:e=>{
+ function initPay(){try{Paddle.Environment.set("sandbox");Paddle.Initialize({token:cfg.sandboxClientToken,eventCallback:e=>{
  if(e.name==="checkout.completed")verify();
  if(e.name==="checkout.error")say("Sikertelen próbafizetés. / Ошибка тестовой оплаты.");
- }});ready=true;}catch{ready=false;}
+ }});ready=true;}catch{ready=false;}}
  function credentials(){if(!$("email").reportValidity()||!$("password").value)throw Error("Add meg az e-mail-címed és jelszavad. / Введите почту и пароль.");return {email:$("email").value.trim(),password:$("password").value};}
  $("password").onkeydown=e=>{if(e.key==="Enter")$("signin").click();};
- $("signin").onclick=()=>work(async()=>{const r=await auth("token?grant_type=password",credentials());token=r.access_token||"";$("password").value="";if(!token)throw Error("Sikertelen belépés.");generation++;show(true);await refresh();say(ready?"Beléptél. / Вы вошли.":"A fizetési modul nem töltődött be. / Оплата недоступна.");});
- $("signup").onclick=()=>work(async()=>{if($("password").value.length<12)throw Error("Legalább 12 karakteres jelszó szükséges.");await auth("signup",credentials());$("password").value="";say("Ellenőrizd az e-mail-fiókodat, majd jelentkezz be. / Подтвердите почту и войдите.");});
+ $("signin").onclick=()=>work(async()=>{const r=await auth("token?grant_type=password",credentials());token=r.access_token||"";wipe();if(!token)throw Error("Sikertelen belépés.");generation++;show(true);await refresh();say(ready?"Beléptél. / Вы вошли.":"A fizetési modul nem töltődött be. / Оплата недоступна.");});
+ $("signup").onclick=()=>work(async()=>{if($("password").value.length<12)throw Error("Legalább 12 karakteres jelszó szükséges.");await auth("signup",credentials());wipe();say("Ellenőrizd az e-mail-fiókodat, majd jelentkezz be. / Подтвердите почту и войдите.");});
  for(const plan of ["monthly","yearly"])$(plan).onclick=()=>work(async()=>{const r=await call({action:"checkout",plan});Paddle.Checkout.open({transactionId:r.transactionId});});
  $("refresh").onclick=()=>work(async()=>{await refresh();say("Állapot ellenőrizve.");});
  $("lesson").onclick=()=>work(async()=>{const r=await call({action:"lesson"});$("lessonText").textContent=r.title+" — "+r.text;});
  $("signout").onclick=()=>work(async()=>{try{await fetch(cfg.projectUrl+"/auth/v1/logout",{method:"POST",cache:"no-store",signal:AbortSignal.timeout(15000),headers:{apikey:cfg.publishableKey,Authorization:"Bearer "+token}});}finally{clear();say("Kiléptél.");}});
  window.addEventListener("pagehide",clear);
  window.addEventListener("offline",()=>{$("lessonText").textContent="";say("Internetkapcsolat szükséges. / Требуется интернет.");});
- show(false);say("Tesztfiók: jelentkezz be. A munkamenet csak a megnyitott oldalon él.");
+
+ const expired="A hivatkozás lejárt vagy érvénytelen. Kérj újat ugyanebben a böngészőben. / Ссылка недействительна. Запросите новую в этом браузере.";
+ const key="tanmuhely.reset.v1", inputs=["password","fresh","repeat"];
+ let recovery="";
+ function wipe(){for(const id of inputs){$(id).value="";hide(id);}recovery="";$("reset").hidden=true;}
+ function hide(id){$(id).type="password";$(id+"Eye").setAttribute("aria-pressed","false");}
+ for(const id of inputs){
+  const field=$(id), box=document.createElement("div"), eye=document.createElement("button");
+  box.className="pw";field.before(box);box.append(field,eye);
+  eye.id=id+"Eye";eye.type="button";eye.title="Jelszó megjelenítése / Показать пароль";eye.setAttribute("aria-label",eye.title);eye.setAttribute("aria-controls",id);
+  eye.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  hide(id);eye.onclick=()=>{if(field.type==="text")hide(id);else{field.type="text";eye.setAttribute("aria-pressed","true");}};
+ }
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)inputs.forEach(hide);});
+ const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
+ $("forgot").onclick=()=>work(async()=>{
+  if(!$("email").reportValidity())return;
+  wipe();say("Levél kérése… / Запрашиваем письмо…");
+  const verifier=b64(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge=b64(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
+  const dest=location.origin+location.pathname;
+  const previous=localStorage.getItem(key);
+  localStorage.setItem(key,JSON.stringify({verifier,at:Date.now()}));
+  try{await auth("recover?redirect_to="+encodeURIComponent(dest),{email:$("email").value.trim(),code_challenge:challenge,code_challenge_method:"s256"});}
+  catch(e){if(previous)localStorage.setItem(key,previous);else localStorage.removeItem(key);throw e;}
+  say("Ha van ilyen fiók, a levélben kapott legújabb linket ezen az eszközön, ugyanebben a böngészőben nyisd meg. Nézd meg a spam mappát is. / Если аккаунт существует, откройте последнюю ссылку в этом же браузере. Проверьте спам.");
+  $("status").scrollIntoView({block:"nearest"});
+ });
+ async function finish(){
+  const session=recovery;wipe();
+  if(session)await auth("logout?scope=local",{},session).catch(()=>{});
+  location.replace(location.pathname+"?v=3");
+ }
+ $("cancelReset").onclick=()=>work(finish);
+ $("saveReset").onclick=()=>work(async()=>{
+  if(!recovery)throw Error(expired);
+  if($("fresh").value.length<12)throw Error("Legalább 12 karakter szükséges. / Минимум 12 символов.");
+  if($("fresh").value!==$("repeat").value)throw Error("A két jelszó eltér. / Пароли не совпадают.");
+  await auth("user",{password:$("fresh").value},recovery);
+  const old=recovery;wipe();say("Jelszó mentve. / Пароль сохранён.");
+  await auth("logout?scope=global",{},old).catch(()=>{});
+  location.replace(location.pathname+"?v=3&updated=1");
+ });
+ const params=new URLSearchParams(location.search), code=params.get("code");
+ const failed=params.has("error")||/error=|access_token=/.test(location.hash);
+ if(code||location.hash||failed)history.replaceState(null,"",location.pathname);
+ show(false);
+ if(code&&!failed){
+  $("login").hidden=true;say("Hivatkozás ellenőrzése… / Проверяем ссылку…");
+  work(async()=>{
+   try{
+    const saved=JSON.parse(localStorage.getItem(key)||"null");
+    if(!saved?.verifier||Date.now()-saved.at>3600000)throw Error(expired);
+    const r=await auth("token?grant_type=pkce",{auth_code:code,code_verifier:saved.verifier});
+    if(!r.access_token)throw Error(expired);
+    localStorage.removeItem(key);recovery=r.access_token;
+    $("reset").hidden=false;say("Add meg kétszer az új jelszót. / Введите новый пароль дважды.");$("fresh").focus();
+   }catch(e){show(false);throw e;}
+  });
+ }else{
+  say(failed?expired:params.get("updated")==="1"?"Jelszó mentve. Lépj be az új jelszóval. / Пароль изменён. Войдите с новым паролем.":"Tesztfiók · Belépés vagy regisztráció / Вход или регистрация");
+  const sdk=document.createElement("script");sdk.src="https://cdn.paddle.com/paddle/v2/paddle.js";sdk.onload=()=>{initPay();if(token&&!busy)work(refresh);};document.head.append(sdk);
+ }
 })();
