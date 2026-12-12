@@ -1,0 +1,103 @@
+// Sandbox-only Edge Function. No live credentials accepted.
+const env=(k:string)=>Deno.env.get(k)||"";
+const URL_ROOT=env("SUPABASE_URL").replace(/\/$/,"");
+const DB=env("SUPABASE_SERVICE_ROLE_KEY");
+const PUBLIC=env("SUPABASE_ANON_KEY");
+const API=env("PADDLE_SANDBOX_API_KEY");
+const SECRET=env("PADDLE_SANDBOX_WEBHOOK_SECRET");
+const ORIGIN=env("TANMUHELY_ORIGIN");
+const PRICES={monthly:env("PADDLE_SANDBOX_MONTHLY_PRICE"),yearly:env("PADDLE_SANDBOX_YEARLY_PRICE")};
+const allowed=(p:string)=>Object.values(PRICES).includes(p)&&/^pri_[a-z0-9]{26}$/.test(p);
+const ident=(p:unknown,prefix:string)=>typeof p==="string"&&new RegExp("^"+prefix+"_[a-z0-9]{26}$").test(p);
+const date=(v:unknown)=>typeof v==="string"&&Number.isFinite(Date.parse(v));
+const headers=(origin:string)=>({"Content-Type":"application/json","Cache-Control":"no-store","Vary":"Origin",...(origin===ORIGIN?{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, content-type, apikey","Access-Control-Allow-Methods":"POST, OPTIONS"}:{})});
+function reply(status:number,body:unknown,origin=""){return new Response(JSON.stringify(body),{status,headers:headers(origin)});}
+async function json(url:string,init:RequestInit){
+ const r=await fetch(url,init);if(!r.ok)throw Error("Upstream "+r.status);return r.status===204?null:await r.json();
+}
+function db(path:string,method="GET",body?:unknown){
+ return json(URL_ROOT+"/rest/v1/"+path,{method,headers:{apikey:DB,Authorization:"Bearer "+DB,"Content-Type":"application/json",Prefer:path.startsWith("rpc/")?"return=representation":"return=minimal"},...(body===undefined?{}:{body:JSON.stringify(body)})});
+}
+function paddle(path:string,method="GET",body?:unknown){
+ return json("https://sandbox-api.paddle.com"+path,{method,headers:{Authorization:"Bearer "+API,"Content-Type":"application/json"},...(body===undefined?{}:{body:JSON.stringify(body)})});
+}
+async function auth(req:Request){
+ const token=req.headers.get("Authorization")||"";
+ if(!token.startsWith("Bearer "))return null;
+ const r=await fetch(URL_ROOT+"/auth/v1/user",{headers:{apikey:PUBLIC,Authorization:token}});
+ if(!r.ok)return null;
+ const user=await r.json();
+ return user.id&&user.email_confirmed_at?user:null;
+}
+async function active(userId:string){
+ const rows=await db("tm_subscription?select=subscription_id,status,paid_until,review_hold&user_id=eq."+encodeURIComponent(userId));
+ return rows.some((r:any)=>r.status==="active"&&!r.review_hold&&Date.parse(r.paid_until)>Date.now());
+}
+async function signature(raw:string,header:string){
+ const parts=header.split(";").map(s=>s.trim().split("="));
+ const ts=parts.find(p=>p[0]==="ts")?.[1]||"";
+ if(!/^\d+$/.test(ts)||Math.abs(Date.now()/1000-Number(ts))>300)return false;
+ const enc=new TextEncoder();
+ const key=await crypto.subtle.importKey("raw",enc.encode(SECRET),{name:"HMAC",hash:"SHA-256"},false,["verify"]);
+ for(const p of parts.filter(p=>p[0]==="h1"&&/^[a-f0-9]{64}$/i.test(p[1]||""))){
+  const bytes=new Uint8Array(p[1].match(/../g)!.map(x=>parseInt(x,16)));
+  if(await crypto.subtle.verify("HMAC",key,bytes,enc.encode(ts+":"+raw)))return true;
+ }
+ return false;
+}
+async function webhook(req:Request){
+ const raw=await req.text();if(raw.length>1000000||!await signature(raw,req.headers.get("Paddle-Signature")||""))return reply(401,{error:"Invalid signature"});
+ const e=JSON.parse(raw),d=e.data||{},type=e.event_type;
+ if(type==="transaction.completed"){
+  if(d.status!=="completed"||!ident(d.id,"txn")||!ident(d.subscription_id,"sub"))return reply(200,{ignored:true});
+  const items=d.items||[];
+  if(items.length!==1||items[0].quantity!==1||!allowed(items[0].price?.id))return reply(200,{ignored:true});
+  const price=items[0].price.id;
+  const sub=(await paddle("/subscriptions/"+d.subscription_id)).data;
+  if(!date(sub.updated_at)||!date(d.billing_period?.ends_at))return reply(503,{error:"Billing period not yet available"});
+  const pending=await db("tm_checkout?select=transaction_id&transaction_id=eq."+d.id);
+  const known=await db("tm_subscription?select=subscription_id&subscription_id=eq."+d.subscription_id);
+  if(!pending.length&&!known.length)return reply(200,{ignored:true});
+  const ok=await db("rpc/tm_apply_payment","POST",{p_tx:d.id,p_sub:d.subscription_id,p_price:price,p_status:sub.status,p_updated:sub.updated_at,p_until:d.billing_period.ends_at});
+  if(ok!==true)return reply(409,{error:"Payment mapping failed"});
+ }else if(typeof type==="string"&&type.startsWith("subscription.")){
+  if(!ident(d.id,"sub"))return reply(200,{ignored:true});
+  const known=await db("tm_subscription?select=subscription_id&subscription_id=eq."+d.id);
+  if(!known.length)return reply(200,{ignored:true});
+  const sub=(await paddle("/subscriptions/"+d.id)).data;
+  if(!date(sub.updated_at))return reply(503,{error:"Subscription state unavailable"});
+  const price=sub.items?.length===1?sub.items[0].price?.id:null;
+  // Plan changes and unknown plans fail closed; manually review before supporting migrations.
+  await db("tm_subscription?subscription_id=eq."+d.id+"&provider_updated_at=lte."+encodeURIComponent(sub.updated_at),"PATCH",{status:allowed(price)?sub.status:"review",provider_updated_at:sub.updated_at});
+ }else if((type==="adjustment.created"||type==="adjustment.updated")&&ident(d.id,"adj")&&ident(d.transaction_id,"txn")&&(d.status==="approved"||d.action==="chargeback")){
+  // Conservative: any approved adjustment blocks premium until reviewed.
+  await db("rpc/tm_hold_adjustment","POST",{p_id:d.id,p_tx:d.transaction_id});
+ }
+ return reply(200,{ok:true});
+}
+Deno.serve(async(req)=>{
+ const origin=req.headers.get("Origin")||"";
+ if(req.method==="OPTIONS")return origin===ORIGIN?new Response(null,{status:204,headers:headers(origin)}):reply(403,{error:"Origin"});
+ if(req.method!=="POST")return reply(405,{error:"POST required"},origin);
+ if(!URL_ROOT||!DB||!PUBLIC||!API||!SECRET||!ORIGIN||!Object.values(PRICES).every(allowed)||PRICES.monthly===PRICES.yearly)return reply(503,{error:"Sandbox not configured"},origin);
+ try{
+  if(req.headers.has("Paddle-Signature"))return await webhook(req);
+  if(origin!==ORIGIN)return reply(403,{error:"Origin"},origin);
+  const user=await auth(req);if(!user)return reply(401,{error:"Sign in and verify email"},origin);
+  const body=await req.json();
+  if(body.action==="status")return reply(200,{premium:await active(user.id)},origin);
+  if(body.action==="lesson"){
+   if(!await active(user.id))return reply(403,{error:"Active paid subscription required"},origin);
+   return reply(200,{title:"Prémium mintalecke / Пробный премиум-урок",text:"A szerver ellenőrizte a tesztelőfizetést. Ez csak a hozzáférés tesztje, nem a teljes tananyag."},origin);
+  }
+  if(body.action!=="checkout"||!(body.plan==="monthly"||body.plan==="yearly"))return reply(400,{error:"Unknown action"},origin);
+  if(await active(user.id))return reply(409,{error:"Already subscribed"},origin);
+  const recent=await db("tm_checkout?select=transaction_id,price_id&user_id=eq."+encodeURIComponent(user.id)+"&created_at=gt."+encodeURIComponent(new Date(Date.now()-60000).toISOString())+"&order=created_at.desc&limit=1");
+  if(recent.length)return reply(429,{error:"Recent checkout exists; retry after one minute"},origin);
+  const price=PRICES[body.plan as keyof typeof PRICES];
+  const txn=(await paddle("/transactions","POST",{items:[{price_id:price,quantity:1}],collection_mode:"automatic"})).data;
+  if(!ident(txn.id,"txn"))throw Error("Missing transaction");
+  await db("tm_checkout","POST",{transaction_id:txn.id,user_id:user.id,price_id:price});
+  return reply(200,{transactionId:txn.id},origin);
+ }catch(e){console.error("billing operation failed",e instanceof Error?e.message:"Unknown error");return reply(503,{error:"Service unavailable; retry later"},origin);}
+});
