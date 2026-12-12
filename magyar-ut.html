@@ -19,6 +19,9 @@ progress{width:100%;accent-color:#147562}mark{background:#ffe5af;color:#5a3109;b
 #life{background:#ffeadb;border-color:#d6a177;color:#763715}.ticket{font-weight:750;background:#193e42;color:#fff4bb;padding:13px;border-radius:14px 14px 0 0}
 #lifeOptions button{display:block;margin:7px 0;min-height:56px}#lifeOptions .rightLife{background:#ddf4e3;color:#144d39;opacity:1}#lifeFeedback{overflow-wrap:anywhere}
 .tour,.routeOption{display:grid;width:100%;gap:3px;margin:12px 0;padding:16px}.tour{background:#154f51;color:white}.tour small{color:#ffe297;letter-spacing:.06em}.tour strong{font-size:1.35rem}.funds{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:12px;background:#ffedc5;border-radius:12px;margin:12px 0}.routeOption span{font-size:.92rem;color:#17624e}.routeOption.over span{color:#814818}.routeOption.over{border-style:dashed}
+.tour.mystery{background:#453565;color:white}.caseBook{background:#fff5da;padding:6px 12px;border-radius:12px;margin:12px 0}
+#caseOptions button{display:block;text-align:left;margin:10px 0}#caseOptions .caseRight{opacity:1;color:#154934;background:#ddf6e8}
+#body a.primary{display:block;padding:14px;border-radius:12px;text-align:center;margin:10px 0;text-decoration:none}
 </style>
 <header><a id="home">← К курсу</a><b lang="hu">Magyar út</b></header><nav></nav>
 <main id="view"></main><p id="audioStatus" role="status"></p>
@@ -302,7 +305,7 @@ function map(){
  <button id="goals" class="stop">Цель дня · ${report().daily.length>=5?'✓':report().daily.length+'/5'} <span>🏅 ${Object.keys(journal.badges).length}/5 →</span></button><div id="review"></div>
  <div class="journey"><button id="talks">Диалоги с Анной <small>${pack.flatMap((_,i)=>branches(i)).filter(c=>score(c)>=2).length} / 6 · ${level}</small></button><button id="vocab">Моя карта слов <small>${lex.filter(c=>score(c)===3).length} / 56 · ${level}</small></button></div>
  <button class="stop" id="ear">🎧 На слух <span>${earBank.filter(c=>score(c)>=2).length} / 10 →</span></button>
- <button class="stop" id="life"><div>🧳 День в Венгрии<br><small>Утро в Сегеде и 4 задания</small></div> <span>${lifeSet.filter((_,i)=>lifeDone(i)).length} / 4 →</span></button>
+ <button class="stop" id="life"><div>🧳 День в Венгрии<br><small>Сегед · 2 главы и 4 задания</small></div> <span>${lifeSet.filter((_,i)=>lifeDone(i)).length} / 4 →</span></button>
  <svg viewBox="0 0 530 300" role="group" aria-label="Схема маршрута">
  <path d="M25 92L87 41 166 62 214 47 250 65 329 20 403 38 495 24 513 108 462 163 406 175 372 248 251 261 153 288 64 246 18 174Z" fill="#fffbeb" stroke="#b6d2c0" stroke-width="2"/>
  <path d="M150 55Q225 65 231 110T225 255M480 35Q382 60 372 130T337 240M90 179L163 149" fill="none" stroke="#96cee0" stroke-width="6" stroke-linecap="round"/>
@@ -535,6 +538,7 @@ function tripBoard(){
   tellAnna(p);
   const retry=journey.path.findIndex(x=>x.points===1);
   if(retry!==-1)btn(p,'Повторить с места, где понадобился образец',()=>{delete journey.cue;delete journey.recap;journey.path.length=retry;saveJourney();tripBoard()},'stop');
+  btn(p,'Глава 2 · '+caseMeta[2]+' →',caseResume,'tour');
   btn(p,'Пройти другим путём',()=>{journey={path:[],pending:null};saveJourney();tripBoard()},'primary');
  }else{
  const [name,goal,options]=stages[step];
@@ -572,6 +576,8 @@ function lifeMenu(){
  p.innerHTML='<p>Выберите место. Прочитайте объявление, ответьте собеседнику и решите, как поступить, если планы изменятся.</p><small>Цены, расписания и условия придуманы для занятий.</small>';
  const start=btn(p,'',openTrip,'tour');start.id='szeged';
  start.innerHTML='<small>СЕГЕД · 09:00 — 10:15</small><strong>Утро в Сегеде</strong><span>75 минут · 4 000 Ft · '+(journey.path.length===4?'Итоги':journey.path.length||journey.pending!==null?'Продолжить':'Начать')+' →</span>';
+ const mystery=btn(p,'',caseResume,'tour mystery');mystery.id='caseButton';
+ mystery.innerHTML='<small>СЕГЕД · ГЛАВА 2</small><strong>'+caseMeta[0]+' '+caseMeta[2]+'</strong><span>Расследование · '+trail.marks.filter(Boolean).length+' / 5 →</span>';
  lifeSet.forEach(([[title]],n)=>{
   const b=btn(p,'',()=>lifeStart(n),'stop');
   const label=document.createElement('div'),desc=document.createElement('small'),state=document.createElement('span');
@@ -641,15 +647,124 @@ function lifeResult(n,points){
  btn(p,'Выбрать место',lifeMenu,'primary')
 }
 
+const [caseMeta,...caseSteps]=[[["👜", "A piros táska", "Красная сумка", "Anna", "A kávézóban van a táskám. Köszönöm, hogy segítettél!", "Моя сумка в кафе. Спасибо за помощь!"], ["Anna · 10:16", "Nincs meg a táskám. Piros és kicsi. A füle fekete.", "Не могу найти свою сумку. Она красная и маленькая. Ручка у неё чёрная.", "Узнайте сумку Анны по описанию.", "Kis piros táska fekete füllel", "Nagy piros táska fekete füllel", "Kis fekete táska piros füllel", "Kicsi и kis означают «маленький». Чёрная только ручка."], ["Bence · a téren", "A padon egy nagy táska van. A kis piros táskát a pincér viszi.", "На скамейке большая сумка. Маленькую красную сумку несёт официант.", "Кого стоит спросить о сумке Анны?", "A pincért.", "A buszvezetőt.", "A péket.", "Pincér — официант. На скамейке другая сумка."], ["A pincér", "A táska már nincs nálam. Bent van a kávézóban, a pult alatt.", "Сумка уже не у меня. Она внутри кафе, под стойкой.", "Где искать сумку?", "A pult alatt.", "A pult mellett.", "A pad alatt.", "Alatt — под, mellett — рядом с. Pult — стойка, pad — скамейка."], ["Mit keres?", "Что вы ищете?", "Я ищу маленькую красную сумку.", "Egy kis piros táskát keresek.", "A kis piros táskát keresem.", "Egy … táskát keresek — ищу одну сумку. A … táskát keresem — ищу конкретную сумку."], ["Anna · még egy üzenet", "A táskámban két alma és egy sárga könyv van.", "В моей сумке два яблока и одна жёлтая книга.", "Под стойкой две похожие сумки. Какое содержимое подтверждает, что эта сумка принадлежит Анне?", "Két alma és egy sárga könyv.", "Egy alma és két sárga könyv.", "Két alma és egy kék könyv.", "После két существительное остаётся в единственном числе. Két alma — два яблока."]], [["🔑", "A kulcs útja", "Куда пропали ключи?", "Anna", "Megvan a kulcscsomóm! A virágos tette félre nekem.", "Ключи нашлись! Продавец цветов отложил их для меня."], ["Anna · 10:16", "A kulcscsomómon három kulcs van. Régen kék szalag volt rajta, de tegnap zöldre cseréltem.", "На связке три ключа. Раньше на ней была синяя лента, но вчера я заменила её зелёной.", "Какую связку мы ищем сегодня?", "Három kulcs zöld szalaggal.", "Három kulcs kék szalaggal.", "Két kulcs zöld szalaggal.", "Régen — раньше. Zöldre cseréltem — заменила на зелёную."], ["Anna · hangüzenet", "Először a pékségben voltam, utána a virágboltban. A pékségben még megvolt a kulcsom.", "Сначала я была в пекарне, затем в цветочном магазине. В пекарне ключи ещё были у меня.", "Куда Анна зашла после пекарни?", "A virágboltba.", "A pékségbe.", "A könyvtárba.", "Utána — после этого. Здесь важно установить порядок остановок."], ["A virágárus", "A pénztár mellett találtam három kulcsot zöld szalaggal. Tizenegyig itt vagyok, utána átadom a szomszédos pékségben az eladónak.", "Рядом с кассой я нашла три ключа с зелёной лентой. Я здесь до одиннадцати, потом передам их продавцу в соседней пекарне.", "Сейчас 10:25. Куда идти за ключами прямо сейчас?", "A virágboltba.", "A pékségbe.", "A pályaudvarra.", "Tizenegyig — до одиннадцати. Передача в пекарню пока только запланирована."], ["Milyen színű szalag van rajta?", "Какого цвета на ней лента?", "На ней зелёная лента.", "Zöld szalag van rajta.", "Zöld szalag van a kulcscsomón.", "Rajta означает «на ней» или «на нём». Порядок слов помогает выделить цвет."], ["A virágárus", "Megvárhat itt, vagy visszajöhet öt perc múlva. A kollégám mindjárt hozza a kulcsokat.", "Можете подождать здесь или вернуться через пять минут. Мой коллега сейчас принесёт ключи.", "Вы решаете остаться на месте. Что сказать продавцу?", "Köszönöm, itt megvárom.", "Öt perc múlva visszajövök.", "Átmegyek a pékségbe.", "Itt megvárom — подожду здесь. Visszajövök означает, что вы сначала уйдёте."]], [["📓", "Az eltűnt jegyzetfüzet", "Пропавший блокнот", "Anna", "A rajz alapján rögtön felismerték a füzetemet. Még időben ideértünk!", "По рисунку сразу узнали мой блокнот. Мы успели!"], ["Anna · 10:16", "A villamoson még a kezemben volt a füzetem. Miután leszálltam, felírtam bele a cukrászda címét. Csak ezután mentem be a könyvesboltba.", "В трамвае блокнот ещё был у меня в руках. Выйдя из трамвая, я записала в нём адрес кондитерской. Только потом зашла в книжный магазин.", "Melyik feltételezést zárhatjuk ki?", "Anna a villamoson hagyta a füzetet.", "Anna a könyvesboltban felejtette a füzetet.", "Anna leszállás után ejtette el a füzetet.", "После выхода Анна ещё писала в блокноте. Miután — после того как."], ["A könyvesbolt eladója", "Egy vásárló a kirakat előtt talált egy füzetet. Nem hozta be hozzánk, hanem átment vele az utca túloldalára, a cukrászdába.", "Покупатель нашёл блокнот перед витриной. Он не принёс его к нам, а перешёл с ним на другую сторону улицы, в кондитерскую.", "Hol érdemes folytatni a keresést?", "A cukrászdában.", "A könyvesbolt pénztáránál.", "A villamos végállomásán.", "A kirakat előtt — место находки. Átment vele — человек унёс находку с собой."], ["A cukrászda dolgozója", "Két hasonló füzetet adtak le. A borítójuk egyforma, de az egyik első lapján rajz van, a másikén egy telefonszám.", "Нам сдали два похожих блокнота. Обложки одинаковые, но на первой странице одного есть рисунок, а другого — номер телефона.", "Mit kellene megkérdezni Annától, hogy el lehessen dönteni, melyik az övé?", "Mi van az első oldalon?", "Milyen színű a borító?", "Hány füzetet adtak le?", "Одинаковые обложки ничего не доказывают. Различаются первые страницы."], ["Mi van a füzet első lapján?", "Что на первой странице блокнота?", "На первой странице есть рисунок моста.", "Az első lapon egy híd rajza van.", "Az első oldalon egy híd rajza látható.", "Egy híd rajza — рисунок моста. В слове rajza окончание указывает на принадлежность."], ["Anna · ellenőrzés", "A híd alatt egy kis csónakot is rajzoltam. A második oldalon viszont nincs semmi.", "Под мостом я ещё нарисовала лодочку. А на второй странице ничего нет.", "Melyik leírás egyezik meg Anna üzenetével?", "Az első lapon híd és csónak látszik, a következő lap üres.", "A csónak a második oldalon van.", "A híd alatt egy telefonszám szerepel.", "Viszont обозначает противопоставление. Üres — пустой. Важны и рисунок, и его расположение."]], [["📁", "Két tanú, egy mappa", "Два свидетеля и одна папка", "Anna", "A portás összevetette a leírást a mappa tartalmával. Megkaptam az előadásom vázlatát!", "Вахтёр сверил описание с содержимым папки. План выступления снова у меня!"], ["Anna · 10:16", "Azt hittem, a kávézóban felejtettem a mappát. Most viszont előkerült egy fénykép, amelyen a kávézóból kilépve még a hónom alatt tartom.", "Я думала, что оставила папку в кафе. Но теперь нашлась фотография, на которой при выходе из кафе я всё ещё держу её под мышкой.", "Mi következik közvetlenül a fényképből?", "Távozáskor a mappa még Annánál volt.", "Anna később sem térhetett vissza a kávézóba.", "A mappát bizonyára valaki elvette Annától.", "Снимок говорит лишь о конкретном моменте. Более поздние события он не доказывает."], ["Két szemtanú", "A felszolgáló szerint Anna 10:02-kor mappával távozott. A szervező azt állítja, hogy amikor 10:12-kor találkoztak a téren, Anna kezében már nem látott mappát.", "По словам официанта, Анна вышла в 10:02 с папкой. Организатор утверждает, что при встрече на площади в 10:12 уже не видел папку у неё в руках.", "Melyik értelmezés a legpontosabb?", "A két állítás összeegyeztethető, mert eltérő időpontra vonatkoznak.", "A szervező bizonyította, hogy Anna már 10:02-kor elvesztette a mappát.", "A két tanú közül az egyik szükségképpen téved.", "Не увидеть вещь в руках и установить её пропажу — разные выводы. Наблюдения разделяют десять минут."], ["A rendezvény üzenőfala", "A bejáratnál talált iratokat rendszerint az információs pulthoz visszük. Ma azonban a pult zárva tart, ezért a talált tárgyakat a portán lehet átvenni.", "Обычно документы, найденные у входа, относят на стойку информации. Однако сегодня она закрыта, поэтому находки можно забрать на вахте.", "Hol érdeklődjünk a mai kivételes rend szerint?", "A portán.", "A zárva tartó információs pultnál.", "A kávézóban, mert ott készült a fotó.", "Rendszerint — обычно. Ma azonban вводит исключение, действующее сегодня."], ["Mivel tudná igazolni, hogy ez a keresett mappa?", "Как вы могли бы подтвердить, что это искомая папка?", "Если позволите, я опишу её содержимое.", "Ha megengedi, leírom a tartalmát.", "Ha megengedi, elmondom, mi van benne.", "Ha megengedi — вежливое вступление. Tartalmát — её содержимое."], ["A portás", "Két egyforma mappát adtak le. Anna előre jelezte, hogy az övében az előadás vázlata van, a hátoldalán kézzel írt javításokkal.", "Сдали две одинаковые папки. Анна заранее сообщила, что в её папке лежит план выступления с рукописными исправлениями на обороте.", "Melyik lelet támasztja alá a leginkább Anna állítását?", "A vázlat hátoldalán tollal átírt mondatok vannak.", "A borító ugyanolyan színű, mint a másik mappáé.", "A mappában a program nyomtatott példánya van, javítások nélkül.", "Независимо указанная особая примета сильнее общего сходства. Hátoldal — обратная сторона."]]][l];
+const caseKey='szeged-case-1-'+level;
+const emptyCase=()=>({marks:[0,0,0,0,0],help:[],page:null});
+let trail=emptyCase();
+try{
+ const a=JSON.parse(localStorage.getItem(caseKey));
+ if(a?.marks?.length===5&&a.marks.every(x=>[0,1,2,3].includes(x))&&Array.isArray(a.help)&&(a.page===null||[0,1,2,3,4].includes(a.page)))trail=a
+}catch{}
+function rememberCase(){save(caseKey,JSON.stringify(trail))}
+function caseCard(i){return {key:l+'_4_'+(50+i)}}
+function caseIntro(){
+ const p=enter('detective',caseMeta[0]+' '+caseMeta[1]);
+ trail.page=null;rememberCase();
+ const found=trail.marks.filter(Boolean).length;
+ p.innerHTML=`<b>Сегед · Dóm tér · 10:16</b><p>${caseMeta[2]}. Анна просит помочь. Изучите сообщения, поговорите с сотрудником и проверьте находку.</p>
+ <progress value="${found}" max="5" aria-label="Расследование"></progress><small>Этапы: ${found} / 5 · ★ ${trail.marks.reduce((s,n)=>s+n,0)} / 15</small>`;
+ const labels=['Сообщение Анны','Свидетель','Где продолжить поиск?','Ответьте по-венгерски','Проверка находки'];
+ if(found===5){
+  const done=trail.marks.every(x=>x>=2);
+  const title=document.createElement('h2');title.textContent=done?'🏅 Дело раскрыто!':'Находка определена. Осталось ответить без образца.';p.append(title);
+  if(done){
+   say(p,caseMeta[3],spoken(caseMeta[4],caseMeta[5]));
+   const recap=document.createElement('details');recap.className='caseBook';recap.innerHTML='<summary>Три выражения из дела</summary>';
+   const glossary=[
+    [['fekete füllel','с чёрной ручкой'],['a pult alatt','под стойкой'],['a táskámban','в моей сумке']],
+    [['zöldre cseréltem','я заменил на зелёную'],['tizenegyig','до одиннадцати'],['öt perc múlva','через пять минут']],
+    [['miután leszálltam','после того как я вышел'],['az utca túloldalára','на другую сторону улицы'],['egy híd rajza','рисунок моста']],
+    [['a hónom alatt','у меня под мышкой'],['összeegyeztethető','совместимый'],['kézzel írt javításokkal','с рукописными исправлениями']]
+   ][l];
+   for(const [phrase,translation] of glossary){
+    const t=btn(recap,'▶ '+phrase,()=>play(spoken(phrase,translation),.85),'stop');t.lang='hu';
+    const sub=document.createElement('p');sub.textContent=translation;recap.append(sub)
+   }
+   p.append(recap)
+  }
+  else btn(p,'Повторить разговор',()=>caseStep(3),'primary');
+ }else{
+  const k=trail.marks.findIndex(x=>!x);
+  btn(p,(found?'Продолжить · ':'Начать · ')+labels[k],()=>caseStep(k),'primary')
+ }
+ const note=document.createElement('p');note.className='sub';
+ note.textContent='Первые два сообщения можно открыть в любом порядке. Перевод до ответа или повторная попытка дают до двух звёзд.';p.append(note);
+ for(let i=0;i<5;i++){
+  const ready=i<2||trail.marks.slice(0,i).every(Boolean);
+  const b=btn(p,(i+1)+'. '+labels[i],()=>caseStep(i),'stop');
+  b.disabled=!ready;
+  const icon=document.createElement('span');icon.textContent=trail.marks[i]?'★'.repeat(trail.marks[i]):ready?'→':'🔒';b.append(icon);
+ }
+ caseNotes(p);
+ if(found===5){
+  btn(p,'Расследовать заново',()=>{trail=emptyCase();rememberCase();caseIntro()},'stop');
+  if(l<3){const link=document.createElement('a');link.href='?level='+L[l+1]+'&story=case';link.textContent='Следующее дело · '+L[l+1]+' →';link.className='primary';p.append(link)}
+ }
+ btn(p,'К другим историям',lifeMenu)
+}
+function caseNotes(p,skip=-1){
+ const d=document.createElement('details');d.className='caseBook';d.innerHTML='<summary>📒 Собранные улики</summary>';
+ caseSteps.forEach((s,i)=>{
+  if(i===skip||!trail.marks[i])return;
+  const title=document.createElement('b'),text=document.createElement('p');
+  title.textContent=i===3?'Ваша реплика':s[0];text.textContent=i===3?s[3]:s[1];text.lang='hu';d.append(title,text);
+ });if(d.children.length>1)p.append(d)
+}
+function caseResume(){if(trail.page===null)caseIntro();else caseStep(trail.page)}
+function caseStep(i){
+ trail.page=i;rememberCase();
+ const s=caseSteps[i];
+ if(i===3){
+  const [q,tr,task,a,b,tip]=s;
+  return lesson({...caseCard(i),detective:true,title:caseMeta[1],rows:[spoken(q,tr),spoken(a,task)],i:1,alt:b,tip})
+ }
+ const p=enter('evidence',caseMeta[1]);
+ p.innerHTML='<div class="line"><button id="backCase">← Дело</button><small>Этап '+(i+1)+' / 5 · '+level+'</small></div>';
+ $('backCase').onclick=caseIntro;
+ say(p,s[0],spoken(s[1],s[2]));
+ const translation=p.querySelector('.bubble details');
+ let locked=false,helped=!!trail.help[i];
+ function hint(){if(locked)return;helped=true;trail.help[i]=true;rememberCase()}
+ translation.querySelector('summary').textContent='Перевод · подсказка';
+ translation.ontoggle=()=>{if(translation.open)hint()};
+ caseNotes(p,i);
+ const q=document.createElement('h2');q.lang=l<2?'ru':'hu';q.textContent=s[3];p.append(q);
+ const choices=document.createElement('div'),response=document.createElement('div');choices.id='caseOptions';response.setAttribute('role','status');p.append(choices,response);
+ const order=[0,1,2];for(let j=2;j>0;j--){const k=Math.floor(Math.random()*(j+1));[order[j],order[k]]=[order[k],order[j]]}
+ for(const j of order){
+  const b=btn(choices,s[4+j],()=>{
+   if(locked)return;stop();
+   if(j!==0){
+    hint();b.disabled=true;b.textContent='✗ '+s[4+j];response.className='hint';response.textContent=s[7]+' Попробуйте ещё раз.';return
+   }
+   if(translation.open)hint();
+   locked=true;for(const opt of choices.children)opt.disabled=true;
+   const points=helped?2:3,c=caseCard(i);
+   b.classList.add('caseRight');b.textContent='✓ '+s[4];
+   stars[c.key]=Math.max(score(c),points);save('huTripStars',JSON.stringify(stars));sync();
+   trail.marks[i]=Math.max(trail.marks[i],points);trail.help[i]=false;trail.page=null;rememberCase();
+   const earned=register(c,points,null);
+   response.className='bubble';response.textContent='★'.repeat(points)+' '+s[7]+(earned.length?' · '+earned.join(' '):'');
+   const next=trail.marks.findIndex(v=>!v);
+   btn(p,next===-1?'Итоги расследования':'Следующий этап →',()=>next===-1?caseIntro():caseStep(next),'primary');
+   response.scrollIntoView({block:'nearest'})
+  },'stop');b.lang='hu'
+ }
+}
+function caseReply(points){
+ trail.marks[3]=Math.max(trail.marks[3],points);trail.page=null;rememberCase();
+ if(trail.marks[4])caseIntro();else caseStep(4)
+}
+
 function lesson(c){
  clearVoice();stop();current=c;attempt=0;
  const row=c.rows[c.i],before=c.rows[c.i-1],target=hu(row),n=Number(c.key.split("_")[1]);
  let helped=false,finished=false,issue=null;
- const [, , ,alt,tip]=c.trip||c.life||c.mission?[null,null,null,c.alt,c.tip]:data[l][c.j];
+ const [, , ,alt,tip]=c.detective||c.trip||c.life||c.mission?[null,null,null,c.alt,c.tip]:data[l][c.j];
  const equal=(a,b)=>words(a).join(' ')===words(b).join(' ');
  const initial=score(c);
  view.innerHTML=`<section><div class="line"><button id="map">← Карта</button><button id="city">${towns[n]}</button></div>
- <h1>${c.title}</h1>${c.mission?'<p>Вы · <b lang="hu">'+hu(c.choice)+'</b></p>':''}<p class="sub">${c.trip?'Сегед · '+(journey.path.length+1)+'/4':c.life?'Разговор · 2/3':c.mission?'Анна':practice?(practice.title||'Повторение')+' '+(practice.index+1)+' из '+practice.list.length:'Реплика '+c.i+' из '+(c.rows.length-1)} · Скажите или напишите ответ</p>
+ <h1>${c.title}</h1>${c.mission?'<p>Вы · <b lang="hu">'+hu(c.choice)+'</b></p>':''}<p class="sub">${c.detective?'Расследование · 4/5':c.trip?'Сегед · '+(journey.path.length+1)+'/4':c.life?'Разговор · 2/3':c.mission?'Анна':practice?(practice.title||'Повторение')+' '+(practice.index+1)+' из '+practice.list.length:'Реплика '+c.i+' из '+(c.rows.length-1)} · Скажите или напишите ответ</p>
  <div class="bubble"><strong lang="hu">${hu(before)}</strong><details><summary>Перевод</summary>${ru(before)}</details>
  <div class="line"><button id="hear">▶ Слушать</button><button id="slow">▶ Медленно</button></div></div>
  <label for="reply">Ваша реплика · <b>${ru(row)}</b></label><input id="reply" maxlength="500" lang="hu" placeholder="Ответьте по-венгерски" autocomplete="off" spellcheck="false">
@@ -662,6 +777,11 @@ function lesson(c){
  <p id="recStatus" role="status"></p><audio id="own" controls hidden style="width:100%" aria-label="Моя запись"></audio></details></section>`;
  $('map').onclick=map;$('city').onclick=()=>city(n);
  if(c.mission){$('city').textContent='← Диалог';$('city').onclick=()=>choose(c.index)}
+ if(c.detective){
+  $('city').textContent='← Дело';$('city').onclick=caseIntro;
+  const help=view.querySelector('.bubble details');help.ontoggle=()=>{if(help.open&&!finished){helped=true;trail.help[3]=true;rememberCase()}};
+  helped=!!trail.help[3]
+ }
  if(c.trip){
   $('city').textContent='← Изменить выбор';$('city').onclick=()=>{journey.pending=null;saveJourney();tripBoard()};
   const [label,m,price]=stages[journey.path.length][2][c.pick];
@@ -676,8 +796,8 @@ function lesson(c){
   stars[c.key]=Math.max(score(c),value);save('huTripStars',JSON.stringify(stars));sync()
  }
  function end(ok){
-  if(finished)return;finished=true;stop();const points=!ok?1:helped||attempt>1?2:3;award(points);
-  const earned=register(c,points,c.trip||c.mission||c.life?null:points===3?null:issue||'Фразы');
+  if(finished)return;if(c.detective&&view.querySelector('.bubble details[open]'))helped=true;finished=true;stop();const points=!ok?1:helped||attempt>1?2:3;award(points);
+  const earned=register(c,points,c.detective||c.trip||c.mission||c.life?null:points===3?null:issue||'Фразы');
   for(const id of ['keys','check','mic','hint','show','privacy'])$(id).hidden=true;
   input.readOnly=true;
   msg.className=ok?'bubble':'hint';msg.textContent=(ok?'Совпадает с образцом!':'Повторите вслух и попробуйте ещё раз.')+'\n'+target+'\n'+ru(row);
@@ -689,7 +809,11 @@ function lesson(c){
   $('compare').hidden=false;compareVoice(row);
   btn($('more'),'▶ Ответ',()=>play(row));btn($('more'),'Ещё раз',()=>lesson(c));
   const next=routes[n].find(x=>x.j===c.j&&x.i===c.i+1)||routes[n].find(x=>!score(x)&&x!==c);
-  if(c.trip)btn($('more'),c.idx>=6?'К встрече с Анной →':'Продолжить маршрут →',()=>tripNext(c,points),'primary');
+  if(c.detective){
+   trail.help[3]=false;rememberCase();
+   btn($('more'),'К проверке находки →',()=>caseReply(points),'primary')
+  }
+  else if(c.trip)btn($('more'),c.idx>=6?'К встрече с Анной →':'Продолжить маршрут →',()=>tripNext(c,points),'primary');
   else if(c.life)btn($('more'),'Что изменилось? →',()=>{const r=lifeRuns[c.index];r.points[1]=points;r.step=2;persistLife();lifeStart(c.index)},'primary');
   else if(c.mission)btn($('more'),'Ответ Анны →',()=>closing(c,points),'primary');
   else if(c.fromVocab)btn($('more'),'К карте слов →',()=>vocabulary(c.fromVocab),'primary');
@@ -708,7 +832,7 @@ function lesson(c){
   const plain=t=>words(t).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const accent=[target,alt].filter(Boolean).find(x=>plain(x)===plain(input.value));
   const [kind,advice]=accent?['Гласные','']:diagnose(a,b);
-  issue=kind;if(!c.trip&&!c.mission&&!c.life)register(c,0,kind);
+  issue=kind;if(!c.detective&&!c.trip&&!c.mission&&!c.life)register(c,0,kind);
   if(accent){
    msg.className='hint';msg.textContent='Слова на месте! Проверьте венгерские гласные: ';
    words(accent).forEach((w,i)=>{const tag=document.createElement(w===a[i]?'span':'mark');tag.textContent=w;msg.append(tag,' ')});
@@ -754,5 +878,8 @@ $('connect').onclick=()=>{const t=$('pair').value.trim().toLowerCase();if(!/^[a-
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('pair').value);$('status').textContent='Код скопирован.'}catch{$('pair').select()}};
 $('off').onclick=()=>{seq++;token='';save('huTripCode','');$('pair').value='';$('status').textContent='Синхронизация отключена. Звёзды сохранены.'};
 addEventListener('pagehide',stop);addEventListener('online',sync);addEventListener('focus',()=>{if(!current)sync()});
-map();sync()
+if(new URLSearchParams(location.search).get('story')==='case'){
+ document.querySelectorAll('nav a').forEach(x=>x.href+='&story=case');caseResume()
+}else map();
+sync()
 </script></html>
