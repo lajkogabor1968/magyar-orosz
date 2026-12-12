@@ -702,7 +702,7 @@ function caseIntro(){
  caseNotes(p);
  if(found===5){
   btn(p,'Расследовать заново',()=>{trail=emptyCase();rememberCase();caseIntro()},'stop');
-  if(done)btn(p,'Глава 3 · Вечер в Будапеште →',bpResume,'tour bpticket');
+  if(trail.marks.every(x=>x>=2))btn(p,'Глава 3 · Вечер в Будапеште →',bpResume,'tour bpticket');
   if(l<3){const link=document.createElement('a');link.href='?level='+L[l+1]+'&story=case';link.textContent='Следующее дело · '+L[l+1]+' →';link.className='primary';p.append(link)}
  }
  btn(p,'К другим историям',lifeMenu)
