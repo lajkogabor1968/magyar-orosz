@@ -195,6 +195,70 @@
    const translation=node(box,"p",ru);translation.lang="ru";translation.hidden=true;
 
   }
+  const drills={
+   "a1-pekseg":["Szám után egyes szám","Единственное число после числительных","A szám már jelzi a mennyiséget. A főnév egyes számban marad, és itt tárgyragot kap.","В отличие от русского, после числительного венгерское существительное остаётся в единственном числе. Здесь оно стоит в винительном падеже.",
+    ["Két … kérek.","kiflit","kifliket","Дайте, пожалуйста, два рогалика.","рогалик","рогалики"],
+    ["Három … veszek.","zsemlét","zsemléket","Я куплю три булочки.","булочка","булочки"],
+    ["Négy … kérek.","pogácsát","pogácsákat","Дайте, пожалуйста, четыре несладкие булочки.","несладкая булочка","несладкие булочки"]],
+   "a1-ruha":["Ez vagy ezt?","Ez или ezt?","Ha azt kérdezed, hogy mit, az ez is kap egy t-t. Ezt az inget kérem. Ha az ing az alany, akkor ez marad.","В ответе на вопрос «что?» при глаголе kérem указательное слово тоже получает окончание -t. Если рубашка — подлежащее, остаётся ez.",
+    ["… az inget kérem.","Ezt","Ez","Дайте мне эту рубашку, пожалуйста.","эту","эта"],
+    ["… a kabát drága.","Ez","Ezt","Это пальто дорогое.","это (именительный падеж)","это (винительный падеж)"],
+    ["… a szoknyát felpróbálom.","Ezt","Ez","Я примерю эту юбку.","эту","эта"]],
+   "a1-ruhatar":["Hol vagy hová?","Где или куда?","Hol van? A ruhatárban. Hová megy? A ruhatárba.","Где? В гардеробе. Куда? В гардероб. Для места используйте -ban/-ben, для движения внутрь — -ba/-be.",
+    ["A kabátom a … van.","ruhatárban","ruhatárba","Моё пальто в гардеробе.","в гардеробе","в гардероб"],
+    ["Bemegyek a … .","terembe","teremben","Я вхожу в зал.","в зал","в зале"],
+    ["A jegyet a … tartom.","zsebemben","zsebembe","Я храню номерок в кармане.","в моём кармане","в мой карман"]],
+   "a2-csomagpont":["Miért vagy hol?","За чем или где?","Amiért jössz, az -ért ragot kap. A helyet itt a -ban vagy a -ben jelöli.","Когда вы приходите за чем-то, используйте -ért. Место в этих примерах обозначается окончанием -ban или -ben.",
+    ["A … jöttem.","csomagomért","csomagomban","Я за своей посылкой.","за моей посылкой","в моей посылке"],
+    ["A könyv a … van.","dobozban","dobozért","Книга в коробке.","в коробке","за коробкой"],
+    ["Elmegyek a … a postára.","levélért","levélben","Я схожу на почту за письмом.","за письмом","в письме"]],
+   "a2-idopontcsere":["Mikor vagy mikorra?","Когда или на какое время?","Háromkor kezdődik, de háromra foglalok időpontot.","Событие начинается в три часа (háromkor), а записываются на три часа (háromra).",
+    ["Mikorra foglaltál időpontot? … .","Négyre","Négykor","На какое время ты записался? На четыре.","на четыре","в четыре"],
+    ["A könyvtár reggel … nyit.","nyolckor","nyolcra","Библиотека открывается в восемь утра.","в восемь","к восьми"],
+    ["Mikorra tegyük át? …, ha lehet.","Ötre","Ötkor","На какое время перенесём? На пять, если можно.","на пять","в пять"]],
+   "a2-szomszed":["Én téged","Я тебя","Ha én vagyok az alany, és téged vagy titeket a tárgy, az ige végén -lak vagy -lek áll.","Если подлежащее — я, а прямое дополнение — тебя или вас (titeket), глагол получает окончание -lak или -lek.",
+    ["Nem … téged?","zavarlak","zavarok","Я тебе не мешаю?","мешаю тебе","мешаю (без указания кому)"],
+    ["Este … téged.","felhívlak","felhívom","Я позвоню тебе вечером.","позвоню тебе","позвоню ему или ей"],
+    ["Jól … titeket.","értelek","értem","Я вас хорошо понимаю.","понимаю вас (titeket)","понимаю его или её"]],
+   "a2-elveszett":["Egy kulcs vagy a kulcs?","Какой-то ключ или конкретный ключ?","Egy kulcsot keresek. Ha már tudjuk, melyiket, akkor a kulcsot keresem.","С неопределённым дополнением egy kulcsot нужна форма keresek, с определённым a kulcsot — keresem.",
+    ["Egy kulcscsomót … .","keresek","keresem","Я ищу связку ключей.","ищу (неопределённое дополнение)","ищу (определённое дополнение)"],
+    ["A piros kulcsot … .","keresem","keresek","Я ищу тот самый красный ключ.","ищу (определённое дополнение)","ищу (неопределённое дополнение)"],
+    ["Egy fekete táskát … .","látok","látom","Я вижу какую-то чёрную сумку.","вижу (неопределённое дополнение)","вижу (определённое дополнение)"]]
+  };
+  if(drills[slug]){
+   const [title,titleRu,rule,ruleRu,...examples]=drills[slug];
+   const box=node(book,"details","");box.className="nextStep grammar";
+   node(box,"summary","Nyelvtani próba / Грамматика · "+title);
+   hint(box,titleRu);
+   const panel=node(box,"div","");
+   function practice(todo,help=false){
+    panel.replaceChildren();
+    if(!todo.length){
+     node(panel,"strong","✓ Mindhárom mondat sikerült! / Все три предложения верны!");
+     button(panel,"Gyakorlás újra / Повторить",()=>practice([0,1,2]));return;
+    }
+    const [i,...rest]=todo;
+    const [prompt,right,wrong,ru,r1,r2]=examples[i];
+    node(panel,"p","Kész / Готово · "+(3-todo.length)+" / 3");
+    if(help){node(panel,"p",rule);hint(panel,ruleRu);}
+    node(panel,"strong",prompt.replace("…","___").replace(" .","."));hint(panel,ru);
+    const opts=node(panel,"div","");
+    const result=node(panel,"div","");result.setAttribute("role","status");
+    for(const j of Math.random()<.5?[0,1]:[1,0]){
+     const option=node(opts,"div","");
+     button(option,j?wrong:right,()=>{
+      opts.querySelectorAll("button").forEach(b=>b.disabled=true);
+      node(result,"p",(j?"Javítás / Исправление · ":"✓ ")+prompt.replace("…",right).replace(" .","."));
+      hint(result,ru);
+      if(!help){node(result,"p",rule);hint(result,ruleRu);}
+      const next=j&&rest.length?[rest[0],i,...rest.slice(1)]:j?todo:rest;
+      button(result,j?(rest.length?"Segítséggel tovább / Дальше с подсказкой":"Próbáld újra / Ещё раз"):rest.length?"Következő mondat / Далее":"Összegzés / Итог",()=>practice(next,!!j));
+     });
+     hint(option,j?r2:r1,"RU");
+    }
+   }
+   practice([0,1,2]);
+  }
   node(book,"h3","Érted a párbeszédet? / Вы поняли диалог?");
   const progress=node(book,"p","");progress.setAttribute("role","status");
   const area=node(book,"div","");
