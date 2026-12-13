@@ -111,18 +111,42 @@ Deno.serve(async(req)=>{
   const user=await auth(req);if(!user)return reply(401,{error:"Sign in and verify email"},origin);
   const body=await req.json();
   if(body.action==="status"||body.action==="manage")return reply(200,await accountInfo(user.id,body.action==="manage"),origin);
-  if(body.action==="lesson"||body.action==="catalog"){
+  if(["lesson","catalog","progress","audio"].includes(body.action)){
    const access=await account(user.id);
    if(!access.premium)return reply(403,{error:"Active paid subscription required"},origin);
+   const history="tm_lesson_progress?select=slug,total,answered,score,best&user_id=eq."+encodeURIComponent(user.id);
    if(body.action==="catalog"){
     const lessons=await db("tm_premium_lesson?select=slug,title&published=is.true&order=slug.asc");
-    return reply(200,{lessons,until:access.row.paid_until},origin);
+    const progress=await db(history);
+    return reply(200,{lessons,progress,until:access.row.paid_until},origin);
    }
    const slug=body.slug===undefined?"a2-idopontcsere":body.slug;
    if(typeof slug!=="string"||!/^[a-z0-9-]{1,70}$/.test(slug))return reply(400,{error:"Invalid lesson"},origin);
    const rows=await db("tm_premium_lesson?select=title,content&slug=eq."+slug+"&published=is.true&limit=1");
    if(!rows.length)return reply(404,{error:"Lesson not available"},origin);
-   if(rows[0].content.startsWith('{"format":"dialog1"'))return reply(200,{until:access.row.paid_until,title:rows[0].title,activity:JSON.parse(rows[0].content)},origin);
+   if(rows[0].content.startsWith('{"format":"dialog1"')){
+    const activity=JSON.parse(rows[0].content);
+    if(body.action==="audio"){
+     const n=body.line;
+     if(!Number.isInteger(n)||n<0||n>=activity.lines.length)return reply(400,{error:"Invalid line"},origin);
+     const sentence=activity.lines[n][0];
+     const clips=await db("tm_lesson_audio?select=mp3_base64&published=is.true&limit=1&sentence=eq."+encodeURIComponent(sentence));
+     return reply(200,{audio:clips[0]?.mp3_base64||null},origin);
+    }
+    const progress=(await db(history+"&slug=eq."+slug))[0]||null;
+    if(body.action==="progress"){
+     const {index,answer}=body,total=activity.quiz.length;
+     if(!Number.isInteger(index)||index<0||index>=total||!Number.isInteger(answer)||answer<0||answer>=activity.quiz[index][1].length)return reply(400,{error:"Invalid answer"},origin);
+     if(index!==0&&(!progress||progress.answered!==index||progress.total!==total))return reply(409,{error:"Reload lesson"},origin);
+     const score=(index?progress.score:0)+Number(answer===activity.quiz[index][2]);
+     await db("rpc/tm_save_progress","POST",{p_user:user.id,p_slug:slug,p_total:total,p_answered:index+1,p_score:score});
+     return reply(200,{saved:true,score},origin);
+    }
+    const available=await db("tm_lesson_audio?select=sentence&published=is.true&sentence=in."+encodeURIComponent("("+activity.lines.map((l:string[])=>JSON.stringify(l[0])).join(",")+")")).catch(()=>[]);
+    const recorded=activity.lines.map((l:string[])=>available.some((x:any)=>x.sentence===l[0]));
+    return reply(200,{until:access.row.paid_until,title:rows[0].title,activity,progress,recorded},origin);
+   }
+   if(body.action!=="lesson")return reply(400,{error:"Not interactive"},origin);
    return reply(200,{until:access.row.paid_until,title:rows[0].title,text:rows[0].content},origin);
   }
   if(body.action!=="checkout"||!(body.plan==="monthly"||body.plan==="yearly"))return reply(400,{error:"Unknown action"},origin);
