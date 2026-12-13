@@ -81,7 +81,7 @@
  }});ready=true;}catch{ready=false;}}
  function credentials(){if(!$("email").reportValidity()||!$("password").value)throw Error("Add meg az e-mail-címed és jelszavad. / Введите почту и пароль.");return {email:$("email").value.trim(),password:$("password").value};}
  $("password").onkeydown=e=>{if(e.key==="Enter")$("signin").click();};
- $("signin").onclick=()=>work(async()=>{const r=await auth("token?grant_type=password",credentials());token=r.access_token||"";wipe();if(!token)throw Error("Sikertelen belépés.");generation++;show(true);await refresh();say(ready?"Beléptél. / Вы вошли.":"A fizetési modul nem töltődött be. / Оплата недоступна.");});
+ $("signin").onclick=()=>work(async()=>{const r=await auth("token?grant_type=password",credentials());token=r.access_token||"";wipe();if(!token)throw Error("Sikertelen belépés.");generation++;show(true);const unlocked=await refresh();if(unlocked&&params.has("course")){await loadBook();say("Beléptél. / Вы вошли.");return;}say(ready?"Beléptél. / Вы вошли.":"A fizetési modul nem töltődött be. / Оплата недоступна.");});
  $("signup").onclick=()=>work(async()=>{if($("password").value.length<12)throw Error("Legalább 12 karakteres jelszó szükséges.");await auth("signup",credentials());wipe();say("Ellenőrizd az e-mail-fiókodat, majd jelentkezz be. / Подтвердите почту и войдите.");});
  for(const plan of ["monthly","yearly"])$(plan).onclick=()=>work(async()=>{const r=await call({action:"checkout",plan});Paddle.Checkout.open({transactionId:r.transactionId});});
  $("refresh").onclick=()=>work(async()=>{await refresh();say("Állapot ellenőrizve.");});
@@ -142,6 +142,9 @@
   button(book,"■ Leállítás / Стоп",()=>{stopVoice();voiceStatus.textContent="";});
 
 
+  const transcript=document.createElement("div");
+  const hideText=a.listen&&!!(window.speechSynthesis||recorded.some(Boolean));
+  transcript.hidden=hideText;
   if(a.listen){
    const [idx,hu,ru]=a.listen;
    const listening=node(book,"section","");listening.className="ear";
@@ -151,6 +154,12 @@
    const reveal=node(listening,"details","");node(reveal,"summary","Ellenőrzés / Проверить");
    node(reveal,"p",a.lines[idx][0]);hint(reveal,a.lines[idx][1]);
   }
+  const toggleText=button(book,"",()=>{transcript.hidden=!transcript.hidden;syncText();});
+  function syncText(){
+   toggleText.textContent=transcript.hidden?"Párbeszéd megnyitása / Показать диалог":"Szöveg elrejtése / Скрыть текст";
+   toggleText.setAttribute("aria-expanded",String(!transcript.hidden));
+  }
+  syncText();book.append(transcript);
   if(a.contrast){
    const [title,why,prompt,ru,solution,answerRu]=a.contrast;
    const tip=node(book,"details","");
@@ -164,9 +173,9 @@
    const words=node(book,"details","");node(words,"summary","Szókincs / Словарь");
    for(const [hu,ru] of a.words)hint(words,ru,hu+" · RU");
   }
-  node(book,"p","Kattints egy mondatra a fordításhoz. / Нажмите на реплику, чтобы увидеть перевод.");
+  node(transcript,"p","Kattints egy mondatra a fordításhoz. / Нажмите на реплику, чтобы увидеть перевод.");
   for(const [n,[hu,ru]] of a.lines.entries()){
-   const box=node(book,"div","");box.className="utterance";
+   const box=node(transcript,"div","");box.className="utterance";
    const toggle=button(box,hu,()=>{translation.hidden=!translation.hidden;toggle.setAttribute("aria-expanded",String(!translation.hidden));});
    toggle.className="line";toggle.setAttribute("aria-expanded","false");
    button(box,"▶ HU",()=>play(n)).setAttribute("aria-label","Felolvasás / Слушать · "+hu);
@@ -214,6 +223,39 @@
   }
   if(saved&&saved.total===a.quiz.length){round(saved.answered,saved.score);if(saved.answered<a.quiz.length)button(book,"Elölről / Сначала",()=>round(0,0));}else round(0,0);
  }
+ const levels=["A1","A2","B1","B2"];
+ let selectedLevel=new URLSearchParams(location.search).get("course");
+ if(!levels.includes(selectedLevel))selectedLevel="all";
+ function catalog(data){
+  const progress=new Map((data.progress||[]).map(p=>[p.slug,p]));
+  const levelOf=x=>x.slug.slice(0,2).toUpperCase();
+  const partial=x=>{const p=progress.get(x.slug);return !!p&&p.answered<p.total;};
+  const bar=node(book,"div","");bar.className="levelBar";bar.setAttribute("role","group");bar.setAttribute("aria-label","Szint / Уровень");
+  const info=node(book,"p","");info.setAttribute("role","status");
+  const list=node(book,"div","");
+  function draw(){
+   list.replaceChildren();
+   const items=data.lessons.filter(x=>selectedLevel==="all"||levelOf(x)===selectedLevel);
+   for(const b of bar.children)b.setAttribute("aria-pressed",String(b.dataset.level===selectedLevel));
+   const done=items.filter(x=>progress.get(x.slug)?.best!=null).length;
+   info.textContent="Befejezett kvízek / Завершённые тесты · "+done+" / "+items.length;
+   if(!items.length)info.textContent="Válassz másik szintet! / Выберите другой уровень.";
+   items.sort((a,b)=>Number(partial(b))-Number(partial(a)));
+   for(const item of items){
+    const p=progress.get(item.slug);
+    const label=button(list,item.title,()=>work(()=>loadBook(item.slug)));label.className="chapter";
+    if(p){
+     const result=p.answered===p.total?"✓ Kvíz kész / Тест пройден · "+p.score+"/"+p.total:"▶ Folytatás / Продолжить · "+(p.answered+1)+"/"+p.total;
+     node(label,"small",result+(p.best==null?"":" · Legjobb / Лучший результат "+p.best+"/"+p.total)).style.display="block";
+    }
+   }
+  }
+  for(const level of ["all",...levels]){
+   const b=button(bar,level==="all"?"Mind / Все":level,()=>{selectedLevel=level;draw();});
+   b.dataset.level=level;
+  }
+  draw();
+ }
  let latestSave=Promise.resolve();
  async function loadBook(slug){
   closeBook();const v=bookVersion;await latestSave;if(v!==bookVersion||!token)return;
@@ -226,14 +268,7 @@
   }
   if(!slug){
    node(book,"h3","Prémium leckék / Премиум-уроки");
-   for(const item of data.lessons){
-    const p=(data.progress||[]).find(x=>x.slug===item.slug);
-    const label=button(book,item.title,()=>work(()=>loadBook(item.slug)));label.className="chapter";
-    if(p){
-     const result=p.answered===p.total?"✓ Kvíz kész / Тест пройден · "+p.score+"/"+p.total:"Folytatás / Продолжить · "+(p.answered+1)+"/"+p.total;
-     node(label,"small",result+(p.best==null?"":" · Legjobb / Лучший результат "+p.best+"/"+p.total)).style.display="block";
-    }
-   }
+   catalog(data);
   }else{
    button(book,"← Leckék / Уроки",()=>work(()=>loadBook()));
    node(book,"h3",data.title);
