@@ -258,6 +258,63 @@
     }
    }
    practice([0,1,2]);
+   const writing={
+    "a1-pekseg":[
+     ["Kérj két zsemlét!","Попросите две булочки.","Két zsemlét kérek.","Дайте, пожалуйста, две булочки.","Kérek két zsemlét."],
+     ["Kérj öt kiflit!","Попросите пять рогаликов.","Öt kiflit kérek.","Дайте, пожалуйста, пять рогаликов.","Kérek öt kiflit."]],
+    "a1-ruha":[
+     ["Kérd ezt a kabátot!","Попросите это пальто.","Ezt a kabátot kérem.","Дайте мне это пальто, пожалуйста.","Ezt a kabátot szeretném."],
+     ["Mondd, hogy ez a ruha túl nagy!","Скажите, что это платье слишком большое.","Ez a ruha túl nagy.","Это платье слишком большое.","Túl nagy ez a ruha."]],
+    "a1-ruhatar":[
+     ["Hol a táskád? A ruhatárban hagytad. Válaszolj egész mondattal!","Где ваша сумка? Вы оставили её в гардеробе. Ответьте полным предложением.","A táskám a ruhatárban van.","Моя сумка в гардеробе.","A ruhatárban van a táskám."],
+     ["Hová mész? A ruhatár a célod.","Куда вы идёте? Вам нужно в гардероб.","A ruhatárba megyek.","Я иду в гардероб.","Megyek a ruhatárba."]],
+    "a2-csomagpont":[
+     ["Mondd el, hogy a saját csomagodért jöttél!","Скажите, что пришли за своей посылкой.","A csomagomért jöttem.","Я за своей посылкой.","Én a csomagomért jöttem."],
+     ["Mondd el, hogy holnap mész a levélért!","Скажите, что завтра пойдёте за письмом.","Holnap megyek a levélért.","Завтра я пойду за письмом.","A levélért holnap megyek."]],
+    "a2-idopontcsere":[
+     ["Mondd meg, hogy ötre foglaltál időpontot!","Скажите, что записались на пять часов.","Ötre foglaltam időpontot.","Я записался на пять часов.","Ötre foglaltam egy időpontot."],
+     ["Erősítsd meg, hogy csütörtökön ötkor jössz!","Подтвердите, что придёте в четверг в пять.","Csütörtökön ötkor jövök.","Я приду в четверг в пять.","Csütörtökön öt órakor jövök."]],
+    "a2-szomszed":[
+     ["Kérdezd meg a szomszédodat tegezve, hogy nem zavarod-e!","Спросите соседа на «ты», не мешаете ли вы ему.","Nem zavarlak?","Я тебе не мешаю?","Nem zavarlak téged?"],
+     ["Ígérd meg a barátodnak, hogy este felhívod!","Пообещайте другу, что позвоните ему вечером.","Este felhívlak.","Я позвоню тебе вечером.","Felhívlak este."]],
+    "a2-elveszett":[
+     ["Mondd el, hogy egy piros táskát keresel!","Скажите, что ищете красную сумку.","Egy piros táskát keresek.","Я ищу красную сумку.","Keresek egy piros táskát."],
+     ["Most a saját piros táskádat keresed. Mit mondasz?","Теперь вы ищете свою красную сумку. Что вы скажете?","A piros táskámat keresem.","Я ищу свою красную сумку.","Keresem a piros táskámat."]]
+   };
+   const pen=node(book,"details","");pen.className="nextStep writing";
+   node(pen,"summary","Önálló mondatalkotás / Составьте предложение");
+   const sheet=node(pen,"div","");
+   const clean=t=>t.normalize("NFC").toLocaleLowerCase("hu").trim().replace(/[.!?]+$/,"").trim().replace(/\s+/g," ");
+   const plain=t=>clean(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+   const drafts=["",""];
+   function compose(i){
+    sheet.replaceChildren();
+    const [task,translation,model,meaning,alternative]=writing[slug][i];
+    const label=node(sheet,"label",(i+1)+" / 2 · "+task);label.htmlFor="ownSentence";
+    hint(sheet,translation);
+    const input=node(sheet,"textarea","");input.id="ownSentence";input.lang="hu";input.rows=3;input.maxLength=250;input.value=drafts[i];
+    input.style.cssText="box-sizing:border-box;width:100%;font:inherit;padding:.5em;margin:.5em 0;resize:vertical";
+    const tip=node(sheet,"details","");node(tip,"summary","Nyelvtani segítség / Подсказка");node(tip,"p",rule);hint(tip,ruleRu);
+    const response=node(sheet,"div","");response.setAttribute("role","status");
+    const check=button(sheet,"Ellenőrzés / Проверить",()=>{
+     const found=[model,alternative].find(x=>plain(x)===plain(input.value));
+     response.replaceChildren();
+     if(!clean(input.value)){input.focus();return;}
+     if(found&&clean(found)===clean(input.value)){
+      node(response,"p","✓ A válaszod megfelel a mintának. / Ваш ответ соответствует образцу.");
+      node(response,"p",found);hint(response,meaning);
+     }else if(found){
+      node(response,"p","Figyelj az ékezetekre! / Проверьте диакритические знаки.");
+      node(response,"p",found);hint(response,meaning);
+     }else node(response,"p","Másképp fogalmaztál. Ez is lehet jó. Hasonlítsd össze a mintával! / Ваш вариант тоже может быть верным. Сравните с образцом.");
+     example.hidden=false;
+    });
+    const example=node(sheet,"details","");node(example,"summary","Megoldási minta / Образец");node(example,"p",model);hint(example,meaning);
+    function edit(){drafts[i]=input.value;response.replaceChildren();check.disabled=!clean(input.value);example.hidden=true;example.open=false;}
+    input.oninput=edit;edit();
+    button(sheet,i?"← Első helyzet / Первая ситуация":"Második helyzet / Вторая ситуация →",()=>{compose(1-i);sheet.querySelector("textarea").focus();});
+   }
+   compose(0);
   }
   node(book,"h3","Érted a párbeszédet? / Вы поняли диалог?");
   const progress=node(book,"p","");progress.setAttribute("role","status");
