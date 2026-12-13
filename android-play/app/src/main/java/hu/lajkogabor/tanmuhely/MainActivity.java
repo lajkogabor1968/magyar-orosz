@@ -325,14 +325,14 @@ public class MainActivity extends ComponentActivity {
   OfflineTopic(String title,String[][] lines,String[][] quiz){this.title=title;this.lines=lines;this.quiz=quiz;}
  }
  static final OfflineTopic[] OFFLINE={
-  new OfflineTopic("Знакомство · Bemutatkozás",new String[][]{{"Jó napot kívánok!","Добрый день!"},{"A nevem Anna.","Меня зовут Анна."},{"Hogy hívják?","Как вас зовут?"},{"Örülök, hogy megismerhetem.","Приятно познакомиться."},{"Elnézést, nem értem.","Извините, я не понимаю."},{"Megismételné, kérem?","Не могли бы вы повторить?"},{"Köszönöm szépen!","Большое спасибо!"},{"Viszontlátásra!","До свидания!"}},new String[][]{{"Melyik mondattal mutatkozol be? / Как представиться?","A nevem Anna.","Viszontlátásra!","Elnézést, nem értem.","Az „A nevem…” után mondd a neved. / После «A nevem…» назовите своё имя."},{"Melyik mondattal kérsz ismétlést? / Как попросить повторить?","Megismételné, kérem?","Köszönöm szépen!","Hogy hívják?","A „Megismételné?” udvarias kérés. / «Megismételné?» — вежливая просьба повторить."}}),
-  new OfflineTopic("В пекарне · A pékségben",new String[][]{{"Jó reggelt kívánok!","Доброе утро!"},{"Mit adhatok?","Что вам дать?"},{"Egy kiflit kérek.","Один рогалик, пожалуйста."},{"Mást is kér?","Что-нибудь ещё?"},{"Igen, egy zsemlét is kérek.","Да, ещё одну булочку, пожалуйста."},{"Mennyibe kerül?","Сколько это стоит?"},{"Ötszáz forint.","Пятьсот форинтов."},{"Kártyával fizetek.","Я плачу картой."}},new String[][]{{"Mit kér először a vevő? / Что покупатель просит сначала?","Egy kiflit.","Egy zsemlét.","Egy kávét.","Először kiflit kér, utána zsemlét. / Сначала он просит рогалик, потом булочку."},{"Hogyan fizet a vevő? / Как платит покупатель?","Kártyával.","Készpénzzel.","Nem fizet.","A „kártyával” jelentése: банковской картой."}}),
-  new OfflineTopic("Как пройти? · Útbaigazítás",new String[][]{{"Elnézést, hol van a buszmegálló?","Извините, где автобусная остановка?"},{"Menjen egyenesen!","Идите прямо!"},{"A sarkon forduljon balra!","На углу поверните налево!"},{"Lát egy gyógyszertárat.","Вы увидите аптеку."},{"A megálló a gyógyszertár mellett van.","Остановка находится рядом с аптекой."},{"Messze van?","Это далеко?"},{"Nincs messze, öt perc gyalog.","Недалеко, пять минут пешком."},{"Köszönöm a segítséget!","Спасибо за помощь!"}},new String[][]{{"Merre kell fordulni a sarkon? / Куда повернуть на углу?","Balra.","Jobbra.","Sehova.","A „balra” azt jelenti: налево."},{"Mi mellett van a megálló? / Рядом с чем остановка?","A gyógyszertár mellett.","Az iskola mellett.","A piac mellett.","A „gyógyszertár” jelentése: аптека."}}),
-  new OfflineTopic("На вокзале · A vasútállomáson",new String[][]{{"Jó napot kívánok! Egy jegyet szeretnék Szegedre.","Добрый день! Я хотел бы купить билет в Сегед."},{"Oda-vissza kéri?","Туда и обратно?"},{"Nem, csak oda.","Нет, только в одну сторону."},{"Mikor indul a következő vonat?","Когда отправляется следующий поезд?"},{"Tíz óra húsz perckor.","В десять часов двадцать минут."},{"Hányadik vágányról indul?","С какого пути отправляется поезд?"},{"A kettes vágányról.","Со второго пути."},{"Köszönöm szépen!","Большое спасибо!"}},new String[][]{{"Milyen jegyet kér az utas? / Какой билет просит пассажир?","Egy útra szóló jegyet.","Oda-vissza jegyet.","Két jegyet.","A „csak oda” egyirányú utazást jelent. / «Csak oda» — только в одну сторону."},{"Mikor indul a vonat? / Когда отправляется поезд?","10:20-kor.","10:02-kor.","12:10-kor.","Tíz óra húsz perc = 10:20."},{"Honnan indul? / Откуда отправляется поезд?","A kettes vágányról.","Az egyes vágányról.","A hármas vágányról.","A kettes vágány a második vágány. / Второй путь."}}),
-  new OfflineTopic("Запись на приём · Időpontfoglalás",new String[][]{{"Szeretnék időpontot kérni.","Я хотел бы записаться на приём."},{"Melyik nap lenne jó önnek?","Какой день вам удобен?"},{"A kedd jó lenne.","Вторник подошёл бы."},{"Délelőtt vagy délután?","В первой или во второй половине дня?"},{"Délután, ha lehet.","Во второй половине дня, если можно."},{"Három órára tudok időpontot adni.","Могу записать вас на три часа."},{"Az nekem megfelel.","Мне это подходит."},{"Köszönöm, viszontlátásra!","Спасибо, до свидания!"}},new String[][]{{"Melyik napot választja? / Какой день выбирает человек?","Keddet.","Hétfőt.","Pénteket.","A kedd jelentése: вторник."},{"Mikor lesz az időpont? / На какое время запись?","Délután háromkor.","Reggel háromkor.","Délben.","Délután három óra = 15:00."},{"Mit jelent: „Az nekem megfelel”?","Мне это подходит.","Мне это не подходит.","Я не понимаю.","A megfelel itt azt jelenti, hogy alkalmas. / Подходит."}}),
-  new OfflineTopic("На работе · A munkahelyen",new String[][]{{"Mikor kezdődik a munka?","Когда начинается работа?"},{"Reggel nyolckor.","В восемь утра."},{"Hol találom a főnököt?","Где я могу найти начальника?"},{"Az irodában van.","Он в офисе."},{"Segítene nekem, kérem?","Не могли бы вы мне помочь?"},{"Persze, mutassa meg a feladatot!","Конечно, покажите задание!"},{"Ezt már befejeztem.","Это я уже закончил."},{"Rendben, tartson egy kis szünetet!","Хорошо, сделайте небольшой перерыв!"}},new String[][]{{"Mikor kezdődik a munka?","Reggel nyolckor.","Délben.","Este nyolckor.","Reggel nyolckor = в восемь утра."},{"Hol van a főnök?","Az irodában.","A boltban.","A buszon.","Az irodában = в офисе."},{"Mit kér a dolgozó? / О чём просит работник?","Segítséget.","Szabadságot.","Pénzt.","Segítene nekem? = Не могли бы вы мне помочь?"}}),
-  new OfflineTopic("На почте · A postán",new String[][]{{"Egy csomagért jöttem.","Я пришёл за посылкой."},{"Megmutatná az értesítőt?","Не могли бы вы показать извещение?"},{"Igen, itt van a telefonomon.","Да, вот оно на моём телефоне."},{"Kérem a személyi igazolványát is!","Покажите, пожалуйста, также удостоверение личности!"},{"Tessék.","Вот, пожалуйста."},{"Itt írja alá, kérem!","Распишитесь здесь, пожалуйста!"},{"Kell még valamit fizetnem?","Мне нужно ещё что-нибудь платить?"},{"Nem, a csomagot már kifizették.","Нет, посылка уже оплачена."}},new String[][]{{"Miért jött az ügyfél? / Зачем пришёл клиент?","Egy csomagért.","Egy bélyegért.","Egy újságért.","Csomag = посылка."},{"Mit kell megmutatnia? / Что нужно показать?","Az értesítőt és az igazolványt.","A vonatjegyet.","A bankkártyát.","Értesítő = извещение; igazolvány = удостоверение."},{"Kell fizetnie? / Нужно ли платить?","Nem.","Igen, ötszáz forintot.","Igen, ezer forintot.","A csomagot már kifizették. / Посылка уже оплачена."}}),
-  new OfflineTopic("В библиотеке · A könyvtárban",new String[][]{{"Szeretnék beiratkozni a könyvtárba.","Я хотел бы записаться в библиотеку."},{"Milyen könyveket keres?","Какие книги вы ищете?"},{"Egyszerű magyar nyelvű könyveket.","Простые книги на венгерском языке."},{"Ezeket a könyveket ajánlom.","Рекомендую эти книги."},{"Meddig lehet nálam a könyv?","Как долго книга может оставаться у меня?"},{"Három hétig.","Три недели."},{"Meg lehet hosszabbítani a határidőt?","Можно продлить срок?"},{"Igen, ha más nem vár a könyvre.","Да, если никто другой не ждёт эту книгу."}},new String[][]{{"Milyen könyveket keres a tanuló?","Egyszerű magyar nyelvű könyveket.","Orosz szakácskönyveket.","Angol újságokat.","Egyszerű magyar nyelvű = простой, на венгерском языке."},{"Meddig lehet nála a könyv?","Három hétig.","Három napig.","Egy hónapig.","Három hétig = три недели."},{"Mikor hosszabbítható meg a határidő?","Ha más nem vár a könyvre.","Soha.","Csak hétfőn.","A párbeszéd szerint akkor, ha senki más nem vár rá. / Если никто другой не ждёт книгу."}})
+  new OfflineTopic("Знакомство · Bemutatkozás",new String[][]{{"Jó napot kívánok!","Добрый день!"},{"A nevem Anna.","Меня зовут Анна."},{"Hogy hívják?","Как вас зовут?"},{"Örülök, hogy megismerhetem.","Приятно познакомиться."},{"Elnézést, nem értem.","Извините, я не понимаю."},{"Megismételné, kérem?","Не могли бы вы повторить?"},{"Köszönöm szépen!","Большое спасибо!"},{"Viszontlátásra!","До свидания!"}},new String[][]{{"Melyik mondattal mutatkozol be?","Как представиться?","A nevem Anna.","Меня зовут Анна.","Viszontlátásra!","До свидания!","Elnézést, nem értem.","Извините, я не понимаю.","Az „A nevem…” után mondd a neved.","После «A nevem…» назовите своё имя."},{"Melyik mondattal kérsz ismétlést?","Как попросить повторить?","Megismételné, kérem?","Не могли бы вы повторить?","Köszönöm szépen!","Большое спасибо!","Hogy hívják?","Как вас зовут?","A „Megismételné?” udvarias kérés.","«Megismételné?» — вежливая просьба повторить."}}),
+  new OfflineTopic("В пекарне · A pékségben",new String[][]{{"Jó reggelt kívánok!","Доброе утро!"},{"Mit adhatok?","Что вам дать?"},{"Egy kiflit kérek.","Один рогалик, пожалуйста."},{"Mást is kér?","Что-нибудь ещё?"},{"Igen, egy zsemlét is kérek.","Да, ещё одну булочку, пожалуйста."},{"Mennyibe kerül?","Сколько это стоит?"},{"Ötszáz forint.","Пятьсот форинтов."},{"Kártyával fizetek.","Я плачу картой."}},new String[][]{{"Mit kér először a vevő?","Что покупатель просит сначала?","Egy kiflit.","Рогалик.","Egy zsemlét.","Булочку.","Egy kávét.","Кофе.","Először kiflit kér, utána zsemlét.","Сначала покупатель просит рогалик, потом булочку."},{"Hogyan fizet a vevő?","Как покупатель платит?","Kártyával.","Картой.","Készpénzzel.","Наличными.","Nem fizet.","Не платит.","A vevő bankkártyával fizet.","Покупатель платит банковской картой."}}),
+  new OfflineTopic("Как пройти? · Útbaigazítás",new String[][]{{"Elnézést, hol van a buszmegálló?","Извините, где автобусная остановка?"},{"Menjen egyenesen!","Идите прямо!"},{"A sarkon forduljon balra!","На углу поверните налево!"},{"Lát egy gyógyszertárat.","Вы увидите аптеку."},{"A megálló a gyógyszertár mellett van.","Остановка находится рядом с аптекой."},{"Messze van?","Это далеко?"},{"Nincs messze, öt perc gyalog.","Недалеко, пять минут пешком."},{"Köszönöm a segítséget!","Спасибо за помощь!"}},new String[][]{{"Merre kell fordulni a sarkon?","Куда нужно повернуть на углу?","Balra.","Налево.","Jobbra.","Направо.","Sehova.","Никуда.","A sarkon balra kell fordulni.","На углу нужно повернуть налево."},{"Mi mellett van a megálló?","Рядом с чем находится остановка?","A gyógyszertár mellett.","Рядом с аптекой.","Az iskola mellett.","Рядом со школой.","A piac mellett.","Рядом с рынком.","A megálló a gyógyszertár mellett van.","Остановка находится рядом с аптекой."}}),
+  new OfflineTopic("На вокзале · A vasútállomáson",new String[][]{{"Jó napot kívánok! Egy jegyet szeretnék Szegedre.","Добрый день! Я хотел бы купить билет в Сегед."},{"Oda-vissza kéri?","Туда и обратно?"},{"Nem, csak oda.","Нет, только в одну сторону."},{"Mikor indul a következő vonat?","Когда отправляется следующий поезд?"},{"Tíz óra húsz perckor.","В десять часов двадцать минут."},{"Hányadik vágányról indul?","С какого пути отправляется поезд?"},{"A kettes vágányról.","Со второго пути."},{"Köszönöm szépen!","Большое спасибо!"}},new String[][]{{"Milyen jegyet kér az utas?","Какой билет просит пассажир?","Egy útra szóló jegyet.","Билет в одну сторону.","Oda-vissza jegyet.","Билет туда и обратно.","Két jegyet.","Два билета.","A „csak oda” egyirányú utazást jelent.","«Csak oda» означает поездку только в одну сторону."},{"Mikor indul a vonat?","Когда отправляется поезд?","10:20-kor.","В 10:20.","10:02-kor.","В 10:02.","12:10-kor.","В 12:10.","A vonat tíz óra húsz perckor indul.","Поезд отправляется в десять часов двадцать минут."},{"Honnan indul?","Откуда отправляется поезд?","A kettes vágányról.","Со второго пути.","Az egyes vágányról.","С первого пути.","A hármas vágányról.","С третьего пути.","A vonat a kettes vágányról indul.","Поезд отправляется со второго пути."}}),
+  new OfflineTopic("Запись на приём · Időpontfoglalás",new String[][]{{"Szeretnék időpontot kérni.","Я хотел бы записаться на приём."},{"Melyik nap lenne jó önnek?","Какой день вам удобен?"},{"A kedd jó lenne.","Вторник подошёл бы."},{"Délelőtt vagy délután?","В первой или во второй половине дня?"},{"Délután, ha lehet.","Во второй половине дня, если можно."},{"Három órára tudok időpontot adni.","Могу записать вас на три часа."},{"Az nekem megfelel.","Мне это подходит."},{"Köszönöm, viszontlátásra!","Спасибо, до свидания!"}},new String[][]{{"Melyik napot választja?","Какой день выбирает посетитель?","Keddet.","Вторник.","Hétfőt.","Понедельник.","Pénteket.","Пятницу.","A látogató a keddet választja.","Посетитель выбирает вторник."},{"Mikor lesz az időpont?","На какое время записался посетитель?","Délután háromkor.","В три часа дня.","Reggel háromkor.","В три часа утра.","Délben.","В полдень.","Délután három óra: 15:00.","Три часа дня — это 15:00."},{"Hogyan jelzi a látogató, hogy jó neki az időpont?","Как посетитель говорит, что время ему подходит?","Az nekem megfelel.","Мне это подходит.","Az nekem nem felel meg.","Мне это не подходит.","Nem értem.","Я не понимаю.","A „megfelel” itt azt jelenti, hogy jó neki az időpont.","«Megfelel» здесь означает, что время подходит."}}),
+  new OfflineTopic("На работе · A munkahelyen",new String[][]{{"Mikor kezdődik a munka?","Когда начинается работа?"},{"Reggel nyolckor.","В восемь утра."},{"Hol találom a főnököt?","Где я могу найти начальника?"},{"Az irodában van.","Он в офисе."},{"Segítene nekem, kérem?","Не могли бы вы мне помочь?"},{"Persze, mutassa meg a feladatot!","Конечно, покажите задание!"},{"Ezt már befejeztem.","Это я уже закончил."},{"Rendben, tartson egy kis szünetet!","Хорошо, сделайте небольшой перерыв!"}},new String[][]{{"Mikor kezdődik a munka?","Когда начинается работа?","Reggel nyolckor.","В восемь утра.","Délben.","В полдень.","Este nyolckor.","В восемь вечера.","A munka reggel nyolckor kezdődik.","Работа начинается в восемь утра."},{"Hol van a főnök?","Где начальник?","Az irodában.","В офисе.","A boltban.","В магазине.","A buszon.","В автобусе.","A főnök az irodában van.","Начальник в офисе."},{"Mit kér a dolgozó?","О чём просит работник?","Segítséget.","О помощи.","Szabadságot.","Об отпуске.","Pénzt.","О деньгах.","A „Segítene nekem?” mondattal segítséget kér.","Фразой «Segítene nekem?» работник просит о помощи."}}),
+  new OfflineTopic("На почте · A postán",new String[][]{{"Egy csomagért jöttem.","Я пришёл за посылкой."},{"Megmutatná az értesítőt?","Не могли бы вы показать извещение?"},{"Igen, itt van a telefonomon.","Да, вот оно на моём телефоне."},{"Kérem a személyi igazolványát is!","Покажите, пожалуйста, также удостоверение личности!"},{"Tessék.","Вот, пожалуйста."},{"Itt írja alá, kérem!","Распишитесь здесь, пожалуйста!"},{"Kell még valamit fizetnem?","Мне нужно ещё что-нибудь платить?"},{"Nem, a csomagot már kifizették.","Нет, посылка уже оплачена."}},new String[][]{{"Miért jött az ügyfél?","Зачем пришёл клиент?","Egy csomagért.","За посылкой.","Egy bélyegért.","За маркой.","Egy újságért.","За газетой.","Az ügyfél csomagért jött.","Клиент пришёл за посылкой."},{"Mit kell megmutatnia?","Что нужно показать?","Az értesítőt és az igazolványt.","Извещение и удостоверение личности.","A vonatjegyet.","Билет на поезд.","A bankkártyát.","Банковскую карту.","Két dolgot kérnek: az értesítőt és az igazolványt.","Просят показать две вещи: извещение и удостоверение личности."},{"Kell fizetnie?","Нужно ли платить?","Nem.","Нет.","Igen, ötszáz forintot.","Да, пятьсот форинтов.","Igen, ezer forintot.","Да, тысячу форинтов.","A csomagot már kifizették.","Посылка уже оплачена."}}),
+  new OfflineTopic("В библиотеке · A könyvtárban",new String[][]{{"Szeretnék beiratkozni a könyvtárba.","Я хотел бы записаться в библиотеку."},{"Milyen könyveket keres?","Какие книги вы ищете?"},{"Egyszerű magyar nyelvű könyveket.","Простые книги на венгерском языке."},{"Ezeket a könyveket ajánlom.","Рекомендую эти книги."},{"Meddig lehet nálam a könyv?","Как долго книга может оставаться у меня?"},{"Három hétig.","Три недели."},{"Meg lehet hosszabbítani a határidőt?","Можно продлить срок?"},{"Igen, ha más nem vár a könyvre.","Да, если никто другой не ждёт эту книгу."}},new String[][]{{"Milyen könyveket keres a tanuló?","Какие книги ищет учащийся?","Egyszerű magyar nyelvű könyveket.","Простые книги на венгерском языке.","Orosz szakácskönyveket.","Кулинарные книги на русском языке.","Angol újságokat.","Английские газеты.","A tanuló egyszerű magyar nyelvű könyveket keres.","Учащийся ищет простые книги на венгерском языке."},{"Meddig lehet nála a könyv?","На какой срок можно взять книгу?","Három hétig.","На три недели.","Három napig.","На три дня.","Egy hónapig.","На месяц.","A könyvet három hétre lehet hazavinni.","Книгу можно взять домой на три недели."},{"Mikor hosszabbítható meg a határidő?","Когда можно продлить срок?","Ha más nem vár a könyvre.","Если книгу никто больше не ждёт.","Soha.","Никогда.","Csak hétfőn.","Только в понедельник.","A határidő akkor hosszabbítható meg, ha más nem vár a könyvre.","Срок можно продлить, если книгу больше никто не ждёт."}})
  };
  void offlineMenu(String retry){
   retryFromOffline=safe(Uri.parse(retry))?retry:"";failedUrl="";stopStudy();loading.setVisibility(View.GONE);
@@ -442,17 +442,42 @@ public class MainActivity extends ComponentActivity {
    button(l,"Прочитать снова · Újraolvasás",()->offlineLine(topic,0));
    button(l,"Повторить вопросы · Újrakezdés",()->offlineQuestion(topic,0,0));
   }else{
-   String[] row=topic.quiz[position];l.addView(label((position+1)+". "+row[0],19));
-   ArrayList<Integer> order=new ArrayList<>();order.add(1);order.add(2);order.add(3);Collections.shuffle(order);
-   ArrayList<Button> options=new ArrayList<>();boolean[] answered={false};
-   for(int index:order)options.add(button(l,row[index],()->{
-    if(answered[0])return;answered[0]=true;rememberMistake(topic,position,index==1);
-    for(Button option:options)option.setEnabled(false);
-    TextView feedback=label((index==1?"✓ Верно! ":"Правильный ответ: "+row[1]+"\n")+row[4],17);l.addView(feedback);feedback.announceForAccessibility(feedback.getText());
-    button(l,position+1==topic.quiz.length?"Результат · Eredmény":"Дальше · Következő →",()->offlineQuestion(topic,position+1,score+(index==1?1:0)));
-   }));
+   l.addView(label((position+1)+" / "+topic.quiz.length,16));
+   readingCheck(l,topic,position,position+1==topic.quiz.length?"Результат · Eredmény":"Дальше · Következő →",
+    correct->offlineQuestion(topic,position+1,score+(correct?1:0)));
   }
   button(l,"← К темам · Témák",()->offlineMenu(retryFromOffline));
+ }
+ interface ReadingNext {void run(boolean correct);}
+ void readingCheck(LinearLayout layout,OfflineTopic topic,int question,String nextText,ReadingNext next){
+  // Row: HU/RU question, three HU/RU choices (correct first), HU/RU explanation.
+  String[] row=topic.quiz[question];
+  LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);layout.addView(card);
+  translatedStudyLines(card,row[0],row[1]);
+  ArrayList<Integer> order=new ArrayList<>(Arrays.asList(2,4,6));Collections.shuffle(order);
+  LinearLayout[] slots=new LinearLayout[3];
+  ArrayList<Button> options=new ArrayList<>();
+  boolean[] answered={false};
+  for(int i=0;i<order.size();i++){
+   int index=order.get(i);
+   LinearLayout slot=new LinearLayout(this);slot.setOrientation(LinearLayout.VERTICAL);slots[i]=slot;card.addView(slot);
+   Button choice=button(slot,row[index],()->{
+    if(answered[0])return;
+    answered[0]=true;
+    boolean correct=index==2;
+    rememberMistake(topic,question,correct);
+    for(Button option:options)option.setEnabled(false);
+    TextView feedback=label(correct?"✓ Верно!":"Правильный ответ: "+row[2],17);
+    card.addView(feedback);feedback.announceForAccessibility(feedback.getText());
+    for(int j=0;j<order.size();j++){
+     int entry=order.get(j);
+     translationToggle(slots[j],row[entry],row[entry+1]);
+    }
+    translatedStudyLines(card,row[8],row[9]);
+    button(card,nextText,()->next.run(correct));
+   });
+   choice.setTextLocale(new Locale("hu","HU"));options.add(choice);
+  }
  }
  int mistakeMask(OfflineTopic topic){return prefs.getInt("offline-mistakes-"+topic.title,0)&((1<<topic.quiz.length)-1);}
  void rememberMistake(OfflineTopic topic,int question,boolean correct){
@@ -479,16 +504,9 @@ public class MainActivity extends ComponentActivity {
   boolean done=position>=cards.size();panel=done?"mistake-result":"mistake-practice";if(done)stopStudy();else startStudy();
   LinearLayout l=screen();l.addView(label("Работа над ошибками · Hibajavítás",24));
   if(done){l.addView(label("Верно: "+score+" / "+cards.size(),23));l.addView(label("Осталось вопросов: "+mistakeCount(),17));button(l,"← К ошибкам · Hibák",()->mistakeMenu());return;}
-  MissedQuestion card=cards.get(position);String[] row=card.topic.quiz[card.index];
-  l.addView(label((position+1)+" / "+cards.size()+" · "+card.topic.title,16));l.addView(label(row[0],21));
-  ArrayList<Integer> order=new ArrayList<>();order.add(1);order.add(2);order.add(3);Collections.shuffle(order);
-  ArrayList<Button> options=new ArrayList<>();boolean[] answered={false};
-  for(int index:order)options.add(button(l,row[index],()->{
-   if(answered[0])return;answered[0]=true;boolean correct=index==1;rememberMistake(card.topic,card.index,correct);
-   for(Button option:options)option.setEnabled(false);
-   TextView feedback=label((correct?"✓ Верно! ":"Правильный ответ: "+row[1]+"\n")+row[4],17);l.addView(feedback);feedback.announceForAccessibility(feedback.getText());
-   button(l,"Дальше · Tovább",()->mistakeCard(cards,position+1,score+(correct?1:0)));
-  }));
+  MissedQuestion card=cards.get(position);
+  l.addView(label((position+1)+" / "+cards.size()+" · "+card.topic.title,16));
+  readingCheck(l,card.topic,card.index,"Дальше · Tovább",correct->mistakeCard(cards,position+1,score+(correct?1:0)));
   button(l,"Закончить · Befejezés",()->mistakeMenu());
  }
  void listeningMenu(){
@@ -648,17 +666,20 @@ public class MainActivity extends ComponentActivity {
   for(int i=0;i<hu.length;i++){
    String phrase=hu[i];
    TextView original=label(phrase,23);original.setTextLocale(new Locale("hu","HU"));layout.addView(original);
-   TextView translation=label(ru[i],18);translation.setTextLocale(new Locale("ru"));translation.setVisibility(View.GONE);
-   Button toggle=button(layout,"Показать перевод",()->{});
-   toggle.setContentDescription("Показать перевод: "+phrase);
-   toggle.setOnClickListener(v->{
-    boolean show=translation.getVisibility()!=View.VISIBLE;
-    translation.setVisibility(show?View.VISIBLE:View.GONE);
-    String action=show?"Скрыть перевод":"Показать перевод";
-    toggle.setText(action);toggle.setContentDescription(action+": "+phrase);
-   });
-   layout.addView(translation);
+   translationToggle(layout,phrase,ru[i]);
   }
+ }
+ void translationToggle(LinearLayout layout,String phrase,String russian){
+  TextView translation=label(russian,18);translation.setTextLocale(new Locale("ru"));translation.setVisibility(View.GONE);
+  Button toggle=button(layout,"Показать перевод",()->{});
+  toggle.setContentDescription("Показать перевод: "+phrase);
+  toggle.setOnClickListener(v->{
+   boolean show=translation.getVisibility()!=View.VISIBLE;
+   translation.setVisibility(show?View.VISIBLE:View.GONE);
+   String action=show?"Скрыть перевод":"Показать перевод";
+   toggle.setText(action);toggle.setContentDescription(action+": "+phrase);
+  });
+  layout.addView(translation);
  }
  void leaveSpeaking(){
   Runnable destination=speakingReturn;
