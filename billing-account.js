@@ -24,7 +24,7 @@
  if(r.status===429)throw Error("Várj egy percet az újabb próbával. / Повторите через минуту.");
  if(r.status===403&&["lesson","catalog","progress","audio"].includes(body.action)){closeBook();$("lesson").hidden=true;}
  if(!r.ok)throw Error("A kérés nem teljesült ("+r.status+").");return r.json();};
- function clear(){wipe();generation++;token="";learner="";pending=false;show(false);}
+ function clear(){wipe();generation++;token="";learner="";pending=false;resetStudy();show(false);}
  const manage=document.createElement("button"), details=document.createElement("div");
  manage.textContent="Előfizetés kezelése / Управление подпиской";manage.hidden=true;
  details.setAttribute("aria-live","polite");$("access").after(manage,details);
@@ -105,6 +105,99 @@
   if(window.speechSynthesis)window.speechSynthesis.cancel();
  }
  let learner="";
+ let studyRows=new Map(), studyLoaded=false, studyReady=false, reviewWrites=Promise.resolve();
+ const syncMessage="✓ A fiókodba mentve / Сохранено в аккаунте";
+ const offlineNote="A fiókba nem sikerült menteni. A változás ezen az eszközön várakozik. / Не удалось сохранить в аккаунте. Изменение ожидает отправки на этом устройстве.";
+ const studyKey=(slug,item)=>slug+"/"+item;
+ const pendingKey=()=> "tm:review-pending:1:"+learner;
+ function pendingReviews(){
+  try{return JSON.parse(localStorage.getItem(pendingKey())||"{}")||{};}catch{return {};}
+ }
+ function pendingSave(rows){try{localStorage.setItem(pendingKey(),JSON.stringify(rows));return true;}catch{return false;}}
+ function stateEq(a,b){return (a?.stage??null)===(b?.stage??null)&&(a?.day??null)===(b?.day??null);}
+ async function reviewRequest(path,body,access=token){
+  const res=await fetch(cfg.projectUrl+"/rest/v1/"+path,{method:body?"POST":"GET",cache:"no-store",
+   signal:AbortSignal.timeout(6000),
+   headers:{apikey:cfg.publishableKey,Authorization:"Bearer "+access,"Content-Type":"application/json"},
+   ...(body?{body:JSON.stringify(body)}:{})});
+  if(!res.ok)throw Error("Review sync");
+  return body?null:res.json();
+ }
+ async function putStudy(slug,item,row,importOnly,access=token){
+  await reviewRequest("rpc/tm_put_study_review",{p_lesson:slug,p_item:item,p_stage:row.stage,p_due:row.day,p_import:importOnly},access);
+ }
+ function resetStudy(){studyRows=new Map();studyLoaded=false;studyReady=false;reviewWrites=Promise.resolve();}
+ async function pullStudy(){
+  const session=generation,access=token;
+  if(!learner||!access)return;
+  try{
+   const data=await reviewRequest("tm_study_review?select=lesson_slug,item_key,stage,due_day",null,access);
+   if(session!==generation)return;
+   studyRows=new Map(data.map(r=>[studyKey(r.lesson_slug,r.item_key),{stage:r.stage,day:r.due_day}]));
+   studyLoaded=true;studyReady=true;
+   const pending=pendingReviews();
+   for(const [k,v] of Object.entries(pending)){
+    if(session!==generation||!v?.row)break;
+    const remote=studyRows.get(k);
+    // Only replay if the server still contains the baseline from this device.
+    if((v.known&&stateEq(remote,v.base))||!remote){
+     await putStudy(v.slug,v.item,v.row,!v.known,access);
+     if(session!==generation)return;
+     studyRows.set(k,v.row);
+    }else if(!stateEq(remote,v.row)){
+     say("Másik eszközön már változott ez az ismétlés; a fiók állapota marad. / Повторение уже изменено на другом устройстве; сохранена версия аккаунта.");
+    }
+    const current=pendingReviews();
+    if(JSON.stringify(current[k])===JSON.stringify(v)){delete current[k];pendingSave(current);}
+   }
+  }catch{if(session===generation)studyReady=false;}
+ }
+ function queueStudy(slug,item,row,notify){
+  if(!learner)return;
+  const session=generation,access=token,k=studyKey(slug,item),pending=pendingReviews();
+  const entry={slug,item,row,base:pending[k]?.base??studyRows.get(k)??null,known:pending[k]?.known??studyLoaded};
+  pending[k]=entry;const durable=pendingSave(pending);
+  notify(durable?"Mentés a fiókba… / Сохранение в аккаунт…":"Mentés… / Сохранение…");
+  reviewWrites=reviewWrites.then(async()=>{
+   if(session!==generation)return;
+   try{
+    await putStudy(slug,item,row,false,access);
+    if(session!==generation)return;
+    studyRows.set(k,row);
+    const latest=pendingReviews();if(stateEq(latest[k]?.row,row)){delete latest[k];pendingSave(latest);}
+    notify(syncMessage);
+   }catch{if(session===generation)notify(durable?offlineNote:"A mentés nem sikerült. / Не удалось сохранить.");}
+  });
+ }
+ function reviewRows(slug,prefix){
+  const result={};
+  if(studyLoaded)for(const [key,row] of studyRows){
+   const start=studyKey(slug,prefix);
+   if(key.startsWith(start))result[key.slice(start.length)]=row;
+  }
+  for(const [key,v] of Object.entries(pendingReviews())){
+   if(key.startsWith(studyKey(slug,prefix))&&v?.row)result[v.item.slice(prefix.length)]=v.row;
+  }
+  return result;
+ }
+ async function quizKeys(quiz){
+  return Promise.all(quiz.map(async row=>{
+   const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(row[0].normalize("NFC").trim()));
+   return Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,"0")).join("");
+  }));
+ }
+ async function importOldReview(slug,keys){
+  if(!studyReady)return;
+  const session=generation,access=token;
+  const old=schedule(slug).filter(x=>keys[x.i]).map(x=>["quiz:"+keys[x.i],{stage:x.step,day:x.day}]);
+  for(const [key,value] of Object.entries(localCards(slug)))if(/^(hu|ru):[a-z][a-z-]{1,39}$/.test(key)&&[0,1,2,3].includes(value?.step)&&Number.isInteger(value.day))old.push(["card:"+key,{stage:value.step,day:value.day}]);
+  const missing=old.filter(([item])=>!studyRows.has(studyKey(slug,item)));
+  try{
+   await Promise.all(missing.map(([item,row])=>putStudy(slug,item,row,true,access)));
+   if(missing.length&&session===generation)await pullStudy();
+  }catch{if(session===generation)studyReady=false;}
+ }
+
  function today(){
   const d=new Date();
   return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
@@ -128,12 +221,19 @@
   "a2-elveszett":[["left-on-bus","Mit hagyott a buszon?"],["black-umbrella","Egy fekete esernyőt."],["keyring","A kulcscsomómat keresem."],["window","Hátul, az ablak mellett."],["behind-driver","Elöl, a sofőr mögött."]]
  };
  const cardKey=(slug)=>"tm:cards:1:"+learner+":"+slug;
- function cardState(slug){
+ function localCards(slug){
   if(!learner)return {};
   try{
    const data=JSON.parse(localStorage.getItem(cardKey(slug))||"{}");
    return data&&typeof data==="object"&&!Array.isArray(data)?data:{};
   }catch{return {};}
+ }
+ function cardState(slug){
+  const local=studyReady?{}:localCards(slug);
+  for(const [k,v] of Object.entries(reviewRows(slug,"card:"))){
+   if(v.stage<4)local[k]={step:v.stage,day:v.day};else delete local[k];
+  }
+  return local;
  }
  function renderCards(box,slug,scene){
   const cards=cardPicks[slug].map(([id,hu])=>[id,scene.find(pair=>pair[0]===hu)]).filter(([,pair])=>pair);
@@ -141,6 +241,7 @@
   node(box,"summary","Szókártyák / Карточки · "+cards.length);
   const menu=node(box,"div","");
   const panel=node(box,"div","");
+  const saveNote=node(box,"p","");saveNote.setAttribute("role","status");
   const directions=[["hu","ru","Magyar → orosz / С венгерского на русский"],["ru","hu","Orosz → magyar / С русского на венгерский"]];
   const plan=[1,3,7];
   const key=(card,from)=>from+":"+card[0];
@@ -152,7 +253,7 @@
   function showMenu(){
    panel.replaceChildren();menu.replaceChildren();menu.hidden=false;
    node(menu,"p","Mondd ki a választ, mielőtt felfeded! Ez nem pontozott. / Произнесите ответ до открытия карточки. Баллы не начисляются.");
-   node(menu,"small","Az ismétlés ezen az eszközön marad. / Повторения сохраняются на этом устройстве.");
+   node(menu,"small",studyReady?"Az ismétlés a fiókodhoz tartozik. / Повторения сохраняются в аккаунте.":"A fiókszinkron most nem érhető el. / Синхронизация пока недоступна.");
    for(const direction of directions){
     button(menu,direction[2],()=>start(direction,cards));
     const waiting=due(direction[0]);
@@ -181,16 +282,19 @@
      node(panel,"small","Hasonlítsd össze. Az azonos értelmű válasz is jó. / Сравните. Другой вариант с тем же смыслом тоже подходит.");
      function rate(ok){
       const rows=cardState(slug), k=key(card,from), old=rows[k];
-      if(!ok){rows[k]={step:0,day:today()};revisit.add(id);}
+      let changed=false;
+      if(!ok){rows[k]={step:0,day:today()};revisit.add(id);changed=true;}
       else if(old&&old.day<=today()){
        const n=Number.isInteger(old.step)?old.step:0;
        if(n<plan.length)rows[k]={step:n+1,day:today()+plan[n]};else delete rows[k];
+       changed=true;
       }
       try{if(!learner)throw Error();localStorage.setItem(cardKey(slug),JSON.stringify(rows));}
       catch{
        if(!panel.querySelector("[role=alert]"))node(panel,"p","Nem sikerült menteni ezen az eszközön. / Не удалось сохранить на этом устройстве.").setAttribute("role","alert");
        return;
       }
+      if(changed)queueStudy(slug,"card:"+k,{stage:rows[k]?.step??4,day:rows[k]?.day??today()},msg=>saveNote.textContent=msg);
       step(index+1);
      }
      button(panel,"Tudtam / Вспомнил(а)",()=>rate(true));
@@ -211,7 +315,7 @@
   "a2-idopontcsere":["В среду или на среду?","Szerdán telefonálok: akkor történik. Szerdára kérek időpontot: arra a napra szól az időpont."],
   "a2-szomszed":["В пять или к пяти?","Ötkor: az öt órai időpontban. Ötre: addigra, akár korábban is. Fél öt: 4:30 vagy 16:30."]
  };
- function activity(a,slug,saved,recorded=[],daily=false){
+ function activity(a,slug,saved,recorded=[],daily=false,keys=[]){
   const beginner=Object.hasOwn(cardPicks,slug);
   function pieces(hu,ru){
    const boundary=/(?<=[.!?])\s+/;
@@ -491,7 +595,13 @@
    });
    latestSave=queue;
   }
-  const rows=schedule(slug).filter(r=>r.i<a.quiz.length);
+  let rows=schedule(slug).filter(r=>r.i<a.quiz.length);
+  if(beginner&&keys.length){
+   const byId=reviewRows(slug,"quiz:");
+   const merged=new Map((studyReady?[]:rows).map(r=>[r.i,r]));
+   keys.forEach((key,i)=>{const entry=byId[key];if(entry){if(entry.stage<4)merged.set(i,{i,step:entry.stage,day:entry.day});else merged.delete(i);}});
+   rows=[...merged.values()];
+  }
   const due=rows.filter(r=>r.day<=today()).map(r=>r.i);
   const missed=new Set(daily?[]:rows.filter(r=>!r.step).map(r=>r.i));
   const note=node(book,"small","");
@@ -506,6 +616,7 @@
     localStorage.setItem(reviewKey(slug),JSON.stringify(rows));
     note.textContent=step===4?"✓ Ismétlés kész / Повторение завершено":step?"Következő ismétlés / Следующее повторение · "+[0,1,3,7][step]+" nap múlva / дн.":"Ismétlésre mentve ezen az eszközön / Сохранено для повторения на этом устройстве";
    }catch{note.textContent="Az ismétlés mentése nem sikerült. / Не удалось сохранить повторение.";}
+   if(beginner&&keys[i])queueStudy(slug,"quiz:"+keys[i],{stage:step,day:step===4?today():today()+[0,1,3,7][step]},msg=>note.textContent=msg);
   }
   function round(i,score,retry=null){
 
@@ -574,7 +685,8 @@
    const done=items.filter(x=>progress.get(x.slug)?.best!=null).length;
    info.textContent="Befejezett kvízek / Завершённые тесты · "+done+" / "+items.length;
    if(!items.length)info.textContent="Válassz másik szintet! / Выберите другой уровень.";
-   const tasks=items.map(x=>[x,schedule(x.slug).filter(r=>r.day<=today()).length]).filter(([,n])=>n);
+   const dueCount=(slug,prefix)=>Object.values(reviewRows(slug,prefix)).filter(x=>x.stage<4&&x.day<=today()).length;
+   const tasks=items.map(x=>[x,Object.hasOwn(cardPicks,x.slug)?Math.max(dueCount(x.slug,"quiz:"),studyReady&&Object.keys(reviewRows(x.slug,"quiz:")).length?0:schedule(x.slug).filter(r=>r.day<=today()).length):schedule(x.slug).filter(r=>r.day<=today()).length]).filter(([,n])=>n);
    if(items.length){
     const card=node(list,"section","");card.className="nextStep";
     node(card,"strong","Következő lépés / Следующий шаг");
@@ -602,7 +714,7 @@
    }
    if(tasks.length){
     node(list,"h3", "Mai ismétlés összesen / Всего на сегодня · "+tasks.reduce((sum,[,n])=>sum+n,0));
-    node(list,"small","Ezen az eszközön · A pontszám nem változik. / На этом устройстве · Баллы не изменятся.");
+    node(list,"small","A pontszám nem változik. / Баллы не изменятся.");
     for(const [x,n] of tasks.slice(1)){
      const b=button(list,"↻ "+x.title+" · "+n,()=>work(()=>loadBook(x.slug,true)));
      b.style.display="block";b.style.maxWidth="100%";
@@ -611,6 +723,8 @@
    }
    items.sort((a,b)=>Number(partial(b))-Number(partial(a)));
    for(const item of items){
+    const cardsDue=dueCount(item.slug,"card:");
+    if(cardsDue)button(list,"↻ Szókártyák / Карточки · "+item.title+" · "+cardsDue,()=>work(()=>loadBook(item.slug,false,true)));
     const p=progress.get(item.slug);
     const label=button(list,item.title,()=>work(()=>loadBook(item.slug)));label.className="chapter";
     if(p){
@@ -626,9 +740,17 @@
   draw();
  }
  let latestSave=Promise.resolve();
- async function loadBook(slug,daily=false){
+ async function loadBook(slug,daily=false,openCards=false){
   closeBook();const v=bookVersion;await latestSave;if(v!==bookVersion||!token)return;
   const data=await call(slug?{action:"lesson",slug}:{action:"catalog"});
+  await reviewWrites;
+  if(v!==bookVersion||!token)return;
+  await pullStudy();
+  if(v!==bookVersion||!token)return;
+  let keys=[];
+  if(data.activity?.quiz&&Object.hasOwn(cardPicks,slug)){
+   try{keys=await quizKeys(data.activity.quiz);await importOldReview(slug,keys);}catch{studyReady=false;}
+  }
   if(v!==bookVersion||!token)return;
   if(data.until){
    const remain=Date.parse(data.until)-Date.now();
@@ -641,7 +763,8 @@
   }else{
    button(book,"← Leckék / Уроки",()=>work(()=>loadBook()));
    node(book,"h3",data.title);
-   if(data.activity)activity(data.activity,slug,data.progress,data.recorded,daily);else node(book,"p",data.text);
+   if(data.activity)activity(data.activity,slug,data.progress,data.recorded,daily,keys);else node(book,"p",data.text);
+   if(openCards){const target=book.querySelector(".flashcards");if(target){target.open=true;requestAnimationFrame(()=>target.scrollIntoView({block:"start"}));}}
   }
   button(book,"Bezárás / Закрыть",closeBook);
   if(!daily)book.scrollIntoView({block:"start"});
