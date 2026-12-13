@@ -247,10 +247,48 @@ def write_and_check_note():
     tap("Составление предложений · Mondatalkotás", scroll=True)
     visible("Составление предложений · Mondatalkotás")
     tap("Знакомство · Bemutatkozás")
+    pairs = {
+        "Добрый день!": "Jó napot kívánok!",
+        "Меня зовут Анна.": "A nevem Anna.",
+        "Приятно познакомиться.": "Örülök, hogy megismerhetem.",
+        "Извините, я не понимаю.": "Elnézést, nem értem.",
+    }
+    def current_prompt():
+        nodes = view()
+        ru = next((ru for ru in pairs if match(nodes, ru) is not None), None)
+        assert ru is not None, [n.get("text") for n in nodes]
+        assert match(nodes, pairs[ru]) is None
+        return ru, pairs[ru]
+
     visible("1 / 3")
-    tap("Закончить · Befejezés", scroll=True)
+    ru, hu = current_prompt()
+    tap("Проверить · Ellenőrzés", scroll=True)
+    visible("Сначала составьте предложение.")
+    assert match(view(), "Образец из урока · Minta a leckéből") is None
+    tap(hu.split()[0])
+    tap("Проверить · Ellenőrzés")
+    visible("Ваша фраза отличается от образца. Она тоже может быть правильной.")
+    visible(hu)
+    assert match(view(), ru) is None
+    toggle_translation(hu)
+    visible(ru)
+    tap("Дальше · Tovább", scroll=True)
+    visible("2 / 3")
+    _, hu = current_prompt()
+    for word in hu.split():
+        tap(word)
+    tap("Проверить · Ellenőrzés", scroll=True)
+    visible("✓ Совпадает с образцом!")
+    tap("Дальше · Tovább", scroll=True)
+    visible("3 / 3")
+    _, hu = current_prompt()
+    tap(hu.split()[0])
+    tap("Проверить · Ellenőrzés", scroll=True)
+    tap("Дальше · Tovább", scroll=True)
+    visible("Совпадения с образцом · Egyezés a mintával: 1 / 3")
+    tap("← К темам · Témák", scroll=True)
     tap("← Главная", scroll=True)
-    log("PASS sentence practice opens and returns to menu")
+    log("PASS sentence practice: blank keeps model hidden; different wording receives neutral feedback and optional Russian; exact model counts once")
     tap("Тренировка навыков · Készségfejlesztés", scroll=True)
     tap("Разговорная практика · Beszédgyakorlás", scroll=True)
     tap("Знакомство · Bemutatkozás")

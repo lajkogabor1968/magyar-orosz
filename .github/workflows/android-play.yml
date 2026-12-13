@@ -74,7 +74,7 @@ jobs:
       - name: Run Android offline UI smoke test (API 35)
         if: github.ref_name == 'android-play'
         shell: bash
-        timeout-minutes: 12
+        timeout-minutes: 16
         run: |
           set -euo pipefail
           AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"

@@ -572,7 +572,7 @@ public class MainActivity extends ComponentActivity {
  void sentenceMenu(){
   stopStudy();stopAudio();home=true;panel="sentence-menu";LinearLayout l=screen();
   l.addView(label("Составление предложений · Mondatalkotás",25));
-  l.addView(label("Составьте венгерское предложение из слов. Затем попробуйте написать его самостоятельно без подсказки. В задании проверяется конкретная фраза из урока; возможны и другие правильные варианты.",16));
+  l.addView(label("Соберите фразу из урока или напишите её сами. Счётчик показывает совпадения с образцом, а не знание грамматики.",16));
   for(OfflineTopic topic:OFFLINE){int best=prefs.getInt("sentence-best-"+topic.title,-1);button(l,topic.title+(best<0?"":" · "+best+"/3"),()->startSentence(topic));}
   button(l,"← Главная",()->home());
  }
@@ -586,11 +586,12 @@ public class MainActivity extends ComponentActivity {
   boolean done=pos>=questions.size();panel=done?"sentence-result":"sentence-practice";if(done)stopStudy();else startStudy();
   LinearLayout l=screen();l.addView(label("Составление предложений · Mondatalkotás",24));l.addView(label(topic.title,17));
   if(done){String key="sentence-best-"+topic.title;int best=Math.max(score,prefs.getInt(key,0));prefs.edit().putInt(key,best).apply();
-   l.addView(label("Результат / Eredmény: "+score+" / "+questions.size(),24));
-   l.addView(label("Лучший результат · Legjobb eredmény: "+best+" / "+questions.size(),17));
+   l.addView(label("Совпадения с образцом · Egyezés a mintával: "+score+" / "+questions.size(),24));
+   l.addView(label("Лучшее число совпадений · Legjobb egyezésszám: "+best+" / "+questions.size(),17));
+   l.addView(label("Другие правильные формулировки тоже возможны. Это не оценка грамматики.",16));
    button(l,"Ещё раз · Újra",()->startSentence(topic));button(l,"← К темам · Témák",()->sentenceMenu());return;
   }
-  String[] pair=topic.lines[questions.get(pos)];l.addView(label((pos+1)+" / "+questions.size(),16));l.addView(label(pair[1],22));l.addView(label("Нажимайте на слова в нужном порядке или напишите ответ сами.",16));
+  String[] pair=topic.lines[questions.get(pos)];l.addView(label((pos+1)+" / "+questions.size(),16));TextView cue=label(pair[1],22);cue.setTextLocale(new Locale("ru"));l.addView(cue);TextView instructions=label("Нажимайте на слова в нужном порядке или напишите ответ сами.",16);l.addView(instructions);
   EditText input=wordInput(l,"Magyarul…","");input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
   ArrayList<String> tokens=new ArrayList<>();Collections.addAll(tokens,pair[0].trim().split("\\s+"));Collections.shuffle(tokens);
   LinearLayout bank=new LinearLayout(this);bank.setOrientation(LinearLayout.VERTICAL);l.addView(bank);
@@ -601,14 +602,19 @@ public class MainActivity extends ComponentActivity {
    String token=tokens.get(i);Button key=new Button(this);key.setAllCaps(false);key.setText(token);key.setMinHeight(dp(48));line.addView(key,new LinearLayout.LayoutParams(0,-2,1));keys.add(key);
    key.setOnClickListener(v->{String old=input.getText().toString().trim();input.setText(old.isEmpty()?token:old+" "+token);input.setSelection(input.length());key.setEnabled(false);});
   }
+  TextView feedback=label("",18);l.addView(feedback);
   LinearLayout actions=new LinearLayout(this);actions.setOrientation(LinearLayout.VERTICAL);l.addView(actions);
   button(actions,"Очистить · Törlés",()->{input.setText("");for(Button k:keys)k.setEnabled(true);});
-  TextView feedback=label("",18);l.addView(feedback);
   final boolean[] answered={false};
   button(actions,"Проверить · Ellenőrzés",()->{
    if(answered[0])return;String answer=input.getText().toString();if(answer.trim().isEmpty()){feedback.setText("Сначала составьте предложение.");return;}
-   answered[0]=true;boolean correct=sentenceForm(answer).equals(sentenceForm(pair[0]));input.setEnabled(false);for(Button k:keys)k.setEnabled(false);actions.removeAllViews();
-   feedback.setText((correct?"✓ Совпадает с образцом!":"Вариант из урока:")+"\n"+pair[0]+(correct?"":"\nДругой порядок слов тоже может быть грамматически правильным. Сравните с образцом."));feedback.announceForAccessibility(feedback.getText());
+   answered[0]=true;boolean correct=sentenceForm(answer).equals(sentenceForm(pair[0]));
+   cue.setVisibility(View.GONE);instructions.setVisibility(View.GONE);bank.setVisibility(View.GONE);
+   input.setEnabled(false);actions.removeAllViews();
+   feedback.setText(correct?"✓ Совпадает с образцом!":"Ваша фраза отличается от образца. Она тоже может быть правильной.");
+   feedback.announceForAccessibility(feedback.getText());
+   actions.addView(label("Образец из урока · Minta a leckéből",16));
+   translatedStudyLines(actions,pair[0],pair[1]);
    pronunciation(actions,pair[0]);button(actions,"Дальше · Tovább",()->sentenceCard(topic,questions,pos+1,score+(correct?1:0)));
   });
   button(l,"Закончить · Befejezés",()->sentenceMenu());
@@ -886,7 +892,7 @@ public class MainActivity extends ComponentActivity {
   button(l,"Моя практика · Napi cél",()->studyMenu());
   progressSection(l,"Чтение · Olvasás","offline-best-",0,()->offlineMenu(""));
   progressSection(l,"Аудирование · Hallásértés","listening-best-",3,()->listeningMenu());
-  progressSection(l,"Письмо: фразы · Írás","sentence-best-",3,()->sentenceMenu());
+  progressSection(l,"Фразы: совпадения с образцом · Egyezés a mintával","sentence-best-",3,()->sentenceMenu());
   l.addView(label("Разговор · Beszéd (самооценка)",21));
   int conversations=0,independent=0,turns=0;
   for(int i=0;i<ROLE_TURNS.length;i++){int last=prefs.getInt("roleplay-last-"+i,-1);if(last>=0){conversations++;independent+=Math.min(last,ROLE_TURNS[i].length);turns+=ROLE_TURNS[i].length;}}
