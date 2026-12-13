@@ -22,13 +22,47 @@
  }return data;};
  const call=async(body)=>{const r=await fetch(cfg.projectUrl+"/functions/v1/tanmuhely-billing",{method:"POST",cache:"no-store",signal:AbortSignal.timeout(15000),headers:{apikey:cfg.publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});if(r.status===401){clear();throw Error("Jelentkezz be újra, és erősítsd meg az e-mail-címed. / Войдите снова и подтвердите почту.");}
  if(r.status===429)throw Error("Várj egy percet az újabb próbával. / Повторите через минуту.");
+ if(r.status===403&&body.action==="lesson"){$("lessonText").textContent="";$("lesson").hidden=true;}
  if(!r.ok)throw Error("A kérés nem teljesült ("+r.status+").");return r.json();};
  function clear(){wipe();generation++;token="";pending=false;show(false);}
- function show(signed){$("access").textContent="";plans(false);$("login").hidden=signed;$("member").hidden=!signed;$("lesson").hidden=true;$("lessonText").textContent="";}
- function lock(v){busy=v;["forgot","saveReset","cancelReset","signin","signup","monthly","yearly","refresh","lesson","signout"].forEach(id=>$(id).disabled=v);updateMail();}
+ const manage=document.createElement("button"), details=document.createElement("div");
+ manage.textContent="Előfizetés kezelése / Управление подпиской";manage.hidden=true;
+ details.setAttribute("aria-live","polite");$("access").after(manage,details);
+ function show(signed){manage.hidden=true;details.replaceChildren();$("access").textContent="";plans(false);$("login").hidden=signed;$("member").hidden=!signed;$("lesson").hidden=true;$("lessonText").textContent="";}
+ function lock(v){busy=v;manage.disabled=v;["forgot","saveReset","cancelReset","signin","signup","monthly","yearly","refresh","lesson","signout"].forEach(id=>$(id).disabled=v);updateMail();}
  async function work(fn){if(busy)return;lock(true);try{await fn();}catch(e){say(e.name==="TimeoutError"||e.name==="TypeError"?"Kapcsolati hiba. Próbáld újra. / Ошибка подключения.":e.message);$("status").scrollIntoView({block:"nearest"});}finally{lock(false);}}
  function plans(visible){for(const id of ["plans","monthly","yearly"])$(id).hidden=!visible||!ready||pending;}
- async function refresh(){const session=generation;const r=await call({action:"status"});if(session!==generation)return false;$("access").textContent=r.premium?"Aktív tesztelőfizetés / Активна":"Nincs aktív előfizetés / Нет подписки";$("lesson").hidden=!r.premium;if(r.premium)pending=false;plans(!r.premium);if(!r.premium)$("lessonText").textContent="";return r.premium;}
+ const when=value=>new Intl.DateTimeFormat("hu-HU",{timeZone:"Europe/Budapest",dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
+ function renderAccount(r){
+  const plan=r.plan==="monthly"?"Havi / Месяц":r.plan==="yearly"?"Éves / Год":"";
+  const state=r.premium?"Aktív tesztelőfizetés / Активна":r.state==="canceled"?"Megszűnt / Отменена":r.blocked?"Hozzáférés szünetel. Ellenőrizd az előfizetést. / Доступ приостановлен.":"Nincs aktív előfizetés / Нет подписки";
+  $("access").style.whiteSpace="pre-line";
+  $("access").textContent=[state,plan,r.premium&&r.until?"Hozzáférés eddig / Доступ до "+when(r.until)+" (Budapest)":""].filter(Boolean).join("\n");
+  manage.hidden=!r.state;details.replaceChildren();$("lesson").hidden=!r.premium;
+  if(r.premium)pending=false;
+  plans(!r.premium&&!r.blocked);
+  if(!r.premium)$("lessonText").textContent="";
+ }
+ async function refresh(){
+  const session=generation;const r=await call({action:"status"});
+  if(session!==generation)return false;
+  renderAccount(r);return r.premium;
+ }
+ manage.onclick=()=>work(async()=>{
+  details.textContent="Paddle…";const session=generation;
+  try{
+   const r=await call({action:"manage"});if(session!==generation)return;
+   renderAccount(r);
+   if(r.cancelAt)details.textContent="Lemondás érvénybe lép / Дата отмены · "+when(r.cancelAt)+" (Budapest)";
+   else if(r.next)details.textContent="Következő számlázás / Следующее списание · "+when(r.next)+" (Budapest)";
+   const help=document.createElement("p");
+   help.textContent="A Paddle felületén a vásárláskor megadott e-mail-címmel lépj be. Ott lemondhatod a tesztelőfizetést. Visszatérés után ellenőrizd az állapotot. / Войдите в Paddle с адресом, указанным при оплате. Там можно отменить подписку. Затем обновите статус.";
+   if(/^https:\/\/sandbox-customer-portal\.paddle\.com\/cpl_[a-z0-9]{26}$/.test(r.portal||"")){
+    const a=document.createElement("a");a.href=r.portal;a.target="_blank";a.rel="noopener noreferrer";a.style.cssText="display:block;padding:12px 0;font-weight:bold;overflow-wrap:anywhere";
+    a.textContent="Paddle · Kezelés és lemondás ↗ / Управление и отмена ↗";details.append(help,a);
+   }else details.append(help,"Nyisd meg a Paddle visszaigazoló levelét. / Откройте письмо от Paddle.");
+  }catch(e){if(token)details.textContent="A kezelőfelület most nem érhető el. Használd a Paddle visszaigazoló levelét. / Откройте письмо от Paddle.";throw e;}
+ });
  async function verify(){
   if(!token||pending)return;
   pending=true;plans(false);const session=generation;
