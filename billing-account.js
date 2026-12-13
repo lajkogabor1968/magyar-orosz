@@ -315,6 +315,50 @@
     button(sheet,i?"← Első helyzet / Первая ситуация":"Második helyzet / Вторая ситуация →",()=>{compose(1-i);sheet.querySelector("textarea").focus();});
    }
    compose(0);
+   const scenes={"a1-pekseg":[["Mit adhatok?","Что вам дать?"],["Két kiflit kérek.","Дайте, пожалуйста, два рогалика."],["Már csak egy van. Megfelel?","Остался только один. Подойдёт?"],["Igen, egy is elég.","Да, одного хватит."],["Tessék, itt a kifli.","Вот ваш рогалик."],["Akkor inkább két zsemlét kérek.","Тогда лучше две булочки."],["Tessék, két friss zsemle.","Вот две свежие булочки."],["Egy kávét kérek.","Мне кофе, пожалуйста."],["Itt issza meg vagy elviszi?","Здесь будете пить или с собой?"],["Itt iszom meg.","Выпью здесь."],["Akkor csészében adom.","Тогда подам в чашке."],["Elviszem, köszönöm.","С собой, спасибо."],["Tessék, itt a fedél is.","Пожалуйста, вот и крышка."]],"a1-ruha":[["Jó a méret?","Размер подходит?"],["Kicsi az ing.","Рубашка мала."],["Van nagyobb, de csak fehér. Megnézi?","Есть на размер больше, но только белая. Посмотрите?"],["Igen, felpróbálom.","Да, я примерю."],["Tessék, itt a fehér ing.","Вот белая рубашка."],["Nem, köszönöm. Kéket keresek.","Нет, спасибо. Я ищу синюю."],["Kék talán holnap lesz.","Возможно, завтра будут синие."],["Igen, jó. Mennyibe kerül?","Да, подходит. Сколько стоит?"],["Ötezer forint. Kéri?","Пять тысяч форинтов. Берёте?"],["Igen, megveszem.","Да, беру."],["A pénztár balra van.","Касса слева."],["Még gondolkodom.","Я ещё подумаю."],["Rendben, nézzen körül nyugodtan!","Хорошо, посмотрите ещё, не спешите!"]],"a1-ruhatar":[["Mit szeretne itt hagyni?","Что вы хотите оставить?"],["Csak a kabátomat.","Только пальто."],["Üres a zsebe?","В кармане ничего нет?"],["Igen, üres.","Да, карман пуст."],["Köszönöm, itt a száma.","Спасибо, вот ваш номерок."],["Egy pillanat, kiveszem a kulcsot.","Минутку, я достану ключ."],["Rendben, most már felakasztom.","Хорошо, теперь повешу пальто."],["A táskámat.","Сумку."],["Van benne laptop?","В ней есть ноутбук?"],["Igen, van.","Да, есть."],["A laptopot vigye magával!","Ноутбук возьмите с собой!"],["Nincs, csak egy könyv.","Нет, только книга."],["Akkor itt hagyhatja.","Тогда можете оставить её здесь."]],"a2-csomagpont":[["Megkapta az átvételi kódot?","Вы получили код для получения посылки?"],["Igen, de otthon maradt a telefonom.","Да, но телефон остался дома."],["Emlékszik a kódra?","Помните код?"],["Igen, hat, kettő, négy, nyolc.","Да, шесть, два, четыре, восемь."],["Ez az, már hozom is a csomagot.","Всё верно, сейчас принесу посылку."],["Nem, inkább visszajövök.","Нет, лучше зайду позже."],["Hatig itt vagyunk.","Мы здесь до шести."],["Még nem. Megnézné, hogy ide érkezett-e a csomag?","Пока нет. Посмотрите, пожалуйста, сюда ли пришла посылка."],["Melyik utcát írja az értesítő?","Какая улица указана в уведомлении?"],["A Fő utcát.","Улица Фё."],["Akkor jó helyen jár. Ellenőrzöm a rendelést.","Тогда вы пришли по адресу. Проверю заказ."],["A Petőfi utcát.","Улица Петёфи."],["Az a másik pont, a posta mellett.","Это другой пункт, рядом с почтой."]],"a2-idopontcsere":[["A szerda helyett melyik nap lenne jó?","Какой день вам подойдёт вместо среды?"],["Csütörtök délután ráérek.","В четверг после обеда я свободен."],["Csak fél négyre van hely. Megfelel?","Есть место только на половину четвёртого. Подойдёт?"],["Igen, akkor csütörtökön fél négykor jövök.","Да, тогда я приду в четверг в половине четвёртого."],["Beírtam csütörtökre, tizenöt harmincra.","Записала вас на четверг, на пятнадцать тридцать."],["Sajnos csak négyre érek oda.","К сожалению, смогу прийти только к четырём."],["Akkor nézzük meg a jövő hetet!","Тогда давайте посмотрим следующую неделю!"],["Pénteken délelőtt tudnék menni.","Я мог бы прийти в пятницу до обеда."],["Kilenc vagy tizenegy lenne jobb?","Лучше в девять или в одиннадцать?"],["Kilencet kérek.","На девять, пожалуйста."],["Várjuk pénteken kilenckor.","Ждём вас в пятницу в девять."],["Inkább tizenegyre jönnék.","Я бы лучше пришёл к одиннадцати."],["Rendben, pénteken tizenegykor találkozunk.","Хорошо, увидимся в пятницу в одиннадцать."]],"a2-szomszed":[["Szia! Miben segíthetek?","Привет! Чем могу помочь?"],["Kölcsönadnád az esernyődet?","Одолжишь мне зонт?"],["Persze. Mikor hozod vissza?","Конечно. Когда вернёшь?"],["Még ma este.","Сегодня вечером."],["Jó, hét után itthon leszek.","Хорошо, после семи буду дома."],["Holnap reggel jó lesz?","Завтра утром подойдёт?"],["Igen, de nyolc előtt, kérlek!","Да, только до восьми, пожалуйста!"],["Átvennéd helyettem a csomagomat?","Получишь за меня посылку?"],["Mikor jön a futár?","Когда приедет курьер?"],["Kettő és három között.","Между двумя и тремя."],["Akkor itthon leszek, szívesen átveszem.","Я буду дома, с удовольствием получу."],["Még nem tudom. Írhatok később?","Пока не знаю. Можно написать позже?"],["Persze, küldj egy üzenetet!","Конечно, пришли сообщение!"]],"a2-elveszett":[["Mit hagyott a buszon?","Что вы оставили в автобусе?"],["Egy fekete esernyőt.","Чёрный зонт."],["Kettőt is találtunk. Milyen a nyele?","Мы нашли два. Какая у него ручка?"],["Sárga szalag van rajta.","На ней жёлтая лента."],["Ezen van egy sárga szalag. Nézze meg!","На этом жёлтая лента. Посмотрите!"],["Fából van, és görbe.","Она деревянная, изогнутая."],["Sajnos mindkettőnek egyenes a nyele.","К сожалению, у обоих ручки прямые."],["A kulcscsomómat keresem.","Я ищу свою связку ключей."],["Hol ült a buszon?","Где вы сидели в автобусе?"],["Hátul, az ablak mellett.","Сзади, у окна."],["Ott találtunk három kulcsot egy karikán.","Там мы нашли три ключа на кольце."],["Elöl, a sofőr mögött.","Спереди, за водителем."],["Megkérem a sofőrt, hogy nézze meg az ülés alatt.","Попрошу водителя посмотреть под сиденьем."]]};
+   const scene=scenes[slug];
+   if(scene&&!daily){
+    const game=node(book,"details","");game.className="nextStep roleplay";
+    node(game,"summary","Szerepjáték / Ролевая игра");
+    node(game,"p","Mondd ki, majd válaszd ki a válaszodat! / Произнесите ответ, затем выберите его.");
+    const chat=node(game,"div","");chat.setAttribute("aria-live","polite");
+    const actions=node(game,"div","");
+    function turn(index,mine=false){
+     const row=node(chat,"div","");row.className=mine?"mine":"partner";
+     row.style.cssText="margin:.6em 0;padding:.6em;border-radius:12px;background:"+(mine?"#d3eee7;margin-left:10%":"white;margin-right:10%");
+     node(row,"small",mine?"Te / Вы":"Beszélgetőtárs / Собеседник");
+     const body=node(row,"div",scene[index][0]);hint(body,scene[index][1]);
+     return row;
+    }
+    function playScene(path=[]){
+     chat.replaceChildren();actions.replaceChildren();
+     path.forEach((v,i)=>turn(v,i%2===1));
+     const last=path.length?path[path.length-1]+1:0;
+     const current=turn(last);
+     if(path.length) {current.tabIndex=-1;current.focus();}
+     if(path.length===4){
+      const recall=button(actions,"Válaszaim elrejtése / Скрыть мои ответы",()=>{
+       const hide=recall.getAttribute("aria-pressed")!=="true";
+       for(const row of chat.querySelectorAll(".mine")){
+        row.lastElementChild.hidden=hide;
+        row.firstElementChild.textContent=hide?"Te / Вы · …":"Te / Вы";
+       }
+       recall.setAttribute("aria-pressed",String(hide));
+       recall.textContent=hide?"Válaszaim mutatása / Показать мои ответы":"Válaszaim elrejtése / Скрыть мои ответы";
+       if(hide)chat.scrollIntoView({block:"start"});
+      });
+      button(actions,"Új beszélgetés / Начать заново",()=>{playScene();game.querySelector("summary").focus();});
+     }else{
+      for(const choice of last?[last+1,last+3]:[1,7]){
+       const opt=node(actions,"div","");
+       button(opt,scene[choice][0],()=>playScene([...path,last,choice]));
+       hint(opt,scene[choice][1]);
+      }
+     }
+     if(path.length)button(actions,"← Másik válasz / Другой ответ",()=>playScene(path.slice(0,-2)));
+    }
+    playScene();
+   }
   }
   node(book,"h3","Érted a párbeszédet? / Вы поняли диалог?");
   const progress=node(book,"p","");progress.setAttribute("role","status");
