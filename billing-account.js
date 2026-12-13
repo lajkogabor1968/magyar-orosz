@@ -117,6 +117,91 @@
    return Array.isArray(rows)?rows.filter(r=>Number.isInteger(r?.i)&&r.i>=0&&Number.isInteger(r.day)&&[0,1,2,3].includes(r.step)):[];
   }catch{return [];}
  }
+ // Stable expression IDs: text comes from the same existing lesson dialogue as the roleplay.
+ const cardPicks={
+  "a1-pekseg":[["serve","Mit adhatok?"],["rolls","Két kiflit kérek."],["one-enough","Igen, egy is elég."],["eat-here","Itt iszom meg."],["to-go","Elviszem, köszönöm."]],
+  "a1-ruha":[["size","Jó a méret?"],["too-small","Kicsi az ing."],["try-on","Igen, felpróbálom."],["looking-blue","Nem, köszönöm. Kéket keresek."],["buy","Igen, megveszem."]],
+  "a1-ruhatar":[["leave","Mit szeretne itt hagyni?"],["coat","Csak a kabátomat."],["empty","Üres a zsebe?"],["take-key","Egy pillanat, kiveszem a kulcsot."],["keep-laptop","A laptopot vigye magával!"]],
+  "a2-csomagpont":[["pickup-code","Megkapta az átvételi kódot?"],["phone-at-home","Igen, de otthon maradt a telefonom."],["remember-code","Emlékszik a kódra?"],["come-back","Nem, inkább visszajövök."],["near-post","Az a másik pont, a posta mellett."]],
+  "a2-idopontcsere":[["alternative-day","A szerda helyett melyik nap lenne jó?"],["available","Csütörtök délután ráérek."],["half-past-three","Csak fél négyre van hely. Megfelel?"],["arrive-four","Sajnos csak négyre érek oda."],["next-week","Akkor nézzük meg a jövő hetet!"]],
+  "a2-szomszed":[["umbrella","Kölcsönadnád az esernyődet?"],["return","Persze. Mikor hozod vissza?"],["tomorrow","Holnap reggel jó lesz?"],["parcel","Átvennéd helyettem a csomagomat?"],["send-message","Persze, küldj egy üzenetet!"]],
+  "a2-elveszett":[["left-on-bus","Mit hagyott a buszon?"],["black-umbrella","Egy fekete esernyőt."],["keyring","A kulcscsomómat keresem."],["window","Hátul, az ablak mellett."],["behind-driver","Elöl, a sofőr mögött."]]
+ };
+ const cardKey=(slug)=>"tm:cards:1:"+learner+":"+slug;
+ function cardState(slug){
+  if(!learner)return {};
+  try{
+   const data=JSON.parse(localStorage.getItem(cardKey(slug))||"{}");
+   return data&&typeof data==="object"&&!Array.isArray(data)?data:{};
+  }catch{return {};}
+ }
+ function renderCards(box,slug,scene){
+  const cards=cardPicks[slug].map(([id,hu])=>[id,scene.find(pair=>pair[0]===hu)]).filter(([,pair])=>pair);
+  if(!cards.length){box.remove();return;}
+  node(box,"summary","Szókártyák / Карточки · "+cards.length);
+  const menu=node(box,"div","");
+  const panel=node(box,"div","");
+  const directions=[["hu","ru","Magyar → orosz / С венгерского на русский"],["ru","hu","Orosz → magyar / С русского на венгерский"]];
+  const plan=[1,3,7];
+  const key=(card,from)=>from+":"+card[0];
+  const due=(from)=>cards.filter(c=>{
+   const row=cardState(slug)[key(c,from)];
+   return Number.isInteger(row?.day)&&row.day<=today();
+  });
+  const title=(parent,tag,value,lang)=>{const el=node(parent,tag,value);el.lang=lang;return el;};
+  function showMenu(){
+   panel.replaceChildren();menu.replaceChildren();menu.hidden=false;
+   node(menu,"p","Mondd ki a választ, mielőtt felfeded! Ez nem pontozott. / Произнесите ответ до открытия карточки. Баллы не начисляются.");
+   node(menu,"small","Az ismétlés ezen az eszközön marad. / Повторения сохраняются на этом устройстве.");
+   for(const direction of directions){
+    button(menu,direction[2],()=>start(direction,cards));
+    const waiting=due(direction[0]);
+    if(waiting.length)button(menu,"Esedékes / К повторению · "+direction[0].toUpperCase()+" → "+direction[1].toUpperCase()+" · "+waiting.length,()=>start(direction,waiting));
+   }
+  }
+  function start(direction,chosen){
+   menu.hidden=true;
+   const [from,to]=direction, revisit=new Set();
+   function step(index){
+    panel.replaceChildren();
+    if(index>=chosen.length){
+     node(panel,"p",revisit.size?"A nehéz kártyákat ismételheted most vagy később. / Трудные карточки можно повторить сейчас или позже.":"✓ A kör kész. / Раунд завершён.");
+     if(revisit.size)button(panel,"Nehéz kártyák újra / Повторить трудные · "+revisit.size,()=>start(direction,chosen.filter(c=>revisit.has(c[0]))));
+     button(panel,"← Irány választása / Выбрать направление",showMenu);
+     panel.querySelector("button")?.focus();return;
+    }
+    const card=chosen[index], [id,[hu,ru]]=card;
+    node(panel,"small",direction[2]+" · "+(index+1)+" / "+chosen.length);
+    const prompt=title(panel,"p",from==="hu"?hu:ru,from);
+    prompt.tabIndex=-1;prompt.focus({preventScroll:true});
+    const reveal=button(panel,"Válasz felfedése / Показать ответ",()=>{
+     reveal.remove();
+     const answer=title(panel,"p",to==="hu"?hu:ru,to);
+     answer.tabIndex=-1;answer.focus({preventScroll:true});
+     node(panel,"small","Hasonlítsd össze. Az azonos értelmű válasz is jó. / Сравните. Другой вариант с тем же смыслом тоже подходит.");
+     function rate(ok){
+      const rows=cardState(slug), k=key(card,from), old=rows[k];
+      if(!ok){rows[k]={step:0,day:today()};revisit.add(id);}
+      else if(old&&old.day<=today()){
+       const n=Number.isInteger(old.step)?old.step:0;
+       if(n<plan.length)rows[k]={step:n+1,day:today()+plan[n]};else delete rows[k];
+      }
+      try{if(!learner)throw Error();localStorage.setItem(cardKey(slug),JSON.stringify(rows));}
+      catch{
+       if(!panel.querySelector("[role=alert]"))node(panel,"p","Nem sikerült menteni ezen az eszközön. / Не удалось сохранить на этом устройстве.").setAttribute("role","alert");
+       return;
+      }
+      step(index+1);
+     }
+     button(panel,"Tudtam / Вспомнил(а)",()=>rate(true));
+     button(panel,"Ismétlem / Повторить",()=>rate(false));
+    });
+    button(panel,"← Irány választása / Выбрать направление",showMenu);
+   }
+   step(0);
+  }
+  showMenu();
+ }
  function activity(a,slug,saved,recorded=[],daily=false){
   function hint(parent,ru,label="Перевод"){
    if(!ru)return;
@@ -182,6 +267,8 @@
    const answer=node(tip,"details","");node(answer,"summary","Saját válasz után nézd meg! / Сначала скажите сами, затем проверьте");
    node(answer,"p",solution);hint(answer,answerRu);
   }
+  const cardBox=!daily&&cardPicks[slug]?node(book,"details",""):null;
+  if(cardBox)cardBox.className="nextStep flashcards";
   if(a.words){
    const words=node(book,"details","");node(words,"summary","Szókincs / Словарь");
    for(const [hu,ru] of a.words)hint(words,ru,hu+" · RU");
@@ -317,6 +404,7 @@
    compose(0);
    const scenes={"a1-pekseg":[["Mit adhatok?","Что вам дать?"],["Két kiflit kérek.","Дайте, пожалуйста, два рогалика."],["Már csak egy van. Megfelel?","Остался только один. Подойдёт?"],["Igen, egy is elég.","Да, одного хватит."],["Tessék, itt a kifli.","Вот ваш рогалик."],["Akkor inkább két zsemlét kérek.","Тогда лучше две булочки."],["Tessék, két friss zsemle.","Вот две свежие булочки."],["Egy kávét kérek.","Мне кофе, пожалуйста."],["Itt issza meg vagy elviszi?","Здесь будете пить или с собой?"],["Itt iszom meg.","Выпью здесь."],["Akkor csészében adom.","Тогда подам в чашке."],["Elviszem, köszönöm.","С собой, спасибо."],["Tessék, itt a fedél is.","Пожалуйста, вот и крышка."]],"a1-ruha":[["Jó a méret?","Размер подходит?"],["Kicsi az ing.","Рубашка мала."],["Van nagyobb, de csak fehér. Megnézi?","Есть на размер больше, но только белая. Посмотрите?"],["Igen, felpróbálom.","Да, я примерю."],["Tessék, itt a fehér ing.","Вот белая рубашка."],["Nem, köszönöm. Kéket keresek.","Нет, спасибо. Я ищу синюю."],["Kék talán holnap lesz.","Возможно, завтра будут синие."],["Igen, jó. Mennyibe kerül?","Да, подходит. Сколько стоит?"],["Ötezer forint. Kéri?","Пять тысяч форинтов. Берёте?"],["Igen, megveszem.","Да, беру."],["A pénztár balra van.","Касса слева."],["Még gondolkodom.","Я ещё подумаю."],["Rendben, nézzen körül nyugodtan!","Хорошо, посмотрите ещё, не спешите!"]],"a1-ruhatar":[["Mit szeretne itt hagyni?","Что вы хотите оставить?"],["Csak a kabátomat.","Только пальто."],["Üres a zsebe?","В кармане ничего нет?"],["Igen, üres.","Да, карман пуст."],["Köszönöm, itt a száma.","Спасибо, вот ваш номерок."],["Egy pillanat, kiveszem a kulcsot.","Минутку, я достану ключ."],["Rendben, most már felakasztom.","Хорошо, теперь повешу пальто."],["A táskámat.","Сумку."],["Van benne laptop?","В ней есть ноутбук?"],["Igen, van.","Да, есть."],["A laptopot vigye magával!","Ноутбук возьмите с собой!"],["Nincs, csak egy könyv.","Нет, только книга."],["Akkor itt hagyhatja.","Тогда можете оставить её здесь."]],"a2-csomagpont":[["Megkapta az átvételi kódot?","Вы получили код для получения посылки?"],["Igen, de otthon maradt a telefonom.","Да, но телефон остался дома."],["Emlékszik a kódra?","Помните код?"],["Igen, hat, kettő, négy, nyolc.","Да, шесть, два, четыре, восемь."],["Ez az, már hozom is a csomagot.","Всё верно, сейчас принесу посылку."],["Nem, inkább visszajövök.","Нет, лучше зайду позже."],["Hatig itt vagyunk.","Мы здесь до шести."],["Még nem. Megnézné, hogy ide érkezett-e a csomag?","Пока нет. Посмотрите, пожалуйста, сюда ли пришла посылка."],["Melyik utcát írja az értesítő?","Какая улица указана в уведомлении?"],["A Fő utcát.","Улица Фё."],["Akkor jó helyen jár. Ellenőrzöm a rendelést.","Тогда вы пришли по адресу. Проверю заказ."],["A Petőfi utcát.","Улица Петёфи."],["Az a másik pont, a posta mellett.","Это другой пункт, рядом с почтой."]],"a2-idopontcsere":[["A szerda helyett melyik nap lenne jó?","Какой день вам подойдёт вместо среды?"],["Csütörtök délután ráérek.","В четверг после обеда я свободен."],["Csak fél négyre van hely. Megfelel?","Есть место только на половину четвёртого. Подойдёт?"],["Igen, akkor csütörtökön fél négykor jövök.","Да, тогда я приду в четверг в половине четвёртого."],["Beírtam csütörtökre, tizenöt harmincra.","Записала вас на четверг, на пятнадцать тридцать."],["Sajnos csak négyre érek oda.","К сожалению, смогу прийти только к четырём."],["Akkor nézzük meg a jövő hetet!","Тогда давайте посмотрим следующую неделю!"],["Pénteken délelőtt tudnék menni.","Я мог бы прийти в пятницу до обеда."],["Kilenc vagy tizenegy lenne jobb?","Лучше в девять или в одиннадцать?"],["Kilencet kérek.","На девять, пожалуйста."],["Várjuk pénteken kilenckor.","Ждём вас в пятницу в девять."],["Inkább tizenegyre jönnék.","Я бы лучше пришёл к одиннадцати."],["Rendben, pénteken tizenegykor találkozunk.","Хорошо, увидимся в пятницу в одиннадцать."]],"a2-szomszed":[["Szia! Miben segíthetek?","Привет! Чем могу помочь?"],["Kölcsönadnád az esernyődet?","Одолжишь мне зонт?"],["Persze. Mikor hozod vissza?","Конечно. Когда вернёшь?"],["Még ma este.","Сегодня вечером."],["Jó, hét után itthon leszek.","Хорошо, после семи буду дома."],["Holnap reggel jó lesz?","Завтра утром подойдёт?"],["Igen, de nyolc előtt, kérlek!","Да, только до восьми, пожалуйста!"],["Átvennéd helyettem a csomagomat?","Получишь за меня посылку?"],["Mikor jön a futár?","Когда приедет курьер?"],["Kettő és három között.","Между двумя и тремя."],["Akkor itthon leszek, szívesen átveszem.","Я буду дома, с удовольствием получу."],["Még nem tudom. Írhatok később?","Пока не знаю. Можно написать позже?"],["Persze, küldj egy üzenetet!","Конечно, пришли сообщение!"]],"a2-elveszett":[["Mit hagyott a buszon?","Что вы оставили в автобусе?"],["Egy fekete esernyőt.","Чёрный зонт."],["Kettőt is találtunk. Milyen a nyele?","Мы нашли два. Какая у него ручка?"],["Sárga szalag van rajta.","На ней жёлтая лента."],["Ezen van egy sárga szalag. Nézze meg!","На этом жёлтая лента. Посмотрите!"],["Fából van, és görbe.","Она деревянная, изогнутая."],["Sajnos mindkettőnek egyenes a nyele.","К сожалению, у обоих ручки прямые."],["A kulcscsomómat keresem.","Я ищу свою связку ключей."],["Hol ült a buszon?","Где вы сидели в автобусе?"],["Hátul, az ablak mellett.","Сзади, у окна."],["Ott találtunk három kulcsot egy karikán.","Там мы нашли три ключа на кольце."],["Elöl, a sofőr mögött.","Спереди, за водителем."],["Megkérem a sofőrt, hogy nézze meg az ülés alatt.","Попрошу водителя посмотреть под сиденьем."]]};
    const scene=scenes[slug];
+   if(cardBox&&scene)renderCards(cardBox,slug,scene);
    if(scene&&!daily){
     const game=node(book,"details","");game.className="nextStep roleplay";
     node(game,"summary","Szerepjáték / Ролевая игра");
