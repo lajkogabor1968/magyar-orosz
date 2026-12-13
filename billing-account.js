@@ -201,9 +201,15 @@
    });
    latestSave=queue;
   }
-  function round(i,score){
+  const missed=new Set();
+  function round(i,score,retry=null){
+   if(i===0&&!retry)missed.clear();
    area.replaceChildren();progress.textContent="Pont / Баллы · "+score+" / "+a.quiz.length;
    if(i===a.quiz.length){
+    if(missed.size){
+     node(area,"p","Javítsd ki a hibákat! Az eredeti pontszám megmarad. / Исправьте ошибки. Исходный результат сохранится.");
+     button(area,"Hibák gyakorlása / Работа над ошибками · "+missed.size,()=>round([...missed][0],score,[...missed]));
+    }else if(retry)node(area,"p","✓ Minden hibát kijavítottál! / Все ошибки исправлены!");
     node(area,"h3","Most te jössz! / Ваша очередь!");
     const [task,taskRu]=a.task.split(" / ");node(area,"p",task);hint(area,taskRu);
     const example=node(area,"details","");node(example,"summary","Mintaválasz / Пример ответа");node(example,"p",a.model);hint(example,a.modelRu);
@@ -212,12 +218,21 @@
    const [q,answers,correct,clue]=a.quiz[i];
    node(area,"p",(i+1)+". "+q);const ru=a.ru?.[i];hint(area,ru?.[0],"Вопрос по-русски");
    const opts=node(area,"div",""), feedback=node(area,"p","");feedback.setAttribute("role","status");
-   answers.forEach((text,j)=>{const entry=node(opts,"div","");entry.className="answerRow";button(entry,text,()=>{
+   if(retry)node(area,"p","Ismétlés / Повторение · "+retry.length+" kérdés van hátra / Осталось вопросов · "+retry.length);
+   const order=answers.map((_,j)=>j);if(retry)order.push(order.shift());
+   order.forEach(j=>{const entry=node(opts,"div","");entry.className="answerRow";button(entry,answers[j],()=>{
     for(const b of opts.querySelectorAll("button"))b.disabled=true;
-    save(i,j);const ok=j===correct;const next=score+Number(ok);
+    if(!retry)save(i,j);
+    const ok=j===correct;
+    if(ok)missed.delete(i);else missed.add(i);
+    const next=score+Number(ok&&!retry);
     progress.textContent="Pont / Баллы · "+next+" / "+a.quiz.length;
     feedback.textContent=(ok?"✓ Helyes! / Верно!":"Helyes válasz / Ответ · "+answers[correct])+"\n„"+a.lines[clue][0]+"”";
     hint(area,ru?ru[correct+1]+" · «"+a.lines[clue][1]+"»":null,"Ответ и пояснение по-русски");
+    if(retry){
+     button(area,retry.length>1?"Tovább / Дальше":"Eredmény / Итог",()=>round(retry[1]??a.quiz.length,score,retry.slice(1)));
+     return;
+    }
     button(area,i+1===a.quiz.length?"Beszédpróba / Практика речи":"Tovább / Дальше",()=>round(i+1,next));
    });hint(entry,ru?.[j+1],"RU");});
   }
