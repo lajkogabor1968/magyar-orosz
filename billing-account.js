@@ -317,7 +317,71 @@
   "a2-idopontcsere":["В среду или на среду?","Szerdán telefonálok: akkor történik. Szerdára kérek időpontot: arra a napra szól az időpont."],
   "a2-szomszed":["В пять или к пяти?","Ötkor: az öt órai időpontban. Ötre: addigra, akár korábban is. Fél öt: 4:30 vagy 16:30."]
  };
+ const firstWords=[
+  ["igen","да"],["nem","нет"],["kérem","пожалуйста (когда просим)"],
+  ["köszönöm","спасибо"],["szia","привет (неформально)"],["bocsánat","извините"]
+ ];
+ const firstSentences=[["Igen, kérem.","Да, пожалуйста."],["Nem, köszönöm.","Нет, спасибо."]];
+ function starterKey(id){return "tm:a1-start:1:"+learner+":"+id;}
+ function starterDone(id){try{return localStorage.getItem(starterKey(id))==="done";}catch{return false;}}
+ function saveStarter(id){try{localStorage.setItem(starterKey(id),"done");}catch{}}
+ function renderStarter(box,words,sentences,finish,skip){
+  const steps=[...words.map(pair=>[true,pair]),...sentences.map(pair=>[false,pair])];
+  function step(index,focus){
+   stopVoice();
+   box.replaceChildren();
+   const [word,[hu,ru]]=steps[index];
+   const header=node(box,"h4",word?"1. Szavak / Слова":"2. Rövid mondatok / Короткие фразы");
+   const inStep=word?index+1:index-words.length+1, total=word?words.length:sentences.length;
+   node(box,"small",inStep+" / "+total);
+   const phrase=node(box,"h3",hu);phrase.lang="hu";phrase.tabIndex=-1;
+   const translation=node(box,"details","");translation.className="ruHint";
+   node(translation,"summary","Orosz fordítás / Перевод");
+   node(translation,"div",ru).lang="ru";
+   const audioState=node(box,"small","");audioState.setAttribute("role","status");
+   button(box,"▶ Hallgasd meg / Послушайте",()=>{
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
+     audioState.textContent="A felolvasás nem érhető el. / Озвучка недоступна.";return;
+    }
+    const voice=speechSynthesis.getVoices().find(v=>/^hu(?:[-_]|$)/i.test(v.lang));
+    if(!voice){
+     audioState.textContent="Magyar készülékhang szükséges. / Нужен венгерский голос на устройстве.";return;
+    }
+    stopVoice();audioState.textContent="";
+    const utterance=new SpeechSynthesisUtterance(hu);utterance.lang="hu-HU";utterance.voice=voice;utterance.rate=.8;
+    utterance.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled")audioState.textContent="A felolvasás nem érhető el. / Озвучка недоступна.";};
+    speechSynthesis.speak(utterance);
+   });
+   node(box,"p","Ismételd el hangosan! / Повторите вслух!");
+   if(index+1<steps.length)button(box,index===words.length-1?"Tovább a mondatokhoz / К фразам":"Tovább / Далее",()=>step(index+1,true));
+   else button(box,"3. Tovább a párbeszédhez / К диалогу",()=>{stopVoice();finish();});
+   if(index>0)button(box,"← Előző / Назад",()=>step(index-1,true));
+   if(skip)button(box,"Már ismerem, jöhet a párbeszéd / Я уже знаю, к диалогу",()=>{stopVoice();skip();});
+   if(focus)phrase.focus();
+  }
+  if(!steps.length){finish();return;}
+  step(0,false);
+ }
  function activity(a,slug,saved,recorded=[],daily=false,keys=[]){
+  const a1=slug.startsWith("a1-")&&!daily&&a.words?.length&&a.lines.length;
+  const prep=a1?node(book,"section",""):null;
+  const body=node(book,"div","");
+  if(prep){
+   prep.className="nextStep a1-prep";
+   const words=a.words.slice(0,4);
+   const sentences=a.lines.filter(([hu])=>hu.trim().split(/\s+/).length<=7).slice(0,2);
+   const open=()=>{
+    saveStarter(slug);prep.hidden=true;body.hidden=false;
+    const target=body.querySelector("h3,button");target?.focus();
+   };
+   const show=()=>{
+    stopVoice();body.hidden=true;prep.hidden=false;renderStarter(prep,words,sentences,open,open);
+    prep.scrollIntoView({block:"start"});
+   };
+   button(body,"← Szavak és rövid mondatok / К словам и фразам",show);
+   if(starterDone(slug)||saved?.answered>0)prep.hidden=true;
+   else{body.hidden=true;renderStarter(prep,words,sentences,open,open);}
+  }
   const beginner=Object.hasOwn(cardPicks,slug);
   function pieces(hu,ru){
    const boundary=/(?<=[.!?])\s+/;
@@ -333,7 +397,7 @@
    const summary=node(d,"summary",label);summary.lang="ru";
    const txt=node(d,"div",ru);txt.lang="ru";
   }
-  const voiceStatus=node(book,"p","");voiceStatus.setAttribute("role","status");
+  const voiceStatus=node(body,"p","");voiceStatus.setAttribute("role","status");
   function play(start,all=false){
    stopVoice();const serial=voiceId;
    const fail=()=>{if(serial===voiceId)voiceStatus.textContent="A hang nem érhető el. / Аудио недоступно.";};
@@ -360,8 +424,8 @@
    }
    line(start);
   }
-  button(book,"▶ Teljes párbeszéd / Весь диалог",()=>play(0,true));
-  button(book,"■ Leállítás / Стоп",()=>{stopVoice();voiceStatus.textContent="";});
+  button(body,"▶ Teljes párbeszéd / Весь диалог",()=>play(0,true));
+  button(body,"■ Leállítás / Стоп",()=>{stopVoice();voiceStatus.textContent="";});
 
 
   const transcript=document.createElement("div");
@@ -369,22 +433,22 @@
   transcript.hidden=hideText;
   if(a.listen){
    const [idx,hu,ru]=a.listen;
-   const listening=node(book,"section","");listening.className="ear";
+   const listening=node(body,"section","");listening.className="ear";
    node(listening,"h3","Először hallgasd meg! / Сначала послушайте!");
    node(listening,"strong",hu);hint(listening,ru);
    button(listening,"▶ Mondat / Реплика",()=>play(idx));
    const reveal=node(listening,"details","");node(reveal,"summary","Ellenőrzés / Проверить");
    paired(reveal,a.lines[idx][0],a.lines[idx][1]);
   }
-  const toggleText=button(book,"",()=>{transcript.hidden=!transcript.hidden;syncText();});
+  const toggleText=button(body,"",()=>{transcript.hidden=!transcript.hidden;syncText();});
   function syncText(){
    toggleText.textContent=transcript.hidden?"Párbeszéd megnyitása / Показать диалог":"Szöveg elrejtése / Скрыть текст";
    toggleText.setAttribute("aria-expanded",String(!transcript.hidden));
   }
-  syncText();book.append(transcript);
+  syncText();body.append(transcript);
   if(a.contrast){
    const [title,why,prompt,ru,solution,answerRu]=a.contrast;
-   const tip=node(book,"details","");
+   const tip=node(body,"details","");
    node(tip,"summary","Magyarul másképp / Как сказать по-венгерски · "+title);
    if(beginnerContrast[slug]){
     const [titleRu,whyHu]=beginnerContrast[slug];
@@ -395,10 +459,10 @@
    const answer=node(tip,"details","");node(answer,"summary","Saját válasz után nézd meg! / Сначала скажите сами, затем проверьте");
    paired(answer,solution,answerRu);
   }
-  const cardBox=!daily&&cardPicks[slug]?node(book,"details",""):null;
+  const cardBox=!daily&&cardPicks[slug]?node(body,"details",""):null;
   if(cardBox)cardBox.className="nextStep flashcards";
   if(a.words){
-   const words=node(book,"details","");node(words,"summary","Szókincs / Словарь");
+   const words=node(body,"details","");node(words,"summary","Szókincs / Словарь");
    for(const [hu,ru] of a.words)hint(words,ru,hu+" · RU");
   }
   node(transcript,"p","Kattints egy mondatra a fordításhoz. / Нажмите на реплику, чтобы увидеть перевод.");
@@ -445,7 +509,7 @@
   if(cardBox&&!drills[slug])renderCards(cardBox,slug,a.lines);
   if(drills[slug]){
    const [title,titleRu,rule,ruleRu,...examples]=drills[slug];
-   const box=node(book,"details","");box.className="nextStep grammar";
+   const box=node(body,"details","");box.className="nextStep grammar";
    node(box,"summary","Nyelvtani próba / Грамматика · "+title);
    hint(box,titleRu);
    const panel=node(box,"div","");
@@ -499,7 +563,7 @@
      ["Mondd el, hogy egy piros táskát keresel!","Скажите, что ищете красную сумку.","Egy piros táskát keresek.","Я ищу красную сумку.","Keresek egy piros táskát."],
      ["Most a saját piros táskádat keresed. Mit mondasz?","Теперь вы ищете свою красную сумку. Что вы скажете?","A piros táskámat keresem.","Я ищу свою красную сумку.","Keresem a piros táskámat."]]
    };
-   const pen=node(book,"details","");pen.className="nextStep writing";
+   const pen=node(body,"details","");pen.className="nextStep writing";
    node(pen,"summary","Önálló mondatalkotás / Составьте предложение");
    const sheet=node(pen,"div","");
    const clean=t=>t.normalize("NFC").toLocaleLowerCase("hu").trim().replace(/[.!?]+$/,"").trim().replace(/\s+/g," ");
@@ -537,7 +601,7 @@
    const scene=scenes[slug];
    if(cardBox&&scene)renderCards(cardBox,slug,scene);
    if(scene&&!daily){
-    const game=node(book,"details","");game.className="nextStep roleplay";
+    const game=node(body,"details","");game.className="nextStep roleplay";
     node(game,"summary","Szerepjáték / Ролевая игра");
     node(game,"p","Mondd ki, majd válaszd ki a válaszodat! / Произнесите ответ, затем выберите его.");
     const chat=node(game,"div","");chat.setAttribute("aria-live","polite");
@@ -579,10 +643,10 @@
     playScene();
    }
   }
-  node(book,"h3","Érted a párbeszédet? / Вы поняли диалог?");
-  const progress=node(book,"p","");progress.setAttribute("role","status");
-  const area=node(book,"div","");
-  const saveStatus=node(book,"p","");saveStatus.setAttribute("role","status");
+  node(body,"h3","Érted a párbeszédet? / Вы поняли диалог?");
+  const progress=node(body,"p","");progress.setAttribute("role","status");
+  const area=node(body,"div","");
+  const saveStatus=node(body,"p","");saveStatus.setAttribute("role","status");
   const version=bookVersion;
   let queue=Promise.resolve();
   function save(index,answer){
@@ -607,7 +671,7 @@
   }
   const due=rows.filter(r=>r.day<=today()).map(r=>r.i);
   const missed=new Set(daily?[]:rows.filter(r=>!r.step).map(r=>r.i));
-  const note=node(book,"small","");
+  const note=node(body,"small","");
   function remember(i,ok){
    const old=rows.find(r=>r.i===i);
    if(ok&&(!old||old.day>today()))return;
@@ -669,7 +733,7 @@
    requestAnimationFrame(()=>{if(area.isConnected)progress.scrollIntoView({block:"start"});});
    return;
   }
-  if(saved&&saved.total===a.quiz.length){round(saved.answered,saved.score);if(saved.answered<a.quiz.length)button(book,"Elölről / Сначала",()=>round(0,0));}else round(0,0);
+  if(saved&&saved.total===a.quiz.length){round(saved.answered,saved.score);if(saved.answered<a.quiz.length)button(body,"Elölről / Сначала",()=>round(0,0));}else round(0,0);
  }
  const levels=["A1","A2","B1","B2"];
  let selectedLevel=new URLSearchParams(location.search).get("course");
@@ -731,8 +795,19 @@
      reason=ratio(target)<1?"Itt a legalacsonyabb a legjobb eredményed. Próbáld újra! / Здесь ваш лучший результат ниже всего. Попробуйте ещё раз!":"Minden kvízt hibátlanul megoldottál. Mondd el a párbeszédet segítség nélkül! / Все тесты пройдены без ошибок. Разыграйте диалог без подсказок!";
      action="▶ "+target.title+" · "+(p.best??p.score)+"/"+p.total;
     }
-    node(card,"p",reason);
-    button(card,action,()=>work(()=>loadBook(target.slug,!!tasks.length,!tasks.length&&!!cardTask)));
+    const first=!tasks.length&&!cardTask&&!resume&&["all","A1"].includes(selectedLevel)&&!starterDone("first")&&
+      !items.some(x=>levelOf(x)==="A1"&&progress.get(x.slug)?.answered>0)&&items.find(x=>x.slug==="a1-pekseg");
+    if(first){
+     node(card,"p","Ha most kezded: szavak, rövid mondatok, csak utána párbeszéd. / Если вы только начинаете: сначала слова и короткие фразы, затем диалог.");
+     button(card,"A1 · Első szavak / Первые слова",()=>{
+      card.replaceChildren();
+      const finish=()=>{saveStarter("first");work(()=>loadBook(first.slug));};
+      renderStarter(card,firstWords,firstSentences,finish,finish);
+     });
+    }else{
+     node(card,"p",reason);
+     button(card,action,()=>work(()=>loadBook(target.slug,!!tasks.length,!tasks.length&&!!cardTask)));
+    }
    }
    if(tasks.length){
     node(list,"h3", "Mai ismétlés összesen / Всего на сегодня · "+tasks.reduce((sum,[,n])=>sum+n,0));
@@ -786,7 +861,7 @@
    button(book,"← Leckék / Уроки",()=>work(()=>loadBook()));
    node(book,"h3",data.title);
    if(data.activity)activity(data.activity,slug,data.progress,data.recorded,daily,keys);else node(book,"p",data.text);
-   if(openCards){const target=book.querySelector(".flashcards");if(target){target.open=true;requestAnimationFrame(()=>target.scrollIntoView({block:"start"}));}}
+   if(openCards){const prep=book.querySelector(".a1-prep");if(prep){prep.hidden=true;prep.nextElementSibling.hidden=false;}const target=book.querySelector(".flashcards");if(target){target.open=true;requestAnimationFrame(()=>target.scrollIntoView({block:"start"}));}}
   }
   button(book,"Bezárás / Закрыть",closeBook);
   if(!daily)book.scrollIntoView({block:"start"});
