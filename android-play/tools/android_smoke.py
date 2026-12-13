@@ -168,6 +168,17 @@ def walk_through_offline():
     tap("☆ В мой словарь · Saját szótárba", scroll=True)
     tap("Дальше · Következő →", scroll=True)
     visible("2 / 8")
+    bridge = "Говорить на эту тему · Beszédgyakorlás ehhez a témához"
+    tap(bridge, scroll=True)
+    visible("Представьтесь собеседнику.")
+    assert match(view(), "A nevem Anna.") is None
+    shell("input", "keyevent", "4")
+    visible("2 / 8")
+    tap(bridge, scroll=True)
+    tap("← К предложению · Vissza a mondathoz", scroll=True)
+    visible("2 / 8")
+    visible("A nevem Anna.")
+    log("PASS offline reading links to the matching speaking practice and returns to the exact sentence by button or Android Back")
     tap("← К темам · Témák", scroll=True)
     tap(titles[0])
     tap("Продолжить")

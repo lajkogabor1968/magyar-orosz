@@ -13,6 +13,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.UUID;
 import androidx.activity.ComponentActivity;
@@ -415,6 +416,14 @@ public class MainActivity extends ComponentActivity {
   button(l,"☆ В мой словарь · Saját szótárba",()->saveOfflinePair(pair));
   if(position+1<topic.lines.length)button(l,"Дальше · Következő →",()->offlineLine(topic,position+1));
   else button(l,"Вопросы ("+topic.quiz.length+") · Gyakorlás →",()->offlineQuestion(topic,0,0));
+  int topicIndex=Arrays.asList(OFFLINE).indexOf(topic);
+  if(topicIndex>=0&&topicIndex<SPEAKING.length){
+   button(l,"Говорить на эту тему · Beszédgyakorlás ehhez a témához",()->{
+    stopAudio();
+    speakingReturn=()->offlineLine(topic,position);
+    speakingCard(topicIndex,0,0,false);
+   });
+  }
   if(position>0)button(l,"← Назад · Előző mondat",()->offlineLine(topic,position-1));
   button(l,"← К темам · Témák",()->offlineMenu(retryFromOffline));
  }
@@ -614,7 +623,9 @@ public class MainActivity extends ComponentActivity {
   {{"Скажите, что пришли за посылкой.","Egy csomagért jöttem.","Я пришёл за посылкой."},{"Скажите, что извещение у вас в телефоне.","Az értesítő itt van a telefonomon.","Извещение здесь, на моём телефоне."},{"Спросите, нужно ли ещё что-то платить.","Kell még valamit fizetnem?","Мне нужно ещё что-нибудь платить?"}},
   {{"Попросите записать вас в библиотеку.","Szeretnék beiratkozni a könyvtárba.","Я хотел бы записаться в библиотеку."},{"Скажите, что ищете простые книги на венгерском.","Egyszerű magyar nyelvű könyveket keresek.","Я ищу простые книги на венгерском языке."},{"Спросите, можно ли продлить срок.","Meg lehet hosszabbítani a határidőt?","Можно продлить срок?"}}
  };
+ Runnable speakingReturn;
  void speakingMenu(){
+  speakingReturn=null;
   stopStudy();stopAudio();home=true;panel="speaking-menu";LinearLayout l=screen();
   l.addView(label("Разговорная практика · Beszédgyakorlás",25));
   l.addView(label("Скажите ответ вслух. Затем откройте образец, прослушайте его и сравните со своим ответом. Микрофон не используется. Это самооценка, а не автоматическая проверка произношения.",16));
@@ -643,16 +654,22 @@ public class MainActivity extends ComponentActivity {
    layout.addView(translation);
   }
  }
+ void leaveSpeaking(){
+  Runnable destination=speakingReturn;
+  speakingReturn=null;
+  stopAudio();
+  if(destination==null)speakingMenu();else destination.run();
+ }
  void speakingCard(int topic,int pos,int confident,boolean reveal){
   boolean done=pos>=SPEAKING[topic].length;panel=done?"speaking-result":"speaking-practice";if(done)stopStudy();else startStudy();
   LinearLayout l=screen();l.addView(label("Разговорная практика · Beszédgyakorlás",24));l.addView(label(OFFLINE[topic].title,18));
-  if(done){l.addView(label("Самооценка: "+confident+" / "+SPEAKING[topic].length,24));l.addView(label("Это ваша оценка уверенности, а не результат проверки речи.",16));button(l,"Ещё раз · Újra",()->speakingCard(topic,0,0,false));button(l,"← К темам · Témák",()->speakingMenu());return;}
+  if(done){l.addView(label("Самооценка: "+confident+" / "+SPEAKING[topic].length,24));l.addView(label("Это ваша оценка уверенности, а не результат проверки речи.",16));button(l,"Ещё раз · Újra",()->speakingCard(topic,0,0,false));button(l,speakingReturn==null?"← К темам · Témák":"← К предложению · Vissza a mondathoz",()->leaveSpeaking());return;}
   String[] task=SPEAKING[topic][pos];l.addView(label((pos+1)+" / "+SPEAKING[topic].length,16));l.addView(label(task[0],22));
   l.addView(label("Скажите по-венгерски вслух.",17));
   if(!reveal)button(l,"Показать образец · Mintamondat",()->speakingCard(topic,pos,confident,true));
   else{translatedStudyLines(l,task[1],task[2]);pronunciation(l,task[1]);l.addView(label("Удалось передать смысл самостоятельно? Другие верные формулировки тоже подходят.",16));
    button(l,"Да, самостоятельно · Önállóan ment",()->speakingCard(topic,pos+1,confident+1,false));button(l,"Нужно повторить · Még gyakorlom",()->speakingCard(topic,pos+1,confident,false));}
-  button(l,"Закончить · Befejezés",()->speakingMenu());
+  button(l,speakingReturn==null?"Закончить · Befejezés":"← К предложению · Vissza a mondathoz",()->leaveSpeaking());
  }
  static final String[] ROLE_TITLES={"Időpontfoglalás · Запись на приём","Jegyvásárlás · Покупка билета","Csomagátvétel · Получение посылки","Új munkahely · Новое рабочее место","B1 · Lakásbérlés · Аренда жилья","B1 · Ügyintézés · В учреждении","B2 · Munkahelyi egyeztetés · Рабочее обсуждение","B2 · Panaszkezelés · Урегулирование претензии"};
  static final String[][][] ROLE_TURNS={
@@ -968,7 +985,7 @@ public class MainActivity extends ComponentActivity {
   stopStudy();home=false;panel="web";failedUrl="";body.removeAllViews();body.addView(web,new FrameLayout.LayoutParams(-1,-1));web.onResume();applyWebText();web.loadUrl(url);
  }
  boolean nav(Uri u,boolean main){if(safe(u))return false;if(main&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
- void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("weekly-goal"))studyMenu();else if(panel.equals("reader"))readerMenu();else if(panel.equals("reader-menu"))offlineMenu(retryFromOffline);else if(panel.equals("reading-settings")||panel.equals("appearance"))settingsMenu();else if(panel.equals("intro-levels")||panel.equals("intro-exercise"))welcome();else if(panel.equals("welcome"))finishIntro("");else if(panel.equals("dialogue-practice")||panel.equals("dialogue-result"))roleplayMenu();else if(panel.equals("dialogue-menu")||panel.equals("speaking-practice")||panel.equals("speaking-result"))speakingMenu();else if(panel.equals("sentence-practice")||panel.equals("sentence-result"))sentenceMenu();else if(panel.equals("listening")||panel.equals("listening-result")||panel.equals("listening-reader"))listeningMenu();else if(panel.equals("mistake-practice")||panel.equals("mistake-result"))mistakeMenu();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
+ void back(){stopAudio();if(!failedUrl.isEmpty()&&!home){failedUrl="";home();return;}if(!home&&web!=null&&web.canGoBack())web.goBack();else if(panel.equals("weekly-goal"))studyMenu();else if(panel.equals("reader"))readerMenu();else if(panel.equals("reader-menu"))offlineMenu(retryFromOffline);else if(panel.equals("reading-settings")||panel.equals("appearance"))settingsMenu();else if(panel.equals("intro-levels")||panel.equals("intro-exercise"))welcome();else if(panel.equals("welcome"))finishIntro("");else if(panel.equals("dialogue-practice")||panel.equals("dialogue-result"))roleplayMenu();else if(panel.equals("speaking-practice")||panel.equals("speaking-result"))leaveSpeaking();else if(panel.equals("dialogue-menu"))speakingMenu();else if(panel.equals("sentence-practice")||panel.equals("sentence-result"))sentenceMenu();else if(panel.equals("listening")||panel.equals("listening-result")||panel.equals("listening-reader"))listeningMenu();else if(panel.equals("mistake-practice")||panel.equals("mistake-result"))mistakeMenu();else if(panel.equals("feedback")||panel.equals("privacy"))help();else if(panel.equals("word")||panel.equals("review")||panel.equals("writing")||panel.equals("review-result")||panel.equals("writing-result"))vocabMenu();else if(panel.equals("offline-line")||panel.equals("offline-quiz")||panel.equals("offline-result")||panel.equals("offline-resume"))offlineMenu(retryFromOffline);else if(!home||!panel.equals("home"))home();else finish();}
  
  JSONArray marks(){try{return new JSONArray(prefs.getString("marks","[]"));}catch(Exception e){return new JSONArray();}}
  void saveBookmark(){if(home||web==null||!safe(Uri.parse(web.getUrl()==null?"":web.getUrl())))return;JSONArray a=marks();String url=web.getUrl();for(int i=0;i<a.length();i++){JSONObject item=a.optJSONObject(i);if(item!=null&&url.equals(item.optString("url"))){Toast.makeText(this,"Уже сохранено",Toast.LENGTH_SHORT).show();return;}}try{a.put(new JSONObject().put("url",url).put("title",web.getTitle()==null?url:web.getTitle()));prefs.edit().putString("marks",a.toString()).apply();Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show();}catch(Exception ignored){}}
