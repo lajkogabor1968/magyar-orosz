@@ -13,7 +13,7 @@ progress{width:100%;accent-color:#147661;height:14px}
 .bubble,.good,.fix{background:#e8f4ef;border-radius:16px 16px 16px 3px;padding:15px;margin:14px 0}
 .bubble{font-size:1.22rem;font-weight:650}.fix{background:#fff1d6;color:#633b09}.good{color:#125036}
 .grid{display:grid;gap:11px;margin:14px 0}.chips{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.slot{min-height:68px;border-bottom:2px dashed #91aaa1;padding-bottom:10px}summary{cursor:pointer;padding:10px 0;font-weight:650}
-[hidden]{display:none!important}#sound{font-size:.9rem}footer{font-size:.85rem;color:#49665d}strong[lang]{display:block;font-size:1.12rem}
+[hidden]{display:none!important}#sound{font-size:.9rem}.study-pair{border-left:3px solid #a2bdb6;padding:8px 12px;margin:12px 0}.study-pair p{margin:0}.study-pair p[lang="hu"]{font-weight:650;font-size:1.13rem}.study-pair summary{min-height:44px}.study-pair details p{padding:0 0 8px}select{font:inherit;max-width:100%;min-height:44px}#studyCard h2{font-size:1.18rem}footer{font-size:.85rem;color:#49665d}strong[lang]{display:block;font-size:1.12rem}
 </style>
 <header><a id="back">← К курсу</a><b lang="hu">Napi magyar</b></header>
 <main id="box"></main><footer id="note">Прогресс этой тренировки сохраняется только в этом браузере.</footer>
@@ -28,7 +28,11 @@ A1:`В пекарне|Mit kér?|Что вы хотите заказать?|Két/
 На рынке|Mennyi almát kér?|Сколько яблок вы хотите?|Fél/kilót/kérek.|Полкило, пожалуйста.|Egy kilót kérek.|Fél kiló körtét kérek.
 На кассе|Hogyan fizet?|Как будете платить?|Kártyával/szeretnék/fizetni.|Я хочу заплатить картой.|Készpénzzel fizetek.|Már fizettem.
 В городе|Elnézést, hol a posta?|Извините, где почта?|A bank/mellett/van.|Она рядом с банком.|A bank mögött van.|A bankkal szemben van.
-Утром|Mikor indulsz?|Когда ты выходишь?|Fél/nyolckor/indulok.|Я выхожу в половине восьмого.|Nyolckor indulok.|Fél kilenckor indulok.`,
+Утром|Mikor indulsz?|Когда ты выходишь?|Fél/nyolckor/indulok.|Я выхожу в половине восьмого.|Nyolckor indulok.|Fél kilenckor indulok.
+В библиотеке|Meddig van nyitva a könyvtár?|До скольких открыта библиотека?|Este/hatig/tart nyitva.|Библиотека открыта до шести вечера.|Reggel nyolckor nyit.|Ma zárva van.
+В магазине канцтоваров|Milyen füzetet keres?|Какую тетрадь вы ищете?|Egy/kockás füzetet/keresek.|Я ищу тетрадь в клетку.|Egy vonalas füzetet kérek.|Tollat keresek.
+В поликлинике|Jó a péntek reggel?|Вам удобно в пятницу утром?|Igen,/péntek reggel/jó lesz.|Да, в пятницу утром мне удобно.|Pénteken nem érek rá.|Hétfőn tudok jönni.
+В здании школы|Hol van a mosdó?|Где туалет?|Az első/emeleten,/balra.|На втором этаже (на этаж выше входа), слева.|A földszinten van.|Jobbra van a lépcső.`,
 A2:`Получение посылки|Elhozta az átvételi kódot?|Вы принесли код получения?|Igen,/itt van/a telefonomon.|Да, он у меня в телефоне.|Otthon maradt a telefonom.|Még nem kaptam kódot.
 У парикмахера|Megfelel a kedd délelőtt?|Вам удобно во вторник до обеда?|Inkább/délután/szeretnék/jönni.|Я предпочитаю прийти после обеда.|Igen, reggel jövök.|Csak délelőtt érek rá.
 На вокзале|Oda-vissza kéri a jegyet?|Вам билет туда и обратно?|Csak/oda/kérem,/Szegedig.|Только туда, до Сегеда.|Igen, oda-vissza kérem.|Csak a visszaútra kérem.
@@ -36,7 +40,11 @@ A2:`Получение посылки|Elhozta az átvételi kódot?|Вы при�
 В гостях|Kér még egy kis levest?|Хотите ещё немного супа?|Köszönöm,/már/jóllaktam.|Спасибо, я уже сыт(а).|Igen, még egy tányérral.|Még nem ettem.
 По телефону|Átadjak neki egy üzenetet?|Передать сообщение?|Kérem,/mondja meg/neki,/hogy hívjon vissza.|Попросите перезвонить мне.|Majd én hívom vissza.|Nem kell üzenetet hagyni.
 В пути|Miért késel?|Почему ты опаздываешь?|Lekéstem/a buszt,/ezért/gyalog megyek.|Я опоздал(а) на автобус и поэтому иду пешком.|Már a buszon ülök.|Korábban érkeztem.
-У соседей|Tudsz segíteni a költözésben?|Поможешь с переездом?|Szombaton/ráérek,/de/vasárnap nem.|В субботу могу, а в воскресенье нет.|Csak vasárnap érek rá.|Egész hétvégén dolgozom.`,
+У соседей|Tudsz segíteni a költözésben?|Поможешь с переездом?|Szombaton/ráérek,/de/vasárnap nem.|В субботу могу, а в воскресенье нет.|Csak vasárnap érek rá.|Egész hétvégén dolgozom.
+В банке|Készpénzt szeretne felvenni?|Вы хотите снять наличные?|Nem,/a bankkártyámat/szeretném letiltani.|Нет, я хочу заблокировать банковскую карту.|Igen, tízezer forintot kérek.|Az egyenlegemet szeretném ellenőrizni.
+У билетного автомата|Mi történt az automatánál?|Что случилось у автомата?|Leemelte/az összeget,/de/nem adott jegyet.|Автомат списал деньги, но не выдал билет.|Nem fogadta el a kártyámat.|Két jegyet adott egy helyett.
+Получение заказа|Mikor jön a rendelésért?|Когда вы придёте за заказом?|Munka után,/úgy/hat óra körül/érkezem.|Приду после работы, примерно в шесть.|Holnap reggel jövök érte.|Mindjárt ott leszek.
+В прачечной|Mikorra kéri a tisztítást?|К какому сроку вам нужна чистка?|Ha lehet,/csütörtök estére/legyen kész.|Если можно, пусть будет готово к вечеру четверга.|Ráér a jövő héten is.|Még ma el kell vinnem.`,
 B1:`Аренда жилья|Mikor tudna beköltözni?|Когда вы могли бы въехать?|Ha megkapom/a kulcsot,/akár holnap/beköltözöm.|Если получу ключ, могу въехать хоть завтра.|Holnap kiköltözöm.|Csak jövő hónapban tudok költözni.
 На работе|Vállalnád a pénteki műszakot?|Возьмёшь пятничную смену?|Szívesen,/ha cserébe/átveszed/a hétfőit.|С удовольствием, если взамен возьмёшь понедельник.|Hétfőn is én dolgozom.|Pénteken nem tudok bejönni.
 В сервисе|Mi a gond a telefonnal?|Что с телефоном?|Hiába/töltöm/egész éjjel,/gyorsan lemerül.|Хотя я заряжаю его всю ночь, он быстро разряжается.|A kijelzője tört el.|Egyáltalán nem tudom tölteni.
@@ -57,9 +65,13 @@ B2:`Переговоры|Elfogadható ez a határidő?|Этот срок при�
 const $=id=>document.getElementById(id),box=$('box');
 const param=new URLSearchParams(location.search).get('level'),level=Object.hasOwn(bank,param)?param:'A1';
 $('back').href='./?level='+level;
+// Translations are indexed by stable card ID and displayed only in study/review.
+const contrastRu={"A1":[["Спасибо, я ничего не хочу.","До свидания!"],["Да, мне два кусочка.","Мне только сахар."],["Я выхожу на конечной.","Я сейчас сажусь."],["Она Анна.","Я ищу Анну."],["Мне килограмм.","Мне полкило груш."],["Плачу наличными.","Я уже заплатил(а)."],["Она за банком.","Она напротив банка."],["Я выхожу в восемь.","Я выхожу в половине девятого."],["Открывается в восемь утра.","Сегодня закрыто."],["Мне тетрадь в линейку.","Я ищу ручку."],["В пятницу я занят(а).","Я могу прийти в понедельник."],["На первом этаже.","Лестница направо."]],"A2":[["Я оставил(а) телефон дома.","Я ещё не получил(а) код."],["Да, приду утром.","Я свободен (свободна) только до обеда."],["Да, туда и обратно.","Мне только обратный билет."],["Размер в самый раз.","Мне на размер меньше."],["Да, ещё тарелку.","Я ещё не ел(а)."],["Я сам(а) перезвоню.","Сообщение оставлять не нужно."],["Я уже в автобусе.","Я приехал(а) раньше."],["Я свободен (свободна) только в воскресенье.","Я работаю все выходные."],["Да, десять тысяч форинтов.","Я хочу проверить остаток на счёте."],["Он не принял мою карту.","Он выдал два билета вместо одного."],["Заберу его завтра утром.","Я скоро буду на месте."],["Можно и на следующей неделе.","Мне нужно забрать это сегодня."]]};
+const studyEnabled=Object.hasOwn(contrastRu,level);
+const studyUrl='?level='+level+'&mode=study';
 const cards=bank[level].split('\n').map((line,id)=>{
  const [scene,question,translation,phrase,meaning,...wrong]=line.split('|');
- return {id,scene,question,translation,parts:phrase.split('/'),answer:phrase.replaceAll('/',' '),meaning,wrong};
+ return {id,scene,question,translation,parts:phrase.split('/'),answer:phrase.replaceAll('/',' '),meaning,wrong,wrongRu:contrastRu[level]?.[id]};
 });
 function shuffle(a){
  const b=a.slice();
@@ -88,6 +100,38 @@ function sound(text,rate){
 function button(parent,label,fn,cls=''){
  const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;parent.append(b);return b
 }
+function pair(parent,hu,ru,label='Перевод на русский'){
+ const unit=document.createElement('div');unit.className='study-pair';
+ const original=document.createElement('p');original.lang='hu';original.textContent=hu;
+ const fold=document.createElement('details'),head=document.createElement('summary'),text=document.createElement('p');
+ head.textContent=label;text.lang='ru';text.textContent=ru;fold.append(head,text);
+ unit.append(original,fold);parent.append(unit);
+}
+function studyLink(parent){
+ if(!studyEnabled)return;
+ const a=document.createElement('a');a.href=studyUrl;a.textContent='Фразы и переводы · без баллов';parent.append(a);
+}
+function study(){
+ stop();
+ box.innerHTML='<div class="meta">'+level+' · Без баллов</div><h1>Фразы для жизни</h1><p>Сначала прочитайте венгерскую фразу. Перевод открывается под каждой репликой.</p><label for="scenario">Ситуация: </label><select id="scenario"></select><section id="studyCard"></section><div class="row" id="browse"></div>';
+ const selector=$('scenario');
+ cards.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+c.scene;selector.append(o)});
+ const browse=$('browse');
+ const show=(n,focus=false)=>{
+  stop();selector.value=n;
+  const c=cards[n],part=$('studyCard');part.replaceChildren();
+  const heading=document.createElement('h2');heading.tabIndex=-1;heading.textContent=c.scene+' · '+(n+1)+' / '+cards.length;part.append(heading);
+  pair(part,c.question,c.translation);pair(part,c.answer,c.meaning);
+  const also=document.createElement('p');also.textContent='Другие возможные реплики в этой ситуации';part.append(also);
+  c.wrong.forEach((v,i)=>pair(part,v,c.wrongRu[i]));
+  prev.disabled=n===0;next.disabled=n===cards.length-1;
+  if(focus)heading.focus();
+ };
+ const prev=button(browse,'← Назад',()=>show(Number(selector.value)-1,true));
+ const next=button(browse,'Дальше →',()=>show(Number(selector.value)+1,true));
+ selector.onchange=()=>show(Number(selector.value),true);
+ const a=document.createElement('a');a.className='go';a.href='?level='+level;a.textContent=state.run?'Продолжить тренировку':'Начать тренировку';box.append(a);show(0);
+}
 function start(){
  const due=c=>state.cards[c.id]?.due??today();
  const rank=c=>due(c)<=today()?(state.cards[c.id]?0:1):2;
@@ -109,7 +153,8 @@ function render(){
  <h1 tabindex="-1">${['Как ответить по-венгерски?','Послушайте и выберите смысл реплики','Соберите ответ из фрагментов'][mode]}</h1>
  <div class="row"><button id="play">▶ Послушать</button><button id="slow">▶ Медленно</button></div><div role="status" id="sound"></div>
  ${mode===1?'<details><summary>Показать текст</summary><p lang="hu">'+c.question+'</p></details>':'<div class="bubble" lang="hu">'+c.question+'</div><details><summary>Перевод вопроса</summary>'+c.translation+'</details><p>Ваш ответ · <b>'+c.meaning+'</b></p>'}
- <div id="actions"></div><div id="feedback" aria-live="polite"></div>`;
+ <div id="actions"></div><div id="feedback" aria-live="polite"></div><p id="studyLink"></p>`;
+ studyLink($("studyLink"));
  $('play').onclick=()=>sound(c.question,1);$('slow').onclick=()=>sound(c.question,.72);
  const actions=$('actions');
  let locked=false;
@@ -126,9 +171,13 @@ function render(){
   const f=$('feedback');
   f.innerHTML=`<div class="${ok?'good':'fix'}"><b>${ok?'Верно!'+(points?' +10 XP':''):mode===2?'Сравните с образцом. Другой порядок слов тоже может быть верным.':'Разберём ответ.'}</b>
   ${ok?'':'<p>Ваш вариант · '+chosen+'</p>'}
-  <p><strong lang="hu">${c.question}</strong>${c.translation}</p>
-  <p><strong lang="hu">${c.answer}</strong>${c.meaning}</p>
+  ${studyEnabled?'':('<p><strong lang="hu">'+c.question+'</strong>'+c.translation+'</p><p><strong lang="hu">'+c.answer+'</strong>'+c.meaning+'</p>')}
   ${!ok?(retry?'Повторите в следующем раунде.':'Вернёмся к этой фразе в конце раунда.'):'Повторите ответ вслух.'}</div>`;
+  if(studyEnabled){
+   const review=f.firstElementChild;
+   pair(review,c.question,c.translation);pair(review,c.answer,c.meaning);
+   if(mode===0&&!ok){const index=c.wrong.indexOf(chosen);if(index>=0)pair(review,c.wrong[index],c.wrongRu[index],'Перевод вашего варианта');}
+  }
   button(f,'▶ Послушать ответ',()=>sound(c.answer,.85));
   button(f,r.i===r.ids.length?'Мой результат':'Дальше →',render,'go').focus({preventScroll:true});
   f.scrollIntoView({block:'nearest'});
@@ -166,8 +215,9 @@ function finish(){
   for(const id of r.miss){const c=cards[id],item=document.createElement('details');item.innerHTML='<summary lang="hu">'+c.question+'</summary>'+c.translation+'<strong lang="hu">'+c.answer+'</strong>'+c.meaning;box.append(item)}
  }
  button(box,'Ещё пять заданий',start,'go');
+ studyLink(box);
  const a=document.createElement('a');a.href=$('back').href;a.textContent='Вернуться к урокам '+level;box.append(document.createElement('br'),a);
  window.scrollTo(0,0);box.querySelector('h1').focus({preventScroll:true})
 }
-if(state.run)render();else start();
+if(studyEnabled&&new URLSearchParams(location.search).get('mode')==='study')study();else if(state.run)render();else start();
 </script></html>
