@@ -10,7 +10,7 @@ const PRICES={monthly:env("PADDLE_SANDBOX_MONTHLY_PRICE"),yearly:env("PADDLE_SAN
 const allowed=(p:string)=>Object.values(PRICES).includes(p)&&/^pri_[a-z0-9]{26}$/.test(p);
 const ident=(p:unknown,prefix:string)=>typeof p==="string"&&new RegExp("^"+prefix+"_[a-z0-9]{26}$").test(p);
 const date=(v:unknown)=>typeof v==="string"&&Number.isFinite(Date.parse(v));
-const headers=(origin:string)=>({"Content-Type":"application/json","Cache-Control":"no-store","Vary":"Origin",...(origin===ORIGIN?{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, content-type, apikey","Access-Control-Allow-Methods":"POST, OPTIONS"}:{})});
+const headers=(origin:string)=>({"Content-Type":"application/json","Cache-Control":"no-store","Vary":"Origin",...(origin&&origin===ORIGIN?{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, content-type, apikey","Access-Control-Allow-Methods":"POST, OPTIONS"}:{})});
 function reply(status:number,body:unknown,origin=""){return new Response(JSON.stringify(body),{status,headers:headers(origin)});}
 async function json(url:string,init:RequestInit){
  const r=await fetch(url,init);if(!r.ok)throw Error("Upstream "+r.status);const raw=await r.text();return raw?JSON.parse(raw):null;
@@ -29,9 +29,31 @@ async function auth(req:Request){
  const user=await r.json();
  return user.id&&user.email_confirmed_at?user:null;
 }
-async function active(userId:string){
- const rows=await db("tm_subscription?select=subscription_id,status,paid_until,review_hold&user_id=eq."+encodeURIComponent(userId));
- return rows.some((r:any)=>r.status==="active"&&!r.review_hold&&Date.parse(r.paid_until)>Date.now());
+async function account(userId:string){
+ const rows=await db("tm_subscription?select=subscription_id,status,paid_until,price_id,review_hold&order=paid_until.desc&user_id=eq."+encodeURIComponent(userId));
+ const current=rows.find((r:any)=>r.status==="active"&&!r.review_hold&&Date.parse(r.paid_until)>Date.now());
+ const open=rows.find((r:any)=>r.status!=="canceled");
+ return {premium:!!current,blocked:!!open,row:current||open||rows[0]};
+}
+async function active(userId:string){return (await account(userId)).premium;}
+async function accountInfo(userId:string,detail:boolean){
+ const {premium,blocked,row}=await account(userId);
+ if(!row)return {premium,blocked};
+ const plan=row.price_id===PRICES.monthly?"monthly":row.price_id===PRICES.yearly?"yearly":null;
+ const info={premium,blocked,plan,until:row.paid_until,state:row.review_hold?"review":row.status};
+ if(!detail||!ident(row.subscription_id,"sub"))return info;
+ const sub=(await paddle("/subscriptions/"+row.subscription_id)).data;
+ if(sub.id!==row.subscription_id)throw Error("Subscription mismatch");
+ // Only the generic portal address. Paddle verifies the billing email separately.
+ let portal=null;
+ for(const link of Object.values(sub.management_urls||{})){
+  if(typeof link!=="string")continue;
+  const match=link.match(/^https:\/\/sandbox-customer-portal\.paddle\.com\/(cpl_[a-z0-9]{26})(?:[/?#]|$)/);
+  if(match){portal="https://sandbox-customer-portal.paddle.com/"+match[1];break;}
+ }
+ const change=sub.scheduled_change;
+ return {...info,portal,next:date(sub.next_billed_at)?sub.next_billed_at:null,
+ cancelAt:change?.action==="cancel"&&date(change.effective_at)?change.effective_at:null};
 }
 async function signature(raw:string,header:string){
  const parts=header.split(";").map(s=>s.trim().split("="));
@@ -53,11 +75,11 @@ async function webhook(req:Request){
   const items=d.items||[];
   if(items.length!==1||items[0].quantity!==1||!allowed(items[0].price?.id))return reply(200,{ignored:true});
   const price=items[0].price.id;
-  const sub=(await paddle("/subscriptions/"+d.subscription_id)).data;
-  if(!date(sub.updated_at)||!date(d.billing_period?.ends_at))return reply(503,{error:"Billing period not yet available"});
   const pending=await db("tm_checkout?select=transaction_id&transaction_id=eq."+d.id);
   const known=await db("tm_subscription?select=subscription_id&subscription_id=eq."+d.subscription_id);
   if(!pending.length&&!known.length)return reply(200,{ignored:true});
+  const sub=(await paddle("/subscriptions/"+d.subscription_id)).data;
+  if(!date(sub.updated_at)||!date(d.billing_period?.ends_at))return reply(503,{error:"Billing period not yet available"});
   const ok=await db("rpc/tm_apply_payment","POST",{p_tx:d.id,p_sub:d.subscription_id,p_price:price,p_status:sub.items?.length===1&&sub.items[0].price?.id===price?sub.status:"review",p_updated:sub.updated_at,p_until:d.billing_period.ends_at});
   if(ok!==true)return reply(409,{error:"Payment mapping failed"});
  }else if(typeof type==="string"&&type.startsWith("subscription.")){
@@ -79,19 +101,24 @@ Deno.serve(async(req)=>{
  const origin=req.headers.get("Origin")||"";
  if(req.method==="OPTIONS")return origin===ORIGIN?new Response(null,{status:204,headers:headers(origin)}):reply(403,{error:"Origin"});
  if(req.method!=="POST")return reply(405,{error:"POST required"},origin);
+ const contentLength=Number(req.headers.get("Content-Length")||0);
+ if(contentLength>1000000)return reply(413,{error:"Request too large"},origin);
  if(!URL_ROOT||!DB||!PUBLIC||!API||!SECRET||!ORIGIN||!Object.values(PRICES).every(allowed)||PRICES.monthly===PRICES.yearly)return reply(503,{error:"Sandbox not configured"},origin);
  try{
   if(req.headers.has("Paddle-Signature"))return await webhook(req);
+  if(!origin)return reply(401,{error:"Webhook signature required"});
   if(origin!==ORIGIN)return reply(403,{error:"Origin"},origin);
   const user=await auth(req);if(!user)return reply(401,{error:"Sign in and verify email"},origin);
   const body=await req.json();
-  if(body.action==="status")return reply(200,{premium:await active(user.id)},origin);
+  if(body.action==="status"||body.action==="manage")return reply(200,await accountInfo(user.id,body.action==="manage"),origin);
   if(body.action==="lesson"){
    if(!await active(user.id))return reply(403,{error:"Active paid subscription required"},origin);
-   return reply(200,{title:"Prémium mintalecke / Пробный премиум-урок",text:"A szerver ellenőrizte a tesztelőfizetést. Ez csak a hozzáférés tesztje, nem a teljes tananyag."},origin);
+   const rows=await db("tm_premium_lesson?select=title,content&slug=eq.a2-idopontcsere&published=is.true&limit=1");
+   if(!rows.length)return reply(404,{error:"Lesson not available"},origin);
+   return reply(200,{title:rows[0].title,text:rows[0].content},origin);
   }
   if(body.action!=="checkout"||!(body.plan==="monthly"||body.plan==="yearly"))return reply(400,{error:"Unknown action"},origin);
-  if(await active(user.id))return reply(409,{error:"Already subscribed"},origin);
+  if((await account(user.id)).blocked)return reply(409,{error:"Already subscribed"},origin);
   const recent=await db("tm_checkout?select=transaction_id,price_id&user_id=eq."+encodeURIComponent(user.id)+"&created_at=gt."+encodeURIComponent(new Date(Date.now()-60000).toISOString())+"&order=created_at.desc&limit=1");
   if(recent.length)return reply(429,{error:"Recent checkout exists; retry after one minute"},origin);
   const price=PRICES[body.plan as keyof typeof PRICES];
