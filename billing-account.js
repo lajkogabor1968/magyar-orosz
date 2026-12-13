@@ -210,8 +210,10 @@
    return Array.isArray(rows)?rows.filter(r=>Number.isInteger(r?.i)&&r.i>=0&&Number.isInteger(r.day)&&[0,1,2,3].includes(r.step)):[];
   }catch{return [];}
  }
- // Stable expression IDs: text comes from the same existing lesson dialogue as the roleplay.
+ // Stable expression IDs: text comes from the same existing lesson dialogue as the roleplay or reading.
  const cardPicks={
+  "a1-konyvtari-jegy":[["register","Jó napot! Szeretnék beiratkozni."],["identity","Hozott személyi igazolványt?"],["hand-over","Igen, tessék."],["loan-term","Kész. Mennyi időre vihetem el a könyvet?"],["hungarian-book","Kaphatok egy könyvet magyarul?"]],
+  "a2-szallitasi-cim":[["call-order","Jó napot! A holnapi rendelésem miatt telefonálok."],["address-change","A régi címem van a visszaigazolásban. Még átírható?"],["courier","Igen, a futár még nem vette át a csomagot."],["floor","A Diófa utca 8-ba megy. Melyik emelet?"],["call-me","A másodikra. Ha nem találja a kaput, hívjon fel!"]],
   "a1-pekseg":[["serve","Mit adhatok?"],["rolls","Két kiflit kérek."],["one-enough","Igen, egy is elég."],["eat-here","Itt iszom meg."],["to-go","Elviszem, köszönöm."]],
   "a1-ruha":[["size","Jó a méret?"],["too-small","Kicsi az ing."],["try-on","Igen, felpróbálom."],["looking-blue","Nem, köszönöm. Kéket keresek."],["buy","Igen, megveszem."]],
   "a1-ruhatar":[["leave","Mit szeretne itt hagyni?"],["coat","Csak a kabátomat."],["empty","Üres a zsebe?"],["take-key","Egy pillanat, kiveszem a kulcsot."],["keep-laptop","A laptopot vigye magával!"]],
@@ -384,7 +386,7 @@
    const [title,why,prompt,ru,solution,answerRu]=a.contrast;
    const tip=node(book,"details","");
    node(tip,"summary","Magyarul másképp / Как сказать по-венгерски · "+title);
-   if(beginner){
+   if(beginnerContrast[slug]){
     const [titleRu,whyHu]=beginnerContrast[slug];
     hint(tip,titleRu,"Перевод заголовка");
     node(tip,"p",whyHu).lang="hu";hint(tip,why);
@@ -440,6 +442,7 @@
     ["A piros kulcsot … .","keresem","keresek","Я ищу тот самый красный ключ.","ищу (определённое дополнение)","ищу (неопределённое дополнение)"],
     ["Egy fekete táskát … .","látok","látom","Я вижу какую-то чёрную сумку.","вижу (неопределённое дополнение)","вижу (определённое дополнение)"]]
   };
+  if(cardBox&&!drills[slug])renderCards(cardBox,slug,a.lines);
   if(drills[slug]){
    const [title,titleRu,rule,ruleRu,...examples]=drills[slug];
    const box=node(book,"details","");box.className="nextStep grammar";
@@ -671,11 +674,18 @@
  const levels=["A1","A2","B1","B2"];
  let selectedLevel=new URLSearchParams(location.search).get("course");
  if(!levels.includes(selectedLevel))selectedLevel="all";
+ const courseGuide={
+  A1:["Kérj valamit, érts meg egy egyszerű árat, időt vagy helyet. / Попросите нужное и поймите простую цену, время или местоположение.","elo-magyar-a1-parbeszedek.html","Élő magyar párbeszédek / Простые диалоги"],
+  A2:["Intézz csomagot vagy időpontot, és pontosíts egy félreértést. / Решите вопрос с посылкой или записью и уточните недоразумение.","a2-communication-lab.html","Hétköznapi kommunikáció / Общение в быту"],
+  B1:["Indokold a kérésedet, és ajánlj másik megoldást. / Обоснуйте просьбу и предложите другой вариант.","b1-communication-lab.html","Társalgási gyakorlás / Разговорная практика"],
+  B2:["Mérlegelj több szempontot, és javasolj kompromisszumot. / Учтите разные интересы и предложите компромисс.","b2-beszed-es-erveles.html","Beszéd és érvelés / Речь и аргументация"]
+ };
  function catalog(data){
   const progress=new Map((data.progress||[]).map(p=>[p.slug,p]));
   const levelOf=x=>x.slug.slice(0,2).toUpperCase();
   const partial=x=>{const p=progress.get(x.slug);return !!p&&p.answered<p.total;};
   const bar=node(book,"div","");bar.className="levelBar";bar.setAttribute("role","group");bar.setAttribute("aria-label","Szint / Уровень");
+  node(book,"p","Kezdj egy leckével, majd gyakorold a szókártyákat és az esedékes kérdéseket. / Начните с урока, затем повторите карточки и вопросы.");
   const info=node(book,"p","");info.setAttribute("role","status");
   const list=node(book,"div","");
   function draw(){
@@ -685,6 +695,14 @@
    const done=items.filter(x=>progress.get(x.slug)?.best!=null).length;
    info.textContent="Befejezett kvízek / Завершённые тесты · "+done+" / "+items.length;
    if(!items.length)info.textContent="Válassz másik szintet! / Выберите другой уровень.";
+   if(courseGuide[selectedLevel]){
+    const [goal,href,label]=courseGuide[selectedLevel];
+    const track=node(list,"details","");
+    node(track,"summary","Mit tudsz majd ezen a szinten? / Что вы сможете на этом уровне?");
+    node(track,"p",goal);
+    const link=node(track,"a",label+" ↗");link.href=href;link.target="_blank";link.rel="noopener noreferrer";
+    node(track,"small"," · Ingyenes gyakorlás, új lapon / Бесплатная практика в новой вкладке");
+   }
    const dueCount=(slug,prefix)=>Object.values(reviewRows(slug,prefix)).filter(x=>x.stage<4&&x.day<=today()).length;
    const tasks=items.map(x=>[x,Object.hasOwn(cardPicks,x.slug)?Math.max(dueCount(x.slug,"quiz:"),studyReady&&Object.keys(reviewRows(x.slug,"quiz:")).length?0:schedule(x.slug).filter(r=>r.day<=today()).length):schedule(x.slug).filter(r=>r.day<=today()).length]).filter(([,n])=>n);
    if(items.length){
@@ -693,12 +711,16 @@
     const resume=items.find(partial);
     const fresh=items.find(x=>!progress.has(x.slug));
     const ratio=x=>{const p=progress.get(x.slug);return (p.best??p.score)/p.total;};
-    const target=tasks[0]?.[0]||resume||fresh||items.slice().sort((a,b)=>ratio(a)-ratio(b))[0];
+    const cardTask=items.find(x=>dueCount(x.slug,"card:")>0);
+    const target=tasks[0]?.[0]||cardTask||resume||fresh||items.slice().sort((a,b)=>ratio(a)-ratio(b))[0];
     const p=progress.get(target.slug);
     let reason,action;
     if(tasks.length){
      reason="Ma ezeket a kérdéseket érdemes újra megoldanod. / Сегодня стоит повторить эти вопросы.";
      action="↻ "+target.title+" · "+tasks[0][1];
+    }else if(cardTask){
+     reason="Ma ezeket a szókártyákat ismételd. / Сегодня повторите эти карточки.";
+     action="↻ "+target.title+" · "+dueCount(target.slug,"card:");
     }else if(resume){
      reason="Itt tartottál. Folytasd a következő kérdéssel! / Вы остановились здесь. Продолжите со следующего вопроса!";
      action="▶ "+target.title+" · "+(p.answered+1)+"/"+p.total;
@@ -710,7 +732,7 @@
      action="▶ "+target.title+" · "+(p.best??p.score)+"/"+p.total;
     }
     node(card,"p",reason);
-    button(card,action,()=>work(()=>loadBook(target.slug,!!tasks.length)));
+    button(card,action,()=>work(()=>loadBook(target.slug,!!tasks.length,!tasks.length&&!!cardTask)));
    }
    if(tasks.length){
     node(list,"h3", "Mai ismétlés összesen / Всего на сегодня · "+tasks.reduce((sum,[,n])=>sum+n,0));
