@@ -151,6 +151,15 @@
    const reveal=node(listening,"details","");node(reveal,"summary","Ellenőrzés / Проверить");
    node(reveal,"p",a.lines[idx][0]);hint(reveal,a.lines[idx][1]);
   }
+  if(a.contrast){
+   const [title,why,prompt,ru,solution,answerRu]=a.contrast;
+   const tip=node(book,"details","");
+   node(tip,"summary","Magyarul másképp / Как сказать по-венгерски · "+title);
+   node(tip,"p",why).lang="ru";
+   node(tip,"strong",prompt);hint(tip,ru);
+   const answer=node(tip,"details","");node(answer,"summary","Saját válasz után nézd meg! / Сначала скажите сами, затем проверьте");
+   node(answer,"p",solution);hint(answer,answerRu);
+  }
   if(a.words){
    const words=node(book,"details","");node(words,"summary","Szókincs / Словарь");
    for(const [hu,ru] of a.words)hint(words,ru,hu+" · RU");
