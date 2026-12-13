@@ -294,10 +294,35 @@
    info.textContent="Befejezett kvízek / Завершённые тесты · "+done+" / "+items.length;
    if(!items.length)info.textContent="Válassz másik szintet! / Выберите другой уровень.";
    const tasks=items.map(x=>[x,schedule(x.slug).filter(r=>r.day<=today()).length]).filter(([,n])=>n);
+   if(items.length){
+    const card=node(list,"section","");card.className="nextStep";
+    node(card,"strong","Következő lépés / Следующий шаг");
+    const resume=items.find(partial);
+    const fresh=items.find(x=>!progress.has(x.slug));
+    const ratio=x=>{const p=progress.get(x.slug);return (p.best??p.score)/p.total;};
+    const target=tasks[0]?.[0]||resume||fresh||items.slice().sort((a,b)=>ratio(a)-ratio(b))[0];
+    const p=progress.get(target.slug);
+    let reason,action;
+    if(tasks.length){
+     reason="Ma ezeket a kérdéseket érdemes újra megoldanod. / Сегодня стоит повторить эти вопросы.";
+     action="↻ "+target.title+" · "+tasks[0][1];
+    }else if(resume){
+     reason="Itt tartottál. Folytasd a következő kérdéssel! / Вы остановились здесь. Продолжите со следующего вопроса!";
+     action="▶ "+target.title+" · "+(p.answered+1)+"/"+p.total;
+    }else if(fresh){
+     reason="Ezt a kvízt még nem kezdted el. / Вы ещё не начинали этот тест.";
+     action="▶ "+target.title;
+    }else{
+     reason=ratio(target)<1?"Itt a legalacsonyabb a legjobb eredményed. Próbáld újra! / Здесь ваш лучший результат ниже всего. Попробуйте ещё раз!":"Minden kvízt hibátlanul megoldottál. Mondd el a párbeszédet segítség nélkül! / Все тесты пройдены без ошибок. Разыграйте диалог без подсказок!";
+     action="▶ "+target.title+" · "+(p.best??p.score)+"/"+p.total;
+    }
+    node(card,"p",reason);
+    button(card,action,()=>work(()=>loadBook(target.slug,!!tasks.length)));
+   }
    if(tasks.length){
-    node(list,"h3","Mai ismétlés / Повторение на сегодня · "+tasks.reduce((sum,[,n])=>sum+n,0));
+    node(list,"h3", "Mai ismétlés összesen / Всего на сегодня · "+tasks.reduce((sum,[,n])=>sum+n,0));
     node(list,"small","Ezen az eszközön · A pontszám nem változik. / На этом устройстве · Баллы не изменятся.");
-    for(const [x,n] of tasks){
+    for(const [x,n] of tasks.slice(1)){
      const b=button(list,"↻ "+x.title+" · "+n,()=>work(()=>loadBook(x.slug,true)));
      b.style.display="block";b.style.maxWidth="100%";
     }
