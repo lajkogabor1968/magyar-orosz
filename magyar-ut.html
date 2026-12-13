@@ -32,7 +32,7 @@ progress{width:100%;accent-color:#147562}mark{background:#ffe5af;color:#5a3109;b
 #blocks .plot:nth-of-type(3){grid-column:1/-1;width:52%;justify-self:center;border-top-color:#416891}
 #blocks .plot.visited{background:#e8fff3;border-color:#207455}
 #blocks strong{color:#87460e}#blocks small{color:#435967}
-.vocab-word+.vocab-word{margin-top:8px}.vocab-word button{width:100%}.vocab-translation{padding:0 10px}.vocab-translation summary{min-height:44px;padding:10px 0}.vocab-translation p{margin:0 0 8px;overflow-wrap:anywhere}.vocab-translation summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}</style>
+.vocab-word+.vocab-word{margin-top:8px}.vocab-word button{width:100%}.vocab-translation{padding:0 10px}.vocab-translation summary{min-height:44px;padding:10px 0}.vocab-translation p{margin:0 0 8px;overflow-wrap:anywhere}.vocab-translation summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}.life-review{margin:12px 0}.life-review summary{min-height:44px;padding:10px 0}.life-review summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}.life-review-pair{border-left:3px solid #9dbbb1;padding:2px 10px;margin:6px 0;overflow-wrap:anywhere}.life-review-pair p{margin:4px 0}.life-review-pair p[lang="hu"]{font-weight:650}</style>
 <header><a id="home">← К курсу</a><b lang="hu">Magyar út</b></header><nav></nav>
 <main id="view"></main><p id="audioStatus" role="status"></p>
 <details class="sync"><summary>Мой прогресс на другом устройстве</summary>
@@ -596,6 +596,20 @@ function tripNext(c,points){
  journey.path.push({pick:c.pick,points});journey.pending=null;saveJourney();tripBoard()
 }
 
+const lifeReviewRu=[[["Меню",["Томатный суп · 1 400 Ft","Яблочный пирог · 900 Ft","Суп-гуляш · 2 300 Ft"],["Тогда овощной суп, пожалуйста.","Тогда яблочный пирог, пожалуйста.","Суп-гуляш, пожалуйста."]],["Отправление поездов",["08:35 · Сегед · 3-й путь","08:15 · Печ · 2-й путь","09:10 · Сегед · 1-й путь"],["С пятого.","С третьего.","С первого."]],["Цены",["Молоко · 1 л · 420 Ft","Молоко · 0,5 л · 250 Ft","Яблочный сок · 1 л · 490 Ft"],["Спасибо, не нужно.","Да, один, пожалуйста.","Два пакета, пожалуйста."]],["Получение талона",["Получение документа · A","Платежи · B","Справочная информация · C"],["К четвёртому окну.","Ко второму окну.","К двенадцатому окну."]]],[["Предложение дня",["Паста с грибами и лимонад · 2 800 Ft","Салат с курицей и вода · 2 600 Ft","Паста с сыром и чай · 3 200 Ft"],["Тогда воду, пожалуйста.","Тогда чай, пожалуйста.","Ещё один лимонад, пожалуйста."]],["Маршрут",["Печ · без пересадок · прибытие в 11:45","Печ · одна пересадка · прибытие в 11:20","Печ · без пересадок · прибытие в 12:15"],["Нет, я приеду через пять минут после полудня.","Да, у меня ещё останется пять минут.","Я приеду ровно в полдень."]],["Зимняя распродажа",["Синяя куртка · размер 42 · 18 900 Ft","Синяя куртка · размер 44 · 17 900 Ft","Чёрная куртка · размер 42 · 16 900 Ft"],["Есть такая куртка 44-го размера?","Есть такая куртка 40-го размера?","Где касса?"]],["Свободное время для записи",["Среда · 15:30","Среда · 14:45","Четверг · 16:00"],["Мне подходит и в четыре часа.","Тогда приду в половине третьего.","Приду в четверг."]]]];
+function lifeReview(parent,n,step){
+ const map=lifeReviewRu[l]?.[n];if(!map)return;
+ const [start,,change]=lifeSet[n];
+ const expanded=document.createElement('details'),title=document.createElement('summary');
+ expanded.className='life-review';title.textContent=step===0?'Разбор объявления':'Разбор вариантов ответа';expanded.append(title);
+ const pairs=step===0?[[start[2],map[0]],...start.slice(3,6).map((text,i)=>[text,map[1][i]])]:change.slice(2,5).map((text,i)=>[text,map[2][i]]);
+ pairs.forEach(([h,r])=>{
+  const wrap=document.createElement('div'),word=document.createElement('p'),fold=document.createElement('details'),head=document.createElement('summary'),tr=document.createElement('p');
+  wrap.className='life-review-pair';word.lang='hu';word.textContent=h;head.textContent='Перевод';head.setAttribute('aria-label','Перевод: '+h);
+  tr.lang='ru';tr.textContent=r;fold.append(head,tr);wrap.append(word,fold);expanded.append(wrap)
+ });
+ parent.append(expanded)
+}
 function lifeMenu(){
  const p=enter('life','День в Венгрии');
  p.innerHTML='<p>Выберите место. Прочитайте объявление, ответьте собеседнику и решите, как поступить, если планы изменятся.</p><small>Цены, расписания и условия придуманы для занятий.</small>';
@@ -661,6 +675,7 @@ function lifeStart(n){
    run.points[step]=points;run.wrong=false;
    if(step===0)run.step=1;else delete lifeRuns[n];
    persistLife();
+   lifeReview(p,n,step);
    btn(p,step===0?'Ответить по-венгерски →':'Итоги →',()=>step===0?lifeStart(n):lifeResult(n,run.points),'primary');
    feedback.scrollIntoView({block:'nearest'})
   },'stop');b.lang='hu'
@@ -674,6 +689,7 @@ function lifeResult(n,points){
  rows.forEach((title,i)=>{const line=document.createElement('p');line.className='line';line.textContent=title;const value=document.createElement('b');value.textContent='★'.repeat(points[i])+'☆'.repeat(3-points[i]);line.append(value);p.append(line)});
  const phrase=lifeSet[n][1];say(p,'Ваша ключевая фраза',spoken(phrase[3],phrase[2]));
  say(p,'Ваше решение',spoken(lifeSet[n][2][2],turnText[n][1]));
+ lifeReview(p,n,0);lifeReview(p,n,2);
  if(!complete)btn(p,'Повторить реплику',()=>{lifeRuns[n]={step:1,points:[points[0]],wrong:false};lifeStart(n)},'primary');
  else if(lifeSet.every((_,i)=>lifeDone(i)))p.append('🏅 Все четыре места пройдены!');
  btn(p,'Выбрать место',lifeMenu,'primary')
