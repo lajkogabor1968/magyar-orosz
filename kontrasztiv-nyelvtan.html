@@ -1,39 +1,123 @@
-<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Magyar nyelvtan orosz szemmel</title><style>
-:root{font-family:system-ui,Arial,sans-serif;background:#f3f8f5;color:#19383a}*{box-sizing:border-box}body{margin:0}header{background:#153e43;color:white;padding:25px max(18px,calc((100vw - 1050px)/2))}header a{color:#d6ffed}main{max-width:1050px;margin:auto;padding:20px 18px 60px}.panel{background:white;border:1px solid #cde0d7;border-radius:16px;padding:22px;margin:15px 0}p{line-height:1.65}select,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #abc8bb}button{background:#176a65;color:white;cursor:pointer;font-weight:700}button.secondary{background:#e8f3ec;color:#15534b}.controls{display:flex;gap:14px;flex-wrap:wrap}label{font-weight:650}select{display:block;margin-top:7px;min-width:210px}.example{background:#edf7f2;border-left:4px solid #176a65;padding:12px 16px;margin:12px 0;border-radius:7px}.ru{color:#456066}.question{border:1px solid #d2e4dc;border-radius:12px;padding:14px;margin:15px 0}.question legend{font-weight:750}.choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.choices label{border:1px solid #cbded5;border-radius:8px;padding:9px;font-weight:400;cursor:pointer}.result{background:#edf8f1;padding:14px;border-radius:10px;margin-top:15px;font-weight:700}.feedback{font-weight:500}.good{color:#12613e}.bad{color:#9d3430}.note{font-size:.9rem;color:#567067}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e4a847;outline-offset:2px}</style><script src="audio/hu-manifest.js"></script><script src="speech.js"></script></head>
-<body><header><a href="index.html">← К меню / Vissza a menühöz</a> · <a href="kommunikacio.html">← Szövegértés és nyelvtan</a><h1>Magyar nyelvtan – orosz szemmel</h1><p>Грамматика венгерского языка для русскоязычных · A1–B1</p></header><main>
-<section class="panel"><h2>Értsd meg és gyakorold!</h2><p>Orosz nyelvű magyarázatok, magyar példamondatok, magyar felolvasás és azonnali javítás.</p><div class="controls"><label>Szint / Уровень<select id="level"><option>A1</option><option>A2</option><option>B1</option></select></label><label>Témakör / Тема<select id="topic"></select></label></div><p id="progress"></p></section>
-<section class="panel"><h2 id="heading"></h2><p id="rule"></p><p class="ru" id="rus"></p><div id="examples"></div></section>
-<section class="panel"><h2>Gyakorlás / Упражнения</h2><div id="questions"></div><div class="controls"><button id="check">Ellenőrzés / Проверить</button><button class="secondary" id="again">Újrakezdés / Повторить</button></div><div id="result" aria-live="polite"></div></section>
-<p class="note">Szakmai kiindulópont: Salga Attila, A magyar nyelv az orosz nyelv tükrében (Tankönyvkiadó, 1984), különösen az alaktan, névelők, esetragok, igeragozás és szórend összehasonlító tárgyalása. A gyakorlatok új, önálló oktatási feladatok. A magyar felolvasás a böngésző beszédszintézisét használja.</p></main>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Грамматика для русскоязычных · Tanműhely</title><style>
+:root{font-family:system-ui,Arial,sans-serif;background:#f3f8f5;color:#19383a}*{box-sizing:border-box}body{margin:0}header{background:#153e43;color:white;padding:25px max(18px,calc((100vw - 1050px)/2))}header a{color:#d6ffed}main{max-width:1050px;margin:auto;padding:20px 18px 60px}.panel{background:white;border:1px solid #cde0d7;border-radius:16px;padding:22px;margin:15px 0}p{line-height:1.65}select,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #abc8bb}button{background:#176a65;color:white;cursor:pointer;font-weight:700}button.secondary{background:#e8f3ec;color:#15534b}.controls{display:flex;gap:14px;flex-wrap:wrap}label{font-weight:650}select{display:block;margin-top:7px;min-width:210px}.example{background:#edf7f2;border-left:4px solid #176a65;padding:12px 16px;margin:12px 0;border-radius:7px}.ru{color:#456066}.question{border:1px solid #d2e4dc;border-radius:12px;padding:14px;margin:15px 0}.question legend{font-weight:750}.choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.choices label{border:1px solid #cbded5;border-radius:8px;padding:9px;font-weight:400;cursor:pointer}.result{background:#edf8f1;padding:14px;border-radius:10px;margin-top:15px;font-weight:700}.feedback{font-weight:500}.good{color:#12613e}.bad{color:#9d3430}.note{font-size:.9rem;color:#567067}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e4a847;outline-offset:2px}select,label,fieldset{min-width:0;max-width:100%}select{width:100%}.controls>label{flex:1 1 11rem}.question{overflow-wrap:anywhere}summary{cursor:pointer;min-height:44px}</style><script src="audio/hu-manifest.js"></script><script src="speech.js"></script><script src="study-habit.js"></script><link rel="stylesheet" href="study-route.css"></head>
+
+<body><header><a id="courseBack" href="index.html">← К курсу</a><h1>Грамматика для русскоязычных</h1></header><main>
+<section class="panel"><div class="controls"><label>Уровень<select id="level"><option>A1</option><option>A2</option><option>B1</option></select></label><label>Тема<select id="topic"></select></label></div><p id="progress"></p><button id="review" class="secondary" hidden></button></section>
+<section class="panel"><h2 id="heading"></h2><p id="rus"></p><details><summary>Правило по-венгерски</summary><p id="rule" lang="hu"></p></details><div id="examples"></div><p id="sound" role="status"></p></section>
+<section class="panel"><h2>Проверьте себя</h2><div id="questions"></div><div class="controls"><button id="check">Проверить</button><button class="secondary" id="again">Попробовать ещё раз</button></div><div id="result" aria-live="polite"></div></section>
+<p class="note">Источник по сопоставительной грамматике: Salga Attila, <cite lang="hu">A magyar nyelv az orosz nyelv tükrében</cite>, 1984. Упражнения составлены для курса.</p></main>
 <script>
-(()=>{
-"use strict";
+(() => {
+'use strict';
 const DATA={
 A1:[
-["Névelők: a, az, egy","A magyarban van határozott és határozatlan névelő.","В русском языке артиклей нет. A употребляется перед согласным, az — перед гласным; egy — неопределённый артикль.",[["A ház nagy.","Дом большой."],["Az alma piros.","Яблоко красное."]],[["___ ház nagy.","A","Az","Egyet","Ház начинается с согласного: a ház."],["___ asztal tiszta.","Az","A","Egyet","Asztal начинается с гласного: az asztal."],["Vettem ___ könyvet.","egy","azt","egyiknek","Здесь вводится новый, не определённый предмет: egy könyvet."]]],
+["Névelők: a, az, egy","A magyarban van határozott és határozatlan névelő.","В русском языке артиклей нет. Когда собеседник понимает, о каком предмете речь, ставим a перед согласным звуком и az перед гласным. Новый предмет можно ввести с egy.",[["A ház nagy.","Дом большой."],["Az alma piros.","Яблоко красное."]],[["___ ház nagy.","A","Az","Egyet","Ház начинается с согласного: a ház."],["___ asztal tiszta.","Az","A","Egyet","Asztal начинается с гласного: az asztal."],["Vettem ___ könyvet. (Купил одну книгу.)","egy","azt","egyiknek","Здесь вводится новый, не определённый предмет: egy könyvet."]]],
 ["Létige és névszói állítmány","Én vagyok, te vagy. A harmadik személyű névszói állítmány mellett jelen időben nincs kimondott létige.","В венгерском: Én tanár vagyok; Ő tanár. Но при указании местонахождения: A könyv az asztalon van.",[["Én tanár vagyok.","Я учитель."],["Ő tanár.","Он/она учитель."],["A könyv itt van.","Книга здесь."]],[["Én diák ___.","vagyok","vagy","van","После én употребляется vagyok."],["Ő orvos ___.","(nincs szó)","van","vagyok","В 3-м лице настоящего времени с именным сказуемым связка опускается."],["A táska a széken ___.","van","vagy","vagyok","Местонахождение выражается с van."]]],
-["A tárgyrag: -t","A magyar tárgyat gyakran -t jelöli; előtte kötőhangzó is állhat.","В отличие от русского языка, в венгерском винительный падеж обычно выражается окончанием -t. Форма основы может меняться.",[["Könyvet olvasok.","Я читаю книгу."],["Almát kérek.","Я прошу яблоко."]],[["Egy könyv___ olvasok.","et","ban","hez","Könyv → könyvet: соединительная гласная e."],["Két almá___ kérek.","t","ban","val","Alma → almát: конечная a удлиняется до á."],["Látom a ház___.","at","hoz","ban","Ház → házat: окончание -at."]]]
+["A tárgyrag: -t","A magyar tárgyat gyakran -t jelöli; előtte kötőhangzó is állhat.","В русском языке форму винительного падежа не всегда видно: «читаю журнал». В венгерском прямое дополнение обычно получает -t. Форма основы может меняться.",[["Könyvet olvasok.","Я читаю книгу."],["Almát kérek.","Мне яблоко, пожалуйста."]],[["Egy könyv___ olvasok.","et","ban","hez","Könyv → könyvet: соединительная гласная e."],["Két almá___ kérek.","t","ban","val","Alma → almát: конечная a удлиняется до á."],["Látom a ház___.","at","hoz","ban","Ház → házat: окончание -at."]]]
 ],
 A2:[
 ["Helyviszonyok: hol, hová, honnan","A magyar helyragok megmutatják, hol vagyunk, hová megyünk és honnan jövünk.","В венгерском пространственные отношения часто выражаются суффиксами: -ban/-ben (где?), -ba/-be (куда?), -ból/-ből (откуда?).",[["A szobában vagyok.","Я в комнате."],["A szobába megyek.","Я иду в комнату."],["A szobából jövök.","Я иду из комнаты."]],[["Most a szobá___ vagyok.","ban","ba","ból","Hol? — szobában."],["Most a szobá___ megyek.","ba","ban","ból","Hová? — szobába."],["A szobá___ jövök.","ból","ban","ba","Honnan? — szobából."]]],
 ["Birtokos személyjelek","A magyarban a birtokost gyakran a birtokszó végződése jelzi.","В венгерском принадлежность может выражаться суффиксом на самом существительном: könyvem — моя книга; könyved — твоя книга; könyve — его/её книга.",[["Ez a könyvem.","Это моя книга."],["Hol van a könyved?","Где твоя книга?"]],[["Ez az én könyv___.","em","ed","e","Én → könyvem."],["Hol van a te könyv___?","ed","em","e","Te → könyved."],["Ez az ő könyv___.","e","em","ed","Ő → könyve."]]],
-["Igeragozás: határozott és általános","A tárgy határozottsága befolyásolhatja az ige alakját.","В венгерском языке различаются неопределённое (olvasok) и определённое (olvasom) спряжения. Сравните: Olvasok egy könyvet / Olvasom a könyvet.",[["Olvasok egy könyvet.","Я читаю какую-то книгу."],["Olvasom a könyvet.","Я читаю эту книгу."]],[["Én ___ egy könyvet.","olvasok","olvasom","olvasod","Egy könyvet — неопределённое дополнение: olvasok."],["Én ___ a könyvet.","olvasom","olvasok","olvasol","A könyvet — определённое дополнение: olvasom."],["Te ___ a levelet.","írod","írsz","írom","A levelet — определённый объект, te: írod."]]]
+["Igeragozás: határozott és általános","A tárgy határozottsága befolyásolhatja az ige alakját.","В венгерском языке различаются неопределённое (olvasok) и определённое (olvasom) спряжения. Сравните: Látok egy házat — я вижу какой-то дом. Látom a házat — я вижу тот самый дом.",[["Olvasok egy könyvet.","Я читаю какую-то книгу."],["Olvasom a könyvet.","Я читаю эту книгу."]],[["Én ___ egy könyvet.","olvasok","olvasom","olvasod","Egy könyvet — неопределённое дополнение: olvasok."],["Én ___ a könyvet.","olvasom","olvasok","olvasol","A könyvet — определённое дополнение: olvasom."],["Te ___ a levelet.","írod","írsz","írom","A levelet — определённый объект, te: írod."]]]
 ],
 B1:[
-["Szórend és mondathangsúly","A magyar szórend jelentést és hangsúlyt is kifejezhet. A fókusz gyakran közvetlenül a ragozott ige elé kerül.","В венгерском порядок слов зависит от коммуникативного акцента. Ср.: Péter ma elolvassa a könyvet; Péter MA olvassa el a könyvet.",[["Péter ma elolvassa a könyvet.","Петер сегодня прочитает книгу."],["Péter MA olvassa el a könyvet.","Петер прочитает книгу именно сегодня."]],[["Péter ___ olvassa el a könyvet. (Nem holnap.)","ma","holnap","tegnap","Контрастная информация ma ставится перед глаголом."],["Nem Péter, hanem Anna ___ a levelet.","írja","írsz","írok","Anna — 3-е лицо; определённое дополнение: írja."],["Péter nem ___ a feladatot.","oldja meg","megoldja","oldok meg","При обычном отрицании глагол с отделяемой приставкой: nem oldja meg."]]],
-["Igekötők","Az igekötő helye változhat: fókusz és tagadás mellett gyakran az ige mögé kerül.","Глагольная приставка может отделяться. Megírom a levelet. / Nem írom meg a levelet. / Ma írom meg a levelet.",[["Megírom a levelet.","Я напишу письмо."],["Nem írom meg a levelet.","Я не напишу письмо."]],[["Nem ___ a levelet.","írom meg","megírom","megírsz","При отрицании: nem írom meg."],["Holnap ___ a levelet. (Semleges kijelentés.)","megírom","írom meg","megírok","При нейтральном порядке: holnap megírom."],["A levelet MA ___ .","írom meg","megírom","megírok","При фокусе MA приставка следует после глагола."]]],
+["Szórend és mondathangsúly","A magyar szórend jelentést és hangsúlyt is kifejezhet. A fókusz gyakran közvetlenül a ragozott ige elé kerül.","В венгерском порядок слов зависит от коммуникативного акцента. Ср.: Péter ma elolvassa a könyvet; Péter MA olvassa el a könyvet.",[["Péter ma elolvassa a könyvet.","Петер сегодня прочитает книгу."],["Péter MA olvassa el a könyvet.","Петер прочитает книгу именно сегодня."]],[["Péter ___ olvassa el a könyvet. (Именно сегодня.)","ma","holnap","tegnap","Контрастная информация ma ставится перед глаголом."],["Nem Péter, hanem Anna ___ a levelet.","írja","írsz","írok","Anna — 3-е лицо; определённое дополнение: írja."],["Péter nem ___ a feladatot.","oldja meg","megoldja","oldok meg","При обычном отрицании глагол с отделяемой приставкой: nem oldja meg."]]],
+["Igekötők","Az igekötő helye változhat: fókusz és tagadás mellett gyakran az ige mögé kerül.","В русском «найду» — одно слово. В венгерском при отрицании приставка переходит за глагол: Megtalálom a kulcsot → Nem találom meg a kulcsot. Megírom a levelet. / Nem írom meg a levelet. / Ma írom meg a levelet.",[["Megírom a levelet.","Я напишу письмо."],["Nem írom meg a levelet.","Я не напишу письмо."]],[["Nem ___ a levelet.","írom meg","megírom","megírsz","При отрицании: nem írom meg."],["Holnap ___ a levelet. (Semleges kijelentés.)","megírom","írom meg","megírok","При нейтральном порядке: holnap megírom."],["A levelet MA ___ .","írom meg","megírom","megírok","При фокусе MA приставка следует после глагола."]]],
 ["Vonzatok: függ, részt vesz, vár","A magyar igék meghatározott ragokat vagy névutókat kívánhatnak.","Венгерские глаголы управляют определёнными падежными формами: függ valamitől; részt vesz valamiben; vár valakire.",[["Ez az időjárástól függ.","Это зависит от погоды."],["Részt veszek a találkozón.","Я участвую во встрече."]],[["Az eredmény a munká___ függ.","tól","ban","ra","Függ valamitől: -tól/-től."],["Részt veszek a megbeszélés___.","en","re","től","Részt vesz valamiben / valamin: a megbeszélésen."],["A barátom___ várok.","ra","ban","tól","Vár valakire: barátomra."]]]
 ]};
-const $=s=>document.getElementById(s);let level=["A1","A2","B1"].includes(new URLSearchParams(location.search).get("level"))?new URLSearchParams(location.search).get("level"):"A1",index=0;
-const store="magyar-orosz.kontrasztiv.v1";let scores={};try{scores=JSON.parse(localStorage.getItem(store)||"{}")||{}}catch{}
-function node(tag,content,cls){const n=document.createElement(tag);if(content!==undefined)n.textContent=content;if(cls)n.className=cls;return n}
-function speak(t){if(!("speechSynthesis" in window)){alert("A böngésző nem támogatja a felolvasást.");return}TanuloTTS.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="hu-HU";u.rate=.82;const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith("hu"));if(v)u.voice=v;else alert("Nem található magyar beszédhang. A kiejtés nem garantálható.");TanuloTTS.speak(u)}
-function render(){const d=DATA[level][index];$("heading").textContent=d[0];$("rule").textContent=d[1];$("rus").textContent=d[2];$("examples").replaceChildren();d[3].forEach(([hu,ru])=>{const e=node("div",undefined,"example");e.append(node("strong",hu),node("p",ru,"ru"));const b=node("button","▶ Magyarul");b.className="secondary";b.addEventListener("click",()=>speak(hu));e.append(b);$("examples").append(e)});$("questions").replaceChildren();d[4].forEach((q,i)=>{const f=node("fieldset",undefined,"question");f.append(node("legend",(i+1)+". "+q[0]));const c=node("div",undefined,"choices");const options=q.slice(1,4);
- for(let j=options.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[options[j],options[k]]=[options[k],options[j]]}
- options.forEach(a=>{const l=node("label"),r=node("input");r.type="radio";r.name="q"+i;r.value=a;l.append(r,node("span",a));c.append(l)});f.append(c);$("questions").append(f)});$("result").replaceChildren();$("progress").textContent="Eddigi eredmény: "+Object.keys(scores).length+" elvégzett témakör"; }
-function levelSet(){level=$("level").value;const t=$("topic");t.replaceChildren();DATA[level].forEach((x,i)=>{const o=node("option",x[0]);o.value=i;t.append(o)});index=0;render()}
-$("level").value=level;$("level").addEventListener("change",levelSet);$("topic").addEventListener("change",()=>{index=Number($("topic").value);render()});$("again").addEventListener("click",render);
-$("check").addEventListener("click",()=>{const q=DATA[level][index][4],fs=[...$("questions").querySelectorAll("fieldset")],sel=fs.map(f=>f.querySelector("input:checked")?.value);if(sel.some(x=>x===undefined)){$("result").replaceChildren(node("p","Előbb válaszolj minden kérdésre! / Сначала ответьте на все вопросы."));return}let correct=0;fs.forEach((f,i)=>{f.querySelectorAll(".feedback").forEach(n=>n.remove());const ok=sel[i]===q[i][1];if(ok)correct++;const msg=node("p",(ok?"✓ Helyes. ":"✗ Javítás. ")+q[i][4]+(ok?"":" Helyes válasz: "+q[i][1]),"feedback "+(ok?"good":"bad"));f.append(msg);f.querySelectorAll("input").forEach(r=>r.disabled=true)});const pct=Math.round(correct/q.length*100);$("result").replaceChildren(node("div",correct+" / "+q.length+" pont · "+pct+"%","result"));scores[level+":"+index]=pct;try{localStorage.setItem(store,JSON.stringify(scores))}catch{};$("progress").textContent="Eddigi eredmény: "+Object.keys(scores).length+" elvégzett témakör";$("check").disabled=true});
-$("again").addEventListener("click",()=>$("check").disabled=false);$("topic").addEventListener("change",()=>$("check").disabled=false);$("level").addEventListener("change",()=>$("check").disabled=false);levelSet();
+
+DATA.A1.push(
+ ["Hangrend és illeszkedés", "A toldalék hangrendje gyakran a szó magánhangzóihoz igazodik.",
+  "Русский предлог «в» остаётся тем же. В венгерском окончание звучит по-разному: после гласных заднего ряда обычно -ban, после переднего ряда — -ben. Сравните ház и kert.",
+  [["A házban vagyok.", "Я в доме."], ["A kertben vagyok.", "Я в саду."]],
+  [["A bolt___ vagyok.", "ban", "ben", "ból", "В bolt гласная o заднего ряда: boltban."], ["A kert___ ülök.", "ben", "ban", "ből", "В kert гласная e переднего ряда: kertben."], ["A bőrönd___ van a kulcs.", "ben", "ban", "ből", "Гласные ő и ö переднего ряда: bőröndben."]]],
+ ["Hosszú és rövid magánhangzók", "A magánhangzó hosszúsága megváltoztathatja a szó jelentését.",
+  "В русском длина гласной сама по себе не различает слова. В венгерском í, ő, ű и другие долгие гласные меняют значение. Ударение при этом остаётся на первом слоге.",
+  [["Öt almát kérek.", "Мне пять яблок, пожалуйста."], ["Őt keresem.", "Я ищу его / её."], ["Mit írtál?", "Что ты написал(а)?"], ["A kertész gyomot irt.", "Садовник уничтожает сорняки."]],
+  [["___ almát kérek. (Мне пять яблок.)", "Öt", "Őt", "Ő", "Öt с кратким ö — число пять."], ["___ keresem. (Я ищу её.)", "Őt", "Öt", "Ő", "Őt с долгим ő — винительный падеж местоимения ő."], ["Tegnap levelet ___. (Вчера она написала письмо.)", "írt", "irt", "árt", "Írt — прошедшее время от ír «писать». Irt с кратким i означает «истребляет»."]]],
+ ["Tegezés és magázás", "Tegezéskor második, önözéskor harmadik személyű igealakot használunk.",
+  "Русское вежливое «Вы» требует множественного числа. Венгерское Ön при обращении к одному человеку сочетается с глаголом в третьем лице единственного числа. Местоимение часто опускают.",
+  [["Te hol laksz?", "Где ты живёшь?"], ["Ön hol lakik?", "Где Вы живёте?"]],
+  [["Te mit ___?", "kérsz", "kér", "kérek", "Вопрос к приятелю на ты: te kérsz."], ["Ön mit ___?", "kér", "kérsz", "kérek", "Вежливый вопрос одному человеку: Ön kér."], ["Jó napot kívánok! Ön itt ___?", "dolgozik", "dolgozol", "dolgozom", "С Ön употребляем dolgozik, форму третьего лица."]]]
+);
+const titles = {
+ A1: ['Артикли a, az и egy', 'Когда нужен глагол van', 'Винительный падеж: -t', 'Гармония гласных', 'Долгие и краткие гласные', 'Обращение на ты и на Вы'],
+ A2: ['Где, куда и откуда', 'Как сказать «моя книга»', 'Два спряжения: látok и látom'],
+ B1: ['Как выделить главное в предложении', 'Когда отделяется приставка', 'Какое окончание требует глагол']
+};
+const $ = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+let level = Object.hasOwn(DATA, query.get('level')) ? query.get('level') : 'A1';
+let index = 0, reviewMode = false, batch = [];
+const store = 'magyar-orosz.kontrasztiv.v1' + (StudyHabit.profile() === 'guest' ? '' : ':' + StudyHabit.profile());
+let scores = {};
+try { scores = JSON.parse(localStorage.getItem(store)) || {}; } catch {}
+function node(tag, text, cls) {
+ const el = document.createElement(tag); el.textContent = text || ''; if (cls) el.className = cls; return el;
+}
+function itemKey(i) { return ['clinic',level,index,i].join(':'); }
+function updateSummary() {
+ $('progress').textContent = 'Пройдено тем: ' + Object.keys(scores).length;
+ const count = StudyHabit.due('clinic:').length;
+ $('review').hidden = !count;
+ $('review').textContent = 'Повторить сегодня · ' + count;
+}
+function render() {
+ const topic = DATA[level][index];
+ $('heading').textContent = titles[level][index]; $('rule').textContent = topic[1]; $('rus').textContent = topic[2];
+ $('examples').replaceChildren(); $('sound').textContent = '';
+ topic[3].forEach(([hu,ru]) => {
+  const box = node('div', '', 'example'), line = node('strong', hu), hint = node('details');
+  line.lang = 'hu'; hint.append(node('summary','Перевод'),node('p',ru));
+  const play = node('button','Послушать','secondary');
+  play.onclick = () => {
+   const fail = () => { $('sound').textContent = 'Венгерская озвучка на этом устройстве недоступна.'; };
+   if (!window.TanuloTTS?.speak({text:hu,lang:'hu-HU',rate:0.85,onerror:fail})) fail();
+  };
+  box.append(line,hint,play); $('examples').append(box);
+ });
+ const due = new Set(StudyHabit.due('clinic:'));
+ batch = topic[4].map((_,i) => i).filter(i => !reviewMode || due.has(itemKey(i)));
+ $('questions').replaceChildren();
+ for (const i of batch) {
+  const q = topic[4][i], f = node('fieldset','','question'), choices = node('div','','choices');
+  f.append(node('legend',q[0])); const options = q.slice(1,4);
+  for (let j=options.length-1;j>0;j--) { const k=Math.floor(Math.random()*(j+1)); [options[j],options[k]]=[options[k],options[j]]; }
+  for(const a of options){const l=node('label'),r=node('input');r.type='radio';r.name='q'+i;r.value=a;l.append(r,node('span',a));choices.append(l);}
+  f.append(choices); $('questions').append(f);
+ }
+ $('result').replaceChildren(); $('check').disabled=false; updateSummary();
+}
+function select(l, i, review=false) {
+ level=l; index=i; reviewMode=review; $('courseBack').href='index.html?level='+level; $('level').value=l;
+ $('topic').replaceChildren(...titles[l].map((title,i)=>new Option(title,i)));
+ $('topic').value=String(i); render();
+}
+function startReview(){
+ const key=StudyHabit.due('clinic:').find(id=>{const [,l,n,i]=id.split(':');return DATA[l]?.[n]?.[4]?.[i]});
+ if(key){const [,l,n]=key.split(':');select(l,Number(n),true);$('heading').scrollIntoView({block:'start'});}
+}
+$('level').onchange=()=>select($('level').value,0);
+$('topic').onchange=()=>select(level,Number($('topic').value));
+$('review').onclick=startReview;
+$('again').onclick=()=>select(level,index);
+$('check').onclick=()=>{
+ const fields=[...$('questions').querySelectorAll('fieldset')], values=fields.map(f=>f.querySelector(':checked')?.value);
+ if(values.includes(undefined)){ $('result').textContent='Выберите ответ на каждый вопрос.'; fields[values.indexOf(undefined)].querySelector('input').focus(); return; }
+ let correct=0;
+ fields.forEach((f,j)=>{
+  const i=batch[j],q=DATA[level][index][4][i],ok=values[j]===q[1];
+  if(ok)correct++;
+  StudyHabit.answer(itemKey(i),ok);StudyHabit.review(itemKey(i),ok);
+  f.append(node('p',(ok?'✓ Верно. ':'Попробуйте ещё раз. Правильный ответ: '+q[1]+'. ')+q[4],'feedback '+(ok?'good':'bad')));
+  for(const r of f.querySelectorAll('input'))r.disabled=true;
+ });
+ $('check').disabled=true;
+ $('result').textContent='Верно: '+correct+' из '+batch.length+'.';
+ if(!reviewMode){const k=level+':'+index;scores[k]=Math.max(scores[k]||0,Math.round(100*correct/batch.length));try{localStorage.setItem(store,JSON.stringify(scores));}catch{}}
+ updateSummary();
+};
+if(window.frameElement?.hasAttribute('data-workshop'))$('courseBack').hidden=true;
+StudyHabit.track(()=>true);select(level,0);if(query.get('review')==='1')startReview();
 })();
-</script><script src="study-return.js?v=20261207-2"></script></body></html>
+</script></body></html>

@@ -50,7 +50,7 @@ const catalog=l=>{
 };
 const active=()=>document.querySelector('.welcome .level.active')?.dataset.level||'A1';
 const selected=()=>radio.querySelector('input:checked')?.value||'A1';
-function remember(l){try{sessionStorage.setItem('tanmuhely-nav-level',l)}catch{}}
+function remember(l){try{sessionStorage.setItem('tanmuhely-nav-level',l);localStorage.setItem('tanmuhely-last-level',l)}catch{}}
 const sharedLevelPages=new Set(['elo-magyar-parbeszedek.html','a2-b1-uj-helyzetek.html','kaland.html','lepesenkent.html','kontrasztiv-nyelvtan.html','kommunikacio.html','ecl.html']);
 function linkForLevel(target,l){const [base,hash]=target.split('#');const [path,query]=base.split('?');if(!sharedLevelPages.has(path))return target;const params=new URLSearchParams(query||'');if(!params.has('level'))params.set('level',l);return path+'?'+params.toString()+(hash?'#'+hash:'');}
 
@@ -102,12 +102,12 @@ function build(place,getLevel){
 const deck=home.querySelector('.course-deck');if(!deck)return;
 const old=elem('details');old.className='level-directory-legacy';old.append(elem('summary','Дополнительные настройки и прежние инструменты / Korábbi eszközök és beállítások'));
 const heading=hub.querySelector('.study-hub-heading');for(const n of [...hub.children])if(n!==heading)old.append(n);hub.append(old);
-const renderHome=build(n=>deck.after(n),selected),renderHub=build(n=>hub.insertBefore(n,old),active);
+const renderHome=build(n=>$('homeDirectory').append(n),selected),renderHub=build(n=>hub.insertBefore(n,old),active);
 function sync(){if(home.hidden){remember(active());const input=radio.querySelector('input[value="'+active()+'"]');if(input)input.checked=true;}renderHome();renderHub();old.open=false;old.dataset.level=active();const back=$('studyBack');if(back)back.textContent='← '+active()+' · К меню / Vissza a menühöz';if(heading){const h=heading.querySelector('h2'),p=heading.querySelector('p:last-child');if(h)h.textContent=active()+' · Выбор занятий / Tananyagválasztás';if(p)p.textContent='Выберите нужный раздел. / Válaszd ki a keresett témakört.'}}
 radio.addEventListener('change',()=>{remember(selected());renderHome();compact()});document.querySelectorAll('.welcome .level').forEach(b=>b.addEventListener('click',sync));
 document.querySelector('.landing-back')?.addEventListener('click',sync);$('studyBack')?.addEventListener('click',sync);
 function compact(){const beginner=['A1','A2'].includes(selected());home.classList.toggle('beginner-menu',beginner);}
 const css=elem('style');css.textContent='.beginner-menu .course-header a[href^="elo-magyar"],.beginner-menu .course-header a[href="a2-b1-uj-helyzetek.html"],.beginner-menu #traditionsReading,.beginner-menu #a1a2ThemeReading,.beginner-menu .a1-daily-mission-entry,.beginner-menu .a1-quick-practice{display:none!important}.level-directory-recent{margin:.65rem 0 1rem;padding:.65rem;border:1px solid #86aa99;border-radius:.9rem;background:#eef7ef;color:#164b40}.level-directory-recent summary{cursor:pointer;font-weight:750;padding:.4rem}.level-directory-recent[hidden]{display:none!important}.level-directory-recent .level-directory-links{margin-top:.5rem}.level-directory-recent .level-directory-links a{min-height:44px}.level-directory-links a:focus-visible,.level-directory-links button:focus-visible{outline:3px solid #176e61;outline-offset:3px}';css.textContent+='.a2-theme-routes{padding:.75rem .45rem}.a2-theme-routes h3{margin:.5rem 0;font-size:1.05rem}.a2-theme-routes p{font-size:.9rem;margin:.5rem 0}.a2-theme-route{margin:.5rem 0;border:1px solid #b1cfc2;border-radius:.65rem;background:#fff}.a2-theme-route>summary{display:flex!important;flex-direction:column;align-items:flex-start!important;min-height:44px;padding:.65rem;cursor:pointer}.a2-theme-route .level-directory-links{padding:.35rem .6rem .65rem}';document.head.append(css);
-const params=new URLSearchParams(location.search);let requested=params.get('level');if(!requested&&!location.hash&&!params.has('open')&&!params.has('review')&&!params.has('scene')&&!params.has('listen')&&!params.has('recall')){try{requested=sessionStorage.getItem('tanmuhely-nav-level')}catch{}}
+const params=new URLSearchParams(location.search);let requested=params.get('level');if(!requested&&!location.hash&&!params.has('open')&&!params.has('review')&&!params.has('scene')&&!params.has('listen')&&!params.has('recall')){try{requested=sessionStorage.getItem('tanmuhely-nav-level')||localStorage.getItem('tanmuhely-last-level')}catch{}}
 if(levels.includes(requested)&&!home.hidden){activate(requested);radio.dispatchEvent(new Event('change'))}sync();compact();window.addEventListener('pageshow',compact);document.querySelector('.landing-back')?.addEventListener('click',compact);
 })();

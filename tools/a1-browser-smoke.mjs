@@ -5,10 +5,98 @@ let passed=0;
 async function test(name,viewport,fn){const ctx=await browser.newContext({viewport});const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));try{await fn(p);assert.deepEqual(errors,[]);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');console.log('PASS',name,viewport.width);passed++}finally{await ctx.close()}}
 async function open(p,path){assert.ok((await p.goto('http://127.0.0.1:8765/'+path)).ok());await p.waitForLoadState('load')}
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
+await test('Study route, clinic review and daily goal',viewport,async p=>{
+ await open(p,'index.html');
+ await p.locator('#homeHabit select').selectOption('10');
+ await p.locator('#landingStart').click();
+ assert.ok(await p.locator('#integratedLessonHeading').isVisible());
+ await p.locator('.landing-back').click();
+ await p.locator('#homeExtras summary').click();
+ await p.locator('#clinicLink').click();
+ await p.locator('#topic').selectOption('4');
+ const fields=p.locator('#questions fieldset');
+ for(const [i,answer] of ['Őt','Őt','írt'].entries())await fields.nth(i).getByRole('radio',{name:answer,exact:true}).check();
+ await p.locator('#check').click();
+ assert.match(await p.locator('#result').innerText(),/2 из 3/);
+ await p.locator('#courseBack').click();
+ assert.equal(await p.locator('#homeHabit select').inputValue(),'10');
+ assert.match(await p.locator('#homeHabit').innerText(),/10 XP/);
+ await p.locator('#reviewLabel').click();
+ await p.getByRole('link',{name:/Грамматическая практика/}).click();
+ assert.equal(await p.locator('#questions fieldset').count(),1);
+ await p.getByRole('radio',{name:'Öt',exact:true}).check();
+ await p.locator('#check').click();
+ assert.ok(await p.locator('#review').isHidden());
+});
+await test('Five missions, local recording and open writing',viewport,async p=>{
+ await open(p,'elethelyzet-missziok.html');
+ const answers=['Csütörtökön nem érek rá. Péntek délelőtt van szabad időpont?', 'Elnézést, kell sorszámot húznom?', 'A lányom ma beteg, ezért nem megy iskolába.', 'Szia! Tíz percet kések.', 'A rezsi benne van a lakbérben?'];
+ for(const [i,answer] of answers.entries()){
+  await p.locator('#mission').selectOption(String(i));
+  const options=p.locator('#options button');
+  await options.filter({hasNotText:answer}).first().click();
+  assert.ok(await p.locator('#talk').isHidden());
+  await p.getByRole('button',{name:answer,exact:true}).click();
+  assert.ok(await p.locator('#culture').isVisible());
+  await p.locator('#draft').fill('Elnézést, tudna segíteni?');
+  await p.locator('#check').click();
+  assert.match(await p.locator('#response').innerText(),/формулировки/);
+  await p.locator('#model summary').click();
+  assert.ok((await p.locator('#example').innerText()).length>4);
+ }
+ await p.context().grantPermissions(['microphone']);
+ await p.locator('#integratedVoiceRecordStart').click();
+ await p.waitForFunction(()=>!document.getElementById('integratedVoiceRecordStop').disabled);
+ await p.locator('#integratedVoiceRecordStop').click();
+ await p.waitForFunction(()=>!document.getElementById('integratedVoiceRecordPlayback').disabled);
+});
+await test('Premium account route and review without a transaction',viewport,async p=>{
+ const days=Math.floor(Date.now()/86400000);
+ const lessons=[{slug:'a1-ruha',title:'Одежда'},{slug:'a1-pekseg',title:'В пекарне'}];
+ const writes=[];
+ await p.route('https://cdn.paddle.com/**',r=>r.abort());
+ await p.route('https://*.supabase.co/**',async r=>{
+  const req=r.request(),url=new URL(req.url()),body=req.postDataJSON()||{};
+  let response={};
+  if(url.pathname.includes('/auth/v1/token'))response={access_token:'test-session',user:{id:'local-test'}};
+  else if(url.pathname.endsWith('/tanmuhely-billing')){
+   if(body.action==='status')response={premium:true};
+   if(body.action==='catalog')response={lessons,progress:[]};
+   if(body.action==='lesson')response={title:'В пекарне',activity:{words:[['kifli','рогалик']],lines:[['Két kiflit kérek.','Два рогалика, пожалуйста.']],quiz:[['Mit kér?', ['Két kiflit.','Tejet.'],0,0]],task:'Kérj valamit! / Попросите что-нибудь.',model:'Kiflit kérek.',modelRu:'Мне рогалик, пожалуйста.'}};
+   if(body.action==='progress')response={saved:true};
+  }else if(url.pathname.endsWith('/tm_study_review'))response=writes;
+  else if(url.pathname.endsWith('/tm_put_study_review')){
+   const row={lesson_slug:body.p_lesson,item_key:body.p_item,stage:body.p_stage,due_day:body.p_due};
+   const i=writes.findIndex(r=>r.lesson_slug===row.lesson_slug&&r.item_key===row.item_key);
+   if(i<0)writes.push(row);else writes[i]=row;
+  }else throw Error('Unexpected request '+url.pathname);
+  await r.fulfill({json:response});
+ });
+ await open(p,'billing-account.html?course=all');
+ await p.locator('#email').fill('learner@example.test');await p.locator('#password').fill('practice-only');
+ await p.locator('#signin').click();await p.getByRole('button',{name:'Начать со слов'}).click();
+ assert.equal(await p.locator('#lessonText h3[lang=hu]').first().innerText(),'igen');
+ await p.getByRole('button',{name:'Я уже знаю эти слова'}).click();
+ await p.getByRole('button',{name:'Я уже знаю эти слова'}).click();
+ await p.getByRole('button',{name:'Tejet.',exact:true}).click();
+ await p.getByRole('button',{name:'← К маршруту'}).click();
+ await p.getByText('Повторить сегодня · 1',{exact:true}).click();
+ await p.getByRole('button',{name:/Вопросы: 1/}).click();
+ await p.getByRole('button',{name:'Két kiflit.',exact:true}).click();
+ await p.getByRole('button',{name:'← К маршруту'}).click();
+ assert.match(await p.locator('#lessonText').innerText(),/Повторить сегодня · 0/);
+ assert.equal(writes.length,1);assert.equal(writes[0].stage,1);assert.ok(Math.abs(writes[0].due_day-days-1)<=1);
+ await p.getByText('Практика с пояснениями преподавателя',{exact:true}).click();
+ await p.getByRole('button',{name:'Грамматика для русскоязычных'}).click();
+ await p.frameLocator('iframe').getByRole('heading',{name:'Грамматика для русскоязычных'}).waitFor();
+ await p.getByRole('button',{name:'← К маршруту'}).click();
+ assert.ok(await p.getByRole('button',{name:'Продолжить',exact:true}).isVisible());
+});
 await test('Home',viewport,async p=>{await open(p,'index.html');assert.ok(await p.evaluate(()=>!!window.TanmuhelyDailyPlan&&!!window.TanmuhelySkillReview))});
 await test('A2 level navigation and topic search',viewport,async p=>{
  await open(p,'index.html?level=A2');
  assert.equal(await p.locator('#landingLevelMenu input:checked').inputValue(),'A2');
+ await p.locator('#homeDirectory summary').first().click();
  const directory=p.locator('#landingScreen .level-directory');
  const search=directory.locator('input[type=search]');
  await search.fill('Ruhavásárlás');

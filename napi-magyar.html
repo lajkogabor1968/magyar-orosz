@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Napi magyar · Практика</title>
-<style>
+<script src="study-habit.js"></script><script>StudyHabit.track(()=>true)</script><style>
 *{box-sizing:border-box}body{margin:auto;max-width:680px;padding:20px;background:#f4f6ef;color:#143f39;font:17px/1.5 system-ui,sans-serif}
 header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 a{color:#145c50;font-weight:650}main{margin:18px auto;padding:clamp(14px,4vw,30px);background:white;border:1px solid #d5e1dc;border-radius:22px;box-shadow:0 10px 32px #1943360c}
@@ -166,6 +166,7 @@ function render(){
   if(!ok&&!retry){r.miss.push(c.id);r.ids.push(c.id);r.mode.push(0)}
   const points=ok&&!retry&&old.awarded!==today()?10:0;
   state.cards[c.id].awarded=points?today():old.awarded;
+  StudyHabit.answer("daily:"+level+":"+c.id,points>0,10);
   state.xp+=points;r.points+=points;r.i++;save();
   actions.replaceChildren();
   const f=$('feedback');
