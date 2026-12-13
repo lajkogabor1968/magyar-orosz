@@ -202,7 +202,25 @@
   }
   showMenu();
  }
+ const beginnerContrast={
+  "a1-pekseg":["Что вы хотите? Воду или кофе?","A Mit? kérdésre válaszolva a főnév tárgyragot kap: víz → vizet, kávé → kávét."],
+  "a1-ruha":["Мне впору или мне удобно?","Ruha méretéről: jó rám. Megfelelő időpontról: jó nekem."],
+  "a1-ruhatar":["Семнадцать или семьдесят?","A tizenhét végén a hét hallható; a hetven elején a het-. Hasonló pár: tizennégy és negyven."],
+  "a2-csomagpont":["Где? Куда? До какого места?","A gyógyszertárban: már bent vagyok. A gyógyszertárba: oda megyek be. A gyógyszertárig: odáig megyek."],
+  "a2-elveszett":["Моё или мои?","Magyarul nincs nyelvtani nem: a táska és a kulcs is az enyém lehet. Több tárgy: az enyéim. Egy kulcscsomó egy tárgy."],
+  "a2-idopontcsere":["В среду или на среду?","Szerdán telefonálok: akkor történik. Szerdára kérek időpontot: arra a napra szól az időpont."],
+  "a2-szomszed":["В пять или к пяти?","Ötkor: az öt órai időpontban. Ötre: addigra, akár korábban is. Fél öt: 4:30 vagy 16:30."]
+ };
  function activity(a,slug,saved,recorded=[],daily=false){
+  const beginner=Object.hasOwn(cardPicks,slug);
+  function pieces(hu,ru){
+   const boundary=/(?<=[.!?])\s+/;
+   const h=hu.split(boundary),r=ru?.split(boundary);
+   return beginner&&r?.length===h.length?h.map((line,i)=>[line,r[i]]):[[hu,ru]];
+  }
+  function paired(parent,hu,ru){
+   for(const [h,r] of pieces(hu,ru)){node(parent,"p",h).lang="hu";hint(parent,r);}
+  }
   function hint(parent,ru,label="Перевод"){
    if(!ru)return;
    const d=node(parent,"details","");d.className="ruHint";
@@ -250,7 +268,7 @@
    node(listening,"strong",hu);hint(listening,ru);
    button(listening,"▶ Mondat / Реплика",()=>play(idx));
    const reveal=node(listening,"details","");node(reveal,"summary","Ellenőrzés / Проверить");
-   node(reveal,"p",a.lines[idx][0]);hint(reveal,a.lines[idx][1]);
+   paired(reveal,a.lines[idx][0],a.lines[idx][1]);
   }
   const toggleText=button(book,"",()=>{transcript.hidden=!transcript.hidden;syncText();});
   function syncText(){
@@ -262,10 +280,14 @@
    const [title,why,prompt,ru,solution,answerRu]=a.contrast;
    const tip=node(book,"details","");
    node(tip,"summary","Magyarul másképp / Как сказать по-венгерски · "+title);
-   node(tip,"p",why).lang="ru";
-   node(tip,"strong",prompt);hint(tip,ru);
+   if(beginner){
+    const [titleRu,whyHu]=beginnerContrast[slug];
+    hint(tip,titleRu,"Перевод заголовка");
+    node(tip,"p",whyHu).lang="hu";hint(tip,why);
+   }else node(tip,"p",why).lang="ru";
+   paired(tip,prompt,ru);
    const answer=node(tip,"details","");node(answer,"summary","Saját válasz után nézd meg! / Сначала скажите сами, затем проверьте");
-   node(answer,"p",solution);hint(answer,answerRu);
+   paired(answer,solution,answerRu);
   }
   const cardBox=!daily&&cardPicks[slug]?node(book,"details",""):null;
   if(cardBox)cardBox.className="nextStep flashcards";
@@ -276,10 +298,12 @@
   node(transcript,"p","Kattints egy mondatra a fordításhoz. / Нажмите на реплику, чтобы увидеть перевод.");
   for(const [n,[hu,ru]] of a.lines.entries()){
    const box=node(transcript,"div","");box.className="utterance";
-   const toggle=button(box,hu,()=>{translation.hidden=!translation.hidden;toggle.setAttribute("aria-expanded",String(!translation.hidden));});
-   toggle.className="line";toggle.setAttribute("aria-expanded","false");
+   for(const [h,r] of pieces(hu,ru)){
+    const toggle=button(box,h,()=>{translation.hidden=!translation.hidden;toggle.setAttribute("aria-expanded",String(!translation.hidden));});
+    toggle.className="line";toggle.lang="hu";toggle.setAttribute("aria-expanded","false");
+    const translation=node(box,"p",r||"");translation.lang="ru";translation.hidden=true;
+   }
    button(box,"▶ HU",()=>play(n)).setAttribute("aria-label","Felolvasás / Слушать · "+hu);
-   const translation=node(box,"p",ru);translation.lang="ru";translation.hidden=true;
 
   }
   const drills={
@@ -415,7 +439,7 @@
      const row=node(chat,"div","");row.className=mine?"mine":"partner";
      row.style.cssText="margin:.6em 0;padding:.6em;border-radius:12px;background:"+(mine?"#d3eee7;margin-left:10%":"white;margin-right:10%");
      node(row,"small",mine?"Te / Вы":"Beszélgetőtárs / Собеседник");
-     const body=node(row,"div",scene[index][0]);hint(body,scene[index][1]);
+     const body=node(row,"div","");paired(body,...scene[index]);
      return row;
     }
     function playScene(path=[]){
@@ -496,13 +520,14 @@
      return;
     }
     node(area,"h3","Most te jössz! / Ваша очередь!");
-    const [task,taskRu]=a.task.split(" / ");node(area,"p",task);hint(area,taskRu);
-    const example=node(area,"details","");node(example,"summary","Mintaválasz / Пример ответа");node(example,"p",a.model);hint(example,a.modelRu);
+    const [task,taskRu]=a.task.split(" / ");paired(area,task,taskRu);
+    const example=node(area,"details","");node(example,"summary","Mintaválasz / Пример ответа");paired(example,a.model,a.modelRu);
     button(area,"Újra / Ещё раз",()=>round(0,0));return;
    }
    const [q,answers,correct,clue]=a.quiz[i];
    node(area,"p",(i+1)+". "+q);const ru=a.ru?.[i];hint(area,ru?.[0],"Вопрос по-русски");
    const opts=node(area,"div",""), feedback=node(area,"p","");feedback.setAttribute("role","status");
+   const answerHints=[];
    if(retry)node(area,"p","Ismétlés / Повторение · "+retry.length+" kérdés van hátra / Осталось вопросов · "+retry.length);
    const order=answers.map((_,j)=>j);if(retry)order.push(order.shift());
    order.forEach(j=>{const entry=node(opts,"div","");entry.className="answerRow";button(entry,answers[j],()=>{
@@ -513,14 +538,17 @@
     if(ok)missed.delete(i);else missed.add(i);
     const next=score+Number(ok&&!retry);
     progress.textContent="Pont / Баллы · "+next+" / "+a.quiz.length;
-    feedback.textContent=(ok?"✓ Helyes! / Верно!":"Helyes válasz / Ответ · "+answers[correct])+"\n„"+a.lines[clue][0]+"”";
-    hint(area,ru?ru[correct+1]+" · «"+a.lines[clue][1]+"»":null,"Ответ и пояснение по-русски");
+    feedback.textContent=(ok?"✓ Helyes! / Верно!":"Helyes válasz / Ответ · "+answers[correct])+(beginner?"":"\n„"+a.lines[clue][0]+"”");
+    if(beginner){
+     for(const [slot,translation] of answerHints)hint(slot,translation,"RU");
+     paired(area,...a.lines[clue]);
+    }else hint(area,ru?ru[correct+1]+" · «"+a.lines[clue][1]+"»":null,"Ответ и пояснение по-русски");
     if(retry){
      button(area,retry.length>1?"Tovább / Дальше":"Eredmény / Итог",()=>round(retry[1]??a.quiz.length,score,retry.slice(1)));
      return;
     }
     button(area,i+1===a.quiz.length?"Beszédpróba / Практика речи":"Tovább / Дальше",()=>round(i+1,next));
-   });hint(entry,ru?.[j+1],"RU");});
+   });if(beginner)answerHints.push([entry,ru?.[j+1]]);else hint(entry,ru?.[j+1],"RU");});
   }
   if(daily){
    round(due[0]??a.quiz.length,saved?.score||0,due);
