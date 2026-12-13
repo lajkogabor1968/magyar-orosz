@@ -32,7 +32,7 @@ progress{width:100%;accent-color:#147562}mark{background:#ffe5af;color:#5a3109;b
 #blocks .plot:nth-of-type(3){grid-column:1/-1;width:52%;justify-self:center;border-top-color:#416891}
 #blocks .plot.visited{background:#e8fff3;border-color:#207455}
 #blocks strong{color:#87460e}#blocks small{color:#435967}
-</style>
+.vocab-word+.vocab-word{margin-top:8px}.vocab-word button{width:100%}.vocab-translation{padding:0 10px}.vocab-translation summary{min-height:44px;padding:10px 0}.vocab-translation p{margin:0 0 8px;overflow-wrap:anywhere}.vocab-translation summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}</style>
 <header><a id="home">← К курсу</a><b lang="hu">Magyar út</b></header><nav></nav>
 <main id="view"></main><p id="audioStatus" role="status"></p>
 <details class="sync"><summary>Мой прогресс на другом устройстве</summary>
@@ -448,10 +448,16 @@ function vocabulary(filter='all'){
  s.textContent=data[l][items[0].j][0].split(' · ')[0]+' · '+towns[i]+' ('+items.length+')';d.append(s);
  for(const c of items){
  const [, , , , ,word,translation]=data[l][c.j];
- const b=btn(d,'',()=>lesson({...c,fromVocab:filter}),'stop');
- const copy=document.createElement('div'),strong=document.createElement('strong'),sub=document.createElement('small');
- strong.lang='hu';strong.textContent=word;sub.textContent=translation;copy.append(strong,document.createElement('br'),sub);
- const status=document.createElement('span');status.textContent='★'.repeat(score(c))||'→';b.append(copy,status)
+ const group=document.createElement('div');group.className='vocab-word';d.append(group);
+ const b=btn(group,'',()=>lesson({...c,fromVocab:filter}),'stop');
+ const copy=document.createElement('div'),strong=document.createElement('strong');
+ strong.lang='hu';strong.textContent=word;copy.append(strong);
+ const status=document.createElement('span');status.textContent='★'.repeat(score(c))||'→';b.append(copy,status);
+ const sub=document.createElement(l<2?'p':'small');sub.lang='ru';sub.textContent=translation;
+ if(l<2){
+  const fold=document.createElement('details'),head=document.createElement('summary');fold.className='vocab-translation';
+  head.textContent='Перевод';head.setAttribute('aria-label','Перевод: '+word);fold.append(head,sub);group.append(fold)
+ }else{copy.append(document.createElement('br'),sub)}
  }
  $('groups').append(d);if($('groups').children.length===1)d.open=true
  });
@@ -704,7 +710,9 @@ function caseIntro(){
    ][l];
    for(const [phrase,translation] of glossary){
     const t=btn(recap,'▶ '+phrase,()=>play(spoken(phrase,translation),.85),'stop');t.lang='hu';
-    const sub=document.createElement('p');sub.textContent=translation;recap.append(sub)
+    const sub=document.createElement('p');sub.lang='ru';sub.textContent=translation;
+    if(l<2){const fold=document.createElement('details'),head=document.createElement('summary');fold.className='vocab-translation';head.textContent='Перевод';head.setAttribute('aria-label','Перевод: '+phrase);fold.append(head,sub);recap.append(fold)}
+    else recap.append(sub)
    }
    p.append(recap)
   }
@@ -1301,6 +1309,8 @@ if(new URLSearchParams(location.search).get('story')==='town'){
  document.querySelectorAll('nav a').forEach(x=>x.href+='&story=budapest');bpResume()
 }else if(new URLSearchParams(location.search).get('story')==='case'){
  document.querySelectorAll('nav a').forEach(x=>x.href+='&story=case');caseResume()
+}else if(new URLSearchParams(location.search).get('view')==='vocab'){
+ document.querySelectorAll('nav a').forEach(x=>x.href+='&view=vocab');vocabulary()
 }else map();
 sync()
 </script></html>
