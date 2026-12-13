@@ -35,7 +35,7 @@
  const when=value=>new Intl.DateTimeFormat("hu-HU",{timeZone:"Europe/Budapest",dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
  function renderAccount(r){
   const plan=r.plan==="monthly"?"Havi / Месяц":r.plan==="yearly"?"Éves / Год":"";
-  const state=r.premium?"Aktív tesztelőfizetés / Активна":r.state==="canceled"?"Megszűnt / Отменена":r.blocked?"Hozzáférés szünetel. Ellenőrizd az előfizetést. / Доступ приостановлен.":"Nincs aktív előfizetés / Нет подписки";
+  const state=r.premium?"Aktív prémium hozzáférés · Teszt / Премиум-доступ активен · Тест":r.state==="canceled"?"Megszűnt / Отменена":r.blocked?"Hozzáférés szünetel. Ellenőrizd az előfizetést. / Доступ приостановлен.":"Nincs aktív előfizetés / Нет подписки";
   $("access").style.whiteSpace="pre-line";
   $("access").textContent=[state,plan,r.premium&&r.until?"Hozzáférés eddig / Доступ до "+when(r.until)+" (Budapest)":""].filter(Boolean).join("\n");
   manage.hidden=!r.state;details.replaceChildren();$("lesson").hidden=!r.premium;
@@ -53,13 +53,14 @@
   try{
    const r=await call({action:"manage"});if(session!==generation)return;
    renderAccount(r);
-   if(r.cancelAt)details.textContent="Lemondás érvénybe lép / Дата отмены · "+when(r.cancelAt)+" (Budapest)";
+   if(r.cancelAt)details.textContent="Az előfizetés vége / Дата окончания подписки · "+when(r.cancelAt)+" (Budapest)";
    else if(r.next)details.textContent="Következő számlázás / Следующее списание · "+when(r.next)+" (Budapest)";
    const help=document.createElement("p");
-   help.textContent="A Paddle felületén a vásárláskor megadott e-mail-címmel lépj be. Ott lemondhatod a tesztelőfizetést. Visszatérés után ellenőrizd az állapotot. / Войдите в Paddle с адресом, указанным при оплате. Там можно отменить подписку. Затем обновите статус.";
+   const ended=r.state==="canceled";
+   help.textContent=ended?"Az előfizetés megszűnt. / Подписка отменена.":r.cancelAt?"A lemondást rögzítettük. Az előfizetés nem újul meg automatikusan. Nincs további teendőd. / Отмена подтверждена. Подписка не продлится автоматически. Больше ничего делать не нужно.":"A Paddle felületén a vásárláskor megadott e-mail-címmel lépj be. Ott lemondhatod a tesztelőfizetést. Visszatérés után ellenőrizd az állapotot. / Войдите в Paddle с адресом, указанным при оплате. Там можно отменить подписку. Затем обновите статус.";
    if(/^https:\/\/sandbox-customer-portal\.paddle\.com\/cpl_[a-z0-9]{26}$/.test(r.portal||"")){
     const a=document.createElement("a");a.href=r.portal;a.target="_blank";a.rel="noopener noreferrer";a.style.cssText="display:block;padding:12px 0;font-weight:bold;overflow-wrap:anywhere";
-    a.textContent="Paddle · Kezelés és lemondás ↗ / Управление и отмена ↗";details.append(help,a);
+    a.textContent=(ended||r.cancelAt)?"Paddle · Előfizetés részletei ↗ / Сведения о подписке ↗":"Paddle · Kezelés és lemondás ↗ / Управление и отмена ↗";details.append(help,a);
    }else details.append(help,"Nyisd meg a Paddle visszaigazoló levelét. / Откройте письмо от Paddle.");
   }catch(e){if(token)details.textContent="A kezelőfelület most nem érhető el. Használd a Paddle visszaigazoló levelét. / Откройте письмо от Paddle.";throw e;}
  });
