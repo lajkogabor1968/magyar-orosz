@@ -64,6 +64,17 @@ def hit(node):
 def tap(text, *, scroll=False):
     hit(visible(text, scroll=scroll))
 
+def toggle_translation(phrase, *, show=True):
+    action = "Показать перевод" if show else "Скрыть перевод"
+    target = f"{action}: {phrase}"
+    for _ in range(10):
+        node = match(view(), target, key="content-desc")
+        if node is not None:
+            hit(node)
+            return
+        shell("input", "swipe", "420", "1470", "420", "820", "300")
+    raise AssertionError(f"Translation control not visible: {target}")
+
 def launch():
     assert b"Status: ok" in shell("am", "start", "-W", "-n", PKG + "/.MainActivity")
     try:
@@ -233,21 +244,41 @@ def write_and_check_note():
     tap("Разговорная практика · Beszédgyakorlás", scroll=True)
     tap("Знакомство · Bemutatkozás")
     visible("Представьтесь собеседнику.")
+    assert match(view(), "A nevem Anna.") is None
     tap("Показать образец · Mintamondat", scroll=True)
-    visible("Jó napot kívánok! A nevem Anna.")
+    visible("Jó napot kívánok!")
+    visible("A nevem Anna.")
+    assert match(view(), "Добрый день!") is None
+    assert match(view(), "Меня зовут Анна.") is None
+    toggle_translation("A nevem Anna.")
+    visible("Меня зовут Анна.")
+    assert match(view(), "Добрый день!") is None
+    toggle_translation("A nevem Anna.", show=False)
+    assert match(view(), "Меня зовут Анна.") is None
     tap("Да, самостоятельно · Önállóan ment", scroll=True)
     visible("2 / 3")
     tap("Закончить · Befejezés", scroll=True)
     tap("← Главная", scroll=True)
-    log("PASS speaking prompt, hidden model, and self-assessment navigation")
+    log("PASS speaking: model gated, independent optional translations, and self-assessment navigation")
     tap("Тренировка навыков · Készségfejlesztés", scroll=True)
     tap("Разговорная практика · Beszédgyakorlás", scroll=True)
     tap("Диалоги по ролям · Szerepjáték", scroll=True)
     visible("A1–A2 · Начальный уровень")
     tap("Időpontfoglalás · Запись на приём")
-    visible("Jó napot kívánok! Miben segíthetek?")
+    visible("Jó napot kívánok!")
+    visible("Miben segíthetek?")
+    initial = view()
+    assert match(initial, "Добрый день!") is None
+    assert match(initial, "Чем могу помочь?") is None
+    assert match(initial, "Szeretnék időpontot kérni.") is None
+    toggle_translation("Miben segíthetek?")
+    visible("Чем могу помочь?")
+    assert match(view(), "Добрый день!") is None
     tap("Показать образец · Mintamondat", scroll=True)
     visible("Szeretnék időpontot kérni.", scroll=True)
+    assert match(view(), "Я хотел бы записаться на приём.") is None
+    toggle_translation("Szeretnék időpontot kérni.")
+    visible("Я хотел бы записаться на приём.", scroll=True)
     tap("Да, самостоятельно · Önállóan ment", scroll=True)
     visible("2 / 4")
     visible("Melyik nap lenne jó önnek?")
@@ -262,7 +293,7 @@ def write_and_check_note():
     tap("Закончить · Befejezés", scroll=True)
     tap("← Beszédgyakorlás", scroll=True)
     tap("← Главная", scroll=True)
-    log("PASS roleplay first reply opens next conversation turn and B2 topic opens")
+    log("PASS roleplay: HU-first partner and model, independent Russian disclosures, next turn, and B2 regression")
     tap("Мои результаты · Fejlődési napló", scroll=True)
     visible("Мои результаты · Fejlődési napló")
     visible("Тем с результатом: 1 / 8 · без ошибок: 1", scroll=True)

@@ -623,6 +623,26 @@ public class MainActivity extends ComponentActivity {
   for(int i=0;i<SPEAKING.length;i++){final int topic=i;button(l,OFFLINE[i].title,()->speakingCard(topic,0,0,false));}
   button(l,"← Главная",()->home());
  }
+ void translatedStudyLines(LinearLayout layout,String hungarian,String russian){
+  // These authored A1–A2 pairs have matching sentence boundaries.
+  String boundary="(?<=[.!?])\\s+";
+  String[] hu=hungarian.split(boundary),ru=russian.split(boundary);
+  if(hu.length!=ru.length){hu=new String[]{hungarian};ru=new String[]{russian};}
+  for(int i=0;i<hu.length;i++){
+   String phrase=hu[i];
+   TextView original=label(phrase,23);original.setTextLocale(new Locale("hu","HU"));layout.addView(original);
+   TextView translation=label(ru[i],18);translation.setTextLocale(new Locale("ru"));translation.setVisibility(View.GONE);
+   Button toggle=button(layout,"Показать перевод",()->{});
+   toggle.setContentDescription("Показать перевод: "+phrase);
+   toggle.setOnClickListener(v->{
+    boolean show=translation.getVisibility()!=View.VISIBLE;
+    translation.setVisibility(show?View.VISIBLE:View.GONE);
+    String action=show?"Скрыть перевод":"Показать перевод";
+    toggle.setText(action);toggle.setContentDescription(action+": "+phrase);
+   });
+   layout.addView(translation);
+  }
+ }
  void speakingCard(int topic,int pos,int confident,boolean reveal){
   boolean done=pos>=SPEAKING[topic].length;panel=done?"speaking-result":"speaking-practice";if(done)stopStudy();else startStudy();
   LinearLayout l=screen();l.addView(label("Разговорная практика · Beszédgyakorlás",24));l.addView(label(OFFLINE[topic].title,18));
@@ -630,7 +650,7 @@ public class MainActivity extends ComponentActivity {
   String[] task=SPEAKING[topic][pos];l.addView(label((pos+1)+" / "+SPEAKING[topic].length,16));l.addView(label(task[0],22));
   l.addView(label("Скажите по-венгерски вслух.",17));
   if(!reveal)button(l,"Показать образец · Mintamondat",()->speakingCard(topic,pos,confident,true));
-  else{l.addView(label(task[1],23));l.addView(label(task[2],18));pronunciation(l,task[1]);l.addView(label("Удалось передать смысл самостоятельно? Другие верные формулировки тоже подходят.",16));
+  else{translatedStudyLines(l,task[1],task[2]);pronunciation(l,task[1]);l.addView(label("Удалось передать смысл самостоятельно? Другие верные формулировки тоже подходят.",16));
    button(l,"Да, самостоятельно · Önállóan ment",()->speakingCard(topic,pos+1,confident+1,false));button(l,"Нужно повторить · Még gyakorlom",()->speakingCard(topic,pos+1,confident,false));}
   button(l,"Закончить · Befejezés",()->speakingMenu());
  }
@@ -660,12 +680,16 @@ public class MainActivity extends ComponentActivity {
   LinearLayout l=screen();l.addView(label(ROLE_TITLES[topic],24));
   if(done){prefs.edit().putInt("roleplay-last-"+topic,confident).apply();l.addView(label("Диалог завершён · A párbeszéd véget ért",23));l.addView(label("Самостоятельные ответы (самооценка): "+confident+" / "+ROLE_TURNS[topic].length,18));l.addView(label("Попробуйте ещё раз без подсказок. Это самооценка, не автоматическая проверка речи.",16));button(l,"Ещё раз · Újra",()->roleplayTurn(topic,0,0,false));button(l,"← Диалоги · Párbeszédek",()->roleplayMenu());return;}
   String[] turn=ROLE_TURNS[topic][pos];l.addView(label((pos+1)+" / "+ROLE_TURNS[topic].length,16));
-  l.addView(label("Собеседник · Beszélgetőpartner",16));l.addView(label(turn[0],23));pronunciation(l,turn[0]);
+  l.addView(label("Собеседник · Beszélgetőpartner",16));
+  if(topic<4){translatedStudyLines(l,turn[0],turn[1]);pronunciation(l,turn[0]);}
+  else{
+   l.addView(label(turn[0],23));pronunciation(l,turn[0]);
   TextView translation=label(turn[1],18);translation.setVisibility(View.GONE);
   final Button[] toggle=new Button[1];toggle[0]=button(l,"Показать перевод",()->{boolean show=translation.getVisibility()!=View.VISIBLE;translation.setVisibility(show?View.VISIBLE:View.GONE);toggle[0].setText(show?"Скрыть перевод":"Показать перевод");});l.addView(translation);
+  }
   l.addView(label("Ваш ответ · Te következel",19));l.addView(label(turn[2],19));l.addView(label("Скажите ответ вслух по-венгерски.",16));
   if(!reveal)button(l,"Показать образец · Mintamondat",()->roleplayTurn(topic,pos,confident,true));
-  else{l.addView(label(turn[3],23));l.addView(label(turn[4],18));button(l,"▶ Слушать образец · Mintamondat",()->speakHungarian(turn[3],1f));l.addView(label("Другие правильные формулировки тоже подходят.",15));button(l,"Да, самостоятельно · Önállóan ment",()->roleplayTurn(topic,pos+1,confident+1,false));button(l,"Нужно повторить · Még gyakorlom",()->roleplayTurn(topic,pos+1,confident,false));}
+  else{if(topic<4)translatedStudyLines(l,turn[3],turn[4]);else{l.addView(label(turn[3],23));l.addView(label(turn[4],18));}button(l,"▶ Слушать образец · Mintamondat",()->speakHungarian(turn[3],1f));l.addView(label("Другие правильные формулировки тоже подходят.",15));button(l,"Да, самостоятельно · Önállóan ment",()->roleplayTurn(topic,pos+1,confident+1,false));button(l,"Нужно повторить · Még gyakorlom",()->roleplayTurn(topic,pos+1,confident,false));}
   button(l,"Закончить · Befejezés",()->roleplayMenu());
  }
  void backupMenu(){
