@@ -25,6 +25,11 @@
   ],
   "shortcuts": [
     {
+      "name": "Премиум-уроки · Prémium leckék",
+      "short_name": "Prémium",
+      "url": "./billing-account.html?course=all"
+    },
+    {
       "name": "Тест уровня",
       "url": "szintfelmero.html"
     },
