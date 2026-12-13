@@ -22,13 +22,13 @@
  }return data;};
  const call=async(body)=>{const r=await fetch(cfg.projectUrl+"/functions/v1/tanmuhely-billing",{method:"POST",cache:"no-store",signal:AbortSignal.timeout(15000),headers:{apikey:cfg.publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});if(r.status===401){clear();throw Error("Jelentkezz be újra, és erősítsd meg az e-mail-címed. / Войдите снова и подтвердите почту.");}
  if(r.status===429)throw Error("Várj egy percet az újabb próbával. / Повторите через минуту.");
- if(r.status===403&&body.action==="lesson"){$("lessonText").textContent="";$("lesson").hidden=true;}
+ if(r.status===403&&["lesson","catalog"].includes(body.action)){closeBook();$("lesson").hidden=true;}
  if(!r.ok)throw Error("A kérés nem teljesült ("+r.status+").");return r.json();};
  function clear(){wipe();generation++;token="";pending=false;show(false);}
  const manage=document.createElement("button"), details=document.createElement("div");
  manage.textContent="Előfizetés kezelése / Управление подпиской";manage.hidden=true;
  details.setAttribute("aria-live","polite");$("access").after(manage,details);
- function show(signed){manage.hidden=true;details.replaceChildren();$("access").textContent="";plans(false);$("login").hidden=signed;$("member").hidden=!signed;$("lesson").hidden=true;$("lessonText").textContent="";}
+ function show(signed){manage.hidden=true;details.replaceChildren();$("access").textContent="";plans(false);$("login").hidden=signed;$("member").hidden=!signed;$("lesson").hidden=true;closeBook();}
  function lock(v){busy=v;manage.disabled=v;["forgot","saveReset","cancelReset","signin","signup","monthly","yearly","refresh","lesson","signout"].forEach(id=>$(id).disabled=v);updateMail();}
  async function work(fn){if(busy)return;lock(true);try{await fn();}catch(e){say(e.name==="TimeoutError"||e.name==="TypeError"?"Kapcsolati hiba. Próbáld újra. / Ошибка подключения.":e.message);$("status").scrollIntoView({block:"nearest"});}finally{lock(false);}}
  function plans(visible){for(const id of ["plans","monthly","yearly"])$(id).hidden=!visible||!ready||pending;}
@@ -41,7 +41,7 @@
   manage.hidden=!r.state;details.replaceChildren();$("lesson").hidden=!r.premium;
   if(r.premium)pending=false;
   plans(!r.premium&&!r.blocked);
-  if(!r.premium)$("lessonText").textContent="";
+  if(!r.premium)closeBook();
  }
  async function refresh(){
   const session=generation;const r=await call({action:"status"});
@@ -85,10 +85,88 @@
  $("signup").onclick=()=>work(async()=>{if($("password").value.length<12)throw Error("Legalább 12 karakteres jelszó szükséges.");await auth("signup",credentials());wipe();say("Ellenőrizd az e-mail-fiókodat, majd jelentkezz be. / Подтвердите почту и войдите.");});
  for(const plan of ["monthly","yearly"])$(plan).onclick=()=>work(async()=>{const r=await call({action:"checkout",plan});Paddle.Checkout.open({transactionId:r.transactionId});});
  $("refresh").onclick=()=>work(async()=>{await refresh();say("Állapot ellenőrizve.");});
- $("lesson").onclick=()=>work(async()=>{const r=await call({action:"lesson"});$("lessonText").textContent=r.title+" — "+r.text;});
+ const book=$("lessonText");
+ let bookVersion=0,expiryTimer;
+ function closeBook(){
+  bookVersion++;clearTimeout(expiryTimer);
+  if(window.speechSynthesis)window.speechSynthesis.cancel();
+  book.replaceChildren();
+ }
+ function node(parent,tag,text){
+  const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;
+ }
+ function button(parent,text,click){
+  const n=node(parent,"button",text);n.type="button";n.onclick=click;return n;
+ }
+ function speak(text){
+  const synth=window.speechSynthesis;
+  if(!synth)return;
+  synth.cancel();const u=new SpeechSynthesisUtterance(text);
+  u.lang="hu-HU";u.rate=.95;
+  const voice=synth.getVoices().find(v=>v.lang.toLowerCase().startsWith("hu")&&v.localService);
+  if(voice)u.voice=voice;
+  synth.speak(u);
+ }
+ function activity(a){
+
+  node(book,"p","Kattints egy mondatra a fordításhoz. / Нажмите на реплику, чтобы увидеть перевод.");
+  for(const [hu,ru] of a.lines){
+   const box=node(book,"div","");box.className="utterance";
+   const toggle=button(box,hu,()=>{translation.hidden=!translation.hidden;toggle.setAttribute("aria-expanded",String(!translation.hidden));});
+   toggle.className="line";toggle.setAttribute("aria-expanded","false");
+   if(window.speechSynthesis)button(box,"▶ HU",()=>speak(hu)).setAttribute("aria-label","Felolvasás / Слушать · "+hu);
+   const translation=node(box,"p",ru);translation.lang="ru";translation.hidden=true;
+
+  }
+  node(book,"h3","Érted a párbeszédet? / Вы поняли диалог?");
+  const progress=node(book,"p","");progress.setAttribute("role","status");
+  const area=node(book,"div","");
+  function round(i,score){
+   area.replaceChildren();progress.textContent="Pont / Баллы · "+score+" / "+a.quiz.length;
+   if(i===a.quiz.length){
+    node(area,"h3","Most te jössz! / Ваша очередь!");
+    node(area,"p",a.task);
+    const example=node(area,"details","");node(example,"summary","Mintaválasz / Пример ответа");node(example,"p",a.model);
+    button(area,"Újra / Ещё раз",()=>round(0,0));return;
+   }
+   const [q,answers,correct,clue]=a.quiz[i];
+   node(area,"p",(i+1)+". "+q);
+   const opts=node(area,"div",""), feedback=node(area,"p","");feedback.setAttribute("role","status");
+   answers.forEach((text,j)=>button(opts,text,()=>{
+    for(const b of opts.children)b.disabled=true;
+    const ok=j===correct;const next=score+Number(ok);
+    progress.textContent="Pont / Баллы · "+next+" / "+a.quiz.length;
+    feedback.textContent=(ok?"✓ Helyes! / Верно!":"Helyes válasz / Ответ · "+answers[correct])+"\n„"+a.lines[clue][0]+"”";
+    button(area,i+1===a.quiz.length?"Beszédpróba / Практика речи":"Tovább / Дальше",()=>round(i+1,next));
+   }));
+  }
+  round(0,0);
+ }
+ async function loadBook(slug){
+  closeBook();const v=bookVersion;
+  const data=await call(slug?{action:"lesson",slug}:{action:"catalog"});
+  if(v!==bookVersion||!token)return;
+  if(data.until){
+   const remain=Date.parse(data.until)-Date.now();
+   if(!(remain>0))return;
+   expiryTimer=setTimeout(()=>{closeBook();say("Ellenőrizd újra a hozzáférést. / Обновите статус.");},Math.min(remain,3600000));
+  }
+  if(!slug){
+   node(book,"h3","Prémium leckék / Премиум-уроки");
+   for(const item of data.lessons)button(book,item.title,()=>work(()=>loadBook(item.slug))).className="chapter";
+  }else{
+   button(book,"← Leckék / Уроки",()=>work(()=>loadBook()));
+   node(book,"h3",data.title);
+   if(data.activity)activity(data.activity);else node(book,"p",data.text);
+  }
+  button(book,"Bezárás / Закрыть",closeBook);
+  book.scrollIntoView({block:"start"});
+ }
+ $("lesson").textContent="Prémium leckék / Премиум-уроки";
+ $("lesson").onclick=()=>work(()=>loadBook());
  $("signout").onclick=()=>work(async()=>{try{await fetch(cfg.projectUrl+"/auth/v1/logout",{method:"POST",cache:"no-store",signal:AbortSignal.timeout(15000),headers:{apikey:cfg.publishableKey,Authorization:"Bearer "+token}});}finally{clear();say("Kiléptél.");}});
  window.addEventListener("pagehide",clear);
- window.addEventListener("offline",()=>{$("lessonText").textContent="";say("Internetkapcsolat szükséges. / Требуется интернет.");});
+ window.addEventListener("offline",()=>{closeBook();say("Internetkapcsolat szükséges. / Требуется интернет.");});
 
  const expired="A hivatkozás lejárt vagy érvénytelen. Kérj újat ugyanebben a böngészőben. / Ссылка недействительна. Запросите новую в этом браузере.";
  const key="tanmuhely.reset.v1", inputs=["password","fresh","repeat"];
