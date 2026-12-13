@@ -111,11 +111,19 @@ Deno.serve(async(req)=>{
   const user=await auth(req);if(!user)return reply(401,{error:"Sign in and verify email"},origin);
   const body=await req.json();
   if(body.action==="status"||body.action==="manage")return reply(200,await accountInfo(user.id,body.action==="manage"),origin);
-  if(body.action==="lesson"){
-   if(!await active(user.id))return reply(403,{error:"Active paid subscription required"},origin);
-   const rows=await db("tm_premium_lesson?select=title,content&slug=eq.a2-idopontcsere&published=is.true&limit=1");
+  if(body.action==="lesson"||body.action==="catalog"){
+   const access=await account(user.id);
+   if(!access.premium)return reply(403,{error:"Active paid subscription required"},origin);
+   if(body.action==="catalog"){
+    const lessons=await db("tm_premium_lesson?select=slug,title&published=is.true&order=slug.asc");
+    return reply(200,{lessons,until:access.row.paid_until},origin);
+   }
+   const slug=body.slug===undefined?"a2-idopontcsere":body.slug;
+   if(typeof slug!=="string"||!/^[a-z0-9-]{1,70}$/.test(slug))return reply(400,{error:"Invalid lesson"},origin);
+   const rows=await db("tm_premium_lesson?select=title,content&slug=eq."+slug+"&published=is.true&limit=1");
    if(!rows.length)return reply(404,{error:"Lesson not available"},origin);
-   return reply(200,{title:rows[0].title,text:rows[0].content},origin);
+   if(rows[0].content.startsWith('{"format":"dialog1"'))return reply(200,{until:access.row.paid_until,title:rows[0].title,activity:JSON.parse(rows[0].content)},origin);
+   return reply(200,{until:access.row.paid_until,title:rows[0].title,text:rows[0].content},origin);
   }
   if(body.action!=="checkout"||!(body.plan==="monthly"||body.plan==="yearly"))return reply(400,{error:"Unknown action"},origin);
   if((await account(user.id)).blocked)return reply(409,{error:"Already subscribed"},origin);
