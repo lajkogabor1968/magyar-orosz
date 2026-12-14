@@ -106,7 +106,8 @@
       picker.setAttribute('aria-haspopup', 'dialog');
       $('homeProgressBar').max = lessons.length;
       $('homeProgressBar').value = completed;
-      $('homeProgressLabel').textContent = 'Пройдено уроков: ' + completed + ' из ' + lessons.length + ' · ' + Math.round(100 * completed / lessons.length) + '%';
+      $('homeProgressLabel').textContent = 'Пройдено уроков: ' + completed + ' из ' + lessons.length;
+      $('homeProgressPercent').textContent = Math.round(100 * completed / lessons.length) + '%';
     } else {
       $('homeLessonPosition').textContent = 'Курс ' + level;
       $('homeLessonTitle').textContent = 'Диалоги и понимание речи';
