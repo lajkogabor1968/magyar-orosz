@@ -1,0 +1,4 @@
+# A B2 nyelvtan a lecketérképen
+- A B2 térképen külön nyitható a hat összehasonlító nyelvtani téma. Minden link közvetlenül a saját témához vezet, ahonnan vissza lehet lépni ugyanide. A közös témacímeket a térkép és a tananyag ugyanabból a forrásból olvassa.
+- A nyelvtani rész a meglévő legjobb eredményeket jeleníti meg: a 0% megpróbált, a 100% hibátlan, az eddig nem ellenőrzött témánál nincs próbálkozás. Ez nem írja felül a fő útvonal előrehaladását vagy folytatási helyét.
+- Chromium 131, 390/820 px, régebbi WebView-szimuláció: mind a hat link és a céloldal címe egyezett; a visszalépés az ismét megnyitott nyelvtani részre vitt. Az ötödik téma 4/4 után 100%-os lett a térképen, a számláló 2/6-ról 3/6-ra nőtt, a fő útvonal nem változott. Az A2 és B1 térképre nem került B2-es rész. Fizikai készüléken nem teszteltük.
