@@ -1,0 +1,8 @@
+# B2 témaleckék és a közös lecketérkép · 2026. december 14.
+
+- Mind a kilenc B2 témaleckén orosz alapértelmezett menü, egyértelmű visszaút és előző/következő fejezet. A RU/HU nyelvváltás nem változtatja meg a tananyag sorrendjét: előbb magyar mondat, alatta külön megnyitható orosz fordítás.
+- 296 meglévő zárt kérdésnél a választás külön helyes/hibás jelzést kap, büntetés nélkül cserélhető. 101 feladathoz készült konkrét orosz magyarázat: a hallás- és olvasásértéshez, valamint a kommunikációs és utazási különfeladatokhoz. A többi feladat eddigi magyar szakmai magyarázata megmaradt. Beszéd és írás: egyértelműen önellenőrzés.
+- A hallásértési kérdések teljes lejátszás után aktívak. Az átirat az összes válasz megadása után nyitható meg; hang nélkül külön olvasómódban érhető el. A tartalmi válaszkulcsok és az olvasmányok változatlanok.
+- Az A2–B2 közös lecketérkép nem áll meg, ha az `Object.hasOwn` hiányzik. Ez nem igazolja az összes régi WebView-verzió támogatását.
+- Chromium, 390/820 px: kilenc fejezet végiglapozása; magyar–orosz felületváltás; független mondatfordítás; hibás válasz, majd helyes javítás; hallásértés és olvasómód; az utazási közvetítés mélylinkje. A hang befejezését és hibáját a böngészőteszt szimulálta. Fizikai Android és magyar eszközhang: nem ellenőrzött.
+- Következő: a még magyar nyelvű nyelvtani és szókincsmagyarázatok fordítása, valamint a nulla pontos párbeszédpróba és a ténylegesen elsajátított lecke elkülönítése a haladásban. Átfogó minőségi pontszámot ez a részteszt nem alapoz meg. Új hanggenerálás, éles értékesítési vagy adatbázis-módosítás nem történt.

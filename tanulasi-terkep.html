@@ -25,7 +25,7 @@ section,li{background:white;border:1px solid #bfd7ce;border-radius:.9rem;padding
 'use strict';
 const courses=CourseRoutes.courses;
 const raw=new URLSearchParams(location.search).get('level')?.toUpperCase();
-const level=Object.hasOwn(courses,raw)?raw:'A2';
+const level=Object.prototype.hasOwnProperty.call(courses,raw)?raw:'A2';
 const {rows,key,state,automatic}=CourseRoutes.read(level);
 const $=id=>document.getElementById(id);
 const buttons=new Map();
