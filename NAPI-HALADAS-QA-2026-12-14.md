@@ -1,0 +1,5 @@
+# Napi küldetések: XP és ismétlés
+- A főoldali A1-küldetés és a külön Napi magyar A1-gyakorló ugyanazt a naplókulcsot használta az 5 XP-s bónuszhoz, ezért ugyanazon a napon a második bónusz nem növelte a főoldali összesítést. Az új tárolókulcs csak a Napi magyar bónuszát különíti el. A korábbi pontokat és ismétlési adatokat nem írjuk át.
+- A Napi magyar útvonal nem használ többé Object.hasOwn és String.replaceAll hívást. Ez a régebbi WebView-k azon változatait érinti, amelyek ezeket nem ismerik.
+- Chromium 131, 390/820 px: A1 napi küldetés és hibajavítás, majd Napi magyar hibás első választól az ismétlésen át. A régi változatban a példában 25 → 75 XP, a javítottban 25 → 80 XP; az elöl jelzett ismétlésszámláló 0 → 1 → 0, újratöltés után is helyes. Az A1 hangos feladat a pontozatlan olvasási tartalékúton ment.
+- A1, A2, B1 és B2 Napi magyar: szimulált régebbi böngészőmotorral az első feladat megnyílt és a hibás választ azonnali ismétlésre tette. Fizikai Android-próba és fiókszinkron nem volt; meglévő közös online oldal, nincs külön APK-kiadás.
