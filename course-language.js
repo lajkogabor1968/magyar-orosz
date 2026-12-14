@@ -241,7 +241,7 @@
   [/^Урок (\d+) из (\d+)/,'$1. lecke / $2'],
   [/^Пройдено уроков: (\d+) из (\d+)/,'Elvégzett leckék · $1 / $2'],
   [/^Сегодня: (\d+) \/ (\d+) мин · Дней подряд: (\d+)/,'Ma $1 / $2 perc · Sorozat $3 nap'],
-  [/^Повторить сегодня/,'Mai ismétlés'],[/^Повторить задания/,'Feladatok ismétlése'],
+  [/^Повторить сегодня/,'Mai ismétlés'],[/^Повторить задания/,'Feladatok ismétlése'],[/^Повторить грамматику/,'Nyelvtani feladatok ismétlése'],
   [/^🎯 Задание дня/,'🎯 Napi küldetés'],[/^Премиум (?=[AB])/,'Prémium '],
   [/^Все занятия/,'Minden tananyag'],[/^Карта уроков/,'Lecketérkép'],[/Карта курса/,'Tanulási útvonal'],
   [/^← К курсу/,'← A tanfolyamhoz'],[/^← Назад/,'← Vissza'],

@@ -24,6 +24,12 @@ window.CourseReview = (() => {
         const btn=node('button','Повторить задания '+level+' · '+ids.length);
         btn.onclick=()=>practice(ids,refresh);list.append(btn);
       }
+      const grammarIds=StudyHabit.due('grammar:'+level+':').filter(id=>StudyHabit.task(id));
+      if(grammarIds.length){
+        count+=grammarIds.length;
+        const btn=node('button','Повторить грамматику '+level+' · '+grammarIds.length);
+        btn.onclick=()=>practice([...grammarIds],refresh);list.append(btn);
+      }
       {
         const groups=new Map();
         for(const id of StudyHabit.due('dialogue:'+level+':')){
@@ -47,7 +53,7 @@ window.CourseReview = (() => {
       const form=node('form',''),report=node('p','');
       report.setAttribute('role','status');
       dialog.replaceChildren(quit,node('h2',task.prompt),form,report);
-      const norm=s=>s.trim().normalize('NFC').toLocaleLowerCase('hu-HU');
+      const norm=task.normalization==='grammar' ? window.GrammarHabit.normalize : s=>s.trim().normalize('NFC').toLocaleLowerCase('hu-HU');
       function answer(value,btn){
         if(!value.trim())return;
         const ok=(task.accept||[task.answer]).some(a=>norm(value)===norm(a));

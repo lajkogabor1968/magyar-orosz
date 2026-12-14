@@ -31,7 +31,7 @@
     if (className) el.className = className;
     return el;
   };
-  const normalize = s => String(s ?? '')
+  const normalize = s => String(s ?? '').normalize('NFC')
     .trim().toLocaleLowerCase('hu-HU')
     .replace(/[.!?]+$/u, '')
     .replace(/\s+/gu, ' ')
@@ -359,6 +359,8 @@
       feedback.textContent =
         `${correct ? '✓ Верно. ' : '✗ Пока неверно. '}${q.type === 'input' ? 'Правильные варианты' : 'Правильный ответ'}: ${correctAnswer}. ${explanation || ''}`;
       feedback.lang = 'ru';
+      // Share verified results with the common XP and spaced-review journal.
+      window.GrammarHabit?.record(window.StudyHabit, level, t.title, i, q, correct, explanation || '');
     });
     const percent = Math.round(score / t.questions.length * 100);
     $('result').textContent = `${score} / ${t.questions.length} баллов · ${percent}%. ` +
@@ -392,6 +394,7 @@
     topicIndex = (topicIndex + 1) % topics().length;
     render();
   };
+  window.StudyHabit?.track(() => true);
   setLevel(initialLevel);
   if(requestedTopic){
     const exactIndex = topics().findIndex(t => t.title === requestedTopic);
