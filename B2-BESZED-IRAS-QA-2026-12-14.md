@@ -1,0 +1,7 @@
+# B2 beszéd és írás: mondatonkénti orosz segítség · 2026. december 14.
+
+- Mind a kilenc B2 témalecke G (beszéd) és H (írás) részében 147 magyar–orosz szövegpár készült: feladatmondatok, szerepleírások, mondatkezdők és írásbeli önellenőrző kérdések. Elöl a magyar szöveg, közvetlenül alatta az önállóan nyitható orosz fordítás. A magyar–orosz menüváltás nem fordítja meg a feladat nyelvi sorrendjét.
+- A kommunikációs közvetítés eredeti mintaválasza továbbra is csukva indul, és a mintamondatok fordítása külön nyitható. Az utazási közvetítés meglévő közvetlen útja és a 296 zárt feladat szövege, pontozása és válaszkulcsa változatlan.
+- A beszéd és az írás továbbra is önellenőrzés, nem automatikus értékelés. A szószámláló nem számít szónak egy önálló gondolatjelet; a piszkozatot a felület nem menti és nem küldi el. Közvetlen linkek: `#beszed`, `#iras`.
+- Chromium 390 és 820 px: mind a 18 rész megnyitása, billentyűs fordítás két egymás melletti elemmel, fordítás és ellenőrző lista rétegei, 147/147 tartalmi pár, írható mező és szószám mindkét felületi nyelven, modellcsukás a kommunikációnál, utazási régi mélylink. Fizikai eszköz, beszédminőség vagy teljes alkalmazáspontszám nem ellenőrzött.
+- Következő munkacél: az A1–A2 belépési útvonal és az egységes ismétlés telefonos ellenőrzése; külön a valóban hiányzó fordításokat pótolni, nem újraírni a már elkészült leckéket. Éles fizetést, Play-közzétételt, adatbázist vagy ElevenLabs-kreditet nem érintett.

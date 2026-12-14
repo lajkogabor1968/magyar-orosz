@@ -12,3 +12,9 @@ html[lang=hu] .b2-ui > [lang=ru],html:not([lang=hu]) .b2-ui > [lang=hu]{display:
 .b2-topic summary{min-height:26px}
 .b2-topic details[hidden]{display:none!important}
 .b2-topic :focus-visible{outline:3px solid #a64e00;outline-offset:3px}
+.b2-output-pair{margin:.5rem 0 .85rem}
+.b2-output-pair>p:first-child{margin:0 0 .2rem}
+.b2-output-pair summary{margin:.1rem 0;padding:.28rem .45rem;min-height:36px}
+.b2-output-pair .sentence-translation p{overflow-wrap:anywhere}
+.b2-topic label[for=writing]{display:block;margin:1rem 0 .3rem;font-weight:650}
+.b2-output-pair>details:not([open])>summary>.b2-conceal,.b2-output-pair>details[open]>summary>.b2-reveal{display:none}

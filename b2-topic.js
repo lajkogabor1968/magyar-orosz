@@ -60,6 +60,33 @@
     sections[6].querySelector('summary').after(practice);
     sections[7].querySelector('summary').after(practice.cloneNode(true));
   }
+  const jumpToProduction = () => {
+    const id = location.hash.slice(1);
+    if (id !== 'beszed' && id !== 'iras') return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.open = true;
+    const heading = target.querySelector('summary');
+    requestAnimationFrame(() => {heading.focus({preventScroll: true});target.scrollIntoView({block: 'start'});});
+  };
+  window.addEventListener('hashchange', jumpToProduction);
+  jumpToProduction();
+  const writing = document.getElementById('writing');
+  const counter = document.getElementById('count');
+  if (writing && counter && sections[7]?.id === 'iras') {
+    const privacy = bilingual('Черновик не сохраняется и не отправляется. Счётчик показывает только число слов.',
+      'A piszkozatot az oldal nem menti és nem küldi el. A számláló csak a szavak számát jelzi.', 'p');
+    privacy.classList.add('note');
+    privacy.id = 'b2-writing-note';
+    counter.after(privacy);
+    writing.setAttribute('aria-describedby', 'count b2-writing-note');
+    const countWords = () => {
+      const n = writing.value.trim().split(/\s+/).filter(item => /[A-Za-z0-9À-ž\u0400-\u04ff]/.test(item)).length;
+      display(counter, 'Слов: ' + n, n + ' szó');
+    };
+    writing.oninput = countWords;
+    countWords();
+  }
   const listen = sections[2];
   const audio = listen && listen.querySelector('button.audio');
   const transcript = listen && listen.querySelector('.bilingual-transcript');
