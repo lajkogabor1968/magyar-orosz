@@ -6,7 +6,7 @@
       context:'В регистратуре предлагают четверг. Вы свободны только в пятницу утром. Что ответите?',
       options:['Csütörtökön nem érek rá. Péntek délelőtt van szabad időpont?', 'Köszönöm, a csütörtök megfelel.', 'Péntek délután ráérek.'],
       hints:['Вы объяснили, что четверг не подходит, и предложили пятницу до полудня.', 'Megfelel означает, что вы согласны на четверг.', 'Délután — после полудня. Вам нужно délelőtt.'],
-      ru:'В четверг я занят(а). Есть свободное время в пятницу до полудня?',
+      ru:'В четверг я занят(а). Есть свободное время в пятницу до полудня?', alternativesRu:['Спасибо, четверг мне подходит.','В пятницу после обеда я свободен(-на).'], correction:[/(?:kérni időpont|időpont kérni)(?:\s|$)/iu,'В сочетании с kérni предмет просьбы получает -t: időpontot kérni.'],
       culture:'В регистратуре можно начать с Jó napot kívánok! и вежливой просьбы с szeretnék.',
       task:'Попросите записать вас на приём в понедельник утром.', model:'Hétfő reggelre szeretnék időpontot kérni.', meaning:'Я хотел(а) бы записаться на понедельник утром.',
       checks:[['Указали понедельник утром?',/hétfő.*(reggel|délelőtt)/iu],['Есть просьба о записи?',/időpont|bejelentkez/iu]] },
@@ -15,7 +15,7 @@
       context:'У входа стоят люди и терминал. Вы хотите узнать, нужен ли вам талон.',
       options:['Elnézést, kell sorszámot húznom?', 'Elnézést, hány óra van?', 'Mikor zár az iroda?'],
       hints:['Kell … húznom? — «Мне нужно взять…?»', 'Так спрашивают, который час.', 'Вы спросили, когда закрывается учреждение.'],
-      ru:'Извините, мне нужно взять талон?',culture:'Если на табло рядом с номером талона стоит ablak, это номер окна обслуживания.',
+      ru:'Извините, мне нужно взять талон?', alternativesRu:['Извините, который час?','Когда закрывается учреждение?'], correction:[/ablakban\s+menj/iu,'При движении к окну примените -hoz: melyik ablakhoz menjek?'],culture:'Если на табло рядом с номером талона стоит ablak, это номер окна обслуживания.',
       task:'Напишите сотруднику короткий вопрос: к какому окну подойти?',model:'Elnézést, melyik ablakhoz menjek?',meaning:'Извините, к какому окну мне подойти?',
       checks:[['Назвали окно?',/ablak/iu],['Спросили, к какому или куда?',/melyik|hova|hová/iu]] },
     { id:'school',title:'В школе',goal:'Предупредить учителя об отсутствии ребёнка.',
@@ -23,7 +23,7 @@
       context:'Сегодня ребёнок заболел. Нужно сообщить учителю, почему ребёнка не будет.',
       options:['A lányom ma beteg, ezért nem megy iskolába.', 'A lányom már az iskolában van.', 'A lányom ma később érkezik.'],
       hints:['Вы назвали и причину, и то, что ребёнок останется дома.', 'Это значит, что дочь уже в школе.', 'Később érkezik значит «придёт позже».'],
-      ru:'Моя дочь сегодня заболела, поэтому не пойдёт в школу.',culture:'В письме учительнице подойдёт обращение Kedves Tanárnő!, учителю — Kedves Tanár Úr!',
+      ru:'Моя дочь сегодня заболела, поэтому не пойдёт в школу.', alternativesRu:['Моя дочь уже в школе.','Моя дочь сегодня придёт позже.'], correction:[/fiamat\s+(?:holnap\s+)?(?:beteg|otthon)/iu,'Сын здесь подлежащее: a fiam. Окончание -t не требуется.'],culture:'В письме учительнице подойдёт обращение Kedves Tanárnő!, учителю — Kedves Tanár Úr!',
       task:'Напишите учителю, что ваш сын завтра останется дома из-за болезни.',model:'A fiam beteg, ezért holnap otthon marad.',meaning:'Мой сын болен, поэтому завтра останется дома.',
       checks:[['Указали, что это будет завтра?',/holnap/iu],['Понятна причина отсутствия?',/beteg|láz|rosszul/iu]] },
     { id:'work',title:'На работе',goal:'Сообщить коллеге об опоздании и назвать время.',
@@ -31,7 +31,7 @@
       context:'Автобус задерживается. Вы опоздаете на десять минут. Что напишете коллеге?',
       options:['Szia! Tíz percet kések.', 'Szia! Tízkor indulok.', 'Szia! Tíz perce itt vagyok.'],
       hints:['Tíz percet kések — опоздаю на десять минут.', 'Tízkor — в десять часов.', 'Tíz perce itt vagyok — я здесь уже десять минут.'],
-      ru:'Привет! Я опоздаю на десять минут.',culture:'Szia уместно с коллегой, с которым вы уже на «ты». При официальном обращении подойдёт Jó napot kívánok!',
+      ru:'Привет! Я опоздаю на десять минут.', alternativesRu:['Привет! Я выезжаю в десять.','Привет! Я здесь уже десять минут.'], correction:[/(?:tizenöt|15)\s+perckor/iu,'Perckor указывает время на часах. На сколько вы опоздаете? Tizenöt percet kések.'],culture:'Szia уместно с коллегой, с которым вы уже на «ты». При официальном обращении подойдёт Jó napot kívánok!',
       task:'Предупредите коллегу, что опоздаете примерно на четверть часа.',model:'Szia! Körülbelül negyedórát kések.',meaning:'Привет! Я опоздаю примерно на четверть часа.',
       checks:[['Назвали четверть часа или 15 минут?',/negyed|tizenöt|15/u],['Сообщили об опоздании?',/kés|később/iu]] },
     { id:'rent',title:'При съёме квартиры',goal:'Уточнить по объявлению, что входит в стоимость.',
@@ -39,7 +39,7 @@
       context:'В объявлении указана арендная плата. Вы хотите понять, придётся ли отдельно платить за коммунальные услуги.',
       options:['A rezsi benne van a lakbérben?', 'Mekkora a lakás?', 'Mikor nézhetem meg a lakást?'],
       hints:['Вы спрашиваете именно о расходах сверх арендной платы.', 'Это вопрос о размере квартиры.', 'Это вопрос о времени просмотра.'],
-      ru:'Коммунальные расходы входят в арендную плату?',culture:'В объявлениях lakbér — аренда, rezsi — коммунальные расходы, а közös költség — общие расходы дома. Уточните у владельца, что включено.',
+      ru:'Коммунальные расходы входят в арендную плату?', alternativesRu:['Какова площадь квартиры?','Когда я могу посмотреть квартиру?'], correction:[/benne van az árba(?:\s|$)/iu,'Benne van отвечает на вопрос «в чём?»: az árban, с окончанием -ban.'],culture:'В объявлениях lakbér — аренда, rezsi — коммунальные расходы, а közös költség — общие расходы дома. Уточните у владельца, что включено.',
       task:'Спросите владельца, входят ли в стоимость общие расходы дома.',model:'A közös költség benne van az árban?',meaning:'Общие расходы дома входят в стоимость?',
       checks:[['Уточнили именно общие расходы дома?',/közös\s+költség/iu],['Спросили, включены ли они?',/benne|tartalmaz|külön|beleszám/iu]] }
   ];
@@ -67,10 +67,13 @@
       b.onclick=()=>{
         StudyHabit.answer(scope(),j===0);$('feedback').textContent=current.hints[j];b.disabled=true;
         if(j===0){
-          for(const o of $('options').children)o.disabled=true;
+          for(const o of $('options').querySelectorAll('button'))o.disabled=true;
           for(const id of ['culture','talk','write'])$(id).hidden=false;
         }
-      };$('options').append(b);
+      };
+      const pair=document.createElement('div'),translation=document.createElement('details'),label=document.createElement('summary');
+      label.textContent='Перевод';translation.append(label,j?current.alternativesRu[j-1]:current.ru);
+      pair.append(b,translation);$('options').append(pair);
     }
   }
   $('draft').oninput=()=>{$('response').replaceChildren();$('model').hidden=true;$('model').open=false;$('check').disabled=!$('draft').value.trim();};
@@ -82,6 +85,8 @@
     StudyHabit.answer(scope()+':writing',false);
     if(match){$('response').textContent='✓ Ваш текст совпадает с образцом по словам. Проверьте также оформление фразы.';return;}
     const lead=document.createElement('p');lead.textContent='Проверьте, решает ли ваша фраза задачу. Возможны разные формулировки.';$('response').append(lead);
+    const [pattern,tip]=current.correction;
+    if(pattern.test(value)){const p=document.createElement('p');p.textContent=tip;$('response').append(p);}
     for(const [question,pattern] of current.checks){
       const p=document.createElement('p');p.textContent=(pattern.test(value)?'Нашлась подходящая формулировка. ':'Сверьтесь с образцом. ')+question;$('response').append(p);
     }
