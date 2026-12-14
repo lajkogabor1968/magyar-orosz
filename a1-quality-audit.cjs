@@ -24,7 +24,7 @@ const additions = [
 const originalTranslationsMatch=source.match(/const dialogueTranslations=(\{[^\n]+\});\s*\/\/ Editorial A1 starter correction/);
 if (!originalTranslationsMatch) throw Error('Original dialogue translations not located.');
 const originalTranslations=JSON.parse(originalTranslationsMatch[1]);
-const originalChecksMatch=source.match(/const checks=(\{[\s\S]*?\});\s*\/\/ The continuation/);
+const originalChecksMatch=source.match(/^const checks=(\{[\s\S]*?^\});/m);
 if (!originalChecksMatch) throw Error('Original grammar answer keys not located.');
 const originalChecks=vm.runInNewContext('('+originalChecksMatch[1]+')',{}, {timeout:3000});
 function validQuestion(question,choices,correct) {
@@ -182,7 +182,19 @@ const home=fs.readFileSync(path.join(dir,'index.html'),'utf8');
 const landing=fs.readFileSync(path.join(dir,'landing.js'),'utf8');
 const localVoice=fs.readFileSync(path.join(dir,'voice-compare.js'),'utf8');
 const localBackup=fs.readFileSync(path.join(dir,'progress-backup.js'),'utf8');
-const directLessonEntry = landing.includes("start.addEventListener('click', () => enterLesson());") &&
+// Exercise the actual Start handler for a guided learner. Other levels
+// may continue through the numbered route instead.
+const startHandler=landing.match(/^  start\.addEventListener\('click', [\s\S]*?^  \}\);/m);
+let resumed=0;
+if(startHandler){
+ vm.runInNewContext(startHandler[0],{
+  start:{addEventListener(event,handler){if(event==='click')handler();}},
+  selected:()=> 'A1',
+  window:{TanuloWorkbook:{overview:level=>level==='A1'?{lessons:all}:null}},
+  enterLesson(index){if(index===undefined)resumed++;}
+ },{timeout:3000});
+}
+const directLessonEntry = resumed===1 &&
  /function enterLesson\(index\)\s*\{\s*showApp\(\);\s*window\.TanuloWorkbook\.openLesson\(index\);\s*\}/.test(landing) &&
  source.includes("openLesson:index=>open('resume',index)");
 if(!directLessonEntry)
