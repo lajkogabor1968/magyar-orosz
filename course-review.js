@@ -1,0 +1,76 @@
+// Merge due items without duplicating the schedules already owned by daily missions.
+window.CourseReview = (() => {
+  function read(key) {
+    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+  }
+  function node(tag,text) {
+    const n=document.createElement(tag); n.textContent=text; return n;
+  }
+  function links(list,refresh) {
+    const now=new Date(),day=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000;
+    let count=0;
+    function link(n,label,href) {
+      if(!n)return;
+      count+=n;
+      const a=node('a',label+' · '+n);a.href=href;list.append(a);
+    }
+    const due=map=>Object.values(map||{}).filter(x=>x&&Number.isFinite(x.due)&&x.due<=day).length;
+    link(due(read('magyarorosz.a1-daily-mission.v1').mistakes),'Задание дня A1','a1-mission.html?review=1');
+    for(const level of ['A1','A2','B1','B2']){
+      link(due(read('napi-hu-v1-'+level).cards),'Пять ситуаций '+level,'napi-magyar.html?level='+level);
+      const ids=StudyHabit.due('book:'+level+':').filter(id=>StudyHabit.task(id));
+      if(ids.length){
+        count+=ids.length;
+        const btn=node('button','Повторить задания '+level+' · '+ids.length);
+        btn.onclick=()=>practice(ids,refresh);list.append(btn);
+      }
+      {
+        const groups=new Map();
+        for(const id of StudyHabit.due('dialogue:'+level+':')){
+          const idx=Number(id.split(':')[2]);
+          if(Number.isInteger(idx)&&idx>=0&&idx<(level==='A1'?15:10))groups.set(idx,(groups.get(idx)||0)+1);
+        }
+        groups.forEach((n,idx)=>link(n,level+' · Диалог '+(idx+1),level.toLowerCase()+'.html?lesson='+idx));
+      }
+    }
+    return count;
+  }
+  function practice(ids,refresh){
+    const dialog=node('dialog','');
+    dialog.id='courseReview';dialog.setAttribute('aria-label','Повторение');
+    document.body.append(dialog);
+    dialog.onclose=()=>{dialog.remove();refresh();};
+    function draw(){
+      const id=ids.shift(),task=StudyHabit.task(id);
+      if(!task){dialog.close();return;}
+      const quit=node('button','← Назад');quit.onclick=()=>dialog.close();
+      const form=node('form',''),report=node('p','');
+      report.setAttribute('role','status');
+      dialog.replaceChildren(quit,node('h2',task.prompt),form,report);
+      const norm=s=>s.trim().normalize('NFC').toLocaleLowerCase('hu-HU');
+      function answer(value,btn){
+        if(!value.trim())return;
+        const ok=(task.accept||[task.answer]).some(a=>norm(value)===norm(a));
+        StudyHabit.answer(id,ok);StudyHabit.practice(id,ok,task);
+        if(btn){btn.className=ok?'right':'wrong';btn.disabled=true;}
+        report.textContent=ok?'✓ Верно! '+task.answer+' · '+(task.hint||''):'Попробуйте ещё раз. '+(task.hint||'');
+        if(!ok)return;
+        for(const field of form.elements)field.disabled=true;
+        const next=node('button',ids.length?'Дальше →':'Готово');next.onclick=draw;dialog.append(next);next.focus();
+      }
+      if(task.choices.length){
+        const choices=[...new Set(task.choices)];
+        for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
+        for(const choice of choices){
+          const btn=node('button',choice);btn.type='button';btn.onclick=()=>answer(choice,btn);form.append(btn);
+        }
+      } else {
+        const input=node('input','');input.lang='hu';input.required=true;input.setAttribute('aria-label','Ответ по-венгерски');
+        form.append(input,node('button','Проверить'));
+        form.onsubmit=e=>{e.preventDefault();answer(input.value);};
+      }
+    }
+    dialog.showModal();draw();
+  }
+  return {links};
+})();

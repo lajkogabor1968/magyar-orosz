@@ -78,6 +78,9 @@
       if (answered && correct) button.classList.add('is-correct');
       button.onclick = () => {
         if (attempt.phase !== 'choice') return;
+        const id='book:A1:scene:'+active.id;
+        window.StudyHabit?.answer(id,correct);
+        window.StudyHabit?.practice?.(id,correct,{prompt:active.question+' '+active.instruction,answer:active.reply[0],choices:choices.map(x=>x[0]),hint:active.reply[1]});
         if (correct) {
           save({ phase: 'reply' });
           button.classList.add('is-correct');
@@ -172,6 +175,9 @@
     const match = active.answers.find(word =>
       entered === normalize(word) || entered === normalize(active.frame.replace('___', word))
     );
+    const id='book:A1:reply:'+active.id;
+    window.StudyHabit?.answer(id,!!match);
+    window.StudyHabit?.practice?.(id,!!match,{prompt:active.task+' '+active.frame,answer:active.answers[0],accept:active.answers,choices:[],hint:active.hint});
     if (!match) {
       save({ assisted: true, review: true });
       setFeedback('conversationWriteFeedback', active.hint + ' Попробуйте ещё раз.', 'retry');

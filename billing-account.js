@@ -35,7 +35,7 @@
  const when=value=>new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Budapest",dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
  function renderAccount(r){
   const plan=r.plan==="monthly"?"Месяц":r.plan==="yearly"?"Год":"";
-  const state=r.premium?"Премиум-доступ активен · Тест":r.state==="canceled"?"Отменена":r.blocked?"Доступ приостановлен. Проверьте подписку.":"Нет активной подписки";
+  const state=r.premium?"Премиум-доступ активен":r.state==="canceled"?"Отменена":r.blocked?"Доступ приостановлен. Проверьте подписку.":"Нет активной подписки";
   $("access").style.whiteSpace="pre-line";
   $("access").textContent=[state,plan,r.premium&&r.until?"Доступ до "+when(r.until)+" (Budapest)":""].filter(Boolean).join("\n");
   manage.hidden=!r.state;details.replaceChildren();$("lesson").hidden=!r.premium;
@@ -825,7 +825,7 @@
     node(b,'small',partial(item)?'В процессе · '+state.answered+'/'+state.total:state?.best!=null?'✓ Пройдено · '+state.best+'/'+state.total:item===target?'Следующий урок':'Можно начать');
    }
    const extra=node(contents,'details','');extra.className='study-tools';node(extra,'summary','Практика с пояснениями преподавателя');
-   openTools(extra,'Грамматика для русскоязычных','kontrasztiv-nyelvtan.html?level='+(selectedLevel==='B2'?'B1':selectedLevel));
+   openTools(extra,'Грамматика для русскоязычных','kontrasztiv-nyelvtan.html?level='+selectedLevel);
    openTools(extra,'Венгерский в повседневной жизни','elethelyzet-missziok.html');
    if(courseGuide[selectedLevel]){
     const [goal,href,label]=courseGuide[selectedLevel];

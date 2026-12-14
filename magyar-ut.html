@@ -1,5 +1,5 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Magyar út · Разговорный маршрут</title>
-<script src="study-habit.js"></script><script>StudyHabit.track(()=>true)</script><style>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Magyar út · Разговорный маршрут</title><script defer src="course-language.js?v=20261214-1"></script>
+<script src="study-habit.js?v=20261214-journey2"></script><script>StudyHabit.track(()=>true)</script><style>
 *{box-sizing:border-box}body{max-width:780px;margin:auto;background:#f4f6ed;color:#173c38;padding:16px;font:17px/1.48 system-ui,sans-serif}
 header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 a{color:#11584c;font-weight:700}nav{margin:14px 0}nav a{flex:1;text-align:center;padding:11px 6px;border-radius:12px;text-decoration:none;background:#dfeae1}
@@ -1229,13 +1229,14 @@ function lesson(c){
  function award(value){
   stars[c.key]=Math.max(score(c),value);save('huTripStars',JSON.stringify(stars));sync()
  }
- function end(ok){
-  if(finished)return;if(c.detective&&view.querySelector('.bubble details[open]'))helped=true;finished=true;stop();const points=!ok?1:helped||attempt>1?2:3;award(points);
+ function end(ok,self=false){
+  if(finished)return;if(self)helped=true;if(c.detective&&view.querySelector('.bubble details[open]'))helped=true;finished=true;stop();const points=!ok?1:helped||attempt>1?2:3;award(points);
   const earned=register(c,points,c.street||c.weekGame||c.budapest||c.detective||c.trip||c.mission||c.life?null:points===3?null:issue||'Фразы');
   for(const id of ['keys','check','mic','hint','show','privacy'])$(id).hidden=true;
   input.readOnly=true;
   msg.className=ok?'bubble':'hint';msg.textContent=(ok?'Совпадает с образцом!':'Повторите вслух и попробуйте ещё раз.')+'\n'+target+'\n'+ru(row);
   if(ok&&alt&&equal(input.value,alt))msg.textContent='Верно! Ещё один вариант ответа: '+target+'\n'+ru(row);
+  if(self)msg.textContent='Самопроверка завершена. Один из возможных ответов: '+target;
   if(alt&&!equal(input.value,alt))msg.textContent+='\nЕщё можно сказать: '+alt;
   const badge=document.createElement('p');badge.textContent='★'.repeat(points)+' · '+(points===3?'Самостоятельно':points===2?'С помощью':'По образцу')+(initial>points?' · Лучший результат сохранён':'');msg.append(badge);
   if(earned.length){const medal=document.createElement('p');medal.className='hint';medal.textContent=earned.join(' · ');msg.append(medal)}
@@ -1267,6 +1268,12 @@ function lesson(c){
   if(finished)return;
   const a=words(input.value),b=words(target);
   if(!a.length){msg.textContent='Введите ответ или откройте образец.';return}
+  if(spoken&&!equal(input.value,target)&&!(alt&&equal(input.value,alt))){
+   msg.className='hint';
+   msg.textContent='Самопроверка. Распознано: «'+input.value+'». Пример: «'+target+'». Другой вариант может быть верным. Ошибка не записана.';
+   btn(msg,'Смысл передан · продолжить',()=>end(true,true),'primary');
+   return;
+  }
   attempt++;
   if(equal(input.value,target)||(alt&&equal(input.value,alt)))return end(true);
   const plain=t=>words(t).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'');

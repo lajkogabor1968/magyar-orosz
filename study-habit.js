@@ -75,6 +75,16 @@
     }
     save(state);
   }
+  // The workbook stores the original prompt, never a learner's free text.
+  function practice(id,ok,task){
+    const state=read(), old=state.review[id], d=day();
+    if(ok && (!old || old.due>d)) return;
+    if(ok){
+      const step=Math.min(4,old.step+1);
+      state.review[id]={...old,step,due:d+[0,1,3,7,21][step]};
+    } else state.review[id]={step:0,due:d,task};
+    save(state);
+  }
   function due(prefix) {
     return Object.entries(read().review).filter(([id, r]) => id.startsWith(prefix) && r.due <= day())
       .sort((a, b) => a[1].due - b[1].due).map(([id]) => id);
@@ -108,6 +118,6 @@
     profile: () => profile,
     setProfile(name) { tick(); lastInput = 0; profile = name || 'guest'; },
     track(when) { tick(); practicing = when; lastInput = !document.hidden && when() ? Date.now() : 0; },
-    answer, review, due, mount, redraw
+    answer, review, due, practice, task:id=>read().review[id]?.task, mount, redraw
   };
 })();

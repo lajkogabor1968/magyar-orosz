@@ -1,8 +1,8 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Грамматика для русскоязычных · Tanműhely</title><style>
-:root{font-family:system-ui,Arial,sans-serif;background:#f3f8f5;color:#19383a}*{box-sizing:border-box}body{margin:0}header{background:#153e43;color:white;padding:25px max(18px,calc((100vw - 1050px)/2))}header a{color:#d6ffed}main{max-width:1050px;margin:auto;padding:20px 18px 60px}.panel{background:white;border:1px solid #cde0d7;border-radius:16px;padding:22px;margin:15px 0}p{line-height:1.65}select,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #abc8bb}button{background:#176a65;color:white;cursor:pointer;font-weight:700}button.secondary{background:#e8f3ec;color:#15534b}.controls{display:flex;gap:14px;flex-wrap:wrap}label{font-weight:650}select{display:block;margin-top:7px;min-width:210px}.example{background:#edf7f2;border-left:4px solid #176a65;padding:12px 16px;margin:12px 0;border-radius:7px}.ru{color:#456066}.question{border:1px solid #d2e4dc;border-radius:12px;padding:14px;margin:15px 0}.question legend{font-weight:750}.choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.choices label{border:1px solid #cbded5;border-radius:8px;padding:9px;font-weight:400;cursor:pointer}.result{background:#edf8f1;padding:14px;border-radius:10px;margin-top:15px;font-weight:700}.feedback{font-weight:500}.good{color:#12613e}.bad{color:#9d3430}.note{font-size:.9rem;color:#567067}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e4a847;outline-offset:2px}select,label,fieldset{min-width:0;max-width:100%}select{width:100%}.controls>label{flex:1 1 11rem}.question{overflow-wrap:anywhere}summary{cursor:pointer;min-height:44px}</style><script src="audio/hu-manifest.js"></script><script src="speech.js"></script><script src="study-habit.js"></script><link rel="stylesheet" href="study-route.css"></head>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Грамматика для русскоязычных · Magyar–orosz Tanulóműhely</title><style>
+:root{font-family:system-ui,Arial,sans-serif;background:#f3f8f5;color:#19383a}*{box-sizing:border-box}body{margin:0}header{background:#153e43;color:white;padding:25px max(18px,calc((100vw - 1050px)/2))}header a{color:#d6ffed}main{max-width:1050px;margin:auto;padding:20px 18px 60px}.panel{background:white;border:1px solid #cde0d7;border-radius:16px;padding:22px;margin:15px 0}p{line-height:1.65}select,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #abc8bb}button{background:#176a65;color:white;cursor:pointer;font-weight:700}button.secondary{background:#e8f3ec;color:#15534b}.controls{display:flex;gap:14px;flex-wrap:wrap}label{font-weight:650}select{display:block;margin-top:7px;min-width:210px}.example{background:#edf7f2;border-left:4px solid #176a65;padding:12px 16px;margin:12px 0;border-radius:7px}.ru{color:#456066}.question{border:1px solid #d2e4dc;border-radius:12px;padding:14px;margin:15px 0}.question legend{font-weight:750}.choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.choices label{border:1px solid #cbded5;border-radius:8px;padding:9px;font-weight:400;cursor:pointer}.result{background:#edf8f1;padding:14px;border-radius:10px;margin-top:15px;font-weight:700}.feedback{font-weight:500}.good{color:#12613e}.bad{color:#9d3430}.note{font-size:.9rem;color:#567067}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e4a847;outline-offset:2px}select,label,fieldset{min-width:0;max-width:100%}select{width:100%}.controls>label{flex:1 1 11rem}.question{overflow-wrap:anywhere}summary{cursor:pointer;min-height:44px}</style><script src="audio/hu-manifest.js"></script><script src="speech.js"></script><script src="study-habit.js?v=20261214-journey2"></script><link rel="stylesheet" href="study-route.css"><script defer src="course-language.js?v=20261214-1"></script></head>
 
 <body><header><a id="courseBack" href="index.html">← К курсу</a><h1>Грамматика для русскоязычных</h1></header><main>
-<section class="panel"><div class="controls"><label>Уровень<select id="level"><option>A1</option><option>A2</option><option>B1</option></select></label><label>Тема<select id="topic"></select></label></div><p id="progress"></p><button id="review" class="secondary" hidden></button></section>
+<section class="panel"><div class="controls"><label>Уровень<select id="level"><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select></label><label>Тема<select id="topic"></select></label></div><p id="progress"></p><button id="review" class="secondary" hidden></button></section>
 <section class="panel"><h2 id="heading"></h2><p id="rus"></p><details><summary>Правило по-венгерски</summary><p id="rule" lang="hu"></p></details><div id="examples"></div><p id="sound" role="status"></p></section>
 <section class="panel"><h2>Проверьте себя</h2><div id="questions"></div><div class="controls"><button id="check">Проверить</button><button class="secondary" id="again">Попробовать ещё раз</button></div><div id="result" aria-live="polite"></div></section>
 <p class="note">Источник по сопоставительной грамматике: Salga Attila, <cite lang="hu">A magyar nyelv az orosz nyelv tükrében</cite>, 1984. Упражнения составлены для курса.</p></main>
@@ -40,7 +40,19 @@ DATA.A1.push(
   [["Te hol laksz?", "Где ты живёшь?"], ["Ön hol lakik?", "Где Вы живёте?"]],
   [["Te mit ___?", "kérsz", "kér", "kérek", "Вопрос к приятелю на ты: te kérsz."], ["Ön mit ___?", "kér", "kérsz", "kérek", "Вежливый вопрос одному человеку: Ön kér."], ["Jó napot kívánok! Ön itt ___?", "dolgozik", "dolgozol", "dolgozom", "С Ön употребляем dolgozik, форму третьего лица."]]]
 );
+DATA.B2=[
+ ['Feltételes múlt','A múlt idejű igealak után a volna szó áll.','Русское «бы» в нереальном условии в прошлом передаётся сочетанием прошедшего времени с volna. В обеих частях предложения время выбирается по смыслу.',
+ [['Ha tudtam volna, szóltam volna.','Если бы я знал, я бы предупредил.'],['Ha elindultunk volna, most ott lennénk.','Если бы мы выехали, то сейчас были бы там.']],
+ [['Ha tegnap tudtam ___, felhívtalak volna.','volna','lennék','vagyok','Tudtam volna — «если бы я знал тогда».'],['Ha időben elindultak volna, tegnap még ___ volna a vonatot.','elérték','elérik','elérnék','Прошедшее время и определённый объект a vonatot требуют elérték.'],['Ha akkor másképp döntöttem volna, most máshol ___. (сейчас я жил бы)','élnék','éltem volna','élne','Most относится к настоящему, говорящий — первое лицо: élnék.']]],
+ ['Célhatározói mellékmondat','A hogy kötőszó után a cél kifejezésekor felszólító módot használunk.','Русскому «чтобы» в значении цели часто соответствует hogy и форма повелительного наклонения. Это не приказ. Отрицание в таком обороте — ne.',
+ [['Korán indultam, hogy elérjem a vonatot.','Я вышел рано, чтобы успеть на поезд.'],['Felírtam, hogy ne felejtsem el.','Я записал это, чтобы не забыть.']],
+ [['Azért jöttem, hogy ___ neked. (чтобы помочь)','segítsek','segítek','segítettem','Цель и первое лицо: segítsek.'],['Leírom, hogy ___ felejtsem el.','ne','nem','nincs','Перед глаголом в этой форме ставится ne.'],['Halkan beszélünk, hogy a gyerek ne ___ fel.','ébredjen','ébred','ébredt','Подлежащее a gyerek требует третьего лица: ébredjen.']]],
+ ['Megengedés és ellentét','A bár és a noha megengedést, a mégis a várakozással ellentétes következményt jelöl.','Сопоставьте русские «хотя», «всё же», «несмотря на то что» с bár, mégis, annak ellenére, hogy. Отличайте уступку от причины.',
+ [['Bár esett, mégis elindultunk.','Хотя шёл дождь, мы всё же отправились в путь.'],['Annak ellenére, hogy fáradt volt, segített.','Несмотря на усталость, он помог.']],
+ [['___ fáradt volt, mégis végig figyelt. (хотя)','Bár','Mivel','Ha','Bár показывает, что усталость не помешала.'],['Kevés volt az idő, ___ sikerült befejeznünk. (всё же)','mégis','emiatt','ezért','Mégis указывает на неожиданный результат.'],['Annak ___, hogy drága volt, megvettük. (несмотря на то что)','ellenére','érdekében','alapján','Устойчивое сочетание: annak ellenére, hogy.']]]
+];
 const titles = {
+ B2:['Нереальное условие в прошлом','Цель действия: hogy и повелительное наклонение','Уступка и противопоставление'],
  A1: ['Артикли a, az и egy', 'Когда нужен глагол van', 'Винительный падеж: -t', 'Гармония гласных', 'Долгие и краткие гласные', 'Обращение на ты и на Вы'],
  A2: ['Где, куда и откуда', 'Как сказать «моя книга»', 'Два спряжения: látok и látom'],
  B1: ['Как выделить главное в предложении', 'Когда отделяется приставка', 'Какое окончание требует глагол']
@@ -57,7 +69,7 @@ function node(tag, text, cls) {
 }
 function itemKey(i) { return ['clinic',level,index,i].join(':'); }
 function updateSummary() {
- $('progress').textContent = 'Пройдено тем: ' + Object.keys(scores).length;
+ $('progress').textContent = 'Пройдено тем: ' + Object.keys(scores).filter(k=>k.startsWith(level+':')).length+' / '+DATA[level].length;
  const count = StudyHabit.due('clinic:').length;
  $('review').hidden = !count;
  $('review').textContent = 'Повторить сегодня · ' + count;
@@ -97,7 +109,10 @@ function startReview(){
  const key=StudyHabit.due('clinic:').find(id=>{const [,l,n,i]=id.split(':');return DATA[l]?.[n]?.[4]?.[i]});
  if(key){const [,l,n]=key.split(':');select(l,Number(n),true);$('heading').scrollIntoView({block:'start'});}
 }
-$('level').onchange=()=>select($('level').value,0);
+$('level').onchange=()=>{
+ const url=new URL(location.href);url.searchParams.set('level',$('level').value);url.searchParams.delete('review');
+ history.replaceState(null,'',url);select($('level').value,0);
+};
 $('topic').onchange=()=>select(level,Number($('topic').value));
 $('review').onclick=startReview;
 $('again').onclick=()=>select(level,index);

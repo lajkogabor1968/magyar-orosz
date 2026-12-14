@@ -158,7 +158,11 @@ try {
       await click('integratedCardFlip');
       if(i<4)await click('integratedCardNext');
     }
-    for(const word of [words[1],words[3]]) await el('a1CardCheckOptions').getByRole('button',{name:word,exact:true}).click();
+    for(const word of [words[1],words[3]]){
+      await el('a1CardCheckOptions').getByRole('button',{name:word,exact:true}).click();
+      assert.match(await el('a1CardCheckFeedback').innerText(),/Верно/);
+      await el('a1CardCheckOptions').locator('button.primary').click();
+    }
     const sixth=await el('integratedCardHungarian').innerText();
     assert.match(await el('integratedCardPosition').innerText(),/Блок 2 · Слово 1/);
     await click('a1PackPause'); await page.reload();

@@ -8,53 +8,25 @@ main{width:min(47rem,calc(100% - 2rem));margin:1rem auto 3rem}a{color:#145b4a}h1
 nav,.lesson-actions{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}nav a,.primary,button{display:inline-flex;align-items:center;min-height:44px;padding:.5rem .85rem;font:inherit;font-weight:650;color:#13543f;background:white;border:1px solid #82ab9b;border-radius:.65rem;text-decoration:none;cursor:pointer}
 a[aria-current=page],.primary{background:#145b4a;color:white;border-color:#145b4a}a:focus-visible,button:focus-visible{outline:3px solid #984b0a;outline-offset:3px}
 section,li{background:white;border:1px solid #bfd7ce;border-radius:.9rem;padding:1rem;margin:1rem 0}ol{padding-left:1.65rem}li::marker{font-weight:750;color:#145b4a}li h2{font-size:1.13rem;margin:0}li p{margin:.25rem 0 .75rem}li[data-done=true]{background:#e5f4ed}progress{width:100%;accent-color:#145b4a}.note{font-size:.92rem;color:#355449} [hidden]{display:none!important}
-</style></head>
+</style><script defer src="course-language.js?v=20261214-1"></script></head>
 <body><main>
 <a id="back" href="./">← Назад к курсу</a>
 <h1 id="page-title">Карта курса</h1>
 <nav id="levels" aria-label="Уровни курса"><a href="./?level=A1">A1</a><a href="?level=A2">A2</a><a href="?level=B1">B1</a><a href="?level=B2">B2</a></nav>
 <section aria-label="Мой прогресс">
 <p id="progress-text" role="status"></p><progress id="progress" aria-label="Завершённые уроки"></progress>
-<p id="storage-note" class="note">Отмечай завершённые уроки вручную. Мы сохраняем отметки только в этом браузере. Открытие урока не считается завершением.</p>
+<p id="storage-note" class="note">Результаты диалогов B1–B2 и уроков A2 учитываются автоматически. Остальные занятия отмечайте вручную. Мы сохраняем отметки только в этом браузере. Открытие урока не считается завершением.</p>
 <a class="primary" id="resume" href="./">Продолжить</a>
 </section>
 <p>Это рекомендуемый маршрут из уже доступных материалов, а не весь курс.</p>
 <ol id="lessons"></ol>
 <p><a href="./tananyag-utvonalak.html">Открыть полный каталог материалов</a></p>
-</main><script>
+</main><script src="a2-guided-lessons.js"></script><script src="course-routes.js"></script><script>
 'use strict';
-const courses={
- A2:[
-  ['plans','Поговорить о планах','Планы и настоящее время','./?level=A2&lesson=1'],
-  ['address','Найти новый адрес','Куда? Где? Откуда?','./?level=A2&lesson=2'],
-  ['past','Рассказать о вчерашнем дне','Основы прошедшего времени','./?level=A2&lesson=3'],
-  ['listening','Понять собеседника','Аудирование: четыре ситуации','./a2-communication-lab.html'],
-  ['dialogue','Разыграть бытовой диалог','Знакомые жизненные ситуации','./a2-b1-igy-beszelunk.html']
- ],
- B1:[
-  ['dialogues','Читать и разбирать диалоги','Основные темы уровня B1','./b1.html'],
-  ['offscript','Ответить в неожиданной ситуации','Новые бытовые ситуации · A2–B1','./a2-b1-uj-helyzetek.html'],
-  ['agree','Договориться и объяснить','Аудирование в реальных ситуациях','./b1-communication-lab.html'],
-  ['speak','Подготовить устный ответ','Практика речи уровня B1','./b1.html#spokenDialogue']
- ],
- B2:[
-  ['generation','Обсудить различия между поколениями','Тематический урок','./b2-generaciok.html'],
-  ['health','Обсудить здоровье','Тематический урок','./b2-egeszseg.html'],
-  ['tech','Обсудить технологии','Тематический урок','./b2-technologia.html'],
-  ['career','Обсудить карьеру','Тематический урок','./b2-karrier.html'],
-  ['reading','Разобрать аргументы в тексте','Чтение и обсуждение','./b2-olvasmanyok.html?lecke=33#vitamuhely'],
-  ['contrast','Сопоставить языковые конструкции','Контрастивная грамматика','./b2-beszed-es-erveles.html?mod=kontraszt']
- ]
-};
+const courses=CourseRoutes.courses;
 const raw=new URLSearchParams(location.search).get('level')?.toUpperCase();
 const level=Object.hasOwn(courses,raw)?raw:'A2';
-const rows=courses[level], ids=new Set(rows.map(row=>row[0]));
-const key='hu-ru-route-map-v1:'+level;
-let state={done:[],last:null};
-try{
- const saved=JSON.parse(localStorage.getItem(key));
- if(saved) state={done:Array.isArray(saved.done)?[...new Set(saved.done.filter(id=>ids.has(id)))]:[],last:ids.has(saved.last)?saved.last:null};
-}catch{}
+const {rows,key,state,automatic}=CourseRoutes.read(level);
 const $=id=>document.getElementById(id);
 const buttons=new Map();
 function persist(){
@@ -72,7 +44,7 @@ function update(){
   button.setAttribute('aria-pressed',String(done));
  }
  const chosen=id=>rows.find(row=>row[0]===id);
- const next=chosen(state.last&&!state.done.includes(state.last)?state.last:null)||rows.find(row=>!state.done.includes(row[0]))||chosen(state.last)||rows[0];
+ const next=chosen(state.last&&!state.done.includes(state.last)?state.last:null)||rows.find(row=>!state.done.includes(row[0]))||rows[0];
  const resume=$('resume');
  resume.textContent=(count===rows.length?'Повторить: ':state.last?'Продолжить: ':'Начать: ')+next[1];
  resume.href=next[3];resume.onclick=()=>select(next[0]);
@@ -86,6 +58,7 @@ for(const [id,title,sub,href] of rows){
  heading.textContent=title;description.textContent=sub;controls.className='lesson-actions';
  link.textContent='Открыть урок';link.href=href;link.onclick=()=>select(id);link.setAttribute('aria-label','Открыть урок: '+title);
  button.type='button';button.textContent='Урок завершён';button.setAttribute('aria-label','Урок завершён: '+title);
+ if(automatic.has(id)){button.disabled=true;button.textContent='✓ Завершено автоматически';}
  button.onclick=()=>{
   state.done=state.done.includes(id)?state.done.filter(x=>x!==id):[...state.done,id];
   persist();update();
@@ -94,4 +67,5 @@ for(const [id,title,sub,href] of rows){
  buttons.set(id,{li,button});
 }
 update();
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script></body></html>

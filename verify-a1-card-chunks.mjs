@@ -18,13 +18,14 @@ class Element {
  append(...items){for(const item of items){item.parent=this;this.children.push(item)}}
  after(item){const index=this.parent.children.indexOf(this);item.parent=this.parent;this.parent.children.splice(index+1,0,item)}
  replaceChildren(...items){this.children=[];this.append(...items)}
+ querySelectorAll(tag){return this.children.filter(c=>c.tag===tag)}
  setAttribute(key,value){(this.attributes??={})[key]=value}
 }
 const root=new Element('main'),flash=new Element('section');flash.id='integratedFlashcard';root.append(flash);
 const find=(node,id)=>node.id===id?node:node.children.map(child=>find(child,id)).find(Boolean);
 let saved=0,lastNote='';
 const state={
- level:'A1',flippedWords:new Set([0,1,2,3]),checkedBatches:new Set(),
+ rememberPractice:()=>{},level:'A1',flippedWords:new Set([0,1,2,3]),checkedBatches:new Set(),
  checkBatch:-1,checkStep:0,checkRendered:'',cardIndex:4,step:0,
  rows:()=>words,$:id=>find(root,id),el:(...args)=>new Element(...args),
  randomOrder:items=>[...items].reverse(),
@@ -44,6 +45,11 @@ const choose=(right=true)=>{
  const target=Number(find(root,'a1CardCheckPrompt').textContent.match(/русский(\d+)/)?.[1]);
  const selected=options.find(x=>(Number(x.textContent.replace('magyar',''))===target)===right);
  assert.ok(selected,'a suitable answer is visible');selected.onclick();
+ assert.ok(selected.classes.has(right?'right':'wrong'));
+ if(right){
+  assert.match(find(root,'a1CardCheckFeedback').textContent,/Верно/);
+  const next=options.at(-1);assert.equal(options.length,4);next.onclick();
+ }
 };
 choose(false);
 assert.match(find(root,'a1CardCheckFeedback').textContent,/Пока неверно/,'incorrect answers receive a learning hint');

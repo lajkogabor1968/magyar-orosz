@@ -19,7 +19,7 @@ window.TanuloSpokenDialogue = (() => {
 #spokenDialogue .voice-status{min-height:2em;color:#225e55}
 </style>
 <h2>Разговор по-венгерски</h2>
-<p class="voice-tip">Выберите роль. Программа произнесёт реплики собеседника, а вы отвечайте вслух по-венгерски. Это управляемый диалог по теме урока, а не свободный разговор с ИИ.</p>
+<p class="voice-tip">Выберите роль. Программа произнесёт реплики собеседника, а вы отвечайте вслух по-венгерски. Самопроверка: программа сравнивает реплику с образцом. Другие формулировки и произношение не оцениваются.</p>
 <div class="voice-bar"><label for="voiceRole">Ваша роль:</label><select id="voiceRole"></select><button id="voiceBegin" class="voice-main" type="button">Начать разговор</button></div>
 <p id="voiceStep" class="voice-tip"></p>
 <div id="voiceLine" class="voice-message" aria-live="polite">Выберите роль и начните диалог.</div>
@@ -35,7 +35,7 @@ window.TanuloSpokenDialogue = (() => {
     const practiceKey="magyarorosz.spoken-practice.v1";
     function feedback(message){const box=$("voiceFeedback");box.textContent=message;box.hidden=!message}
     function storeSession(data){try{const old=JSON.parse(localStorage.getItem(practiceKey)||"[]");const history=Array.isArray(old)?old:[];history.push({...data,date:new Date().toISOString()});localStorage.setItem(practiceKey,JSON.stringify(history.slice(-100)))}catch(_){}}
-    function progress(){if(session)$("voiceProgress").textContent="Успешные ответы: "+session.correct+" / "+session.attempts+" · Реплика "+(session.index+1)+" / "+session.lines.length}
+    function progress(){if(session)$("voiceProgress").textContent="Совпадений с образцом: "+session.correct+" · Самопроверка: "+session.self+" · Реплика "+(session.index+1)+" / "+session.lines.length}
 
     function status(msg){$('voiceStatus').textContent=msg}
     function stopSpeech(){token++;try{rec?.abort()}catch(_){}rec=null;try{window.TanuloTTS?.cancel()}catch(_){}}
@@ -69,15 +69,13 @@ window.TanuloSpokenDialogue = (() => {
       const a=normalize(text),b=normalize(target);
       if(!a)return false;
       if(a===b)return true;
-      if(exactModel)return false;
-      const x=new Set(a.split(' ').filter(w=>w.length>1)),y=new Set(b.split(' ').filter(w=>w.length>1));
-      const common=[...x].filter(w=>y.has(w)).length;
-      return common>=Math.max(2,Math.ceil(y.size*.65)) && common/Math.max(x.size,y.size)>=.55;
+      // A word overlap estimate cannot judge free answers or negation.
+      return false;
     }
     function proceed(){
       if(!session)return;
       const lines=session.lines;
-      if(session.index>=lines.length){const finished=session;storeSession({lesson:lesson()?.t||'',correct:finished.correct,attempts:finished.attempts});feedback('Разговор завершён. Успешных ответов: '+finished.correct+' из '+finished.attempts+'. Попробуйте поменять роль и повторить трудные фразы.');session=null;$('voiceLine').textContent='Разговор завершён. Отличная практика!';
+      if(session.index>=lines.length){const finished=session;storeSession({lesson:lesson()?.t||'',correct:finished.correct,attempts:finished.correct,selfChecked:finished.self});feedback('Разговор завершён. Совпадений с образцом: '+finished.correct+'. Самопроверка: '+finished.self+'. Попробуйте поменять роль.');session=null;$('voiceLine').textContent='Разговор завершён. Отличная практика!';
         $('voiceStep').textContent='Готово';$('voiceMic').disabled=true;$('voiceSend').disabled=true;$('voiceHint').disabled=true;
         $('voiceListen').disabled=true;status('Повторите диалог, поменяв роль.');return}
       const [speaker,line]=lines[session.index];
@@ -95,15 +93,15 @@ window.TanuloSpokenDialogue = (() => {
       if(!session)return;
       const expected=session.lines[session.index]?.[1]||'';
       if(!expected||!text.trim()){status('Сначала произнесите или напишите ответ по-венгерски.');return}
-      session.attempts++;
+      if(session.ready)return;
       if(evaluate(text,expected)){session.correct++;feedback('✓ Хорошо! Вы сказали или написали: «'+text+'». Ответ близок к образцу. Это не оценка произношения.');status('Нажмите «Продолжить», когда будете готовы.');$('voiceMic').disabled=true;$('voiceSend').disabled=true;}
-      else {feedback('Распознано или введено: «'+text+'». Образец: «'+expected+'». Сравните слова и окончания, затем повторите. Другие правильные формулировки пока не оцениваются.');status('Повторите ответ или продолжите разговор.');}
+      else {session.self++;feedback('Самопроверка. Распознано или введено: «'+text+'». Образец: «'+expected+'». Если ваш вариант подходит по смыслу, продолжайте. Он не засчитан как ошибка.');status('Сравните с образцом и продолжайте разговор.');$('voiceMic').disabled=true;$('voiceSend').disabled=true;}
       $('voiceNext').disabled=false;session.ready=true;progress();
     }
     $('voiceBegin').addEventListener('click',()=>{
       const lines=lesson()?.lines||[];
       if(!lines.length){status('Для этого урока пока нет диалога.');return}
-      stopSpeech();session={role:$('voiceRole').value,lines,index:0,correct:0,attempts:0,ready:false};feedback('');proceed();
+      stopSpeech();session={role:$('voiceRole').value,lines,index:0,correct:0,self:0,ready:false};feedback('');proceed();
     });
     $('voiceListen').addEventListener('click',()=>{
       if(!session)return;

@@ -1,6 +1,7 @@
 /* Five short tasks per A1 lesson; a separate local practice record, never the workbook grade. */
 (()=>{
 'use strict';
+window.StudyHabit?.track(()=>true);
 const bank=window.TanmuhelyLessonPracticeData||[], root=document.getElementById('path');
 const KEY='magyarorosz.a1-lesson-practice.v1', BOOK='magyarorosz.lesson-route.v1';
 const read=k=>{try{const x=JSON.parse(localStorage.getItem(k)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch{return {}}};
@@ -121,6 +122,12 @@ function question(unit,index){
   if(task.type==='listen'&&!heard&&!listenAsText)return;
   pause();
   const good=task.type==='type'?norm(value)===norm(task.expected):value===task.options[0];
+  const id='book:A1:practice:'+unit.id+':'+item;
+  window.StudyHabit?.answer(id,good);
+  window.StudyHabit?.practice?.(id,good,{
+   prompt:[task.source,task.ask,task.cue].filter(Boolean).join(' '),
+   answer:task.type==='type'?task.expected:task.options[0],choices:task.options||[],hint:task.feedback
+  });
   a.answers.push({value:value.trim().slice(0,100),good,asText:listenAsText});
   const ok=save();
   question(unit,index);

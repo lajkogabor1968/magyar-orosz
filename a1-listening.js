@@ -163,6 +163,9 @@
       button.onclick = () => {
         if (answers[index] || (!heard && !usedText)) return;
         const correct = label === question.answer;
+        const id='book:A1:listening:'+active.id+':'+index;
+        window.StudyHabit?.answer(id,correct);
+        window.StudyHabit?.practice?.(id,correct,{prompt:active.clip.text+' '+question.ask,answer:question.answer,choices:[question.answer,...question.other],hint:question.evidence});
         answers[index] = { correct, withText: usedText || transcript.open };
         for (const option of options.children) {
           option.disabled = true;

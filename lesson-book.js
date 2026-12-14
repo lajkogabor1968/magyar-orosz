@@ -79,6 +79,11 @@ const checks={
  'A2:1':{q:'Какая форма означает «в дом»?',a:['házban','házba','házból'],ok:1,why:'házba — «в дом» (куда?); házban — «в доме»; házból — «из дома».'},
  'A2:2':{q:'Какая форма означает «Вчера я учился / училась»?',a:['Ma tanulok.','Tegnap tanultam.','Holnap tanulok.'],ok:1,why:'Tegnap — «вчера», tanultam — прошедшее время 1-го лица единственного числа. В венгерском нет различия по роду.'}
 };
+for(const {lesson,translations,check} of window.A2Units||[]){
+ checks['A2:'+courses.A2.length]=check;
+ dialogueTranslations[lesson.title]=translations;
+ courses.A2.push(lesson);
+}
 // The continuation is appended, never inserted among existing lessons: saved A1:0–7
 // checkpoint, writing and quiz identifiers retain their original meaning.
 const continuation=window.TanmuhelyA1Continuation;
@@ -147,6 +152,14 @@ for(const [index,cards] of Object.entries(window.TanmuhelyA1TopicSupplements||{}
  if(unit&&Array.isArray(cards))unit.supplemental=[...(unit.supplemental||[]),...cards];
 }
 function lessonKey(){return level+':'+lessonIndex}
+function rememberPractice(kind, ok, prompt, answer, choices, hint, suffix=''){
+ const id=['book',level,lessonIndex,kind,suffix].join(':');
+ window.StudyHabit?.answer(id,ok);
+ // A1's dedicated grammar journal and vocabulary trainer own these schedules.
+ if(level==='A1'&&kind==='grammar'&&window.TanmuhelyA1GrammarJournal)return;
+ if(level==='A1'&&kind==='word'&&window.TanmuhelyAdaptive&&window.MAGYAR_OROSZ_DATA?.A1?.some(row=>row[0]===prompt))return;
+ window.StudyHabit?.practice?.(id,ok,{prompt,answer,choices,hint});
+}
 function highlightAnswerButtons(box,selected,correctText){
  for(const button of box.querySelectorAll('button')){
   const right=button.textContent===correctText;
@@ -167,6 +180,7 @@ function grammarQuestion(){
   btn.onclick=()=>{
    if(grammarReviewed)return;
    const good=i===c.ok,answerText=c.a[c.ok],ending=/[.!?…]$/.test(answerText)?'':'.';
+   rememberPractice('grammar',good,c.q,c.a[c.ok],c.a,c.why);
    if(good){
     if(level==='A1'&&wrongAttempts===0)window.TanmuhelySkillReview?.record('lessonGrammar',lessonKey(),true);
     grammarReviewed=true;saveCheckpoint();if(step===1)stepButton.disabled=!canAdvance();
@@ -431,6 +445,7 @@ function showGameRound(){
   button.onclick=()=>{
    if(gameAnswered)return;gameAnswered=true;
    const correct=candidate.ru===item.ru;
+   rememberPractice('game',correct,item.hu,item.ru,[...new Set([item.ru,...rows().map(v=>v.ru)])].slice(0,4),item.example,item.hu);
    if(correct)gameScore++;
    const explanation=' '+item.hu+' — '+item.ru+'. '+(item.example?item.example+' — '+item.translation:'');
    $('lessonGameFeedback').textContent=(correct?'✓ Верно.':'✗ Пока неверно.')+explanation;
@@ -568,6 +583,7 @@ function renderReading(){
   button.onclick=()=>{
     if(readingSolved)return;
     const correct=i===reading.answer;
+    rememberPractice('reading',correct,reading.lines.map(row=>row[0]).join(' ')+' '+reading.q,reading.options[reading.answer],reading.options,reading.lines.map(row=>row[1]).join(' '));
     const answer=reading.options[reading.answer];
     if(correct){
       readingSolved=true;
@@ -765,10 +781,17 @@ function renderCardCheckpoint(){
  for(const item of randomOrder([target,...distractors])){
   const button=el('button',item.hu,'integrated-answer');button.type='button';button.lang='hu';
   button.onclick=()=>{
+   rememberPractice('card',item.hu===target.hu,target.ru,target.hu,[target,...distractors].map(v=>v.hu),target.example,target.hu);
    if(item.hu!==target.hu){
     $('a1CardCheckFeedback').textContent='Пока неверно. Вспомните карточку «'+target.ru+'» и попробуйте ещё раз.';
-    button.classList.add('wrong');return;
+    button.classList.add('wrong');button.disabled=true;return;
    }
+   button.classList.add('right');
+   choices.querySelectorAll('button').forEach(b=>b.disabled=true);
+   $('a1CardCheckFeedback').textContent='✓ Верно! '+target.hu+' — '+target.ru;
+   const next=el('button',checkStep===0?'Следующий вопрос →':'Дальше →','primary');
+   next.type='button';choices.append(next);
+   next.onclick=()=>{
    checkStep++;
    if(checkStep<2){checkRendered='';renderCardCheckpoint();return}
    checkedBatches.add(eligible);saveCheckpoint();checkBatch=-1;checkStep=0;checkRendered='';
@@ -776,6 +799,7 @@ function renderCardCheckpoint(){
    card();
    if(step===0&&canAdvance())stepButton.disabled=false;
    note(eligible<chunks.length-1?'✓ Первый блок закреплён. Можно сделать перерыв или перейти к следующей пятёрке.':'✓ Оба блока закреплены. Можно перейти к правилу.');
+   };
   };
   choices.append(button);
  }
@@ -841,8 +865,10 @@ $('lessonSentenceCheck').onclick=()=>{
   :(hungarianAccentFeedback(actual,correct)||'Сравните порядок букв и слов с образцом. ')+
    'Правильно: '+target;
 };
-function spelling(){writingMisses=0;const w=rows(),v=w[writeIndex%w.length];$('integratedWritingPrompt').textContent='Напишите по-венгерски: '+v.ru;$('integratedWritingInput').value='';$('integratedWritingFeedback').textContent='';$('integratedWritingProgress').textContent='Верно написано: '+correctWriting.size+' / '+w.length+(level==='A1'&&lessonIndex===0?' · с долгой гласной: '+[...correctWriting].filter(i=>/[áéíóöőúüű]/.test(w[i]?.hu||'')).length+' / 2':'')}
-function spellingCheck(){const v=rows()[writeIndex%rows().length],got=norm($('integratedWritingInput').value),target=norm(v.hu);if(!got){$('integratedWritingFeedback').textContent='Введите слово.';return}if(level==='A1'&&got!==target&&[['bocsánat','elnézést'],['fagyi','fagylalt'],['repülő','repülőgép'],['busz','autóbusz'],['indul','elindul'],['foci','futball'],['focizik','futballozik']].some(pair=>pair.includes(got)&&pair.includes(target))){$('integratedWritingFeedback').textContent='Близкое по смыслу слово. В этом задании закрепляем форму: '+v.hu+'. Напишите её. Этот вариант не записан как ошибка.';return}const spellingErrors=read(spellingErrorsKey),current=Array.isArray(spellingErrors[lessonKey()])?spellingErrors[lessonKey()]:[];if(got===target){spellingErrors[lessonKey()]=current.filter(hu=>hu!==v.hu);try{localStorage.setItem(spellingErrorsKey,JSON.stringify(spellingErrors))}catch(_){}correctWriting.add(writeIndex);saveCheckpoint();$('integratedWritingFeedback').textContent='✓ Правильно! '+v.hu+' — '+v.ru}else{spellingErrors[lessonKey()]=[...new Set([...current,v.hu])];try{localStorage.setItem(spellingErrorsKey,JSON.stringify(spellingErrors))}catch(_){}writingMisses++;const accentTip=hungarianAccentFeedback(got,target);const correction=level==='A1'&&writingMisses===1
+function spelling(){$('integratedWritingInput').removeAttribute('aria-invalid');writingMisses=0;const w=rows(),v=w[writeIndex%w.length];$('integratedWritingPrompt').textContent='Напишите по-венгерски: '+v.ru;$('integratedWritingInput').value='';$('integratedWritingFeedback').textContent='';$('integratedWritingProgress').textContent='Верно написано: '+correctWriting.size+' / '+w.length+(level==='A1'&&lessonIndex===0?' · с долгой гласной: '+[...correctWriting].filter(i=>/[áéíóöőúüű]/.test(w[i]?.hu||'')).length+' / 2':'')}
+function spellingCheck(){const v=rows()[writeIndex%rows().length],got=norm($('integratedWritingInput').value),target=norm(v.hu);if(!got){$('integratedWritingFeedback').textContent='Введите слово.';return}if(level==='A1'&&got!==target&&[['bocsánat','elnézést'],['fagyi','fagylalt'],['repülő','repülőgép'],['busz','autóbusz'],['indul','elindul'],['foci','futball'],['focizik','futballozik']].some(pair=>pair.includes(got)&&pair.includes(target))){$('integratedWritingFeedback').textContent='Близкое по смыслу слово. В этом задании закрепляем форму: '+v.hu+'. Напишите её. Этот вариант не записан как ошибка.';return}rememberPractice('write',got===target,v.ru,v.hu,[],v.example,v.hu);
+ $('integratedWritingInput').setAttribute('aria-invalid',String(got!==target));
+ const spellingErrors=read(spellingErrorsKey),current=Array.isArray(spellingErrors[lessonKey()])?spellingErrors[lessonKey()]:[];if(got===target){spellingErrors[lessonKey()]=current.filter(hu=>hu!==v.hu);try{localStorage.setItem(spellingErrorsKey,JSON.stringify(spellingErrors))}catch(_){}correctWriting.add(writeIndex);saveCheckpoint();$('integratedWritingFeedback').textContent='✓ Правильно! '+v.hu+' — '+v.ru}else{spellingErrors[lessonKey()]=[...new Set([...current,v.hu])];try{localStorage.setItem(spellingErrorsKey,JSON.stringify(spellingErrors))}catch(_){}writingMisses++;const accentTip=hungarianAccentFeedback(got,target);const correction=level==='A1'&&writingMisses===1
  ?'Попробуйте написать слово ещё раз без подсказки.'
  :'Правильно: '+v.hu+'. Напишите ещё раз.';
  $('integratedWritingFeedback').textContent=(accentTip||'Есть ошибка в буквах или их порядке. ')+correction}$('integratedWritingProgress').textContent='Верно написано: '+correctWriting.size+' / '+rows().length}
@@ -966,10 +992,12 @@ function showQuizResult(){
  $('integratedAnswerFeedback').textContent='Результат: '+testCorrect+' / '+n+' ('+percent+'%). '+(percent>=90?'✓ Материал усвоен по проверке слов (не полная оценка владения языком).':'◔ Проверка завершена, но 90% пока не достигнуто. Повторите слова; переход к другим урокам открыт.');
  $('integratedNextQuestion').hidden=true;stepButton.disabled=false;
 }
-function test(){const w=rows(),v=w[testOrder[testIndex]??testIndex%w.length],box=$('integratedQuestion');box.replaceChildren();$('integratedErrorSummary').hidden=true;if(!v)return;const p=el('p',v.hu);p.lang='hu';box.append(p);const seen=new Set([v.ru]);const distractors=level==='A1'?w.slice(0,requiredCardCount()):w;const others=randomOrder(distractors.filter(r=>r.ru!==v.ru)).filter(r=>{if(seen.has(r.ru))return false;seen.add(r.ru);return true}).slice(0,3);const options=randomOrder([v,...others]);for(const candidate of options){const b=el('button',candidate.ru,'integrated-answer');b.type='button';b.onclick=()=>{if(hasAnswered||testCompleted)return;hasAnswered=true;quizAnswers[testIndex]=candidate.ru;persistQuiz();const good=candidate.ru===v.ru;window.StudyHabit?.answer(level+':word:'+v.hu,good);if(good){testCorrect++;if(level==='A1'){window.TanmuhelyRewards?.record('word',v.hu);window.TanmuhelyAdaptive?.save(v.hu,true,'hu-ru')}}else {quizMisses.push({hu:v.hu,ru:v.ru,example:v.example,translation:v.translation});if(level==='A1')window.TanmuhelyAdaptive?.miss(v.hu)}$('integratedAnswerFeedback').textContent=good?'✓ Верно! '+v.hu+' — '+v.ru:'✗ Вы выбрали: '+candidate.ru+'. Правильный перевод: '+v.ru+'. Пример: '+v.example+' — '+v.translation+'. Прослушайте и повторите слово.';$('integratedNextQuestion').hidden=false;box.querySelectorAll('button').forEach(btn=>btn.disabled=true);$('integratedStepNext').disabled=true};box.append(b)}$('integratedNextQuestion').hidden=true;$('integratedAnswerFeedback').textContent='Вопрос '+(testIndex+1)+' / '+Math.min(10,w.length);
+function test(){const w=rows(),v=w[testOrder[testIndex]??testIndex%w.length],box=$('integratedQuestion');box.replaceChildren();$('integratedErrorSummary').hidden=true;if(!v)return;const p=el('p',v.hu);p.lang='hu';box.append(p);const seen=new Set([v.ru]);const distractors=level==='A1'?w.slice(0,requiredCardCount()):w;const others=randomOrder(distractors.filter(r=>r.ru!==v.ru)).filter(r=>{if(seen.has(r.ru))return false;seen.add(r.ru);return true}).slice(0,3);const options=randomOrder([v,...others]);for(const candidate of options){const b=el('button',candidate.ru,'integrated-answer');b.type='button';b.onclick=()=>{if(hasAnswered||testCompleted)return;hasAnswered=true;quizAnswers[testIndex]=candidate.ru;persistQuiz();const good=candidate.ru===v.ru;highlightAnswerButtons(box,b,v.ru);
+ rememberPractice('word',good,v.hu,v.ru,options.map(item=>item.ru),v.example+' — '+v.translation,v.hu);if(good){testCorrect++;if(level==='A1'){window.TanmuhelyRewards?.record('word',v.hu);window.TanmuhelyAdaptive?.save(v.hu,true,'hu-ru')}}else {quizMisses.push({hu:v.hu,ru:v.ru,example:v.example,translation:v.translation});if(level==='A1')window.TanmuhelyAdaptive?.miss(v.hu)}$('integratedAnswerFeedback').textContent=good?'✓ Верно! '+v.hu+' — '+v.ru:'✗ Вы выбрали: '+candidate.ru+'. Правильный перевод: '+v.ru+'. Пример: '+v.example+' — '+v.translation+'. Прослушайте и повторите слово.';$('integratedNextQuestion').hidden=false;box.querySelectorAll('button').forEach(btn=>btn.disabled=true);$('integratedStepNext').disabled=true};box.append(b)}$('integratedNextQuestion').hidden=true;$('integratedAnswerFeedback').textContent='Вопрос '+(testIndex+1)+' / '+Math.min(10,w.length);
  if(hasAnswered){
   box.querySelectorAll('button').forEach(b=>b.disabled=true);
   const a=quizAnswers[testIndex];
+  highlightAnswerButtons(box,[...box.querySelectorAll('button')].find(b=>b.textContent===a),v.ru);
   $('integratedAnswerFeedback').textContent=(a===v.ru?'✓ Верно. ':'✗ Ваш ответ: '+a+'. ')+v.hu+' — '+v.ru;
   $('integratedNextQuestion').hidden=false;
  }
@@ -1070,6 +1098,7 @@ function renderDialogueUnderstanding(){
   button.onclick=()=>{
    if(dialogueUnderstood)return;
    const good=answer===correct;
+   rememberPractice('dialogue',good,prompt,correct,alternatives,correct);
    if(good){
     dialogueUnderstood=true;saveCheckpoint();
     // After assessment, restore bilingual lines for revision.
@@ -1160,7 +1189,7 @@ if(prerequisite){
   2:'Основа из A1: настоящее время tanulok, olvasok, dolgozom и слова ma, holnap (урок 6). Теперь сравниваем настоящее и прошедшее время.'
  };
  prerequisite.hidden=level!=='A2';
- prerequisite.textContent=level==='A2'?'Связь с A1 / Kapcsolat az A1 szinttel. '+bridges[lessonIndex]:'';
+ prerequisite.textContent=level==='A2'?'Связь с A1 / Kapcsolat az A1 szinttel. '+(l.bridge||bridges[lessonIndex]):'';
 }$('integratedLessonLevel').textContent=level;$('integratedLessonCounter').textContent='Урок '+(lessonIndex+1)+' из '+courses[level].length;$('integratedLessonHeading').textContent=l.title;$('integratedLessonSelect').replaceChildren();courses[level].forEach((x,i)=>{const finished=read(KEY).completed?.[level+':'+i];const pct=finished&&Number.isFinite(finished.bestScore)&&Number.isFinite(finished.bestMax)&&finished.bestMax>0&&level==='A1'?Math.round(finished.bestScore/finished.bestMax*100):finished&&Number.isFinite(finished.score)&&Number.isFinite(finished.max)&&finished.max>0?Math.round(finished.score/finished.max*100):null;const mark=pct===null?(finished?'◔ ':''):pct>=90?'✓ ':'◔ ';const suffix=pct===null?'':' · '+pct+'%';const o=el('option',mark+(i+1)+'. '+x.title+suffix);o.value=String(i);$('integratedLessonSelect').append(o)});$('integratedLessonSelect').value=String(lessonIndex);$('integratedLessonPrev').disabled=lessonIndex===0;$('integratedLessonForward').disabled=lessonIndex>=courses[level].length-1;$('integratedLessonChoiceHint').textContent='Урок '+(lessonIndex+1)+' из '+courses[level].length+'. ✓ — лучший результат от 90%; ◔ — выполнено, но стоит повторить. Любой урок доступен сразу.';placeReadingAfterTeaching();renderVisual();renderMotion();resetVideo();renderReading();window.TanmuhelyRenderA1LongReadings?.(level,lessonIndex);renderWords();renderGrammarExamples();window.TanmuhelyRenderErrorCards?.(level,lessonIndex);resetGame();$('integratedGrammar').replaceChildren();$('integratedGrammar').append(el('strong',l.grammar[0]),el('p',l.grammar[1]),el('p',l.grammar[2]));const dialog=$('integratedDialogue');dialog.replaceChildren();for(const [i,line] of l.dialogue.entries()){const row=el('div',undefined,'integrated-dialogue-line');const words=el('div',undefined,'lesson-dialogue-text');const speakerLabel=level==='A1'?(i%2===0?'Собеседник A':'Собеседник B'):(i%2===0?'Анна':'Петер');
  const speaker=el('small',speakerLabel,'lesson-speaker');
  speaker.lang='ru';
@@ -1358,7 +1387,7 @@ $('integratedDialogueMic').onclick=()=>{
      const heard=e.results?.[0]?.[0]?.transcript||'';
      const simplified=v=>norm(v).replace(/[,.!?]/g,'');
      const exact=simplified(heard)===simplified(target);
-     $('integratedDialogueFeedback').textContent='Распознано: «'+heard+'». Образец: «'+target+'». '+(exact?'✓ Совпадает с образцом.':'Сравните слова и повторите. Это не оценка произношения.');
+     $('integratedDialogueFeedback').textContent='Распознано: «'+heard+'». Образец: «'+target+'». '+(exact?'✓ Совпадает с образцом.':'Возможны другие верные ответы. Самопроверка: если смысл передан, нажмите «Я повторил(а) вслух». Произношение не оценивается.');
      if(exact){dialoguePractised=true;saveCheckpoint();if(step===2)stepButton.disabled=!canAdvance()}
    };
    rec.onerror=e=>{$('integratedDialogueFeedback').textContent=e.error==='not-allowed'?'Разрешите использование микрофона.':'Не удалось распознать речь. Повторите вслух или используйте кнопку самооценки.'};

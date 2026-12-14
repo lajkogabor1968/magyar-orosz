@@ -43,7 +43,8 @@
   coursePath.style.marginInlineEnd = '.55rem';
   coursePath.style.marginBottom = '.45rem';
   dailyMission.append(coursePath, dailyLink, dailyHint);
-  $('homeProgress').before(dailyMission);
+  $('homeProgress').after(dailyMission);
+  dailyMission.prepend(dailyLink);
   const description = document.createElement('span');
   description.style.cssText = 'display:block;line-height:1.45;font-size:.95rem;font-weight:500';
   $('homeConversationAction').before(description);
@@ -73,34 +74,41 @@
       link.textContent = label + ' · ' + count;
       link.href = href; list.append(link);
     };
-    const plan = level === 'A1' ? window.TanmuhelyDailyPlan?.current() : null;
+    const plan = window.TanmuhelyDailyPlan?.current();
     const words = plan?.stats.due || 0;
-    const grammar = level === 'A1' ? window.TanmuhelyA1DailyPlan?.summary().grammarDue || 0 : 0;
+    const grammar = window.TanmuhelyA1DailyPlan?.summary().grammarDue || 0;
     const clinic = StudyHabit.due('clinic:').length;
-    add(words,'Слова','a1-szokincs-trener.html?mode=review');
+    const pending = window.CourseReview.links(list,refreshLanding);
+    add(words,'Слова A1','a1-szokincs-trener.html?mode=review');
     add(grammar,'Правила A1','a1-grammar-review.html?mode=due');
     add(clinic,'Грамматическая практика','kontrasztiv-nyelvtan.html?review=1');
-    $('reviewLabel').textContent = 'Повторить сегодня · ' + (words + grammar + clinic);
+    $('reviewLabel').textContent = 'Повторить сегодня · ' + (words + grammar + clinic + pending);
     if (!list.childElementCount) list.textContent = 'На сегодня всё повторено.';
-    $('clinicLink').href = 'kontrasztiv-nyelvtan.html?level=' + (level === 'B2' ? 'B1' : level);
+    $('clinicLink').href = 'kontrasztiv-nyelvtan.html?level=' + level;
     StudyHabit.redraw();
   }
   function refreshLanding() {
     const level = selected();
     const course = window.TanuloWorkbook.overview(level);
     reviewSummary(level);
+    $('openCourseMap').hidden=level==='A1';
     $('landingTitle').textContent = level === 'A1' ? 'Венгерский с нуля' : 'Венгерский язык';
-    $('homeProgress').hidden = !course;
+    $('homeProgress').hidden = false;
     const recommendation = level === 'A1' && window.TanmuhelyConversation.recommendation(course.index);
     $('homeConversation').hidden = true;
     quickPractice.hidden = true;
-    dailyMission.hidden = level !== 'A1';
+    dailyMission.hidden=false;
+
+    dailyLink.href=level==='A1'?'a1-mission.html':'napi-magyar.html?level='+level;
+    dailyLink.textContent='🎯 Задание дня · '+level;
+    dailyHint.textContent='5 заданий · За завершение +5 XP. Ошибки можно повторить.';
+    coursePath.hidden=level!=='A1';
     if (course) {
       const { index, started, stageName, lessons } = course;
       const completed = lessons.filter(lesson => lesson.completed).length;
       $('homeLessonPosition').textContent = 'Урок ' + (index + 1) + ' из ' + lessons.length + (started ? ' · ' + stageName : '');
       $('homeLessonTitle').textContent = lessons[index].title;
-      $('homeLessonGoal').textContent = level === 'A1' ? window.TanmuhelyA1Conversations[index]?.goal ?? '' : summaries.A2[index] ?? '';
+      $('homeLessonGoal').textContent = level === 'A1' ? window.TanmuhelyA1Conversations[index]?.goal ?? '' : summaries.A2[index] ?? window.A2Units[index-3]?.lesson.goal ?? '';
       start.textContent = completed === lessons.length ? 'Открыть урок' : started ? 'Продолжить урок' : 'Начать урок';
       picker.textContent = 'Карта уроков ' + level;
       picker.setAttribute('aria-haspopup', 'dialog');
@@ -109,11 +117,17 @@
       $('homeProgressLabel').textContent = 'Пройдено уроков: ' + completed + ' из ' + lessons.length;
       $('homeProgressPercent').textContent = Math.round(100 * completed / lessons.length) + '%';
     } else {
-      $('homeLessonPosition').textContent = 'Курс ' + level;
-      $('homeLessonTitle').textContent = 'Диалоги и понимание речи';
-      $('homeLessonGoal').textContent = summaries[level];
-      start.textContent = 'Продолжить маршрут';
-      picker.textContent = 'Все занятия ' + level;
+      const {rows,state,next}=CourseRoutes.read(level);
+      const n=rows.indexOf(next)+1, done=state.done.length;
+      $('homeLessonPosition').textContent='Урок '+n+' из '+rows.length+' · '+level;
+      $('homeLessonTitle').textContent=next[1];
+      $('homeLessonGoal').textContent=next[2];
+      $('homeProgressBar').max=rows.length;
+      $('homeProgressBar').value=done;
+      $('homeProgressLabel').textContent='Пройдено уроков: '+done+' из '+rows.length;
+      $('homeProgressPercent').textContent=Math.round(100*done/rows.length)+'%';
+      start.textContent=done===rows.length?'Повторить маршрут':'Продолжить маршрут';
+      picker.textContent='Все занятия '+level;
       picker.removeAttribute('aria-haspopup');
     }
     if (recommendation) {
@@ -245,7 +259,13 @@
     $('conversationDialog').close();
     openCatalog(true);
   };
-  start.addEventListener('click', () => enterLesson());
+  start.addEventListener('click', () => {
+    const level=selected();
+    if(window.TanuloWorkbook.overview(level))return enterLesson();
+    const {key,state,next}=CourseRoutes.read(level);
+    try{localStorage.setItem(key,JSON.stringify({...state,last:next[0]}))}catch{}
+    location.assign(next[3]);
+  });
   picker.addEventListener('click', () => openCatalog());
   catalog.querySelector('.dialog-close').onclick = () => catalog.close();
   function launchRecommended() {

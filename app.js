@@ -215,6 +215,9 @@ function renderExercise(type){
   btn.addEventListener('click',()=>{
    if(s.answered||s.closed||session[type]!==s||s.deck[s.index]!==e)return;
    const ok=item[key]===e[key];
+   const progressId=['book',e.level,type,e.id].join(':');
+   window.StudyHabit?.answer(progressId,ok);
+   window.StudyHabit?.practice?.(progressId,ok,{prompt:isSentence?e.huS:e.hu,answer:e[key],choices:candidates.map(x=>x[key]),hint:e.huS+' — '+e.ruS});
    const first=!s.attempts;s.attempts=(s.attempts||0)+1;
    if(first){if(ok)s.score++;else if(s.daily&&Array.isArray(s.wrongIds))s.wrongIds.push(e.id);logTodayAnswer(type,e.level,s);record(ok,type,e.level);trackMistake(e,ok,type)}
    s.answered=ok;persistExercise(type);exerciseSupplement(type,s,prefix);

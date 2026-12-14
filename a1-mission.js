@@ -66,6 +66,11 @@ function ordered(q,secret){const seed=[...q.key].reduce((r,c)=>(r*31+c.charCodeA
  if(seed%2===0)a.reverse();const shift=seed%a.length;return [...a.slice(shift),...a.slice(0,shift)];
 }
 const root=document.getElementById('screen'),status=document.getElementById('status');if(!root||!status)return;
+window.StudyHabit?.track(()=>true);
+function credit(q,i){
+ // A text fallback is practice, not evidence of listening.
+ if(!textAlternative(q,i))window.StudyHabit?.answer('mission:A1:'+q.key,i===q.correct);
+}
 let local=fresh(),storage=true,started=false,review=null,reviewRun=0;
 function warn(){status.textContent='Не получается сохранить результаты на этом устройстве. Пока эта страница открыта, задание можно закончить.';}
 function load(){if(!storage)return local;try{const raw=localStorage.getItem(KEY);return repair(raw&&JSON.parse(raw));}catch(_){storage=false;warn();return local;}}
@@ -195,7 +200,7 @@ function showReview(jump){
  const next=drawQuestion(q,chosen,i=>{
   if(review?.keys[review.pos]!==q.key||Number.isInteger(review.answers[review.pos]))return;
   const d=current();if(!textAlternative(q,i)&&!reviewResult(d,q.key,i,day)){review=null;render(true);return;}
-  review.answers[review.pos]=i;save(d);render(true,'feedback');
+  credit(q,i);review.answers[review.pos]=i;save(d);render(true,'feedback');
  },()=>{review.pos++;render(true);},pos===keys.length-1?'Посмотреть результат →':'Дальше →',day+17*review.run);
  root.append(actionBox(btn('К заданию дня',quit)));
  if(jump)focus(jump==='feedback'&&next?next:n);
@@ -240,14 +245,17 @@ function render(jump=false,part=''){
  const p=el('progress');p.max=5;p.value=m.answers.length;p.setAttribute('aria-label','Ход задания');
  root.append(el('p','Шаг '+(m.cursor+1)+' из 5','meta'),p);
  const next=drawQuestion(q,chosen,i=>{
-  const latest=current();if(answer(latest,q.key,i,day))save(latest);render(true,'feedback');
+  const latest=current();if(answer(latest,q.key,i,day)){save(latest);credit(q,i);}render(true,'feedback');
  },()=>{
-  const latest=current();if(advance(latest,q.key))save(latest);render(true);
+  const latest=current();if(advance(latest,q.key)){
+    save(latest);
+    if(latest.mission.cursor===5)window.StudyHabit?.answer('mission:A1:complete',true,5);
+  }render(true);
  },m.cursor===4?'Посмотреть результат →':'Дальше →',m.day);
  root.append(actionBox(btn('Отложить задание',()=>{started=false;render(true);})));
  if(jump)focus(part==='feedback'&&next?next:n);
 }
-render();
+if(new URLSearchParams(location.search).get('review')==='1')beginReview();else render();
 window.addEventListener('pagehide',()=>stopPlayback());
 window.addEventListener('pageshow',e=>{if(e.persisted&&!review)render();});
 })();

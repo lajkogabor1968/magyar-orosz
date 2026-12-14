@@ -26,6 +26,10 @@ function start(k){
  function ask(){
   root.replaceChildren();add('h2',title(k,record||{}));add('p',rule);add('p',(i+1)+' / '+items.length);const item=items[i];add('h3',item.q);let locked=false;const buttons=[];
   function answer(value){if(locked)return;locked=true;buttons.forEach(b=>b.disabled=true);const good=value===item.correct;if(good)correct++;
+   for(const b of buttons){
+    if(b.textContent===item.correct)b.style.cssText='opacity:1;color:#124935;background:#dcf7de;border:2px solid #29734a';
+    else if(b.textContent===value)b.style.cssText='opacity:1;color:#892d23;background:#ffe4dd;border:2px solid #ac3025';
+   }
    const feedback=add('p',good?'✓ Верно!':'Правильный ответ: '+item.correct);feedback.setAttribute('role','status');
    root.append(button('Далее',()=>{i++;if(i<items.length)ask();else finish()}))
   }

@@ -106,7 +106,7 @@ try {
   await chooseLevel('A2');
   assert.equal(await page.locator('#homeConversation').isVisible(),false);
   await click('landingChooseLesson');
-  assert.equal(await page.locator('#courseCatalogList button').count(),3);
+  assert.equal(await page.locator('#courseCatalogList button').count(),10);
   await page.locator('#courseCatalogList button').nth(1).click();
   assert.equal(await text('integratedLessonLevel'),'A2');
   assert.equal(await page.locator('#integratedLessonSelect').inputValue(),'1');
@@ -114,6 +114,11 @@ try {
 
   for (const level of ['B1','B2']) {
     await chooseLevel(level);
+    const count=level==='B1'?13:22;
+    assert.equal(await page.locator('#homeProgressBar').evaluate(bar=>bar.max),count);
+    assert.ok(await page.locator('#openCourseMap').isVisible());
+    assert.match(await text('homeLessonPosition'),new RegExp('Урок 1 из '+count));
+    assert.ok(await page.locator('.a1-daily-mission-entry a[href^="napi"]').isVisible());
     await click('landingChooseLesson');
     assert.equal(await page.locator('#studyHub').isVisible(),true);
     const directory = page.locator('#studyHub .level-directory');

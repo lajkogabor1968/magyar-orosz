@@ -9,7 +9,7 @@
   const selected=document.querySelector('input[name="landingLevel"]:checked')?.value;
   const level=["A1","A2","B1","B2"].includes(selected)?selected:"all";
   account.href="./billing-account.html?course="+level;
-  account.textContent="Премиум · Prémium "+(level==="all"?"":level)+" →";
+  account.textContent="Премиум "+(level==="all"?"":level)+" →";
  }
  linkCourse();
  document.addEventListener("change",linkCourse);
@@ -27,5 +27,5 @@
   else{help.hidden=!help.hidden;}
  });
  refresh();
- if("serviceWorker" in navigator&&window.isSecureContext){window.addEventListener("load",()=>navigator.serviceWorker.register("./pwa-sw.js",{scope:"./"}).catch(error=>console.warn("Tanműhely PWA:",error)));}
+ if("serviceWorker" in navigator&&window.isSecureContext){window.addEventListener("load",()=>navigator.serviceWorker.register("./pwa-sw.js",{scope:"./"}).catch(error=>console.warn("Magyar–orosz Tanulóműhely PWA:",error)));}
 })();
