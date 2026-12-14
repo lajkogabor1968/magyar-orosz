@@ -25,3 +25,18 @@
 .level-directory-legacy:not([data-level="A1"]) :is(a[href^="a1-"],.study-phonetics,#a1PersonalNext,#quickReviewPrimary,#studyDaily){display:none!important}
 @media(max-width:850px){.level-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.level-directory{padding:.75rem}.level-directory-grid{grid-template-columns:1fr}}
+
+/* Search controls reuse the level directory on the welcome screen and in the app. */
+.level-primary-tools{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0 1rem}
+.level-primary-tools button,.level-primary-tools a,.course-portal-back,.level-word-tools button,.level-word-card a{display:inline-flex;align-items:center;min-height:44px;padding:.45rem .7rem;border-radius:.55rem;color:#104c41;background:#f2f8f2;text-decoration:underline;font:inherit}
+.level-primary-tools button,.level-word-tools button{border:1px solid #639888;cursor:pointer}
+.level-primary-tools button:focus-visible,.level-primary-tools a:focus-visible,.course-portal-back:focus-visible,.level-word-card a:focus-visible,.level-word-card button:focus-visible,.level-word-card summary:focus-visible{outline:3px solid #8a5700;outline-offset:3px}
+.course-portal-back{margin-top:.25rem}
+.level-directory-grid .level-search-block{grid-column:1/-1;min-width:0}
+.level-search-block h3{margin:.5rem 0;font-size:1.04rem}
+.level-word-card{min-width:0;margin:.65rem 0;padding:.75rem;border:1px solid #bad2c3;border-radius:.7rem;background:#fff;color:#163f35}
+.level-word-card h4,.level-word-card p{margin:.25rem 0;overflow-wrap:anywhere}
+.level-word-card details{margin:.4rem 0}
+.level-word-tools{display:flex;gap:.4rem;flex-wrap:wrap;margin:.45rem 0}
+.level-word-card [role=status]:empty{display:none}
+.level-primary-tools [hidden],#firstLessonPhrases[hidden]{display:none!important}

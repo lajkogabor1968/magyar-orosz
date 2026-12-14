@@ -1102,8 +1102,43 @@ function renderLinkedTopics(){
   list.append(link);
  }
 }
+function renderFirstPhrases(){
+ const anchor=$('integratedWords')?.closest('details');if(!anchor)return;
+ let starter=$('firstLessonPhrases');
+ if(!starter){starter=el('details');starter.id='firstLessonPhrases';starter.className='level-word-card';anchor.after(starter);}
+ starter.hidden=level!=='A1'||lessonIndex!==0;
+ starter.open=false;starter.replaceChildren();
+ if(starter.hidden)return;
+ starter.append(el('summary','После слов: пять первых фраз'),el('p','Прочитайте и прослушайте по одной фразе. Перевод можно открыть под каждым примером.'));
+ const items=[
+  ['Szia!','Привет! (неформально)'],
+  ['Jó napot kívánok!','Добрый день! (вежливо)'],
+  ['Anna vagyok.','Я Анна.'],
+  ['Elnézést, nem értem.','Извините, я не понимаю.'],
+  ['Kérem, mondja lassabban!','Пожалуйста, скажите медленнее!']
+ ];
+ const list=el('ol');
+ for(const [hu,ru] of items){
+  const row=el('li');const line=el('strong',hu);line.lang='hu';
+  const pronunciation=el('button','🔊 Слушать');pronunciation.type='button';
+  pronunciation.setAttribute('aria-label','Прослушать: '+hu);
+  const status=el('p');status.setAttribute('role','status');
+  pronunciation.onclick=()=>{
+   const speech=window.TanuloTTS;
+   if(!speech||!window.SpeechSynthesisUtterance){status.textContent='Озвучивание недоступно.';return;}
+   const u=new SpeechSynthesisUtterance(hu);u.lang='hu-HU';u.rate=.85;u.allowLegacyVoice=true;
+   u.onend=()=>{status.textContent='';};
+   u.onerror=()=>{status.textContent='Воспроизведение не удалось.';};
+   status.textContent=speech.speak(u)?'':'Нет записи или венгерского голоса на этом устройстве.';
+  };
+  const reveal=el('details');reveal.append(el('summary','Перевод'),el('p',ru));
+  row.append(line,reveal,pronunciation,status);list.append(row);
+ }
+ starter.append(list);
+}
 function render(){window.TanuloVoiceCompareReset?.();$('integratedAdvanceAdvice').hidden=true;note('');const l=lesson();reviewPreviousErrors();
  renderLinkedTopics();
+ renderFirstPhrases();
  const shortPractice=$('integratedShortPractice');
  if(shortPractice){shortPractice.hidden=level!=='A1';if(level==='A1')shortPractice.href='a1-lesson-practice.html?lesson='+(lessonIndex+1);}
 

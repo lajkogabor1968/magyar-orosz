@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Быстрый тест · Magyar–orosz Tanulóműhely</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f7f4;color:#123028;font:1rem/1.55 system-ui,sans-serif}
+main{width:min(42rem,calc(100% - 2rem));margin:1rem auto 3rem}a{color:#145c49}section{padding:clamp(1rem,4vw,2rem);background:white;border-radius:1rem;border:1px solid #b8d5ca;margin:1rem 0}h1,h2{line-height:1.28}button,.action{display:inline-block;min-height:44px;padding:.55rem .85rem;font:inherit;font-weight:650;color:white;background:#145c49;border:0;border-radius:.65rem;cursor:pointer;text-decoration:none}
+button:disabled{background:#e5ebe8;color:#354b44;cursor:not-allowed}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #93400b;outline-offset:3px}
+label{display:flex;align-items:center;gap:.6rem;min-height:44px;padding:.45rem;border:1px solid #b8d5ca;border-radius:.5rem;margin:.5rem 0}label:has(input:checked){background:#e5f4ed}fieldset{min-width:0;border:0;padding:0;margin:0}progress{width:100%;accent-color:#145c49} [hidden]{display:none!important}.links{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+</style>
+</head>
+<body><main>
+<a href="./">← Назад к курсу</a>
+<h1>Быстрый тест по венгерскому</h1>
+<section id="intro"><h2>С чего начать?</h2><p>10 вопросов, около 3 минут. Ограничения по времени нет. Тест проверяет понимание письменного венгерского и подсказывает, какой раздел попробовать первым.</p>
+<div class="links"><button type="button" id="start">Начать тест</button><a class="action" href="./?level=A1">Я начинающий → A1 без теста</a></div>
+<p><a href="./szintfelmero.html">Открыть подробный тест</a></p></section>
+<section id="test" hidden><h2 id="step" tabindex="-1"></h2><progress id="progress" max="10" value="0" aria-label="Отвечено вопросов"></progress>
+<form id="answer"><fieldset id="choices"></fieldset><p><button id="next" type="submit" disabled>Далее</button></p></form></section>
+<section id="result" hidden><h2 tabindex="-1" id="resultHeading"></h2><p id="score"></p><p id="why"></p><p>Это рекомендация, а не официальная оценка уровня. Здесь не проверяются понимание речи на слух, устная речь и письмо.</p><div class="links"><a id="course" class="action" href="./?level=A1">Открыть курс</a><a href="./szintfelmero.html">Пройти подробный тест</a><button type="button" id="restart">Начать заново</button></div></section>
+</main><script>
+'use strict';
+const data=[
+ ['Как вежливо поздороваться утром?', ['Jó reggelt!','Jó éjszakát!','Viszontlátásra!'],0],
+ ['Egészítsd ki: Én holnap otthon ___.', ['van','vagyok','lesztek'],1],
+ ['Melyik mondat illik, ha kenyeret kérsz a boltban?', ['Hol van a busz?','Mikor zár a bolt?','Egy kenyeret kérek.'],2],
+ ['A busz nyolckor indul, de Kata fél kilencre ért a megállóba. Mi történt?', ['Kata korábban érkezett.','Kata lekéste a buszt.','A busz fél kilenckor indult.'],1],
+ ['Melyik a helyes mondat?', ['Péter a könyvtárban megy.','Péter a könyvtárat megy.','Péter a könyvtárba megy.'],2],
+ ['Egészítsd ki: Te már elolvastad a levelet? Igen, ___.', ['elolvastam','elolvastak','elolvastunk'],0],
+ ['Ha korábban szóltál volna, el tudtam volna jönni. Mi következik ebből?', ['Időben szóltál.','Biztosan elmentem.','Túl későn szóltál ahhoz, hogy elmenjek.'],2],
+ ['Noha sokan ellenezték az ötletet, a bizottság elfogadta. Mit fejez ki a „noha”?', ['Ellentétet.','Következményt.','Időbeli sorrendet.'],0],
+ ['A felmérés szerint a változás összefügg a magasabb árakkal, de az ok még nem bizonyított. Mit állít a szerző?', ['Az árak bizonyítottan okozták a változást.','Van kapcsolat, de az ok nem biztos.','Az árak és a változás között nincs kapcsolat.'],1],
+ ['A javaslatot csak abban az esetben fogadnám el, ha pontosítanánk a feltételeket. Mi a beszélő álláspontja?', ['A pontosítástól függetlenül elfogadja.','Már elutasította, ezen nem változtatna.','A pontosítástól teszi függővé az elfogadást.'],2]
+];
+const el=id=>document.getElementById(id);
+let i=0, answers=[];
+function start(){i=0;answers=[];el('intro').hidden=true;el('result').hidden=true;el('test').hidden=false;draw();}
+function draw(){
+ const [question,options]=data[i];
+ el('step').textContent='Вопрос '+(i+1)+' из 10';
+ el('progress').value=i;el('next').disabled=true;el('next').textContent=i===9?'Показать результат':'Далее';
+ const legend=document.createElement('legend');legend.textContent=question;legend.lang=i===0?'ru':'hu';
+ el('choices').replaceChildren(legend);
+ options.forEach((value,n)=>{
+  const label=document.createElement('label'),input=document.createElement('input'),span=document.createElement('span');
+  input.type='radio';input.name='option';input.value=String(n);input.required=true;
+  input.onchange=()=>{el('next').disabled=false;};
+  span.textContent=value;span.lang='hu';label.append(input,span);el('choices').append(label);
+ });
+ el('step').focus();
+}
+function result(){
+ const hits=(start,end)=>answers.slice(start,end).filter(Boolean).length;
+ const foundation=hits(0,3), everyday=hits(3,6), advanced=hits(6,10), score=hits(0,10);
+ const level=foundation<3||everyday<2?'A1':everyday<3||advanced<2?'A2':advanced<4?'B1':'B2';
+ const why={A1:'Начни с основных слов и коротких фраз.',A2:'Попробуй упражнения на повседневные ситуации.',B1:'Попробуй более длинные тексты и задания на смысл.',B2:'Попробуй тексты с аргументацией и оттенками смысла.'};
+ el('test').hidden=true;el('result').hidden=false;
+ el('resultHeading').textContent='Рекомендуемый раздел: '+level;
+ el('score').textContent='Правильных ответов: '+score+' из 10.';
+ el('why').textContent=why[level];el('course').href='./?level='+level;el('course').textContent='Открыть '+level;
+ el('resultHeading').focus();
+}
+el('start').onclick=start;
+el('restart').onclick=start;
+el('answer').onsubmit=e=>{
+ e.preventDefault();const choice=new FormData(el('answer')).get('option');
+ if(choice===null)return;
+ answers.push(Number(choice)===data[i][2]);i++;
+ if(i===data.length)result();else draw();
+};
+</script></body></html>
