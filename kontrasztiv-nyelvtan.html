@@ -51,16 +51,35 @@ DATA.B2=[
  [['Bár esett, mégis elindultunk.','Хотя шёл дождь, мы всё же отправились в путь.'],['Annak ellenére, hogy fáradt volt, segített.','Несмотря на усталость, он помог.']],
  [['___ fáradt volt, mégis végig figyelt. (хотя)','Bár','Mivel','Ha','Bár показывает, что усталость не помешала.'],['Kevés volt az idő, ___ sikerült befejeznünk. (всё же)','mégis','emiatt','ezért','Mégis указывает на неожиданный результат.'],['Annak ___, hogy drága volt, megvettük. (несмотря на то что)','ellenére','érdekében','alapján','Устойчивое сочетание: annak ellenére, hogy.']]]
 ];
+// Original contrastive examples for the course.
+DATA.B2.push([
+ 'Függő beszéd',
+ 'Függő beszédben a beszélő nézőpontjához igazítjuk a személyt és az időhatározót. A hogy utáni igeidőt a közlés értelme határozza meg, nem kell automatikusan múlt időre váltani.',
+ 'Как и в русском, при пересказе меняются лицо и слова вроде «завтра». Не заменяйте настоящее время прошедшим автоматически. Просьба после azt kérte, hogy часто передаётся формой повелительного наклонения.',
+ [
+  ['Anna azt mondta, hogy kész a jelentése.','Анна сказала, что её отчёт готов.'],
+  ['Azt ígérte, hogy másnap elküldi a szerződést.','Он пообещал, что отправит договор на следующий день.'],
+  ['Azt kérte, hogy ne szóljak senkinek.','Он попросил меня никому не говорить.']
+ ],
+ [
+  ['Anna: „Kész a jelentésem.” → Anna azt mondta, hogy kész a ___.','jelentése','jelentésem','jelentésed','В прямой речи «мой отчёт» — jelentésem. В пересказе это отчёт Анны: jelentése.'],
+  ['Hétfőn: „Holnap elküldöm.” Szerdán meséled: azt mondta, hogy ___ elküldi.','másnap','holnap','előző nap','Если «завтра» относится к понедельнику, при пересказе в среду говорим másnap: «на следующий день».'],
+  ['Azt kérte, hogy ___ be az ajtót. (Попросил меня закрыть дверь.)','csukjam','csukom','csuktam','Просьба, адресованная мне: csukjam. После этой формы приставка be пишется отдельно.']
+ ]
+]);
 const titles = {
- B2:['Нереальное условие в прошлом','Цель действия: hogy и повелительное наклонение','Уступка и противопоставление'],
+ B2:['Нереальное условие в прошлом','Цель действия: hogy и повелительное наклонение','Уступка и противопоставление','Косвенная речь и пересказ'],
  A1: ['Артикли a, az и egy', 'Когда нужен глагол van', 'Винительный падеж: -t', 'Гармония гласных', 'Долгие и краткие гласные', 'Обращение на ты и на Вы'],
  A2: ['Где, куда и откуда', 'Как сказать «моя книга»', 'Два спряжения: látok и látom'],
  B1: ['Как выделить главное в предложении', 'Когда отделяется приставка', 'Какое окончание требует глагол']
 };
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
-let level = Object.hasOwn(DATA, query.get('level')) ? query.get('level') : 'A1';
-let index = 0, reviewMode = false, batch = [];
+const validLevel = value => Object.prototype.hasOwnProperty.call(DATA,value) ? value : 'A1';
+const levelFromUrl = validLevel(query.get('level'));
+const requestedTopic = query.get('topic') || '';
+const indexFromUrl = /^[1-9]\d*$/.test(requestedTopic) && Number(requestedTopic)<=DATA[levelFromUrl].length ? Number(requestedTopic)-1 : 0;
+let level = levelFromUrl, index = indexFromUrl, reviewMode = false, batch = [];
 const store = 'magyar-orosz.kontrasztiv.v1' + (StudyHabit.profile() === 'guest' ? '' : ':' + StudyHabit.profile());
 let scores = {};
 try { scores = JSON.parse(localStorage.getItem(store)) || {}; } catch {}
@@ -109,13 +128,18 @@ function startReview(){
  const key=StudyHabit.due('clinic:').find(id=>{const [,l,n,i]=id.split(':');return DATA[l]?.[n]?.[4]?.[i]});
  if(key){const [,l,n]=key.split(':');select(l,Number(n),true);$('heading').scrollIntoView({block:'start'});}
 }
-$('level').onchange=()=>{
- const url=new URL(location.href);url.searchParams.set('level',$('level').value);url.searchParams.delete('review');
- history.replaceState(null,'',url);select($('level').value,0);
-};
-$('topic').onchange=()=>select(level,Number($('topic').value));
+function openTopic(nextLevel,nextIndex){
+ select(nextLevel,nextIndex);
+ const url=new URL(location.href);
+ url.searchParams.set('level',nextLevel);
+ url.searchParams.set('topic',String(nextIndex+1));
+ url.searchParams.delete('review');
+ try{history.replaceState(history.state,'',url)}catch{}
+}
+$('level').onchange=()=>openTopic(validLevel($('level').value),0);
+$('topic').onchange=()=>openTopic(level,Number($('topic').value));
 $('review').onclick=startReview;
-$('again').onclick=()=>select(level,index);
+$('again').onclick=()=>openTopic(level,index);
 $('check').onclick=()=>{
  const fields=[...$('questions').querySelectorAll('fieldset')], values=fields.map(f=>f.querySelector(':checked')?.value);
  if(values.includes(undefined)){ $('result').textContent='Выберите ответ на каждый вопрос.'; fields[values.indexOf(undefined)].querySelector('input').focus(); return; }
@@ -133,6 +157,6 @@ $('check').onclick=()=>{
  updateSummary();
 };
 if(window.frameElement?.hasAttribute('data-workshop'))$('courseBack').hidden=true;
-StudyHabit.track(()=>true);select(level,0);if(query.get('review')==='1')startReview();
+StudyHabit.track(()=>true);select(level,index);if(query.get('review')==='1')startReview();
 })();
 </script></body></html>
