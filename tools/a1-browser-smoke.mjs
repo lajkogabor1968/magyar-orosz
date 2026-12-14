@@ -28,6 +28,16 @@ await test('Study route, clinic review and daily goal',viewport,async p=>{
  await p.locator('#check').click();
  assert.ok(await p.locator('#review').isHidden());
 });
+await test('Dialogue map remembers the selected B1 and B2 dialogue',viewport,async p=>{
+ for(const level of ['b1','b2']){
+  await open(p,level+'.html');
+  await p.locator('#dialogRoute summary').click();
+  const nodes=p.locator('#dialogRoute li button');
+  assert.equal(await nodes.count(),await p.locator('#lesson option').count());
+  await nodes.nth(1).click();assert.equal(await p.locator('#lesson').inputValue(),'1');
+  await p.reload();assert.equal(await p.locator('#lesson').inputValue(),'1');
+ }
+});
 await test('Five missions, local recording and open writing',viewport,async p=>{
  await open(p,'elethelyzet-missziok.html');
  const answers=['Csütörtökön nem érek rá. Péntek délelőtt van szabad időpont?', 'Elnézést, kell sorszámot húznom?', 'A lányom ma beteg, ezért nem megy iskolába.', 'Szia! Tíz percet kések.', 'A rezsi benne van a lakbérben?'];
@@ -76,6 +86,11 @@ await test('Premium account route and review without a transaction',viewport,asy
  await p.locator('#email').fill('learner@example.test');await p.locator('#password').fill('practice-only');
  await p.locator('#signin').click();await p.getByRole('button',{name:'Начать со слов'}).click();
  assert.equal(await p.locator('#lessonText h3[lang=hu]').first().innerText(),'igen');
+ await p.getByRole('button',{name:'Далее',exact:true}).click();
+ await p.getByRole('button',{name:'A2',exact:true}).click();
+ await p.getByRole('button',{name:'A1',exact:true}).click();
+ await p.getByRole('button',{name:'Продолжить',exact:true}).click();
+ assert.equal(await p.locator('#lessonText h3[lang=hu]').first().innerText(),'nem');
  await p.getByRole('button',{name:'Я уже знаю эти слова'}).click();
  await p.getByRole('button',{name:'Я уже знаю эти слова'}).click();
  await p.getByRole('button',{name:'Tejet.',exact:true}).click();

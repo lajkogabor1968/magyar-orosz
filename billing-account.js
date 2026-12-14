@@ -326,10 +326,14 @@
  const firstSentences=[["Igen, kérem.","Да, пожалуйста."],["Nem, köszönöm.","Нет, спасибо."]];
  function starterKey(id){return "tm:a1-start:1:"+learner+":"+id;}
  function starterDone(id){try{return localStorage.getItem(starterKey(id))==="done";}catch{return false;}}
- function saveStarter(id){try{localStorage.setItem(starterKey(id),"done");}catch{}}
- function renderStarter(box,words,sentences,finish,skip){
+ function starterPosition(id){
+  try{const pos=Number(localStorage.getItem(starterKey(id)+":step"));return Number.isInteger(pos)&&pos>0?pos:0;}catch{return 0;}
+ }
+ function saveStarter(id){try{localStorage.setItem(starterKey(id),"done");localStorage.removeItem(starterKey(id)+":step");}catch{}}
+ function renderStarter(box,words,sentences,finish,skip,id){
   const steps=[...words.map(pair=>[true,pair]),...sentences.map(pair=>[false,pair])];
   function step(index,focus){
+   if(id)try{localStorage.setItem(starterKey(id)+":step",String(index));}catch{}
    stopVoice();
    box.replaceChildren();
    const [word,[hu,ru]]=steps[index];
@@ -362,7 +366,7 @@
    if(focus)phrase.focus();
   }
   if(!steps.length){finish();return;}
-  step(0,false);
+  step(id?Math.min(starterPosition(id),steps.length-1):0,false);
  }
  function activity(a,slug,saved,recorded=[],daily=false,keys=[]){
   const a1=slug.startsWith("a1-")&&!daily&&a.words?.length&&a.lines.length;
@@ -382,7 +386,7 @@
    };
    button(body,"← Szavak és rövid mondatok / К словам и фразам",show);
    if(starterDone(slug)||saved?.answered>0)prep.hidden=true;
-   else{body.hidden=true;renderStarter(prep,words,sentences,open,open);}
+   else{body.hidden=true;renderStarter(prep,words,sentences,open,open,slug);}
   }
   const beginner=Object.hasOwn(cardPicks,slug);
   function pieces(hu,ru){
@@ -793,11 +797,11 @@
    const p=progress.get(target.slug);
    node(card,'p',first?'Сначала выучите несколько слов, затем соедините их в короткую фразу.':
     partial(target)?'Следующий вопрос: '+(p.answered+1)+' из '+p.total+'.':p?.best!=null?'Маршрут пройден. Можно закрепить этот урок.':'Следующий урок вашего маршрута.');
-   button(card,first?'Начать со слов':'Продолжить',()=>{
+   button(card,first&&!starterPosition('first')?'Начать со слов':'Продолжить',()=>{
     if(!first){work(()=>loadBook(target.slug));return;}
     card.replaceChildren();StudyHabit.track(()=>card.isConnected&&!contents.hidden);
     const finish=()=>{saveStarter('first');work(()=>loadBook(target.slug));};
-    renderStarter(card,firstWords,firstSentences,finish,finish);
+    renderStarter(card,firstWords,firstSentences,finish,finish,'first');
    });
    const done=items.filter(x=>progress.get(x.slug)?.best!=null).length;
    const meter=node(contents,'progress','');meter.max=items.length;meter.value=done;meter.setAttribute('aria-label','Пройденные уроки');
