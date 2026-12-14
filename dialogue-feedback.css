@@ -1,0 +1,10 @@
+.dtm-dialogue-label [data-ui-lang=hu]{display:none}
+html[lang=hu] .dtm-dialogue-label [data-ui-lang=ru]{display:none}
+html[lang=hu] .dtm-dialogue-label [data-ui-lang=hu]{display:inline}
+.option.dtm-answer-right,.slot.dtm-order-right{background:#e8f6e8;color:#164626;border:2px solid #36804e;opacity:1}
+.option.dtm-answer-wrong,.slot.dtm-order-wrong{background:#fff0ec;color:#7a261b;border:2px solid #a74836;opacity:1}
+.dtm-dialogue-badge{display:block;font-weight:700;font-size:.82rem;margin-top:.25rem}
+#dialogueCorrections{overflow-wrap:anywhere}
+#dialogueCorrections:empty{display:none}
+#dialogueCorrections ol{padding-inline-start:1.55rem}
+#dialogueCorrections li+li{margin-top:.35rem}

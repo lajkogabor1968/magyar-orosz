@@ -202,6 +202,11 @@
 3. Дополните предложение|3. Egészítsd ki a mondatot!
 4. Расставьте слова по порядку|4. Rakd helyes sorrendbe a szavakat!
 5. Ответьте по-венгерски|5. Válaszolj magyarul!
+Самопроверка. Этот ответ не оценивается. Сравните свой вариант с примером.|Önellenőrzés. A válasz nem kap pontot. Hasonlítsd össze a mintával.
+Венгерская озвучка недоступна.|A magyar felolvasás nem érhető el.
+Чтение фразы завершено.|A mondat felolvasása befejeződött.
+Чтение фразы по-венгерски…|Mondat felolvasása magyarul…
+Прослушайте диалог и выполните задания. Текст появится после проверки.|Hallgasd meg a párbeszédet, majd oldd meg a feladatokat! A szöveg az ellenőrzés után nyitható meg.
 Показать пример ответа|Mintaválasz mutatása
 Проверить ответы|Válaszok ellenőrzése
 Начать заново|Újrakezdés
@@ -257,7 +262,7 @@
  const original=new WeakMap();
  function translate(n){
   const el=n.parentElement;
-  if(!el||!n.data.trim()||el.matches('option:not([value])')||el.closest('script,style,textarea,[contenteditable],.integrated-answer,.options,.choices,.dialogue-source,.dialogue-translation p,#actions,#courseLanguage,#quizOptions,#sentenceOptions,#listeningOptions,#conversationOptions,#orderWords,#orderChosen,#courseReview form'))return;
+  if(!el||el.closest(".dtm-dialogue-label")||!n.data.trim()||el.matches('option:not([value])')||el.closest('script,style,textarea,[contenteditable],.integrated-answer,.options,.choices,.dialogue-source,.dialogue-translation p,#actions,#courseLanguage,#quizOptions,#sentenceOptions,#listeningOptions,#conversationOptions,#orderWords,#orderChosen,#courseReview form'))return;
   const prev=original.get(n),src=prev?.out===n.data?prev.src:n.data;
   const label=src.trim();
   let out=src;
