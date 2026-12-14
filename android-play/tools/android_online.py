@@ -1,0 +1,169 @@
+"""Public course smoke in a debug Android WebView; does not use a real account."""
+from base64 import b64encode
+from hashlib import sha1
+import json
+import os
+import socket
+import struct
+import time
+from urllib.request import build_opener, ProxyHandler
+from urllib.parse import urlparse, parse_qs
+
+CATALOG = '/magyar-orosz/tananyag-utvonalak.html'
+MAP = '/magyar-orosz/tanulasi-terkep.html'
+OPEN = '/magyar-orosz/'
+HOST = 'lajkogabor1968.github.io'
+_http = build_opener(ProxyHandler({}))
+
+class DevTools:
+    """Small standard-library client for the loopback-only emulator test socket."""
+    def __init__(self, port, path):
+        nonce = b64encode(os.urandom(16)).decode()
+        self.sock = socket.create_connection(('127.0.0.1', port), 12)
+        self.sock.settimeout(12)
+        self.stream = self.sock.makefile('rb')
+        self.counter = 0
+        self.sock.sendall((f'GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n'
+                           f'Upgrade: websocket\r\nConnection: Upgrade\r\n'
+                           f'Sec-WebSocket-Key: {nonce}\r\nSec-WebSocket-Version: 13\r\n\r\n').encode())
+        assert b' 101 ' in self.stream.readline(), 'WebView debugging socket refused the handshake'
+        headers = {}
+        for header in iter(self.stream.readline, b'\r\n'):
+            if not header:
+                raise RuntimeError('WebView debugging handshake ended early')
+            k, _, v = header.partition(b':')
+            headers[k.lower()] = v.strip()
+        signature = b64encode(sha1((nonce + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').encode()).digest())
+        assert headers.get(b'sec-websocket-accept') == signature
+    def close(self):
+        self.stream.close()
+        self.sock.close()
+    def send(self, payload, opcode=1):
+        mask = os.urandom(4)
+        n = len(payload)
+        count = bytes([0x80 | n]) if n < 126 else (b'\xfe' + struct.pack('!H', n) if n < 65536 else b'\xff' + struct.pack('!Q', n))
+        self.sock.sendall(bytes([0x80 | opcode]) + count + mask + bytes(v ^ mask[i % 4] for i,v in enumerate(payload)))
+    def receive(self):
+        chunks = []
+        while True:
+            header = self.stream.read(2)
+            if len(header) != 2:
+                raise RuntimeError('WebView debugging socket closed')
+            fin, opcode, size = header[0] & 0x80, header[0] & 0xf, header[1] & 0x7f
+            if size == 126:
+                size, = struct.unpack('!H', self.stream.read(2))
+            if size == 127:
+                size, = struct.unpack('!Q', self.stream.read(8))
+            payload = self.stream.read(size)
+            if opcode == 8:
+                raise RuntimeError('WebView debugging socket closed')
+            if opcode == 9:
+                self.send(payload, 10)
+                continue
+            if opcode == 10:
+                continue
+            chunks.append(payload)
+            if fin:
+                return json.loads(b''.join(chunks))
+    def call(self, method, **params):
+        self.counter += 1
+        self.send(json.dumps(dict(id=self.counter, method=method, params=params)).encode())
+        while True:
+            info = self.receive()
+            if info.get('id') == self.counter:
+                if 'error' in info:
+                    raise RuntimeError(info['error'])
+                return info['result']
+    def js(self, code):
+        result = self.call('Runtime.evaluate', expression=code, returnByValue=True)
+        if 'exceptionDetails' in result:
+            raise RuntimeError(result['exceptionDetails'].get('text'))
+        return result['result'].get('value')
+    def click(self, selector):
+        pos = self.js(f"""(()=>{{
+          const button=document.querySelector({json.dumps(selector)});
+          if(!button) return null;
+          button.scrollIntoView({{block:'center',inline:'nearest'}});
+          const r=button.getBoundingClientRect();
+          return r.width&&r.height ? [r.x+r.width/2,r.y+r.height/2] : null;
+        }})()""")
+        assert pos is not None, f'Visible WebView control required: {selector}'
+        x,y = pos
+        self.call('Input.dispatchMouseEvent', type='mousePressed', x=x, y=y, button='left', clickCount=1)
+        self.call('Input.dispatchMouseEvent', type='mouseReleased', x=x, y=y, button='left', clickCount=1)
+
+def until(fn, description, timeout=50):
+    deadline = time.monotonic() + timeout
+    last = None
+    while time.monotonic() < deadline:
+        try:
+            last = fn()
+            if last:
+                return last
+        except (OSError, RuntimeError, ValueError) as err:
+            last = str(err)
+        time.sleep(.5)
+    raise AssertionError(f'Android online check timed out: {description}; last result: {last!r}')
+
+def smoke_online(adb, shell, pkg, log, native_open, native_home, native_resume, read_last, counted_study_ms):
+    native_open()
+    pid = shell('pidof', pkg).decode().split()[0]
+    port = int(adb('forward','tcp:0',f'localabstract:webview_devtools_remote_{pid}').decode().strip())
+    def page_target():
+        with _http.open(f'http://127.0.0.1:{port}/json/list', timeout=4) as response:
+            targets = json.load(response)
+        return next((target for target in targets if urlparse(target.get('url','')).hostname == HOST),None)
+    target=until(page_target,'canonical WebView (no external browser)',timeout=65)
+    cdp = DevTools(port,urlparse(target['webSocketDebuggerUrl']).path)
+    try:
+        until(lambda: cdp.js('location.pathname')==CATALOG and cdp.js("!!document.querySelector('a[href^=\"tanulasi-terkep.html?level=A2\"]')"),'shared catalogue')
+        assert 'lesson=4' not in read_last(), 'Fresh emulator unexpectedly has that lesson saved before opening it'
+        cdp.click('a[href^="tanulasi-terkep.html?level=A2"]')
+        until(lambda: cdp.js('location.pathname')==MAP and cdp.js("""!!document.querySelector('#lessons a[href*="lesson=4"]')"""),'A2 roadmap')
+        cdp.click('#lessons a[href*="lesson=4"]')
+        def lesson_ready():
+            current = urlparse(cdp.js('location.href') or '')
+            return (current.path==OPEN and parse_qs(current.query).get('lesson')==['4'] and
+                    cdp.js("""document.querySelector('#integratedLessonHeading')?.textContent.includes('Получение посылки') &&
+                             !document.querySelector('#integratedLessonView').hidden"""))
+        until(lesson_ready,'lesson 4 inside the app',timeout=65)
+        until(lambda: 'lesson=4' in read_last(),'native last lesson stored')
+        until(lambda: cdp.js("!document.querySelector('#integratedFlashcard').hidden && document.querySelector('#integratedCardHungarian').textContent.trim()==='csomag'"),'first Hungarian flashcard')
+        assert cdp.js("document.querySelector('#integratedCardRussian').hidden"),'Russian was visible before a learner tap'
+        cdp.click('#integratedCardFlip')
+        until(lambda: cdp.js("""!document.querySelector('#integratedCardRussian').hidden &&
+           document.querySelector('#integratedCardRussian').textContent.includes('посылка') &&
+           JSON.parse(localStorage.getItem('magyarorosz.lesson-checkpoint.v1')||'{}')['A2:3']?.flipped?.includes(0)"""),'Russian disclosure and local checkpoint')
+        log('PASS app → shared catalogue → A2 map → Csomagátvétel, Hungarian first and Russian on tap')
+        cdp.js("""window.qaRecorded = null;
+                   document.addEventListener('ended', event=>{
+                     const media=event.target;
+                     if(media instanceof HTMLAudioElement && media.currentSrc)
+                       window.qaRecorded={src:media.currentSrc, duration:media.duration, ended:media.ended};
+                   },true);
+                   const play=HTMLMediaElement.prototype.play;
+                   HTMLMediaElement.prototype.play=function(...args){
+                     if(this instanceof HTMLAudioElement)this.addEventListener('ended',()=>{
+                       window.qaRecorded={src:this.currentSrc,duration:this.duration,ended:this.ended};
+                     },{once:true});
+                     return play.apply(this,args);
+                   };
+                   true""")
+        cdp.click('#integratedCardSpeak')
+        clip=until(lambda:cdp.js('window.qaRecorded'),'an existing Hungarian recording reached media ended',timeout=43)
+        assert clip['ended'] and clip['duration']>0 and urlparse(clip['src']).hostname==HOST and urlparse(clip['src']).path.startswith('/magyar-orosz/audio/'),clip
+        log('PASS existing Hungarian recording completes in WebView (media ended, no physical speaker check)')
+        shell('input','keyevent','4')
+        until(lambda: cdp.js('location.pathname')==MAP and cdp.js("""!!document.querySelector('#lessons a[href*="lesson=4"]')"""),'native Back returns to A2 map')
+        assert 'lesson=4' in read_last(),'A2 map replaced the last lesson'
+        before=counted_study_ms()
+        time.sleep(16)
+        assert counted_study_ms()==before,'A2 navigation was incorrectly counted as study'
+        native_home()
+        native_resume()
+        until(lesson_ready,'native Continue returns to Csomagátvétel')
+        assert cdp.js("""JSON.parse(localStorage.getItem('magyarorosz.lesson-checkpoint.v1')||'{}')['A2:3']?.flipped?.includes(0)"""),'translation checkpoint was lost'
+        log('PASS native Back/Continue preserve the actual lesson and checkpoint; map does not add study time')
+    finally:
+        cdp.close()
+        adb('forward','--remove',f'tcp:{port}')

@@ -6,6 +6,8 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
+from android_online import smoke_online
+
 PKG = "hu.lajkogabor.tanmuhely"
 ROOT = Path(sys.argv[2])
 ROOT.mkdir(parents=True, exist_ok=True)
@@ -492,6 +494,25 @@ try:
     walk_through_offline()
     write_and_check_note()
     check_lost_connection()
+    shell("cmd", "connectivity", "airplane-mode", "disable")
+    shell("svc", "wifi", "enable")
+    shell("svc", "data", "enable")
+    def native_home():
+        node = match(view(), "Главная", key="content-desc")
+        assert node is not None, "Native home toolbar not found"
+        hit(node)
+        visible("Magyar nyelv · Венгерский язык A1–B2")
+    def native_open():
+        native_home()
+        tap("Magyar nyelv · Венгерский язык A1–B2", scroll=True)
+        tap("Онлайн-каталог · Közös tananyagútvonalak", scroll=True)
+    def read_last():
+        data = shell("run-as", PKG, "cat", "shared_prefs/tanmuhely.xml")
+        return next((node.text or "" for node in ET.fromstring(data)
+                     if node.tag == "string" and node.get("name") == "last"), "")
+    smoke_online(adb, shell, PKG, log, native_open, native_home,
+                 lambda: tap("Продолжить обучение · Folytatás", scroll=True),
+                 read_last, counted_study_ms)
     (ROOT / "success").write_text("PASS\n")
 finally:
     for name, command in (("screen.png", ("exec-out", "screencap", "-p")), ("logcat.txt", ("logcat","-d","-t","450"))):
