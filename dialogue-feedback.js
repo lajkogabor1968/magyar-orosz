@@ -53,7 +53,7 @@
    'Tudnánk — условная форма первого лица множественного числа: «мы могли бы». После неё стоит инфинитив dönteni.'
   ]
  };
- function show({level,index,answers,checks,order,expectedOrder,explanation,points}){
+ function show({level,index,answers,checks,order,expectedOrder,explanation,points,mode}){
   const corrections=$('dialogueCorrections'),head=node('h3');
   head.append(label('Разбор заданий','A feladatok javítása'));
   const list=node('ol');
@@ -82,7 +82,33 @@
   const note=node('p');note.append(label('Пояснение к заданию 3: '+grammarRu[level][index],'Magyarázat a 3. feladathoz: '+explanation));
   const self=node('p');self.append(label('Свободный ответ — самопроверка; он не входит в эти 5 баллов.','A szabad válasz önellenőrzésre szolgál, nem része az 5 pontnak.'));
   corrections.replaceChildren(head,list,note,self);
-  resultMessage('Результат: '+points+' из 5.','Eredmény: '+points+' / 5.');
+  const scope=mode==='listen'?['Аудирование','Hallásértés']:mode==='read'?['Чтение','Olvasás']:['Результат','Eredmény'];
+  resultMessage(scope[0]+': '+points+' из 5.',scope[1]+': '+points+' / 5.');
  }
- window.DialoguePracticeUI={label,clear,select,resultMessage,show};
+ // A completed dialogue belongs only to the current uninterrupted playback.
+ function listeningGate(){
+  let generation=0, ready=false;
+  function reset(){ready=false;return ++generation}
+  function play(lines, options){
+   const current=reset();
+   let index=0, failed=false;
+   const active=()=>current===generation&&!failed;
+   function fail(){if(!active())return;failed=true;options.onError()}
+   function next(){
+    if(!active())return;
+    if(index===lines.length){
+     if(!index){fail();return}
+     ready=true;options.onComplete();return;
+    }
+    options.onProgress(index+1,lines.length);
+    let settled=false;
+    const advance=()=>{if(!active()||settled)return;settled=true;index++;next()};
+    const error=()=>{if(settled)return;settled=true;fail()};
+    try{if(!options.speak(lines[index],advance,error))error()}catch{error()}
+   }
+   next();
+  }
+  return {reset,play,ready:()=>ready};
+ }
+ window.DialoguePracticeUI={label,clear,select,resultMessage,show,listeningGate};
 })();
