@@ -85,18 +85,36 @@ let state={cards:{},days:[],xp:0};
 function warn(){$('note').textContent='Хранилище недоступно. После закрытия страницы результат может пропасть.'}
 try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.cards&&Array.isArray(saved.days))state=saved}catch{warn()}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}}
-function stop(){if(window.speechSynthesis)speechSynthesis.cancel()}
+let soundRun=0,soundTimer=0;
+function stop(){
+ ++soundRun;clearTimeout(soundTimer);
+ try{window.speechSynthesis?.cancel()}catch{}
+}
 addEventListener('pagehide',stop);
-function sound(text,rate){
+function sound(text,rate,onComplete=()=>{},onFailure=()=>{}){
  stop();
- const failed=()=>{if($('sound'))$('sound').textContent='Нет венгерского голоса. Откройте текст и прочитайте реплику вслух.'};
- if(!window.speechSynthesis)return failed();
- const u=new SpeechSynthesisUtterance(text);u.lang='hu-HU';u.rate=rate;
- const vs=speechSynthesis.getVoices().filter(v=>/^hu/i.test(v.lang));
- const voice=vs.find(v=>/female|noemi|noémi|eszter|tünde/i.test(v.name))||vs[0];
- if(voice)u.voice=voice;
- u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))failed()};
- speechSynthesis.speak(u);
+ const current=soundRun;
+ const status=msg=>{const el=$('sound');if(current===soundRun&&el)el.textContent=msg;};
+ let settled=false;
+ const finish=(ok)=>{
+  if(current!==soundRun||settled)return;
+  settled=true;clearTimeout(soundTimer);
+  if(ok){status('Прослушано.');onComplete();}
+  else{try{window.speechSynthesis?.cancel()}catch{}status('Не удалось прослушать реплику. Повторите попытку или выберите чтение.');onFailure();}
+ };
+ try{
+  const engine=window.speechSynthesis,Speech=window.SpeechSynthesisUtterance;
+  if(!engine||!Speech){finish(false);return}
+  const vs=engine.getVoices().filter(v=>/^hu(?:[-_]|$)/i.test(v.lang));
+  const voice=vs.find(v=>/female|noemi|noémi|eszter|tünde/i.test(v.name))||vs[0];
+  if(!voice){finish(false);return}
+  const u=new Speech(text);u.lang='hu-HU';u.rate=rate;u.voice=voice;
+  u.onstart=()=>{if(current===soundRun&&!settled)status('Идёт запись…')};
+  u.onend=()=>finish(true);u.onerror=()=>finish(false);
+  status('Включаем венгерский голос…');
+  soundTimer=setTimeout(()=>finish(false),25000);
+  engine.speak(u);
+ }catch{finish(false)}
 }
 function button(parent,label,fn,cls=''){
  const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;parent.append(b);return b
@@ -137,7 +155,7 @@ function start(){
  const due=c=>state.cards[c.id]?.due??today();
  const rank=c=>due(c)<=today()?(state.cards[c.id]?0:1):2;
  const list=shuffle(cards).sort((a,b)=>rank(a)-rank(b)||due(a)-due(b)).slice(0,5);
- state.run={ids:list.map(c=>c.id),i:0,miss:[],points:0,mode:list.map((c,i)=>((state.cards[c.id]?.tries||0)+i)%3),day:today()};
+ state.run={ids:list.map(c=>c.id),i:0,miss:[],read:0,points:0,mode:list.map((c,i)=>((state.cards[c.id]?.tries||0)+i)%3),day:today()};
  save();render()
 }
 function render(){
@@ -152,15 +170,68 @@ function render(){
  box.innerHTML=`<div class="row meta"><span>${level} · ${c.scene}</span><span>${retry?'Повторение':'Задание'} ${retry?r.i-4:r.i+1} / ${retry?r.ids.length-5:5}</span></div>
  <progress aria-label="Пройдено" max="${retry?r.ids.length-5:5}" value="${retry?r.i-5:r.i}"></progress>
  <h1 tabindex="-1">${['Как ответить по-венгерски?','Послушайте и выберите смысл реплики','Соберите ответ из фрагментов'][mode]}</h1>
- <div class="row"><button id="play">▶ Послушать</button><button id="slow">▶ Медленно</button></div><div role="status" id="sound"></div>
- ${mode===1?'<details><summary>Показать текст</summary><p lang="hu">'+c.question+'</p></details>':'<div class="bubble" lang="hu">'+c.question+'</div><details><summary>Перевод вопроса</summary>'+c.translation+'</details><p>Ваш ответ · <b>'+c.meaning+'</b></p>'}
+ <div class="row" id="soundControls"><button id="play">▶ Послушать</button><button id="slow">▶ Медленно</button></div><div role="status" id="sound"></div>
+ ${mode===1?'<div id="listenHelp"></div>':'<div class="bubble" lang="hu">'+c.question+'</div><details><summary>Перевод вопроса</summary>'+c.translation+'</details><p>Ваш ответ · <b>'+c.meaning+'</b></p>'}
  <div id="actions"></div><div id="feedback" aria-live="polite"></div><p id="studyLink"></p>`;
  studyLink($("studyLink"));
- $('play').onclick=()=>sound(c.question,1);$('slow').onclick=()=>sound(c.question,.72);
- const actions=$('actions');
- let locked=false;
+ const actions=$('actions'),isListening=mode===1;
+ let locked=false,played=false,reading=false;
+ function setListeningControls(playing){
+  if(!isListening)return;
+  actions.hidden=!played&&!reading;
+  stopAudio.disabled=!playing;
+ }
+ const stopAudio=isListening?button($('soundControls'),'■ Остановить',()=>{
+  stop();played=false;setListeningControls(false);
+  $('sound').textContent='Запись остановлена. Прослушайте реплику с начала.';
+ }):null;
+ function play(rate){
+  if(locked||reading)return;
+  if(!isListening){sound(c.question,rate);return}
+  played=false;setListeningControls(true);
+  sound(c.question,rate,()=>{
+   if(locked||reading)return;
+   played=true;setListeningControls(false);
+   $('sound').textContent='Реплика прослушана. Выберите ответ.';
+  },()=>setListeningControls(false));
+ }
+ $('play').onclick=()=>play(1);$('slow').onclick=()=>play(.72);
+ if(isListening){
+  setListeningControls(false);
+  $('sound').textContent='Прослушайте реплику до конца, чтобы открыть ответы.';
+  button($('listenHelp'),'Без звука: прочитать',()=>{
+   if(locked||reading)return;
+   stop();reading=true;played=false;setListeningControls(false);
+   $('soundControls').hidden=true;$('sound').textContent='';
+   const note=document.createElement('p');note.textContent='Чтение без баллов за ответ. Аудирование не оценивается.';
+   const phrase=document.createElement('p');phrase.lang='hu';phrase.className='bubble';phrase.textContent=c.question;
+   $('listenHelp').replaceChildren(note,phrase);
+   actions.querySelector('button')?.focus();
+  });
+ }
  function check(ok,chosen){
-  if(locked)return;locked=true;stop();
+  if(locked||(isListening&&!played&&!reading))return;
+  locked=true;stop();setListeningControls(false);
+  const controls=$('soundControls');controls.hidden=true;
+  const points=reading?0:record(ok);
+  if(reading&&!retry)r.read=(r.read||0)+1;
+  if(r.i===4&&state.bonusDay!==today()){state.bonusDay=today();StudyHabit.answer('daily:'+level+':complete',true,5);r.points+=5;state.xp+=5;}
+  state.xp+=points;r.points+=points;r.i++;save();
+  actions.replaceChildren();
+  const feedback=$('feedback');
+  if(reading){
+   const review=document.createElement('div');review.className='good';
+   const headline=document.createElement('strong');headline.textContent=ok?'Верно. Это было чтение.':'Сверьте смысл. Это было чтение.';
+   review.append(headline);pair(review,c.question,c.translation);
+   const p=document.createElement('p');p.textContent='Аудирование не оценивалось; баллы за этот ответ не начислены.';
+   review.append(p);feedback.replaceChildren(review);
+  }else renderFeedback(ok,chosen,points);
+  button(feedback,'▶ Послушать ответ',()=>sound(c.answer,.85));
+  button(feedback,r.i===r.ids.length?'Мой результат':'Дальше →',render,'go').focus({preventScroll:true});
+  feedback.scrollIntoView({block:'nearest'});
+  if(r.i===r.ids.length){if(!state.days.includes(today()))state.days.push(today());state.last=r;delete state.run;save()}
+ }
+ function record(ok){
   const old=state.cards[c.id]||{tries:0,stage:0};
   const early=old.due>today();const stage=ok&&!retry&&early?old.stage:ok&&!retry?Math.min(5,old.stage+1):0;
   state.cards[c.id]={tries:old.tries+1,stage,due:ok&&!retry&&early?old.due:today()+(stage?[1,3,7,14,30][stage-1]:ok?1:0)};
@@ -169,9 +240,9 @@ function render(){
   state.cards[c.id].awarded=points?today():old.awarded;
   if(points) StudyHabit.answer("daily:"+level+":"+c.id,true,points);
   else StudyHabit.answer("daily:"+level+":"+c.id,false);
-  if(r.i===4&&state.bonusDay!==today()){state.bonusDay=today();StudyHabit.answer('daily:'+level+':complete',true,5);r.points+=5;state.xp+=5;}
-  state.xp+=points;r.points+=points;r.i++;save();
-  actions.replaceChildren();
+  return points;
+ }
+ function renderFeedback(ok,chosen,points){
   const f=$('feedback');
   f.innerHTML=`<div class="${ok?'good':'fix'}"><b>${ok?'Верно!'+(points?' +10 XP':''):mode===2?'Сравните с образцом. Другой порядок слов тоже может быть верным.':'Разберём ответ.'}</b>
   ${ok?'':'<p>Ваш вариант · '+chosen+'</p>'}
@@ -182,10 +253,6 @@ function render(){
    pair(review,c.question,c.translation);pair(review,c.answer,c.meaning);
    if(mode===0&&!ok){const index=c.wrong.indexOf(chosen);if(index>=0)pair(review,c.wrong[index],c.wrongRu[index],'Перевод вашего варианта');}
   }
-  button(f,'▶ Послушать ответ',()=>sound(c.answer,.85));
-  button(f,r.i===r.ids.length?'Мой результат':'Дальше →',render,'go').focus({preventScroll:true});
-  f.scrollIntoView({block:'nearest'});
-  if(r.i===r.ids.length){if(!state.days.includes(today()))state.days.push(today());state.last=r;delete state.run;save()}
  }
  if(mode===2){
   actions.innerHTML='<div class="chips slot" id="slot"></div><div class="chips" id="parts"></div><small>Нажмите на фрагмент, чтобы вернуть его. Возможны и другие порядки слов. Здесь тренируем один вариант.</small>';
@@ -211,8 +278,9 @@ function finish(){
  const r=state.last;if(!r)return start();
  let streak=0,d=today();if(!state.days.includes(d))d--;while(state.days.includes(d--))streak++;
  box.innerHTML=`<div class="meta">${level} · ${state.xp} XP · Дней подряд: ${streak}</div><h1 tabindex="-1">Раунд завершён!</h1>
- <p class="bubble">С первой попытки: ${5-r.miss.length} из 5 · +${r.points} XP</p>
- <p>Сегодня цель достигнута. За верный ответ — 10 XP один раз в день, за первые пять заданий дня — ещё 5 XP.</p>
+ <p class="bubble">С первой попытки: ${5-r.miss.length-(r.read||0)} из ${5-(r.read||0)} · +${r.points} XP</p>
+ ${r.read?'<p>Чтение вместо аудирования: '+r.read+'. Эти ответы не оценивались.</p>':''}
+ <p>Сегодня цель достигнута. За верный оценённый ответ — 10 XP один раз в день, за первые пять заданий дня — ещё 5 XP.</p>
  <p>Знакомые фразы возвращаются через 1, 3, 7, 14 и 30 дней. Если вы ошиблись, фраза вернётся раньше.</p>`;
  if(r.miss.length){
   const h=document.createElement('h2');h.textContent='Стоит повторить';box.append(h);
