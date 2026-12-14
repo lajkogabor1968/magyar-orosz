@@ -77,6 +77,24 @@ def toggle_translation(phrase, *, show=True):
         shell("input", "swipe", "420", "1470", "420", "820", "300")
     raise AssertionError(f"Translation control not visible: {target}")
 
+def check_split_ticket_line():
+    greeting = "Jó napot kívánok!"
+    ticket = "Egy jegyet szeretnék Szegedre."
+    greeting_ru = "Добрый день!"
+    ticket_ru = "Я хотел бы купить билет в Сегед."
+    visible(greeting)
+    visible(ticket)
+    nodes = view()
+    assert match(nodes, greeting_ru) is None and match(nodes, ticket_ru) is None
+    toggle_translation(greeting)
+    visible(greeting_ru)
+    assert match(view(), ticket_ru) is None
+    toggle_translation(ticket)
+    visible(ticket_ru)
+    toggle_translation(greeting, show=False)
+    assert match(view(), greeting_ru) is None
+    visible(ticket_ru)
+
 def launch():
     assert b"Status: ok" in shell("am", "start", "-W", "-n", PKG + "/.MainActivity")
     try:
@@ -260,7 +278,16 @@ def write_and_check_note():
     tap("← К аудированию · Vissza a hallásértéshez", scroll=True)
     visible("Знакомство · Bemutatkozás")
     assert not any(n.get("text", "").startswith("Знакомство · Bemutatkozás · ") for n in view())
+    tap("На вокзале · A vasútállomáson", scroll=True)
+    visible("Сначала прослушайте фразу до конца. · Előbb hallgasd végig a mondatot.")
+    tap("Читать без оценки · Olvasás pontozás nélkül", scroll=True)
+    check_split_ticket_line()
+    shell("input", "keyevent", "4")
+    visible("Аудирование · Hallásértés")
+    assert not any(n.get("text", "").startswith("На вокзале · A vasútállomáson · ") for n in view())
     tap("← Главная", scroll=True)
+    log("PASS split ticket translations in the unscored listening fallback")
+
     log("PASS listening answers locked without playback; unscored same-topic reader keeps translations optional")
     tap("Тренировка навыков · Készségfejlesztés", scroll=True)
     tap("Составление предложений · Mondatalkotás", scroll=True)
@@ -474,9 +501,21 @@ try:
     visible("Jó napot kívánok!")
     visible("A nevem Anna.", scroll=True)
     shell("input", "keyevent", "4")
+    tap("На вокзале · A vasútállomáson", scroll=True)
+    check_split_ticket_line()
+    shell("input", "keyevent", "4")
+    shell("input", "keyevent", "4")
+    tap("На вокзале · A vasútállomáson", scroll=True)
+    check_split_ticket_line()
+    tap("Дальше · Következő →", scroll=True)
+    visible("2 / 8")
+    shell("input", "keyevent", "4")
+    tap("На вокзале · A vasútállomáson", scroll=True)
+    tap("Продолжить")
+    visible("2 / 8")
     shell("input", "keyevent", "4")
     tap("← Главная", scroll=True)
-    log("PASS whole-topic reading view and navigation")
+    log("PASS whole-topic and stepped reading: separate ticket translations and unchanged 2/8 resume")
     tap("Мои материалы · Saját eszközeim", scroll=True)
     tap("Моя практика · Napi cél", scroll=True)
     tap("Изменить недельную цель · Heti cél módosítása", scroll=True)
