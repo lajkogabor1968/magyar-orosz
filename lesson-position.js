@@ -13,7 +13,7 @@ window.TanuloLessonPosition = {
   }
 };
 // Reading and listening dialogues share the same ordered map and their existing saved scores.
-window.TanuloLessonPosition.map = function (container, lessons, scores, current, choose) {
+window.TanuloLessonPosition.map = function (container, lessons, scores, current, choose, level) {
   const list = document.createElement('ol');
   list.className = 'route-map';
   lessons.forEach((lesson, i) => {
@@ -22,16 +22,19 @@ window.TanuloLessonPosition.map = function (container, lessons, scores, current,
     button.textContent = lesson.t;
     button.lang = 'hu';
     if (i === current) button.setAttribute('aria-current', 'step');
-    if (scores[i]) {
+    const score = CourseRoutes.scoreOf(scores,i);
+    const due = CourseRoutes.dialogueDue(level,i).length;
+    if (score !== null || due) {
       const result = document.createElement('small');
-      result.lang = 'ru'; result.textContent = 'Пройдено · ' + scores[i].score + '/5';
+      if(score!==null)result.textContent = (score===5?'Без ошибок':'Попытка') + ' · ' + score + '/5';
+      if(due)result.append(' · ',document.createTextNode('Заданий на повторение: '+due));
       button.append(result);
     }
     button.onclick = () => { container.open = false; choose(i); };
     row.append(button); list.append(row);
   });
-  const done = lessons.filter((_,i) => scores[i]).length;
+  const {attempted,flawless} = CourseRoutes.dialogueCounts(scores,lessons.length);
   const summary = document.createElement('summary');
-  summary.textContent = 'Карта диалогов · ' + done + ' из ' + lessons.length + ' · ' + Math.round(100 * done / lessons.length) + '%';
+  summary.textContent = 'Карта диалогов · Попытки: '+attempted+'/'+lessons.length+' · Без ошибок: '+flawless+'/'+lessons.length;
   container.replaceChildren(summary,list);
 };

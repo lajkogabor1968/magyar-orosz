@@ -42,20 +42,55 @@ const courses={
 function stored(key){
  try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}
 }
+// A checked attempt is historical evidence; a 5/5 result is the actual full set
+// of correct answers, not a pass/fail threshold. IDs and original scores stay intact.
+function scoreOf(scores,i){
+ const n=scores?.[i]?.score;
+ return Number.isInteger(n)&&n>=0&&n<=5?n:null;
+}
+function dialogueCounts(scores,count){
+ const list=Array.from({length:count},(_,i)=>scoreOf(scores,i)).filter(n=>n!==null);
+ return {attempted:list.length,flawless:list.filter(n=>n===5).length,points:list.reduce((a,b)=>a+b,0)};
+}
+function dialogueDue(level,i){
+ const prefix='dialogue:'+level+':'+i+':';
+ return (window.StudyHabit?.due(prefix)||[]).map(id=>id.slice(prefix.length))
+   .filter(part=>['q0','q1','tf','gap','order'].includes(part));
+}
+function pickNext(rows,state){
+ const done=new Set(state.done);
+ return rows.find(([id])=>id===state.last&&!done.has(id))||rows.find(([id])=>!done.has(id))||rows[0];
+}
 function read(level){
  const rows=courses[level],ids=new Set(rows.map(r=>r[0])),key='hu-ru-route-map-v1:'+level;
- const saved=stored(key),done=new Set(Array.isArray(saved.done)?saved.done.filter(id=>ids.has(id)):[]);
+ const saved=stored(key);
  const scores=stored('hu-ru-'+level.toLowerCase()+'-dialogues-v1');
  const completed=stored('magyarorosz.lesson-route.v1').completed;
- const automatic=new Set();
+ const dialogueCount=names[level]?.length||0;
+ const dialogueIds=new Set(rows.slice(0,dialogueCount).map(row=>row[0]));
+ // Legacy done could contain the previously merged automatic flags. Preserve
+ // manual markers on other units; never treat those ambiguous flags as a score.
+ const former=Array.isArray(saved.manual)?saved.manual:saved.done;
+ const manual=Array.isArray(former)?[...new Set(former.filter(id=>ids.has(id)&&!dialogueIds.has(id)))]:[];
+ const done=new Set(manual);
+ const automatic=new Set(),details=new Map();
  rows.forEach(([id],i)=>{
-  if(level==='A2'?i<3+window.A2Units.length&&completed?.['A2:'+i]:i<names[level].length&&scores[i]){
+  if(level==='A2'&&i<3+(window.A2Units||[]).length&&completed?.['A2:'+i]){
    done.add(id);automatic.add(id);
+  }else if(i<dialogueCount){
+   const score=scoreOf(scores,i),due=dialogueDue(level,i).length;
+   details.set(id,{score,due});
+   if(score===5){done.add(id);automatic.add(id);}
   }
  });
- const state={last:ids.has(saved.last)?saved.last:null,done:[...done]};
- const next=rows.find(([id])=>id===state.last&&!done.has(id))||rows.find(([id])=>!done.has(id))||rows[0];
- return {rows,key,state,next,automatic};
+ const state={last:ids.has(saved.last)?saved.last:null,manual,done:[...done]};
+ const next=pickNext(rows,state);
+ const review=rows.find(([id])=>id===state.last&&details.get(id)?.due)||rows.find(([id])=>details.get(id)?.due);
+ return {rows,key,state,next,automatic,details,review,...dialogueCounts(scores,dialogueCount)};
 }
-return {read,names,courses};
+function write(key,state){
+ // Only explicit user marks are saved here, not a snapshot of automatic results.
+ localStorage.setItem(key,JSON.stringify({last:state.last,manual:state.manual}));
+}
+return {read,write,names,courses,scoreOf,dialogueCounts,dialogueDue,pickNext};
 })();

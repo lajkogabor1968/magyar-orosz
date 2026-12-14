@@ -106,6 +106,10 @@
 Начать урок|Lecke indítása
 Продолжить урок|Lecke folytatása
 Открыть урок|Lecke megnyitása
+Повторить ошибки|Hibás feladatok ismétlése
+↻ Повторить этот диалог|↻ Párbeszéd újrapróbálása
+Нет попыток|Még nem volt próba
+Попытка сохраняется, даже если нет верных ответов. Диалог засчитывается в этом маршруте, когда все пять заданий решены верно. Остальные занятия отмечайте вручную. Данные остаются в этом браузере.|A próbát akkor is mentjük, ha nincs helyes válasz. A térképen a párbeszéd akkor lesz kész, ha mind az öt feladat sikerül. A többi állomás kézzel jelölhető. Az adat ebben a böngészőben marad.
 Продолжить маршрут|Tanulás folytatása
 Повторить маршрут|Útvonal ismétlése
 5 заданий · За завершение +5 XP. Ошибки можно повторить.|5 feladat · Befejezéskor +5 XP. A hibák újra gyakorolhatók.
@@ -225,6 +229,14 @@
   [/^Карта диалогов · (\d+) из (\d+)/,'Párbeszédek · $1 / $2'],
   [/^Задание (\d+) \/ (\d+)/,'Feladat · $1 / $2'],
   [/^Уроки ([AB][12])$/,'$1 leckék'],
+  [/^Карта диалогов · Попытки: (\d+\/\d+) · Без ошибок: (\d+\/\d+)/,'Párbeszédtérkép · Próbált: $1 · Hibátlan: $2'],
+  [/^Попытки: (\d+\/\d+) · Без ошибок: (\d+\/\d+) · Лучшие баллы: (\d+)/,'Próbált: $1 · Hibátlan: $2 · Legjobb pontok: $3'],
+  [/^Диалоги · Попытки: (\d+) · Без ошибок: (\d+)/,'Párbeszédek · Próbált: $1 · Hibátlan: $2'],
+  [/^Завершено: (\d+) из (\d+) на маршруте (..) · Попытки: (\d+) · Без ошибок: (\d+)/,'$3 · Kész $1 / $2 · Próbált: $4 · Hibátlan: $5'],
+  [/^В этом диалоге заданий на повторение: (\d+)/,'Ebben a párbeszédben ismétlendő feladat: $1'],
+  [/^Заданий на повторение: (\d+)/,'Ismétlendő feladat: $1'],
+  [/^Попытка · (\d\/5)/,'Próba · $1'],
+  [/^Без ошибок · (\d\/5)/,'Hibátlan · $1'],
   [/^Пройдено диалогов: (\d+)\/(\d+) · Баллы: (\d+) \(лучшие результаты\)/,'Párbeszédek · $1 / $2 · Pontszám $3 (legjobb eredmények)'],
   [/^Урок (\d+) из (\d+)/,'$1. lecke / $2'],
   [/^Пройдено уроков: (\d+) из (\d+)/,'Elvégzett leckék · $1 / $2'],

@@ -1,0 +1,7 @@
+# B1–B2 párbeszédhaladás · 2026. december 14.
+
+- Hiba: egyetlen leadott próba, akár 0/5 is, automatikusan kész állomássá vált, a Folytatás pedig továbblépett. Az új kijelzés külön mutatja a már megpróbált és a hibátlanul megoldott párbeszédeket a kezdőlapon, a lecketérképen és a párbeszédgyakorlóban.
+- Az eredeti értékelés és legjobb pontok megmaradnak. Nincs bukás vagy új ponthatár: tetszőleges eredménnyel lehet másik leckét megnyitni. Az útvonal csak az öt ténylegesen helyes válasz után jelöli hibátlanul teljesítettnek a párbeszédet. A Hibák ismétlése az esedékes párbeszédre vezet; hibátlan legjobb eredmény mellett egy későbbi hiba továbbra is ismétlésre kerül.
+- A régi 0–4/5 próbák nem vesznek el, de nem emelik az útvonal kész számlálóját. A többi állomás kézi jelölése, az A2 automatikus eredménye és a mentett pozíció megmaradt. Az eredmény ebben a böngészőben marad, nem új fiókszinkron.
+- Chromium 390 és 820 px: B1 és B2 külön, örökölt 0/5, 0→4→5→0, az 5/5 legjobb eredmény megőrzése, hibaszám 5→1→0→5, ismétlés és Folytatás, HU kapcsoló. A1 nem változott, A2 régi kézi/automatikus állomásjelölése ellenőrizve. B1 és B2 kezdőlapi számláló és Folytatás is ellenőrizve. Fizikai eszköz és teljes alkalmazásminőség: nincs igazolva.
+- Következő: a még magyar nyelvű B2 nyelvtani és szókincsmagyarázatok oroszítása. Éles fizetést, Play-közzétételt, adatbázist és ElevenLabs-kreditet nem érintett.

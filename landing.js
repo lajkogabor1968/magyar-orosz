@@ -117,14 +117,14 @@
       $('homeProgressLabel').textContent = 'Пройдено уроков: ' + completed + ' из ' + lessons.length;
       $('homeProgressPercent').textContent = Math.round(100 * completed / lessons.length) + '%';
     } else {
-      const {rows,state,next}=CourseRoutes.read(level);
+      const {rows,state,next,attempted,flawless}=CourseRoutes.read(level);
       const n=rows.indexOf(next)+1, done=state.done.length;
       $('homeLessonPosition').textContent='Урок '+n+' из '+rows.length+' · '+level;
       $('homeLessonTitle').textContent=next[1];
       $('homeLessonGoal').textContent=next[2];
       $('homeProgressBar').max=rows.length;
       $('homeProgressBar').value=done;
-      $('homeProgressLabel').textContent='Пройдено уроков: '+done+' из '+rows.length;
+      $('homeProgressLabel').textContent='Завершено: '+done+' из '+rows.length+' на маршруте '+level+' · Попытки: '+attempted+' · Без ошибок: '+flawless;
       $('homeProgressPercent').textContent=Math.round(100*done/rows.length)+'%';
       start.textContent=done===rows.length?'Повторить маршрут':'Продолжить маршрут';
       picker.textContent='Все занятия '+level;
@@ -263,7 +263,7 @@
     const level=selected();
     if(window.TanuloWorkbook.overview(level))return enterLesson();
     const {key,state,next}=CourseRoutes.read(level);
-    try{localStorage.setItem(key,JSON.stringify({...state,last:next[0]}))}catch{}
+    try{CourseRoutes.write(key,{...state,last:next[0]})}catch{}
     location.assign(next[3]);
   });
   picker.addEventListener('click', () => openCatalog());
