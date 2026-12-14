@@ -168,10 +168,54 @@ function highlightAnswerButtons(box,selected,correctText){
   button.setAttribute('aria-pressed',String(button===selected));
  }
 }
+const a2ChoiceTranslations=[
+ ['я разговариваю','ты разговариваешь','он / она разговаривает'],
+ ['в доме','в дом','из дома'],
+ ['Сегодня я учусь.','Вчера я учился / училась.','Завтра я буду учиться.'],
+ ['я хотел(а) бы (неопределённый объект)','я хотел(а) бы (определённый объект)','ты хотел(а) бы'],
+ ['до четырёх','с четырёх','в четыре'],
+ ['чем зелёное (в этом сравнении)','из зелёного','до зелёного'],
+ ['пересесть','я пересаживаюсь','мы пересаживаемся'],
+ ['потому что','поэтому','а / же'],
+ ['если','потому что','поэтому'],
+ ['мой / моя','ваш / ваша (вежливо)','твой / твоя']
+];
+const a2WritingTranslations=[
+ ['В свободное время я …','Завтра я гуляю / буду гулять в парке.'],
+ ['Я живу в городе …','Моя квартира …'],
+ ['Сегодня я учусь.','Вчера я учился / училась.','Вчера я читал(а).','Вечером я работал(а).'],
+ ['Я хотел(а) бы …','Вот …','Затем …'],
+ ['Во вторник …','В среду …','Подходит …?'],
+ ['Один / одна …','Другой / другая …','Я покупаю это, потому что …'],
+ ['Утром …','Нужно пересесть …','Поезд …'],
+ ['Я пишу, потому что …','Вечером …','Спасибо за …'],
+ ['Спасибо за …','Когда …?','Если …, …'],
+ ['Вчера …','Моя сумка …','Два / две …']
+];
+function a2Disclosure(ru,help){
+ const details=el('details',undefined,'course-inline-translation a2-support');
+ details.append(el('summary','Показать перевод'));
+ if(ru){const translation=el('p',ru);translation.lang='ru';details.append(translation);}
+ if(help){const hint=el('p',help);hint.lang='ru';details.append(hint);}
+ return details;
+}
+function a2Pair(hu,ru,help){
+ const section=el('div',undefined,'a2-learning-pair');
+ const sentence=el('p',hu);sentence.lang='hu';section.append(sentence);
+ if(ru||help)section.append(a2Disclosure(ru,help));
+ return section;
+}
 function grammarQuestion(){
  const c=checks[lessonKey()],box=$('integratedGrammarOptions');
  box.replaceChildren();$('integratedGrammarQuestion').textContent=c.q;
  const feedback=$('integratedGrammarFeedback');
+ let meanings=$('a2GrammarMeanings');
+ if(!meanings){meanings=el('div');meanings.id='a2GrammarMeanings';feedback.after(meanings);}
+ meanings.replaceChildren();
+ meanings.hidden=level!=='A2'||!grammarReviewed;
+ if(level==='A2'){
+  for(const [i,answer] of c.a.entries())meanings.append(a2Pair(answer,a2ChoiceTranslations[lessonIndex]?.[i]));
+ }
  feedback.textContent=grammarReviewed?'✓ Этот вопрос уже решён правильно.':'Выберите ответ. После ошибки перечитайте правило и попробуйте ещё раз.';
  let wrongAttempts=0;
  randomOrder(c.a.map((answer,i)=>({answer,i}))).forEach(({answer,i})=>{
@@ -183,7 +227,7 @@ function grammarQuestion(){
    rememberPractice('grammar',good,c.q,c.a[c.ok],c.a,c.why);
    if(good){
     if(level==='A1'&&wrongAttempts===0)window.TanmuhelySkillReview?.record('lessonGrammar',lessonKey(),true);
-    grammarReviewed=true;saveCheckpoint();if(step===1)stepButton.disabled=!canAdvance();
+    grammarReviewed=true;if(level==='A2')meanings.hidden=false;saveCheckpoint();if(step===1)stepButton.disabled=!canAdvance();
     highlightAnswerButtons(box,btn,answerText);
     feedback.textContent='✓ Верно. '+c.why;
     box.querySelectorAll('button').forEach(button=>button.disabled=true);
@@ -637,6 +681,10 @@ function renderGrammarExamples(){
  target.replaceChildren();
  const examples=lesson().grammarTable||[];
  const heading=el('h4','Примеры правила — Nyelvtani minták');
+ if(level==='A2'){
+  target.append(heading,...examples.map(([hu,ru,explanation])=>a2Pair(hu,ru,explanation)));
+  return;
+ }
  const table=el('table',undefined,'lesson-grammar-table');
  const head=el('thead'),header=el('tr');
  for(const title of ['Magyarul · По-венгерски','Перевод · Oroszul','Объяснение · Magyarázat'])header.append(el('th',title));
@@ -669,7 +717,7 @@ function renderWords(){
  for(const [i,v] of w.entries()){
   const row=el('div',undefined,'integrated-word'),text=el('div');
   const hu=el('strong',v.hu);hu.lang='hu';
-  text.append(hu,el('span',v.ru));
+  text.append(hu,level==='A2'?a2Disclosure(v.ru):el('span',v.ru));
   const audio=el('button','🔊');audio.type='button';audio.onclick=()=>say(v.hu);audio.setAttribute('aria-label','Прослушать слово');
   row.append(text,audio);optionalGroup(box,wordGroups,i,'Дополнительные слова · блок').append(row);
   const example=String(v.example||'').trim();
@@ -677,7 +725,7 @@ function renderWords(){
   shown.add(example);
   const phrase=el('div',undefined,'integrated-word');
   const phraseText=el('div');const phraseHu=el('strong',example);phraseHu.lang='hu';
-  phraseText.append(phraseHu,el('span',v.translation||''));
+  phraseText.append(phraseHu,level==='A2'&&v.translation?a2Disclosure(v.translation):el('span',v.translation||''));
   const play=el('button','🔊');play.type='button';play.onclick=()=>say(example);play.setAttribute('aria-label','Прослушать выражение');
   phrase.append(phraseText,play);optionalGroup(phrases,phraseGroups,i,'Дополнительные примеры · блок').append(phrase);
  }
@@ -687,11 +735,13 @@ function renderWords(){
   if(group&&items.length)renderOptionalRecall(group,items,lessonIndex);
  }
  const prepared=lesson().preparation||[];
- for(const [hu,ru,explanation] of prepared){
+ const expressionRows=level==='A2'?prepared.flatMap(([hu,ru,explanation])=>dialogueStudyPairs(hu,ru).map(([text,meaning],i)=>[text,meaning,i===0?explanation:''])):prepared;
+ for(const [hu,ru,explanation] of expressionRows){
    const phrase=el('div',undefined,'integrated-word');
    const content=el('div');const hungarian=el('strong',hu);hungarian.lang='hu';
    const russian=el('span',ru);russian.lang='ru';const help=el('small',explanation);
-   content.append(hungarian,russian,help);
+   if(level==='A2')content.append(hungarian,a2Disclosure(ru,explanation));
+   else content.append(hungarian,russian,help);
    const replay=el('button','🔊');replay.type='button';replay.onclick=()=>say(hu);replay.setAttribute('aria-label','Прослушать выражение');
    phrase.append(content,replay);expressions.append(phrase);
  }
@@ -872,7 +922,14 @@ function spellingCheck(){const v=rows()[writeIndex%rows().length],got=norm($('in
  ?'Попробуйте написать слово ещё раз без подсказки.'
  :'Правильно: '+v.hu+'. Напишите ещё раз.';
  $('integratedWritingFeedback').textContent=(accentTip||'Есть ошибка в буквах или их порядке. ')+correction}$('integratedWritingProgress').textContent='Верно написано: '+correctWriting.size+' / '+rows().length}
-function composition(){const l=lesson(),key=level+':'+lessonIndex;$('integratedCompositionPrompt').textContent=l.composition[0]+'. '+l.composition[1];$('integratedCompositionHints').textContent='Примеры начала предложений: '+l.composition[2];$('integratedCompositionText').value=read('magyarorosz.lesson-writing.v1')[key]||'';$('integratedCompositionFeedback').textContent='Напишите собственный текст. Он сохранится только в этом браузере.';restoreCompositionChecklist()}
+function composition(){const l=lesson(),key=level+':'+lessonIndex;$('integratedCompositionPrompt').textContent=l.composition[0]+'. '+l.composition[1];const hints=$('integratedCompositionHints'),old=$('a2WritingModels');
+ if(old)old.remove();
+ hints.textContent=level==='A2'?'Примеры начала предложений:':'Примеры начала предложений: '+l.composition[2];
+ if(level==='A2'){
+  const models=el('div');models.id='a2WritingModels';
+  l.composition[2].split(/\s+\/\s+/).forEach((hu,i)=>models.append(a2Pair(hu,a2WritingTranslations[lessonIndex]?.[i])));
+  hints.after(models);
+ }$('integratedCompositionText').value=read('magyarorosz.lesson-writing.v1')[key]||'';$('integratedCompositionFeedback').textContent=level==='A2'?'Самопроверка. Кнопка проверяет количество и оформление предложений, но не оценивает грамматику и смысл. Текст сохраняется только в этом браузере.':'Напишите собственный текст. Он сохранится только в этом браузере.';restoreCompositionChecklist()}
 const compositionChecklistKey='magyarorosz.a1-composition-checklist.v1';
 function compositionChecklistBoxes(){return [...document.querySelectorAll('#integratedCompositionSelfcheck input[data-a1-selfcheck]')];}
 function updateCompositionChecklistLabel(){
@@ -1030,7 +1087,7 @@ function stageView(){
  const cardHint=$('lessonCardHint');
  if(cardHint)cardHint.hidden=level==='A1';
  if(cardHint)cardHint.textContent=level==='A1'?'Послушайте и откройте перевод первых '+requiredCardCount()+' слов: именно они войдут в итоговую проверку. Остальные карточки доступны для дополнительного изучения.':'Послушайте слово, вспомните значение и откройте перевод пяти разных карточек.';
- $('integratedLessonIntro').textContent=[vocabularyIntro,'Прочитайте правило по-русски и ответьте на один вопрос.','Послушайте реплику и повторите её вслух.','Напишите правильно три разных слова; в первом уроке минимум два с долгой гласной.',level==='A1'?'Сначала прочитайте и прослушайте текст, ответьте на вопрос по содержанию. Затем напишите свой текст по образцу.':'Напишите небольшой текст по образцу и проверьте его структуру.','Ответьте на вопросы и узнайте результат сразу.'][step];
+ $('integratedLessonIntro').textContent=[vocabularyIntro,'Прочитайте правило по-русски и ответьте на один вопрос.','Послушайте реплику и повторите её вслух.',level==='A2'?'Напишите правильно три разных слова.':'Напишите правильно три разных слова; в первом уроке минимум два с долгой гласной.',level==='A1'?'Сначала прочитайте и прослушайте текст, ответьте на вопрос по содержанию. Затем напишите свой текст по образцу.':'Напишите небольшой текст по образцу и проверьте его структуру.','Ответьте на вопросы и узнайте результат сразу.'][step];
  $('integratedStepNext').textContent=step===5?'Завершить урок':'Следующий шаг';
  $('integratedStepNext').disabled=!canAdvance();
  document.querySelector('.lesson-end').hidden=true;
