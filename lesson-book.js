@@ -571,7 +571,7 @@ function resetVideo(){
 const integratedReadingSentencePairs={"Igen. Miről szeretnél beszélgetni?":[["Igen.","Да."],["Miről szeretnél beszélgetni?","О чём ты хотел(а) бы поговорить?"]],"Szia! Van egy perced?":[["Szia!","Привет!"],["Van egy perced?","У тебя есть минутка?"]],"Jó napot! Egy jegyet kérek.":[["Jó napot!","Добрый день!"],["Egy jegyet kérek.","Один билет, пожалуйста."]],"Jó napot! Időpontot szeretnék kérni.":[["Jó napot!","Добрый день!"],["Időpontot szeretnék kérni.","Я хотел(а) бы записаться на приём."]],"Jó napot! Egy lázmérőt szeretnék.":[["Jó napot!","Добрый день!"],["Egy lázmérőt szeretnék.","Я хотел(а) бы термометр."]],"Nem értem. Beszéljen lassabban, kérem!":[["Nem értem.","Я не понимаю."],["Beszéljen lassabban, kérem!","Говорите медленнее, пожалуйста!"]],"Anna vagyok. Szegeden lakom.":[["Anna vagyok.","Меня зовут Анна."],["Szegeden lakom.","Я живу в Сегеде."]]};
 function dialogueStudyPairs(hu,ru){
  if(!ru)return [[hu,'']];
- if(Object.hasOwn(integratedReadingSentencePairs,hu))return integratedReadingSentencePairs[hu];
+ if(Object.prototype.hasOwnProperty.call(integratedReadingSentencePairs,hu))return integratedReadingSentencePairs[hu];
  if(typeof Intl.Segmenter!=='function')return [[hu,ru]];
  const split=(text,lang)=>Array.from(new Intl.Segmenter(lang,{granularity:'sentence'}).segment(text),part=>part.segment.trim()).filter(Boolean);
  const left=split(hu,'hu'),right=split(ru,'ru');
@@ -585,7 +585,7 @@ function renderReading(){
  if(!reading||!Array.isArray(reading.lines)){ $('lessonReadingQuestion').textContent='';return; }
  let line=0;const audioSentences=[];
  for(const [wholeHungarian,wholeRussian] of reading.lines){
-  const pieces=Object.hasOwn(integratedReadingSentencePairs,wholeHungarian)?integratedReadingSentencePairs[wholeHungarian]:[[wholeHungarian,wholeRussian]];
+  const pieces=Object.prototype.hasOwnProperty.call(integratedReadingSentencePairs,wholeHungarian)?integratedReadingSentencePairs[wholeHungarian]:[[wholeHungarian,wholeRussian]];
   for(const [hu,ru] of pieces){
    line++;audioSentences.push(hu);
    const row=el('div',undefined,'lesson-reading-line');

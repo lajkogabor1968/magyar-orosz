@@ -1,0 +1,5 @@
+# A2 közös lecke: régebbi WebView-kompatibilitás · 2026. december 14.
+
+- A közös térkép javítása után is leállhatott a Csomagátvétel lecke saját tartalma `Object.hasOwn` nélkül: a fejléc kirajzolódott, de az olvasmány és a tanulókártyák nem inicializálódtak. Két sajátkulcs-ellenőrzés kapott kompatibilis megoldást, tartalmi vagy értékelési változtatás nélkül.
+- Chromium 390 px, `Object.hasOwn` és `Intl.Segmenter` nélkül: élő közös katalógus → A2 térkép → Csomagátvétel, elkülönített orosz fordítás, meglévő magyar felvétel lejátszásának vége, vissza a térképre és a helyi kártyaellenőrzés megőrzése. A javított JS e próbán helyi példányból, a többi oldal és a felvétel a nyilvános szerverről jött. Ez nem igazolja az összes régi WebView-t és nem fizikai készülékpróba.
+- Androidon külön javítás: a térkép ne legyen utolsó lecke. Az android-play 26ecd46c6e4f74be51302ad6b59be3b12f07d2ec emulátortesztje: Android Play build #48, run 49332095432. Új hanggenerálás, éles értékesítés vagy Play-feltöltés nem indult.
