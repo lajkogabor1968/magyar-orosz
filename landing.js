@@ -43,6 +43,10 @@
   coursePath.style.marginInlineEnd = '.55rem';
   coursePath.style.marginBottom = '.45rem';
   dailyMission.append(coursePath, dailyLink, dailyHint);
+  const grammarRecall = document.createElement('a');
+  grammarRecall.href = 'a1-grammar-review.html?mode=due';
+  grammarRecall.textContent = '🧩 Грамматика · вспомнить и написать';
+  dailyMission.insertBefore(grammarRecall, dailyHint);
   $('homeProgress').after(dailyMission);
   dailyMission.prepend(dailyLink);
   const description = document.createElement('span');
@@ -103,6 +107,7 @@
     dailyLink.textContent='🎯 Задание дня · '+level;
     dailyHint.textContent='5 заданий · За завершение +5 XP. Ошибки можно повторить.';
     coursePath.hidden=level!=='A1';
+    grammarRecall.hidden=level!=='A1';
     if (course) {
       const { index, started, stageName, lessons } = course;
       const completed = lessons.filter(lesson => lesson.completed).length;
