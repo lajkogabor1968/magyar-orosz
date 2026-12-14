@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'tools/a1-browser-smoke.mjs'
+      - 'tools/grammar-recall-smoke.mjs'
       - '.github/workflows/a1-browser-smoke.yml'
       - 'index.html'
       - 'a1.html'
@@ -29,3 +30,4 @@ jobs:
       - run: |
           python3 -m http.server 8765 > /tmp/a1-http.log 2>&1 &
           node tools/a1-browser-smoke.mjs
+          node tools/grammar-recall-smoke.mjs
