@@ -5,7 +5,7 @@
 <section class="panel"><div class="controls"><label>Уровень<select id="level"><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select></label><label>Тема<select id="topic"></select></label></div><p id="progress"></p><button id="review" class="secondary" hidden></button></section>
 <section class="panel"><h2 id="heading"></h2><p id="rus"></p><details><summary>Правило по-венгерски</summary><p id="rule" lang="hu"></p></details><div id="examples"></div><p id="sound" role="status"></p></section>
 <section class="panel"><h2>Проверьте себя</h2><div id="questions"></div><div class="controls"><button id="check">Проверить</button><button class="secondary" id="again">Попробовать ещё раз</button></div><div id="result" aria-live="polite"></div></section>
-<p class="note">Источник по сопоставительной грамматике: Salga Attila, <cite lang="hu">A magyar nyelv az orosz nyelv tükrében</cite>, 1984. Упражнения составлены для курса.</p></main>
+<section id="transfer" class="panel" hidden></section><p class="note">Источник по сопоставительной грамматике: Salga Attila, <cite lang="hu">A magyar nyelv az orosz nyelv tükrében</cite>, 1984. Упражнения составлены для курса.</p></main>
 <script>
 (() => {
 'use strict';
@@ -67,8 +67,44 @@ DATA.B2.push([
   ['Azt kérte, hogy ___ be az ajtót. (Попросил меня закрыть дверь.)','csukjam','csukom','csuktam','Просьба, адресованная мне: csukjam. После этой формы приставка be пишется отдельно.']
  ]
 ]);
+DATA.B2.push(
+ ['Személyragos főnévi igenév',
+  'A kell vagy a lehet mellett a főnévi igenév személyragja megmutathatja, kinek kell vagy kinek lehet cselekednie. Ha ki is tesszük a nekem, nektek vagy Péternek alakot, egyeznie kell az igenév személyével.',
+  'В русском «мне нужно уйти» глагол «уйти» не меняется. В венгерском личное окончание инфинитива может обозначать исполнителя: indulnom — мне, indulnotok — вам, indulnia — ему или ей. Инфинитив без личного окончания также возможен; здесь тренируем личные формы.',
+  [
+   ['Korábban kell indulnom.','Мне нужно выехать пораньше.'],
+   ['Nektek holnap kell válaszolnotok.','Вам нужно ответить завтра.'],
+   ['Péternek kell aláírnia a szerződést.','Договор должен подписать Петер.'],
+   ['Időben kell érkeznünk a megnyitóra.','Нам нужно прийти вовремя на открытие.']
+  ],
+  [
+   ['Nekem fél nyolckor kell ___. (Мне нужно выехать в половине восьмого.)','indulnom','indulnod','indulnia','Nekem — «мне». Личная форма первого лица единственного числа: indulnom.'],
+   ['Nektek kell holnap ___. (Вам нужно ответить завтра.)','válaszolnotok','válaszolnunk','válaszolniuk','Nektek — «вам» при обращении к нескольким людям на ты. Форма: válaszolnotok.'],
+   ['Péternek még ma kell ___ a szerződést.','aláírnia','aláírnom','aláírnunk','Действие должен выполнить Петер, а не я или мы. Форма третьего лица единственного числа: aláírnia.'],
+   ['Nekünk kell előbb ___ az adatokat. (Нам нужно сначала проверить данные.)','ellenőriznünk','ellenőrizned','ellenőrizniük','Nekünk — «нам». Личная форма первого лица множественного числа: ellenőriznünk.']
+  ],
+  ['Скажите, что вам нужно ещё раз проверить адрес, а не вашему коллеге.','Nekem kell újra ellenőriznem a címet, nem a kollégámnak.','Мне нужно ещё раз проверить адрес, а не моему коллеге.']
+ ],
+ ['Fókusz: csak és tagadás',
+  'A csak közvetlenül ahhoz a mondatrészhez kapcsolódik, amelyet korlátoz. Ezekben a példákban a kiemelt rész közvetlenül a ragozott ige előtt áll, az igekötő pedig az ige után kerül. A nem …, hanem … szerkezet két mondatrészt állít szembe.',
+  'Русское «только» тоже меняет смысл в зависимости от позиции. Сравните: csak Mari — только Мари, csak a címet — только заголовок, csak pénteken — только в пятницу. В этих венгерских примерах выделенная часть стоит перед глаголом, а приставка — после: küldte el, javította ki.',
+  [
+   ['Csak Mari küldte el a grafikont.','Только Мари отправила график.'],
+   ['Mari csak a grafikont küldte el.','Мари отправила только график.'],
+   ['Mari csak pénteken küldte el a grafikont.','Мари отправила график только в пятницу.'],
+   ['Nem a táblázatot javítottam ki, hanem a grafikont.','Я исправил(а) не таблицу, а график.']
+  ],
+  [
+   ['Melyik mondat jelenti ezt? «Только Мари отправила график.»','Csak Mari küldte el a grafikont.','Mari csak a grafikont küldte el.','Mari csak pénteken küldte el a grafikont.','Ограничение относится к человеку: csak Mari.'],
+   ['Nem a táblázatot ___, hanem a grafikont.','javítottam ki','kijavítottam','ki javítottam','В данном противопоставлении выделяется объект. Он стоит перед глаголом, а приставка ki — после javítottam.'],
+   ['Melyik mondat jelenti ezt? «Мари исправила только заголовок.»','Mari csak a címet javította ki.','Csak Mari javította ki a címet.','Mari csak hétfőn javította ki a címet.','Ограничен объект, а не человек или время: csak a címet.'],
+   ['Mari csak pénteken küldte el a grafikont. Mit emel ki a mondat?','az időpontot','a személyt','a dokumentumot','Csak pénteken — «только в пятницу». Выделено время отправки.']
+  ],
+  ['Скажите, что в письме вы исправили только дату, а не имя.','A levélben csak a dátumot javítottam ki, a nevet nem.','В письме я исправил(а) только дату, а имя — нет.']
+ ]
+);
 const titles = {
- B2:['Нереальное условие в прошлом','Цель действия: hogy и повелительное наклонение','Уступка и противопоставление','Косвенная речь и пересказ'],
+ B2:['Нереальное условие в прошлом','Цель действия: hogy и повелительное наклонение','Уступка и противопоставление','Косвенная речь и пересказ','Личные формы инфинитива','Фокус: «только» и отрицание'],
  A1: ['Артикли a, az и egy', 'Когда нужен глагол van', 'Винительный падеж: -t', 'Гармония гласных', 'Долгие и краткие гласные', 'Обращение на ты и на Вы'],
  A2: ['Где, куда и откуда', 'Как сказать «моя книга»', 'Два спряжения: látok и látom'],
  B1: ['Как выделить главное в предложении', 'Когда отделяется приставка', 'Какое окончание требует глагол']
@@ -92,6 +128,17 @@ function updateSummary() {
  const count = StudyHabit.due('clinic:').length;
  $('review').hidden = !count;
  $('review').textContent = 'Повторить сегодня · ' + count;
+}
+function renderTransfer(topic) {
+ const section=$('transfer'), item=topic[5];
+ section.replaceChildren();section.hidden=!item||reviewMode;
+ if(section.hidden)return;
+ const [prompt,hu,ru]=item;
+ const example=node('details'),sentence=node('p',hu),translation=node('details'),translated=node('p',ru);
+ sentence.lang='hu';translated.lang='ru';
+ translation.append(node('summary','Показать перевод'),translated);
+ example.append(node('summary','Сравнить с примером'),sentence,translation);
+ section.append(node('h2','Примените правило'),node('p',prompt),node('p','Произнесите или запишите свой вариант, затем сравните с примером. Это самопроверка без баллов.','note'),example);
 }
 function render() {
  const topic = DATA[level][index];
@@ -117,7 +164,7 @@ function render() {
   for(const a of options){const l=node('label'),r=node('input');r.type='radio';r.name='q'+i;r.value=a;l.append(r,node('span',a));choices.append(l);}
   f.append(choices); $('questions').append(f);
  }
- $('result').replaceChildren(); $('check').disabled=false; updateSummary();
+ $('result').replaceChildren(); $('check').disabled=false; renderTransfer(topic); updateSummary();
 }
 function select(l, i, review=false) {
  level=l; index=i; reviewMode=review; $('courseBack').href='index.html?level='+level; $('level').value=l;
