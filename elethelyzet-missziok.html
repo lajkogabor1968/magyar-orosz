@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Венгерский в повседневной жизни · Tanműhely</title><link rel="stylesheet" href="study-route.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f1;color:#203e32;font:1rem/1.55 system-ui,sans-serif}
+main{width:min(100%,45rem);margin:auto;padding:1rem}a,summary{color:#185741}h1{line-height:1.15}section{border:1px solid #c7d8c8;background:white;border-radius:1rem;padding:clamp(.9rem,3vw,1.4rem);margin:1rem 0}section h2{margin-top:0;font-size:1.28rem}
+label,button,select{font:inherit}select,button,textarea{max-width:100%;border:1px solid #8da597;border-radius:.55rem;padding:.65rem;min-height:44px}button{background:#175a47;color:white;cursor:pointer;margin:.25rem .25rem .25rem 0}button:disabled{opacity:.55}select,textarea{display:block;width:100%;margin:.3rem 0 .65rem}textarea{font:inherit}summary{cursor:pointer;padding:.4rem 0}blockquote{border-inline-start:3px solid #93b5a0;padding-left:.8rem;margin:1rem 0}.culture{color:#36573b}audio{max-width:100%;display:block}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ae752a}.compare{background:#eef6ef;padding:.7rem;border-radius:.5rem}.compare p{margin:.4rem 0}
+</style><script src="study-habit.js"></script><script src="audio/hu-manifest.js"></script><script src="speech.js"></script></head><body><main>
+<a id="back" href="index.html">← К курсу</a><h1>Венгерский в повседневной жизни</h1>
+<label for="mission">Ситуация</label><select id="mission"></select><p id="goal"></p>
+<section><h2>Сначала слова</h2><div id="words"></div></section>
+<section><h2>Что сказать?</h2><p id="context"></p><div id="options"></div><p role="status" id="feedback"></p><p class="culture" id="culture" hidden></p></section>
+<section id="talk" hidden><h2>Произнесите свою реплику</h2><blockquote lang="hu" id="phrase"></blockquote><details><summary>Перевод</summary><p id="translation"></p></details>
+<button id="listen">Слушать образец</button><span id="audioStatus" role="status"></span>
+<p>Затем запишите свой голос и сравните две записи. Запись остаётся в этой вкладке.</p>
+<button id="integratedVoiceRecordStart">Записать</button><button id="integratedVoiceRecordStop" disabled>Остановить</button><button id="integratedVoiceRecordPlayback" disabled>Послушать себя</button><audio id="integratedVoiceRecordAudio" controls></audio><p id="integratedVoiceRecordStatus" role="status"></p></section>
+<section id="write" hidden><h2>Теперь напишите сами</h2><label for="draft" id="task"></label><textarea rows="3" maxlength="600" lang="hu" id="draft"></textarea><button id="check">Проверить текст</button><div id="response" role="status"></div>
+<details id="model" hidden><summary>Сравнить с образцом</summary><p id="example" lang="hu"></p><p id="meaning"></p></details></section>
+</main><script src="voice-compare.js"></script><script src="elethelyzet-missziok.js"></script></body></html>

@@ -62,9 +62,33 @@
     showApp();
     window.TanuloWorkbook.openLesson(index);
   }
+  StudyHabit.mount($('homeHabit'));
+  StudyHabit.track(() => screen.hidden && document.documentElement.classList.contains('study-book'));
+  function reviewSummary(level) {
+    const list = $('reviewLinks');
+    list.replaceChildren();
+    const add = (count, label, href) => {
+      if (!count) return;
+      const link = document.createElement('a');
+      link.textContent = label + ' · ' + count;
+      link.href = href; list.append(link);
+    };
+    const plan = level === 'A1' ? window.TanmuhelyDailyPlan?.current() : null;
+    const words = plan?.stats.due || 0;
+    const grammar = level === 'A1' ? window.TanmuhelyA1DailyPlan?.summary().grammarDue || 0 : 0;
+    const clinic = StudyHabit.due('clinic:').length;
+    add(words,'Слова','a1-szokincs-trener.html?mode=review');
+    add(grammar,'Правила A1','a1-grammar-review.html?mode=due');
+    add(clinic,'Грамматическая практика','kontrasztiv-nyelvtan.html?review=1');
+    $('reviewLabel').textContent = 'Повторить сегодня · ' + (words + grammar + clinic);
+    if (!list.childElementCount) list.textContent = 'На сегодня всё повторено.';
+    $('clinicLink').href = 'kontrasztiv-nyelvtan.html?level=' + (level === 'B2' ? 'B1' : level);
+    StudyHabit.redraw();
+  }
   function refreshLanding() {
     const level = selected();
     const course = window.TanuloWorkbook.overview(level);
+    reviewSummary(level);
     $('landingTitle').textContent = level === 'A1' ? 'Венгерский с нуля' : 'Венгерский язык';
     $('homeProgress').hidden = !course;
     const recommendation = level === 'A1' && window.TanmuhelyConversation.recommendation(course.index);
@@ -78,16 +102,17 @@
       $('homeLessonTitle').textContent = lessons[index].title;
       $('homeLessonGoal').textContent = level === 'A1' ? window.TanmuhelyA1Conversations[index]?.goal ?? '' : summaries.A2[index] ?? '';
       start.textContent = completed === lessons.length ? 'Открыть урок' : started ? 'Продолжить урок' : 'Начать урок';
-      picker.textContent = 'Все уроки ' + level;
+      picker.textContent = 'Карта уроков ' + level;
       picker.setAttribute('aria-haspopup', 'dialog');
       $('homeProgressBar').max = lessons.length;
       $('homeProgressBar').value = completed;
       $('homeProgressLabel').textContent = 'Пройдено уроков: ' + completed + ' из ' + lessons.length;
+      $('homeProgressPercent').textContent = Math.round(100 * completed / lessons.length) + '%';
     } else {
       $('homeLessonPosition').textContent = 'Курс ' + level;
       $('homeLessonTitle').textContent = 'Диалоги и понимание речи';
       $('homeLessonGoal').textContent = summaries[level];
-      start.textContent = 'Открыть диалоги';
+      start.textContent = 'Продолжить маршрут';
       picker.textContent = 'Все занятия ' + level;
       picker.removeAttribute('aria-haspopup');
     }

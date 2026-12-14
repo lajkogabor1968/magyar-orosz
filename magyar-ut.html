@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Magyar út · Разговорный маршрут</title>
-<style>
+<script src="study-habit.js"></script><script>StudyHabit.track(()=>true)</script><style>
 *{box-sizing:border-box}body{max-width:780px;margin:auto;background:#f4f6ed;color:#173c38;padding:16px;font:17px/1.48 system-ui,sans-serif}
 header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 a{color:#11584c;font-weight:700}nav{margin:14px 0}nav a{flex:1;text-align:center;padding:11px 6px;border-radius:12px;text-decoration:none;background:#dfeae1}
@@ -159,6 +159,7 @@ function report(day=localDay()){
 }
 const badges=[['🌱','Первый шаг','Ответьте на первую реплику'],['☀️','Пятёрка','Дайте 5 разных ответов за день'],['💬','Собеседник','Пройдите оба варианта одного диалога с Анной'],['🧭','Путешественник','Ответьте самостоятельно во всех 8 городах'],['🏆','Ритм недели','15 разных ответов за неделю, минимум 3 дня занятий']];
 function register(c,value,problem){
+ StudyHabit.answer("trip:"+level+":"+c.key,value>=2);
  const day=localDay(),j=journal;
  if(problem)j.errors[c.key]={day,problem};
  if(value>=2){
