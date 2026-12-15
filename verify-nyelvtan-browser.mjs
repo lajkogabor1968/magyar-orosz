@@ -166,6 +166,8 @@ try {
   assert.ok(!(await page.locator('#listView').isVisible()),
     'A szólista induláskor legyen elrejtve.');
   assert.match(await page.locator('#landingTitle').textContent(), /Венгерский с нуля/);
+  await page.evaluate(()=>localStorage.setItem('magyarorosz.zero-start.v1','{"at":8}'));
+  await page.reload();
   await page.locator('#landingStart').click();
   assert.ok(await page.locator('#integratedLessonView').isVisible(), 'Az Indítás után a vezetett leckék legyenek elérhetők.');
   await page.locator('.landing-back').click();

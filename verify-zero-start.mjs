@@ -27,7 +27,7 @@ try {
       await page.locator('#landingLevelMenu label').filter({hasText:'A2'}).click();
       assert.equal(await page.locator('#zeroStartCard').isVisible(),false);
       await page.locator('#landingLevelMenu label').filter({hasText:'A1'}).click();
-      await page.locator('#zeroStartLink').click();
+      await page.locator('#landingStart').click();
     }else{
       await page.goto(new URL('gyors-szintfelmero.html',base).href);
       assert.equal(await page.getByRole('link',{name:'Я начинающий → с нуля, без теста'}).getAttribute('href'),'kezdes.html');
@@ -87,9 +87,10 @@ try {
     assert.match(await page.locator('#annaLessonPosition').textContent(),/урок 1 · «Слова»/);
     assert.match(await page.locator('#annaLessonNext').textContent(),/слова/);
     await course();
+    await page.locator('#landingExtras > summary').click();
     await page.locator('#zeroStartLink').waitFor();
     assert.equal(await page.locator('#zeroStartLink').textContent(),'Повторить первые фразы');
-    assert(await page.locator('#zeroStartCard').evaluate(el=>el.previousElementSibling.classList.contains('course-deck')));
+    assert(await page.locator('#zeroStartCard').evaluate(el=>Boolean(el.closest('#landingExtras'))));
     assert.deepEqual(errors,[]);
     console.log(`PASS ${width}px: entry, five female recordings, hidden translations, saved position, targeted review and handoff to A1 lesson 1`);
     await context.close();

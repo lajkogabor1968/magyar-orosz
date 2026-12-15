@@ -12,9 +12,10 @@ const page = await browser.newPage({ viewport: {width: 360, height: 760}, reduce
 page.setDefaultTimeout(5000);
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
-const click = id => page.locator('#' + id).click();
+const extras=async()=>{if(await page.locator('#landingExtras').getAttribute('open')===null)await page.locator('#landingExtras > summary').click();};
+const click = async id => { if(id==='landingChooseLesson')await extras();return page.locator('#' + id).click(); };
 const pressClose = () => page.keyboard.press('Escape');
-const text = id => page.locator('#' + id).innerText();
+const text = id => page.locator('#' + id).textContent();
 const route = () => page.evaluate(() => localStorage.getItem('magyarorosz.lesson-route.v1'));
 const options = page.locator('#conversationOptions');
 const typeAnswer = async value => {
@@ -83,7 +84,7 @@ try {
   assert.equal(await page.locator('#integratedLessonSelect').inputValue(), '4');
   assert.equal(await page.locator('#lessonWords').isVisible(),true);
   await page.locator('.landing-back').click();
-  assert.equal(await text('landingStart'),'Продолжить урок');
+  assert.equal(await text('landingStart'),'Продолжить');
 
   // Existing A1 saves, including pre-introductory-unit indices, must be previewed
   // without mutation and reopened on the same stage by the primary action.
@@ -150,6 +151,7 @@ try {
     await chooseLevel(level);
     const count=level==='B1'?13:22;
     assert.equal(await page.locator('#homeProgressBar').evaluate(bar=>bar.max),count);
+    await extras();
     assert.ok(await page.locator('#openCourseMap').isVisible());
     assert.match(await text('homeLessonPosition'),new RegExp('Урок 1 из '+count));
     assert.ok(await page.locator('.a1-daily-mission-entry a[href^="napi"]').isVisible());

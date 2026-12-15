@@ -16,7 +16,7 @@
   ];
   const $ = id => document.getElementById(id);
   const clip = $('clip');
-  const a1 = './?level=A1&a1lesson=1';
+  const a1 = './?level=A1&a1lesson=1&guided=1';
   let state = {at:0, review:[], answered:false};
   try {
     const saved = JSON.parse(localStorage.getItem(key));

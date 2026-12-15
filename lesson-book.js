@@ -28,6 +28,7 @@ window.TanmuhelyLinkQuizletLessons?.(courses);
 window.TanmuhelyEnrichA1A2?.(courses);
 let writingMisses=0;
 let spokenTargetSentence='';
+let guided=false;
 let level='A1',lessonIndex=0,step=0,cardIndex=0,writeIndex=0,correctWriting=new Set(),testIndex=0,testCorrect=0,hasAnswered=false,testCompleted=false,compositionChecked=false,flashcardsOpened=false,grammarReviewed=false,dialoguePractised=false,dialogueUnderstood=false,spokenTargetIndex=0,flippedWords=new Set(),checkedBatches=new Set(),checkBatch=-1,checkStep=0,checkRendered='',testOrder=[],quizMisses=[];
 const steps=['lessonWords','lessonGrammar','lessonDialogue','lessonWriting','lessonComposition','lessonExercise'];
 const stepsRu=['Слова','Грамматика','Разговор','Письмо','Мини-сочинение','Проверка'];
@@ -277,6 +278,10 @@ return true
 }
 function moveNext(){if(!canAdvance()){note([level==='A1'?'Сначала откройте перевод первых десяти слов на карточках.':'Сначала откройте перевод как минимум пяти разных слов на карточках.','Прочитайте правило и выберите правильный ответ.',level==='A1'?'Отметьте повторение вслух и правильно выберите русский перевод венгерской реплики.':'Прослушайте диалог и повторите хотя бы одну реплику вслух.','Сначала правильно напишите не менее трёх слов.','Сначала напишите мини-сочинение и проверьте его структуру.','Сначала ответьте на все вопросы итоговой проверки.'][step]);return}if(step<5){step++;save();stageView()}else{const old=read(KEY);const finished=old.completed||{};const previous=finished[lessonKey()];
 const max=Math.min(10,rows().length);
+if(guided&&!CourseLinear.pass(testCorrect,max)){
+ showQuizResult();note('Следующий урок пока закрыт. Повторите слова и пройдите проверку ещё раз.');return;
+}
+if(guided)CourseLinear.advance(old,level,lessonIndex,courses[level].length,testCorrect,max);
 const current={score:testCorrect,max,errors:quizMisses.map(v=>v.hu),date:new Date().toISOString()};
 if(level==='A1'){
  // Keep the highest verified vocabulary score even when a practice retake
@@ -1046,8 +1051,11 @@ function showQuizResult(){
  renderGameRecommendation(true);
  renderErrorSummary();
  const n=Math.min(10,rows().length),percent=Math.round(testCorrect/n*100);
- $('integratedAnswerFeedback').textContent='Результат: '+testCorrect+' / '+n+' ('+percent+'%). '+(percent>=90?'✓ Материал усвоен по проверке слов (не полная оценка владения языком).':'◔ Проверка завершена, но 90% пока не достигнуто. Повторите слова; переход к другим урокам открыт.');
- $('integratedNextQuestion').hidden=true;stepButton.disabled=false;
+ const passed=CourseLinear.pass(testCorrect,n);
+ const retry=$('guidedRetry');
+ if(retry)retry.hidden=!guided||passed;
+ $('integratedAnswerFeedback').textContent='Результат: '+testCorrect+' / '+n+' ('+percent+'%). '+(passed?'✓ Проверка слов пройдена.':guided?'Для следующего урока нужно 90%. Повторите слова и попробуйте ещё раз.':'◔ Пока не достигнуто 90%. Повторите слова по желанию.');
+ $('integratedNextQuestion').hidden=true;stepButton.disabled=guided&&!passed;
 }
 function test(){const w=rows(),v=w[testOrder[testIndex]??testIndex%w.length],box=$('integratedQuestion');box.replaceChildren();$('integratedErrorSummary').hidden=true;if(!v)return;const p=el('p',v.hu);p.lang='hu';box.append(p);const seen=new Set([v.ru]);const distractors=level==='A1'?w.slice(0,requiredCardCount()):w;const others=randomOrder(distractors.filter(r=>r.ru!==v.ru)).filter(r=>{if(seen.has(r.ru))return false;seen.add(r.ru);return true}).slice(0,3);const options=randomOrder([v,...others]);for(const candidate of options){const b=el('button',candidate.ru,'integrated-answer');b.type='button';b.onclick=()=>{if(hasAnswered||testCompleted)return;hasAnswered=true;quizAnswers[testIndex]=candidate.ru;persistQuiz();const good=candidate.ru===v.ru;highlightAnswerButtons(box,b,v.ru);
  rememberPractice('word',good,v.hu,v.ru,options.map(item=>item.ru),v.example+' — '+v.translation,v.hu);if(good){testCorrect++;if(level==='A1'){window.TanmuhelyRewards?.record('word',v.hu);window.TanmuhelyAdaptive?.save(v.hu,true,'hu-ru')}}else {quizMisses.push({hu:v.hu,ru:v.ru,example:v.example,translation:v.translation});if(level==='A1')window.TanmuhelyAdaptive?.miss(v.hu)}$('integratedAnswerFeedback').textContent=good?'✓ Верно! '+v.hu+' — '+v.ru:'✗ Вы выбрали: '+candidate.ru+'. Правильный перевод: '+v.ru+'. Пример: '+v.example+' — '+v.translation+'. Прослушайте и повторите слово.';$('integratedNextQuestion').hidden=false;box.querySelectorAll('button').forEach(btn=>btn.disabled=true);$('integratedStepNext').disabled=true};box.append(b)}$('integratedNextQuestion').hidden=true;$('integratedAnswerFeedback').textContent='Вопрос '+(testIndex+1)+' / '+Math.min(10,w.length);
@@ -1090,6 +1098,12 @@ function renderAnnaLesson(){
   suggestions[0]=['Откройте переводы пяти разных карточек, чтобы продолжить. Начните с одной.','A továbblépéshez nyisd meg öt különböző kártya fordítását. Kezdj eggyel.'];
   suggestions[4]=['Напишите короткий текст по образцу и проверьте его структуру.','Írj rövid szöveget a minta alapján, majd nézd át a szerkezetét.'];
  }
+ const failedGate=guided&&step===5&&testCompleted&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length));
+ if(failedGate){
+  $('annaLessonNext').textContent='Посмотрите слова с ошибками и нажмите «Повторить проверку слов».';
+  $('annaLessonNextHu').textContent='Nézd át az eltévesztett szavakat, majd próbáld újra a szóellenőrzést.';
+  return;
+ }
  const [ru,hu]=canAdvance()
   ? (step===5?['Нажмите «Завершить урок».','Nyomd meg a Lecke befejezése gombot.']:['Нажмите «Следующий шаг».','Nyomd meg a Következő lépés gombot.'])
   : suggestions[step];
@@ -1121,7 +1135,8 @@ function stageView(){
  if(cardHint)cardHint.textContent=level==='A1'?'Послушайте и откройте перевод первых '+requiredCardCount()+' слов: именно они войдут в итоговую проверку. Остальные карточки доступны для дополнительного изучения.':'Послушайте слово, вспомните значение и откройте перевод пяти разных карточек.';
  $('integratedLessonIntro').textContent=[vocabularyIntro,'Прочитайте правило по-русски и ответьте на один вопрос.','Послушайте реплику и повторите её вслух.',level==='A2'?'Напишите правильно три разных слова.':'Напишите правильно три разных слова; в первом уроке минимум два с долгой гласной.',level==='A1'?'Сначала прочитайте и прослушайте текст, ответьте на вопрос по содержанию. Затем напишите свой текст по образцу.':'Напишите небольшой текст по образцу и проверьте его структуру.','Ответьте на вопросы и узнайте результат сразу.'][step];
  $('integratedStepNext').textContent=step===5?'Завершить урок':'Следующий шаг';
- $('integratedStepNext').disabled=!canAdvance();
+ $('integratedStepNext').disabled=!canAdvance()||(guided&&step===5&&testCompleted&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length)));
+ guidedUI();
  if($('annaLesson')?.open)renderAnnaLesson();
  document.querySelector('.lesson-end').hidden=true;
  view.scrollIntoView({block:'start',behavior:'instant'});
@@ -1321,6 +1336,27 @@ function overview(courseLevel){
  }
  return {...route,stageName,lessons};
 }
+function guidedOverview(courseLevel){
+ const view=overview(courseLevel);
+ if(!view||!window.CourseLinear)return view;
+ const state=read(KEY);
+ const route=CourseLinear.position(state,courseLevel,view.index,view.lessons.length);
+ const s=validStep(state[stageKeys[courseLevel]]?.[route.index]??(route.index===view.index?view.step:0));
+ return {...view,...route,step:s,started:route.enrolled||view.started,stageName:route.index===view.index&&s===view.step?view.stageName:stepsRu[s]};
+}
+function guidedUI(){
+ const badge=$('guidedGateLabel'), retry=$('guidedRetry');
+ if(badge)badge.hidden=!guided;
+ if(retry)retry.hidden=!(guided&&step===5&&testCompleted&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length)));
+ const select=$('integratedLessonSelect'), forward=$('integratedLessonForward');
+ if(!select||!forward)return;
+ const unlocked=guided?guidedOverview(level)?.frontier:Infinity;
+ const label=document.querySelector('label[for="integratedLessonSelect"]');
+ if(label)label.textContent=guided?'Доступные уроки маршрута':'Любой урок доступен для свободной практики';
+
+ Array.from(select.options).forEach((option,i)=>{option.disabled=i>unlocked;});
+ forward.disabled=lessonIndex+1>unlocked || lessonIndex+1>=courses[level].length;
+}
 function open(mode,targetIndex){
  level=document.querySelector('.welcome .level.active')?.dataset.level||'A1';
  if(!courses[level]){
@@ -1329,6 +1365,12 @@ function open(mode,targetIndex){
   return;
  }
  const state=read(KEY),route=routePosition(level,state);
+ guided=mode==='guided'&&!!window.CourseLinear;
+ if(guided){
+  const path=CourseLinear.enter(state,level,route.index,courses[level].length);
+  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}
+  targetIndex=Number.isInteger(targetIndex)&&targetIndex>=0&&targetIndex<=path.frontier&&targetIndex<courses[level].length?targetIndex:path.index;
+ }
  lessonIndex=route.index;
  step=route.step;
  if(Number.isInteger(targetIndex)&&targetIndex>=0&&targetIndex<courses[level].length&&targetIndex!==lessonIndex){
@@ -1347,9 +1389,18 @@ function open(mode,targetIndex){
  $('integratedLessonHeading').focus({preventScroll:true});
  view.scrollIntoView({block:'start'});
 }
-window.TanuloWorkbook={overview,openLesson:index=>open('resume',index)};
+window.TanuloWorkbook={overview,guidedOverview,openLesson:index=>open('resume',index),openGuided:index=>open('guided',index)};
 let stepButton=$('integratedStepNext');if(!stepButton){stepButton=el('button','Следующий шаг →','lesson-primary');stepButton.type='button';stepButton.id='integratedStepNext';view.insertBefore(stepButton,$('lessonWords'))}
 stepButton.onclick=moveNext;
+const retryGate=$('guidedRetry');
+if(retryGate)retryGate.onclick=()=>{
+ if(!guided||step!==5||!testCompleted)return;
+ testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;quizAnswers=[];quizMisses=[];
+ testOrder=level==='A1'?initialTestOrder():randomOrder(rows().map((_,i)=>i));
+ persistQuiz(true);retryGate.hidden=true;stepButton.disabled=true;test();guidedUI();
+ $('integratedQuestion').querySelector('button')?.focus();note('Новая попытка. Остальные части урока сохранены.');
+};
+
 if(annaLessonPanel&&typeof MutationObserver==='function'){
  new MutationObserver(()=>{if(annaLessonPanel.open&&!annaLessonPanel.hidden)renderAnnaLesson()})
   .observe(stepButton,{attributes:true,attributeFilter:['disabled']});
@@ -1388,6 +1439,10 @@ function reviewAdvice(targetIndex){
 function confirmLessonChange(targetIndex){
  // A learner may enter ANY lesson directly. Prerequisite review is advisory only.
  if(!Number.isInteger(targetIndex)||targetIndex<0||targetIndex>=courses[level].length)return;
+ if(guided&&targetIndex>guidedOverview(level).frontier){
+  $('integratedLessonSelect').value=String(lessonIndex);
+  note('Сначала завершите проверку слов в текущем уроке маршрута.');return;
+ }
  if(targetIndex===lessonIndex){$('integratedAdvanceAdvice').hidden=true;return;}
  const advice=reviewAdvice(targetIndex);
  // Save the current lesson before changing the selected lesson.
@@ -1409,7 +1464,7 @@ function confirmLessonChange(targetIndex){
   box.append(dismiss);
   box.hidden=false;
  }else box.hidden=true;
- note('Урок '+(lessonIndex+1)+' открыт. '+(step>0?'Восстановлен ваш этап: '+stepsRu[step]+'.':'Начните с первого этапа или откройте материалы для просмотра.')+' Предыдущие уроки проходить необязательно.');
+ note('Урок '+(lessonIndex+1)+' открыт. '+(step>0?'Восстановлен ваш этап: '+stepsRu[step]+'.':'Начните с первого этапа или откройте материалы для просмотра.')+ (guided?'':' Предыдущие уроки проходить необязательно.'));
 }
 $('integratedLessonSelect').addEventListener('change',e=>{
  const target=Number(e.target.value);
@@ -1496,7 +1551,7 @@ $('integratedWritingNext').onclick=()=>{writeIndex=(writeIndex+1)%rows().length;
 $('integratedCompositionSave').onclick=saveComposition;
 $('integratedCompositionCheck').onclick=checkComposition;
 $('integratedCompositionText').addEventListener('input',()=>{const drafts=read('magyarorosz.lesson-writing.v1');drafts[lessonKey()]=$('integratedCompositionText').value;let saved=true;try{localStorage.setItem('magyarorosz.lesson-writing.v1',JSON.stringify(drafts))}catch(_){saved=false}compositionChecked=false;if(step===4)stepButton.disabled=true;$('integratedCompositionFeedback').textContent=saved?'Черновик сохранён на этом устройстве. Проверьте текст ещё раз.':'Не удалось сохранить черновик. Скопируйте текст перед выходом.';});
-$('integratedNextQuestion').onclick=()=>{if(testIndex+1>=Math.min(10,rows().length)){testCompleted=true;persistQuiz();showQuizResult();note('Проверка завершена. Вы можете перейти к следующему уроку.');return}testIndex++;hasAnswered=false;persistQuiz();test();stepButton.disabled=true};
+$('integratedNextQuestion').onclick=()=>{if(testIndex+1>=Math.min(10,rows().length)){testCompleted=true;persistQuiz();showQuizResult();note(guided&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length))?'Следующий урок пока закрыт. Можно повторить проверку.':'Проверка завершена.');return}testIndex++;hasAnswered=false;persistQuiz();test();stepButton.disabled=true};
 $('integratedNextLesson').onclick=()=>confirmLessonChange(Math.min(courses[level].length-1,lessonIndex+1));
 $('integratedAllWords').onclick=()=>{root.classList.remove('study-book');view.hidden=true;document.querySelector('.tab[data-view="list"]')?.click();root.classList.add('study-active')};
 const accentBox=$('integratedAccentKeys');for(const letter of 'áéíóöőúüű'){const b=el('button',letter);b.type='button';b.onclick=()=>{const input=$('integratedWritingInput');const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;input.value=input.value.slice(0,start)+letter+input.value.slice(end);input.focus();input.setSelectionRange(start+1,start+1)};accentBox.append(b)}

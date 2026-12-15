@@ -227,6 +227,7 @@ $('openCourseSearch')?.addEventListener('click',()=>{
  directory.open=true;directory.querySelector('input')?.focus();
 });
 if(sharedQuery()&&directory){
+ const more=$('landingExtras');if(more)more.open=true;
  directory.open=true;
  if(!home.hidden)requestAnimationFrame(()=>directory.querySelector('input')?.focus({preventScroll:true}));
 }

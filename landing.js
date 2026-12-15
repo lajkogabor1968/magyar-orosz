@@ -43,7 +43,7 @@
   coursePath.style.marginInlineEnd = '.55rem';
   coursePath.style.marginBottom = '.45rem';
   dailyMission.append(coursePath, dailyLink, dailyHint);
-  $('homeProgress').after(dailyMission);
+  $('landingExtras').append(dailyMission,quickPractice);
   dailyMission.prepend(dailyLink);
   const description = document.createElement('span');
   description.style.cssText = 'display:block;line-height:1.45;font-size:.95rem;font-weight:500';
@@ -59,9 +59,10 @@
     document.documentElement.classList.remove('landing-mode');
     window.scrollTo(0, 0);
   }
-  function enterLesson(index) {
+  function enterLesson(index,guided=false) {
     showApp();
-    window.TanuloWorkbook.openLesson(index);
+    if(guided)window.TanuloWorkbook.openGuided(index);
+    else window.TanuloWorkbook.openLesson(index);
   }
   StudyHabit.mount($('homeHabit'));
   StudyHabit.track(() => screen.hidden && document.documentElement.classList.contains('study-book'));
@@ -87,24 +88,20 @@
     $('clinicLink').href = 'kontrasztiv-nyelvtan.html?level=' + level;
     StudyHabit.redraw();
   }
+  let startWithAnna=false;
   function refreshLanding() {
     const level = selected();
-    const course = window.TanuloWorkbook.overview(level);
+    const regular = window.TanuloWorkbook.overview(level);
+    const course = window.TanuloWorkbook.guidedOverview(level) || regular;
     reviewSummary(level);
     $('openCourseMap').hidden=level==='A1';
     const zero = $('zeroStartCard');
+    let prepared=0;
+    try{prepared=JSON.parse(localStorage.getItem('magyarorosz.zero-start.v1'))?.at||0;}catch{}
+    startWithAnna=level==='A1'&&prepared<8&&!regular?.started&&!regular?.lessons.some(lesson=>lesson.completed);
     if(zero){
       zero.hidden=level!=='A1';
-      let prepared=0;
-      try{prepared=JSON.parse(localStorage.getItem('magyarorosz.zero-start.v1'))?.at||0;}catch{}
-      const link=$('zeroStartLink');
-      link.textContent=prepared===8?'Повторить первые фразы':prepared>0?'Продолжить с Анной':'Начать с нуля · 5 минут';
-      const deck=screen.querySelector('.course-deck');
-      if(((course&&(course.started||course.lessons.some(lesson=>lesson.completed)))||prepared===8)){
-        if(deck.nextElementSibling!==zero)deck.after(zero);
-      }else if(zero.nextElementSibling!==$('openCourseSearch').parentElement){
-        $('openCourseSearch').parentElement.before(zero);
-      }
+      $('zeroStartLink').textContent=prepared===8?'Повторить первые фразы':prepared>0?'Продолжить с Анной':'Начать с нуля · 5 минут';
     }
     $('landingTitle').textContent = level === 'A1' ? 'Венгерский с нуля' : 'Венгерский язык';
     $('homeProgress').hidden = false;
@@ -117,13 +114,20 @@
     dailyLink.textContent='🎯 Задание дня · '+level;
     dailyHint.textContent='5 заданий · За завершение +5 XP. Ошибки можно повторить.';
     coursePath.hidden=level!=='A1';
+    if(level==='A1'&&course){coursePath.href='a1-lesson-practice.html?lesson='+(course.index+1);coursePath.textContent='Короткая практика · 5 заданий к текущему уроку';}
     if (course) {
       const { index, started, stageName, lessons } = course;
       const completed = lessons.filter(lesson => lesson.completed).length;
       $('homeLessonPosition').textContent = 'Урок ' + (index + 1) + ' из ' + lessons.length + (started ? ' · ' + stageName : '');
       $('homeLessonTitle').textContent = lessons[index].title;
       $('homeLessonGoal').textContent = level === 'A1' ? window.TanmuhelyA1Conversations[index]?.goal ?? '' : summaries.A2[index] ?? window.A2Units[index-3]?.lesson.goal ?? '';
-      start.textContent = completed === lessons.length ? 'Открыть урок' : started ? 'Продолжить урок' : 'Начать урок';
+      start.textContent = course.complete ? 'Повторить' : 'Продолжить';
+      if(startWithAnna){
+        $('homeLessonPosition').textContent='Первый шаг · около 5 минут';
+        $('homeLessonTitle').textContent='Первые фразы с Анной';
+        $('homeLessonGoal').textContent='Послушайте пять фраз и попробуйте их в простых ситуациях. Тест и регистрация не нужны.';
+        $('homeProgress').hidden=true;
+      }
       picker.textContent = 'Карта уроков ' + level;
       picker.setAttribute('aria-haspopup', 'dialog');
       $('homeProgressBar').max = lessons.length;
@@ -140,7 +144,7 @@
       $('homeProgressBar').value=done;
       $('homeProgressLabel').textContent='Завершено: '+done+' из '+rows.length+' на маршруте '+level+' · Попытки: '+attempted+' · Без ошибок: '+flawless;
       $('homeProgressPercent').textContent=Math.round(100*done/rows.length)+'%';
-      start.textContent=done===rows.length?'Повторить маршрут':'Продолжить маршрут';
+      start.textContent=done===rows.length?'Повторить':'Продолжить';
       picker.textContent='Все занятия '+level;
       picker.removeAttribute('aria-haspopup');
     }
@@ -193,7 +197,8 @@
   }
   function renderCatalog() {
     const level = selected();
-    const course = window.TanuloWorkbook.overview(level);
+    const regular = window.TanuloWorkbook.overview(level);
+    const course = window.TanuloWorkbook.guidedOverview(level) || regular;
     const kind = level === 'A1' ? $('catalogMode').querySelector('input:checked').value : 'lessons';
     const conversations = kind === 'scenes', listening = kind === 'listening';
     const progress = conversations ? window.TanmuhelyConversation.progress() : null;
@@ -275,7 +280,8 @@
   };
   start.addEventListener('click', () => {
     const level=selected();
-    if(window.TanuloWorkbook.overview(level))return enterLesson();
+    if(startWithAnna){location.assign('kezdes.html');return;}
+    if(window.TanuloWorkbook.overview(level))return enterLesson(undefined,true);
     const {key,state,next}=CourseRoutes.read(level);
     try{CourseRoutes.write(key,{...state,last:next[0]})}catch{}
     location.assign(next[3]);
@@ -328,7 +334,7 @@
     const known=window.TanuloWorkbook.overview('A1')?.lessons.length||0;
     if(a1DeepLink>=1&&a1DeepLink<=known){
       const radio=menu.querySelector('input[value="A1"]');
-      if(radio){radio.checked=true;enterLesson(a1DeepLink-1);refreshLanding();return;}
+      if(radio){radio.checked=true;enterLesson(a1DeepLink-1,params.get('guided')==='1');refreshLanding();return;}
     }
     for (const type of ['listen','recall','scene']) {
       const id = params.get(type);

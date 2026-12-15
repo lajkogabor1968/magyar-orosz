@@ -7,6 +7,9 @@ async function open(p,path){assert.ok((await p.goto('http://127.0.0.1:8765/'+pat
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
 await test('Study route, clinic review and daily goal',viewport,async p=>{
  await open(p,'index.html');
+ await p.evaluate(()=>localStorage.setItem('magyarorosz.zero-start.v1','{"at":8}'));
+ await p.reload();
+ await p.locator('#landingExtras > summary').click();
  await p.locator('#homeHabit select').selectOption('10');
  await p.locator('#landingStart').click();
  assert.ok(await p.locator('#integratedLessonHeading').isVisible());
@@ -19,6 +22,7 @@ await test('Study route, clinic review and daily goal',viewport,async p=>{
  await p.locator('#check').click();
  assert.match(await p.locator('#result').innerText(),/2 из 3/);
  await p.locator('#courseBack').click();
+ await p.locator('#landingExtras > summary').click();
  assert.equal(await p.locator('#homeHabit select').inputValue(),'10');
  assert.match(await p.locator('#homeHabit').innerText(),/10 XP/);
  await p.locator('#reviewLabel').click();
@@ -126,6 +130,7 @@ await test('Home',viewport,async p=>{await open(p,'index.html');assert.ok(await 
 await test('A2 level navigation and topic search',viewport,async p=>{
  await open(p,'index.html?level=A2');
  assert.equal(await p.locator('#landingLevelMenu input:checked').inputValue(),'A2');
+ await p.locator('#landingExtras > summary').click();
  await p.locator('#homeDirectory summary').first().click();
  const directory=p.locator('#landingScreen .level-directory');
  const search=directory.locator('input[type=search]');

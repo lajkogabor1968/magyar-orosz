@@ -13,7 +13,7 @@ const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const home = new URL('index.html', import.meta.url).href;
 const el = id => page.locator('#' + id);
-const click = id => el(id).click();
+const click = async id => {if(id==='landingChooseLesson'&&await el('landingExtras').getAttribute('open')===null)await page.locator('#landingExtras > summary').click();return el(id).click();};
 const esc = () => page.keyboard.press('Escape');
 const go = query => page.goto(home + (query ? '?' + query : ''));
 const fixed = date => page.clock.setFixedTime(new Date(date+'T12:00:00Z'));
@@ -167,7 +167,8 @@ try {
     assert.match(await el('integratedCardPosition').innerText(),/Блок 2 · Слово 1/);
     await click('a1PackPause'); await page.reload();
     assert.match(await el('homeLessonPosition').innerText(),/блок 2 из 2/);
-    await click('landingStart');
+    await click('landingChooseLesson');
+    await page.locator('#courseCatalogList button').nth(index).click();
     assert.equal(await el('integratedLessonSelect').inputValue(),String(index));
     assert.equal(await el('integratedCardHungarian').innerText(),sixth);
     await page.locator('.landing-back').click();
