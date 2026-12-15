@@ -19,7 +19,7 @@ try{
    const scores=await snapshot();
    assert.equal(await page.locator('#result').innerText(),'');
    await page.locator('#transfer a').click();
-   await page.locator('#answer').waitFor();
+   await page.locator('#writing button[type=submit]:enabled').waitFor();
    assert.equal(new URL(page.url()).searchParams.get('task'),task);
    assert.equal(await page.locator('#model').isVisible(),false);
    await page.locator('#answer').fill(bad);

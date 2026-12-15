@@ -583,4 +583,5 @@ for (const row of rows) {
   }
 }
 draw();
+get('writing').querySelector('[type=submit]').disabled=false;
 })();
