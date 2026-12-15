@@ -12,11 +12,12 @@ button,select{min-height:44px;font:inherit;border:1px solid #6f9a8d;background:#
 .read-translation{padding:.12rem 0 .4rem}.read-translation .read-row{padding:.35rem 0;border-bottom:1px solid #d6e5df}.read-translation .read-row.read-paragraph{margin-top:.7rem}.read-translation .read-source{margin:.15rem 0}.read-translation details{background:transparent;border:0;border-radius:0;padding:0;margin:0}.read-translation summary{box-sizing:border-box;cursor:pointer;min-height:44px;padding:.45rem .15rem;font-size:.92em;line-height:1.55;color:#14594c;font-weight:650}.read-translation summary:focus-visible{outline:2px solid #974f00;outline-offset:3px}.read-translation .read-target{margin:.1rem 0 .4rem;padding:.38rem .55rem;border-inline-start:3px solid #89b3a5;background:#eef7f3;overflow-wrap:anywhere}
 .lesson-shortcuts{margin:.65rem 0 1rem}.lesson-shortcuts a{display:inline-flex;align-items:center;min-height:44px;padding:.3rem .6rem;border:1px solid var(--line);border-radius:.5rem}.lesson-shortcuts a:hover{background:var(--soft)}.read-row.read-paragraph{border-top:2px solid #b1cfc3}
 #karacsonyi-hallas{border:1px solid var(--line);border-radius:.7rem;padding:.85rem;margin:1.2rem 0;background:var(--soft)}
+.culture-guide{background:var(--soft);border:1px solid var(--line);border-radius:.7rem;padding:.85rem;margin:.9rem 0 1.15rem}.culture-guide ol{margin:.5rem 0 .75rem;padding-inline-start:1.55rem}.culture-guide li{padding:.15rem 0}.culture-guide a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}.culture-guide summary{color:var(--green)}.culture-task{margin-top:1rem}
 </style><script defer src="course-language.js?v=20261214-1"></script></head>
 <body><main>
-<header class="top"><a href="index.html">← К курсу / Vissza a tanfolyamhoz</a><h1 lang="hu">Magyar szokások</h1><p class="topnote">Венгерские традиции: шесть тем, два уровня. Прочитайте историю по-венгерски. Русский перевод можно открыть под каждым предложением. Затем ответьте на вопросы.</p></header>
-<section class="card" aria-label="Уровень и тема"><span class="label" id="levelLabel">Уровень / Szint</span><div class="controls" role="group" aria-labelledby="levelLabel"><button type="button" data-level="a1" aria-pressed="false">A1</button><button type="button" data-level="ab" aria-pressed="false">A2/B1</button></div>
-<label class="label" for="topic">Тема / Téma</label><select id="topic"></select></section>
+<header class="top"><a href="index.html">← К курсу / Vissza a tanfolyamhoz</a><h1>Венгерские традиции</h1><p class="topnote">Венгерские традиции: шесть тем, два уровня. Прочитайте историю по-венгерски. Русский перевод можно открыть под каждым предложением. Затем ответьте на вопросы.</p></header>
+<section class="card" aria-label="Уровень и тема"><span class="label" id="levelLabel">Уровень</span><div class="controls" role="group" aria-labelledby="levelLabel"><button type="button" data-level="a1" aria-pressed="false">A1</button><button type="button" data-level="ab" aria-pressed="false">A2/B1</button></div>
+<label class="label" for="topic">Тема</label><select id="topic"></select></section>
 <article class="card" id="lesson" aria-labelledby="storyTitle"></article>
 <aside class="card"><details><summary>Источники о традициях / Források a szokásokhoz</summary><p>Истории и задания написаны для этого курса. Обычаи различаются в разных семьях и местах.</p><ul>
 <li><a href="https://mek.oszk.hu/02100/02152/html/07/83.html">Magyar Néprajz: Január</a></li>
@@ -55,6 +56,263 @@ const practice={
  'majus-1':['Mi van a fán? Mondj két színt!','Meséld el egy barátodnak, miben különbözik a májusfaállítás a majálistól!'],
  'augusztus-20':['Mit kérsz a péktől? Mondj egy udvarias mondatot!','Két-három mondatban mondd el egy újonnan érkezett ismerősnek, mit ünneplünk augusztus 20-án!']
 };
+// Concrete speaking goals and sentence-by-sentence self-check models.
+const speakingPlan={
+ "ujev": [
+  [
+   "поздравить с Новым годом",
+   "boldog új évet kívánni",
+   "Поздравьте друга с Новым годом.",
+   [
+    [
+     "Boldog új évet kívánok!",
+     "Желаю счастливого Нового года!"
+    ]
+   ]
+  ],
+  [
+   "пригласить соседа, назвав дату и время",
+   "dátummal és időponttal ebédre hívni a szomszédot",
+   "Пригласите нового соседа в гости первого января. Укажите время и повод.",
+   [
+    [
+     "Január elsején délben nálunk ebédelünk.",
+     "Первого января в полдень мы обедаем у нас дома."
+    ],
+    [
+     "Van kedved átjönni?",
+     "Хочешь зайти?"
+    ]
+   ]
+  ]
+ ],
+ "karacsony": [
+  [
+   "представиться и вежливо попросить кусочек выпечки",
+   "bemutatkozni, és udvariasan kérni egy szelet bejglit",
+   "Представьтесь и попросите кусочек бейгли.",
+   [
+    [
+     "Olga vagyok.",
+     "Я Ольга."
+    ],
+    [
+     "Kérhetek egy szelet bejglit?",
+     "Можно мне кусочек бейгли?"
+    ]
+   ]
+  ],
+  [
+   "спросить, что принести в гости, и предложить свой вариант",
+   "megkérdezni, mit vigyek vendégségbe, és felajánlani valamit",
+   "Вы идёте в гости. Спросите, принято ли что-нибудь приносить, и предложите свой вариант.",
+   [
+    [
+     "Illik valamit vinnem a vacsorára?",
+     "Принято ли приносить что-нибудь на ужин?"
+    ],
+    [
+     "Ha szeretnétek, viszek egy kis süteményt.",
+     "Если хотите, я принесу немного выпечки."
+    ]
+   ]
+  ]
+ ],
+ "disznovagas": [
+  [
+   "поблагодарить за приглашение и уточнить время",
+   "megköszönni a meghívást és megkérdezni, mikor menjek",
+   "Поблагодарите за приглашение и спросите, когда прийти.",
+   [
+    [
+     "Köszönöm a meghívást!",
+     "Спасибо за приглашение!"
+    ],
+    [
+     "Mikor jöjjek?",
+     "Когда мне прийти?"
+    ]
+   ]
+  ],
+  [
+   "уточнить, куда меня приглашают, и вежливо сказать, что я не ем мясо",
+   "pontosítani, mire hívtak, és udvariasan elmondani, hogy nem eszem húst",
+   "Поблагодарите за приглашение, уточните, куда вас пригласили, и скажите, что не едите мясо.",
+   [
+    [
+     "Köszönöm a meghívást!",
+     "Спасибо за приглашение!"
+    ],
+    [
+     "A közös ebédre hívtok?",
+     "Вы приглашаете меня на общий обед?"
+    ],
+    [
+     "Szívesen megyek, de nem eszem húst.",
+     "Я с удовольствием приду, но я не ем мясо."
+    ]
+   ]
+  ]
+ ],
+ "husvet": [
+  [
+   "поздравить знакомого с Пасхой",
+   "kellemes húsvétot kívánni",
+   "Поздравьте знакомого с Пасхой.",
+   [
+    [
+     "Kellemes húsvétot kívánok!",
+     "Желаю приятной Пасхи!"
+    ]
+   ]
+  ],
+  [
+   "объяснить обычай пасхального обливания и вежливо согласиться или отказаться",
+   "elmagyarázni a locsolkodást, és udvariasan igent vagy nemet mondani",
+   "Расскажите другу, что такое пасхальное обливание, и приведите вежливый ответ.",
+   [
+    [
+     "Húsvétkor néhol vízzel vagy kölnivel locsolnak.",
+     "На Пасху кое-где обливают водой или сбрызгивают одеколоном."
+    ],
+    [
+     "Mondhatod, hogy „Igen, persze”, vagy azt, hogy „Köszönöm, inkább ne.”",
+     "Можно сказать «Да, конечно» или «Спасибо, лучше не надо»."
+    ]
+   ]
+  ]
+ ],
+ "majus-1": [
+  [
+   "назвать два цвета лент на майском дереве",
+   "megnevezni két színt a májusfa szalagjain",
+   "Назовите два цвета лент на дереве.",
+   [
+    [
+     "Piros és kék szalag van a fán.",
+     "На дереве красная и синяя ленты."
+    ]
+   ]
+  ],
+  [
+   "объяснить разницу между майским деревом и майским гуляньем",
+   "elmagyarázni a májusfaállítás és a majális közti különbséget",
+   "Объясните другу, чем установка майского дерева отличается от майского гулянья.",
+   [
+    [
+     "A májusfa egy feldíszített fa.",
+     "Майское дерево — это украшенное дерево."
+    ],
+    [
+     "A majális viszont szabadtéri ünnepség.",
+     "А майское гулянье — это праздник на открытом воздухе."
+    ]
+   ]
+  ]
+ ],
+ "augusztus-20": [
+  [
+   "вежливо попросить хлеб в пекарне",
+   "udvariasan kenyeret kérni a pékségben",
+   "Попросите хлеб у пекаря одной вежливой фразой.",
+   [
+    [
+     "Egy kenyeret kérek szépen.",
+     "Одну буханку хлеба, пожалуйста."
+    ]
+   ]
+  ],
+  [
+   "в двух предложениях объяснить, что отмечают 20 августа",
+   "két mondatban elmondani, mit ünneplünk augusztus 20-án",
+   "В двух-трёх предложениях объясните новому знакомому, что отмечают 20 августа.",
+   [
+    [
+     "Augusztus 20-án az államalapítást és Szent Istvánt ünnepeljük.",
+     "20 августа мы отмечаем основание государства и чествуем Святого Иштвана."
+    ],
+    [
+     "Sok helyen az új kenyeret is megáldják.",
+     "Во многих местах также благословляют новый хлеб."
+    ]
+   ]
+  ]
+ ]
+};
+const readingFeedbackRu={
+ "ujev": [
+  [
+   "Бабушка Юли варит чечевичный суп.",
+   "После обеда они идут гулять."
+  ],
+  [
+   "Ирина не хотела приходить к Аги с пустыми руками.",
+   "Они впервые подольше поговорили за обедом."
+  ]
+ ],
+ "karacsony": [
+  [
+   "Ева ждёт его к вечеру: Максим приходит в шесть.",
+   "Он просит кусочек бейгли с маком."
+  ],
+  [
+   "Дима ещё до ужина спросил о том, что было ему непонятно.",
+   "Даже в их семье меню не всегда одинаковое."
+  ]
+ ],
+ "disznovagas": [
+  [
+   "Работа начинается в пять утра.",
+   "На завтрак готовят жареную кровь с луком.",
+   "Бабушка готовит топлёный жир и шкварки.",
+   "Ветчину и сало коптят позже.",
+   "Ольга не ест мясо.",
+   "Гостям дают попробовать угощение.",
+   "В холодец могут класть свиные ножки, кожу и мясо.",
+   "Холодец — традиционное зимнее блюдо."
+  ],
+  [
+   "Антону не нужно было участвовать в утренней работе.",
+   "Работа началась на рассвете.",
+   "Это характерные приправы для колбасы.",
+   "По рассказу, для кровяной колбасы использовали и кровь.",
+   "Холод и способы консервации помогали сохранять продукты.",
+   "Антон хочет принести выпечку.",
+   "В холодец могут класть свиные ножки, кожу и мясо.",
+   "Холодец — традиционное зимнее блюдо."
+  ]
+ ],
+ "husvet": [
+  [
+   "Ирина красит синее яйцо, а Анна — красное.",
+   "Ирина отказывается от обливания, но ей тоже дают крашеное яйцо."
+  ],
+  [
+   "Сначала Ольга вспоминает самое обычное значение слова: поливать.",
+   "Если отказаться от обливания, всё равно можно участвовать в остальных праздничных обычаях."
+  ]
+ ],
+ "majus-1": [
+  [
+   "Алина и Бенце видят дерево на площади.",
+   "Алина садится, а потом фотографирует ленты."
+  ],
+  [
+   "Два обычая связаны временем проведения, а не происхождением.",
+   "Дерево в парке украшают вместе, а в старом примере дерево поставили перед домом девушки."
+  ]
+ ],
+ "augusztus-20": [
+  [
+   "Обе просят по ломтику свежего хлеба.",
+   "Ольга предпочитает остаться со своей собакой."
+  ],
+  [
+   "Пекарь связывает это название с урожаем, а не с рецептом или формой.",
+   "В одном празднике могут сочетаться память об истории и обычаи, связанные с урожаем."
+  ]
+ ]
+};
 const byId=id=>document.getElementById(id);
 const readLevel=s=>s==='a1'?'a1':['a2','b1','a2-b1'].includes(s)?'ab':'a1';
 const params=new URLSearchParams(location.search);
@@ -66,7 +324,7 @@ function cancel(){audioToken++;if(customAudio){customAudio.onended=null;customAu
 window.addEventListener('pagehide',cancel);
 function urlState(){const u=new URL(location.href);u.searchParams.set('level',level==='a1'?'A1':'A2-B1');u.searchParams.set('tema',data[index].id);history.replaceState(null,'',u)}
 const topic=byId('topic');
-for(const [i,t] of data.entries()){const o=add(topic,'option',t.label+' / '+t.topicRu);o.value=String(i)}
+for(const [i,t] of data.entries()){const o=add(topic,'option',t.topicRu);o.value=String(i)}
 topic.value=String(index);topic.addEventListener('change',()=>{index=Number(topic.value);urlState();draw()});
 const levels=[...document.querySelectorAll('[data-level]')];
 levels.forEach(b=>b.addEventListener('click',()=>{if(level!==b.dataset.level){level=b.dataset.level;urlState();draw()}}));
@@ -94,10 +352,10 @@ function christmasListening(parent,recorded){
  },available);
  let ready=false,answered=0,score=0,readOnly=false;
  const cards=[
-  ['Milyen bejglit süt Éva?',['Mákosat.','Diósat.','Kakaósat.'],1,'Éva ezt mondja: „Igen, diós bejglit.”'],
-  ['Miben segítsen Olga?',['Főzzön halászlét.','Süssön bejglit.','Terítsen meg.'],2,'Éva megkéri Olgát: „Teríts meg!”']
+  ['Milyen bejglit süt Éva?',['Mákosat.','Diósat.','Kakaósat.'],1,'Ева говорит, что испечёт бейгли с грецкими орехами.'],
+  ['Miben segítsen Olga?',['Főzzön halászlét.','Süssön bejglit.','Terítsen meg.'],2,'Ева просит Ольгу накрыть на стол.']
  ];
- function result(){mark.textContent=readOnly?'Только чтение · nincs pontozás':ready?'Hallásértés / Аудирование: '+score+' / '+cards.length+' · '+answered+' / '+cards.length:''}
+ function result(){mark.textContent=readOnly?'Только чтение · без оценки':ready?'Аудирование: '+score+' / '+cards.length+' · '+answered+' / '+cards.length:''}
  function drawCards(){
   questions.replaceChildren();result();
   if(!ready||readOnly)return;
@@ -141,18 +399,39 @@ function draw(){
  const recordedRows=rows.flatMap(([hu],i)=>recorded(hu)?[i]:[]),recordedSet=new Set(recordedRows);
  const h=add(a,'h2',t.title,'hu');h.id='storyTitle';h.tabIndex=-1;
  add(a,'p',t.titleRu).className='muted';
+ const [goalRu,goalHu,taskRu,modelRows]=speakingPlan[t.id][level==='a1'?0:1];
+ const guide=add(a,'section');guide.className='culture-guide';guide.setAttribute('aria-labelledby','cultureGuideTitle');
+ add(guide,'h3','Умею: '+goalRu+'.','ru').id='cultureGuideTitle';
+ const goalDetail=detail(guide,'Цель и шаги по-венгерски');
+ add(goalDetail,'p','A lecke végére képes vagyok '+goalHu+'.','hu');
+ const huSteps=add(goalDetail,'ol','','hu');
+ ['Olvasd el a történetet.','Válaszolj a kérdésekre.','Mondd el magyarul.'].forEach(step=>add(huSteps,'li',step));
+ add(guide,'p','Анна предлагает три шага. Их можно проходить в любом порядке.','ru');
+ const stepList=add(guide,'ol');stepList.className='culture-steps';
+ function jump(id){const target=byId(id);if(!target)return;const fold=target.closest('details');if(fold)fold.open=true;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});}
+ const guideSteps=[['Прочитайте историю','fullReading'],['Ответьте на вопросы','lessonQuestions'],['Скажите по-венгерски','cultureSpeakingTitle']];
+ let visitedReading=false;
+ for(const [label,id] of guideSteps){
+  const link=add(add(stepList,'li'),'a',label,'ru');link.href='#'+id;
+  link.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();if(id==='fullReading')visitedReading=true;jump(id);});
+ }
+ const ask=button(guide,'Анна, что дальше?',()=>{
+  const step=answered===x.q.length?2:(answered>0||visitedReading)?1:0;
+  if(step===0)visitedReading=true;
+  jump(guideSteps[step][1]);
+ });ask.className='primary';
  const people=castByStory[t.id+'|'+level];const cast=add(a,'p','');cast.className='muted';cast.id='storyCast';
  add(cast,'strong','О традиции рассказывают: ');cast.append(document.createTextNode(people[0]+' · '));
  add(cast,'strong','Русскоязычные гости: ');cast.append(document.createTextNode(people[1]));
  {
   const shortcuts=add(a,'nav');shortcuts.className='lesson-shortcuts controls';shortcuts.setAttribute('aria-label','Разделы урока');
-  const links=[['Olvasmány / Чтение','#fullReading'],['Szószedet / Словарь','#lessonVocabulary'],['Kérdések / Вопросы','#lessonQuestions']];
-  if(hasChristmas)links.push(['Hallásgyakorlat / Аудирование','#karacsonyi-hallas']);
+  const links=[['Чтение','#fullReading'],['Словарь','#lessonVocabulary'],['Вопросы','#lessonQuestions']];
+  if(hasChristmas)links.push(['Аудирование','#karacsonyi-hallas']);
   for(const [label,hash] of links){
    const link=add(shortcuts,'a',label);link.href=hash;
    link.addEventListener('click',(event)=>{const destination=byId(hash.slice(1)+(hash==='#karacsonyi-hallas'?'-cim':''));if(!destination)return;if(hash==='#karacsonyi-hallas'&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();history.replaceState(null,'',hash);destination.focus();return}if(hash==='#lessonVocabulary'){destination.open=true;destination.querySelector('summary').focus({preventScroll:true})}else destination.focus({preventScroll:true})});
   }
-  const reading=add(a,'h3','Olvasmány / Чтение');reading.id='fullReading';reading.tabIndex=-1;
+  const reading=add(a,'h3','Чтение');reading.id='fullReading';reading.tabIndex=-1;
   add(a,'p','Нажмите «Показать перевод» под нужным предложением.'+(recordedRows.length?' Кнопка 🔊 читает только это предложение.':'')).className='muted';
   if(recordedRows.length<rows.length)add(a,'p',recordedRows.length?'Записи женского голоса есть для '+recordedRows.length+' из '+rows.length+' предложений.':'Женская озвучка этого текста пока недоступна. / Ehhez az olvasmányhoz még nincs női felvétel.').className='muted';
  }
@@ -174,14 +453,14 @@ function draw(){
   lastIndex=i;lastRate=rate;
   speak(rate,rows[i][0],()=>{if(advance){nextSlot=(nextSlot+1)%recordedRows.length;positionLabel()}});
  }
- function step(rate){playSentence(recordedRows[nextSlot],rate,true)}
+ function step(rate){visitedReading=true;playSentence(recordedRows[nextSlot],rate,true)}
  if(recordedRows.length){button(b,'🔊 Следующее предложение · 100%',()=>step(1));button(b,'🐢 Следующее предложение · 80%',()=>step(.8));button(b,'↻ Повторить',()=>playSentence(lastIndex??recordedRows[nextSlot],lastRate,false));button(b,'■ Стоп / Leállítás',()=>{cancel();status.textContent='Чтение остановлено.'})}
- const p=add(a,'div');p.id='passage';addSentenceTranslations(p,rows,(_text,i)=>playSentence(i,1,false),recordedSet);
+ const p=add(a,'div');p.id='passage';addSentenceTranslations(p,rows,(_text,i)=>{visitedReading=true;playSentence(i,1,false)},recordedSet);p.addEventListener('toggle',event=>{if(event.target.open)visitedReading=true;},true);
  const vocabDetail=detail(a,'Словарь · '+x.v.length+' выражений / Szószedet');vocabDetail.id='lessonVocabulary';const vocab=add(vocabDetail,'ul');vocab.className='vocab';
  for(const [hu,ru] of x.v){const row=add(vocab,'li');add(row,'strong',hu,'hu');row.append(document.createTextNode(' — '+ru));if(recorded(hu))button(row,'🔊',()=>speak(1,hu)).setAttribute('aria-label','Слушать: '+hu)}
- const questionsTitle=add(a,'h3','Вопросы по тексту / Szövegértés');questionsTitle.id='lessonQuestions';questionsTitle.tabIndex=-1;
+ const questionsTitle=add(a,'h3','Вопросы по тексту');questionsTitle.id='lessonQuestions';questionsTitle.tabIndex=-1;
  const results=add(a,'p');results.id='score';results.setAttribute('role','status');let answered=0,score=0;
- function report(){results.textContent='Баллы / Pont: '+score+' / '+x.q.length+' · Отвечено: '+answered+' / '+x.q.length}
+ function report(){results.textContent='Баллы: '+score+' / '+x.q.length+' · Отвечено: '+answered+' / '+x.q.length}
  function renderQuestions(){
   quiz.replaceChildren();answered=0;score=0;report();
   for(const [i,q] of x.q.entries()){
@@ -190,15 +469,26 @@ function draw(){
    const order=[1,2,3];for(let n=2;n>0;n--){const j=Math.floor(Math.random()*(n+1));[order[n],order[j]]=[order[j],order[n]]}
    for(const j of order){const c=button(choices,q[j],()=>{
     if(locked)return;locked=true;answered++;if(j===1)score++;[...choices.children].forEach(k=>{k.disabled=true;if(k.dataset.choice==='1')k.className='correct';else if(k===c)k.className='wrong'});
-    feedback.textContent=(j===1?'✓ Верно! ':'Правильный ответ: '+q[1]+' '+ ' ')+q[4];report();
+    feedback.textContent=j===1?'✓ Верно! ':'Правильный ответ: ';
+     if(j!==1)add(feedback,'strong',q[1],'hu');
+     add(feedback,'span',' '+readingFeedbackRu[t.id][level==='a1'?0:1][i],'ru');
+     report();
    });c.lang='hu';c.dataset.choice=String(j)}
   }
  }
  const quiz=add(a,'div');quiz.id='quiz';renderQuestions();
- button(a,'Начать вопросы заново / Újrakezdés',()=>{renderQuestions();quiz.querySelector('button').focus()});
- const turn=detail(a,'Скажите вслух / Mondd ki magyarul!');add(turn,'p',practice[t.id][level==='a1'?0:1],'hu');add(turn,'small','Устный ответ не оценивается автоматически.');if(t.id==='disznovagas'){const talk=detail(a,'Разговор и игра / Beszélgetés és játék');for(const [hu,ru] of (level==='a1'?[['Mikor kelsz fel?','Во сколько ты встаёшь?'],['Mit eszel reggelire?','Что ты ешь на завтрак?'],['Szereted a kolbászt?','Ты любишь колбасу?'],['Mi készül a disznóvágáson?','Что готовят во время забоя свиньи?']]:[['Voltál már disznóvágáson? Milyen volt?','Ты когда-нибудь бывал на таком мероприятии? Как это было?'],['Mi a különbség a hurka és a kolbász között?','Чем хурка отличается от колбасы?'],['Milyen hasonló hagyományok vannak Oroszországban?','Какие похожие традиции существуют в России?'],['Mit vinnél vendégségbe és mit kérnél kóstolónak?','Что ты принёс бы в гости и что попросил бы попробовать?']])){const p=add(talk,'p',hu,'hu');add(p,'small',' — '+ru,'ru');button(p,'🔊',()=>speak(1,hu))}add(talk,'h3','Игра: кто я? / Ki vagyok?');for(const [clue,answer] of [['Ropogós vagyok, zsírsütéskor készülök.','Tepertő.'],['Fokhagymás, paprikás vagyok, a bőröm alatt zsír van.','Abált szalonna.'],['Rizs és máj is lehet bennem.','Májas hurka.'],['Sokáig főznek, hidegen megdermedek.','Kocsonya.']]){const d=detail(talk,clue);add(d,'p',answer,'hu')}}
+ button(a,'Начать вопросы заново',()=>{renderQuestions();quiz.querySelector('button').focus()});
+ const turn=detail(a,'Скажите по-венгерски');turn.className='culture-task';
+ const speakTitle=turn.querySelector('summary');speakTitle.id='cultureSpeakingTitle';
+ add(turn,'p',practice[t.id][level==='a1'?0:1],'hu');
+ add(detail(turn,'Показать перевод задания'),'p',taskRu,'ru');
+ add(turn,'p','Сначала ответьте своими словами. Оценки нет, микрофон не нужен.','ru');
+ const model=detail(turn,'Показать пример ответа');model.id='cultureModel';
+ const modelAudio=new Set(modelRows.flatMap(([hu],i)=>recorded(hu)?[i]:[]));
+ addSentenceTranslations(model,modelRows,(text)=>speak(1,text),modelAudio);
+ if(t.id==='disznovagas'){const talk=detail(a,'Разговор и игра / Beszélgetés és játék');for(const [hu,ru] of (level==='a1'?[['Mikor kelsz fel?','Во сколько ты встаёшь?'],['Mit eszel reggelire?','Что ты ешь на завтрак?'],['Szereted a kolbászt?','Ты любишь колбасу?'],['Mi készül a disznóvágáson?','Что готовят во время забоя свиньи?']]:[['Voltál már disznóvágáson? Milyen volt?','Ты когда-нибудь бывал на таком мероприятии? Как это было?'],['Mi a különbség a hurka és a kolbász között?','Чем хурка отличается от колбасы?'],['Milyen hasonló hagyományok vannak Oroszországban?','Какие похожие традиции существуют в России?'],['Mit vinnél vendégségbe és mit kérnél kóstolónak?','Что ты принёс бы в гости и что попросил бы попробовать?']])){const p=add(talk,'p',hu,'hu');add(p,'small',' — '+ru,'ru');button(p,'🔊',()=>speak(1,hu))}add(talk,'h3','Игра: кто я? / Ki vagyok?');for(const [clue,answer] of [['Ropogós vagyok, zsírsütéskor készülök.','Tepertő.'],['Fokhagymás, paprikás vagyok, a bőröm alatt zsír van.','Abált szalonna.'],['Rizs és máj is lehet bennem.','Májas hurka.'],['Sokáig főznek, hidegen megdermedek.','Kocsonya.']]){const d=detail(talk,clue);add(d,'p',answer,'hu')}}
  if(hasChristmas)christmasListening(a,recorded);
- if(index<data.length-1){const footer=add(a,'div');footer.className='footer';const next=button(footer,'Следующая тема / Következő téma →',()=>{index++;topic.value=String(index);urlState();draw();byId('storyTitle').focus()});next.className='primary'}
+ if(index<data.length-1){const footer=add(a,'div');footer.className='footer';const next=button(footer,'Следующая тема →',()=>{index++;topic.value=String(index);urlState();draw();byId('storyTitle').focus()});next.className='primary'}
 }
 draw();
 </script><script src="study-return.js?v=20261207-1"></script>
