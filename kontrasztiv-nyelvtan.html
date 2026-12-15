@@ -131,6 +131,30 @@ function updateSummary() {
  $('review').hidden = !count;
  $('review').textContent = 'Повторить сегодня · ' + count;
 }
+const writingTasks={4:'leave-suggestion',5:'only-on-friday'};
+const writingDraftKey='magyar-orosz.kontrasztiv.writing-draft.v1';
+function prepareWritingReturn() {
+ try {
+  sessionStorage.removeItem(writingDraftKey);
+  if($('check').disabled)return;
+  const answers=[...$('questions').querySelectorAll('fieldset')].map(f=>f.querySelector(':checked')?.value??null);
+  if(answers.some(value=>value!==null))sessionStorage.setItem(writingDraftKey,JSON.stringify({profile,index,answers}));
+ } catch {}
+}
+function restoreWritingReturn() {
+ if(level!=='B2'||query.get('resumeWriting')!=='1'||!writingTasks[index])return;
+ try {
+  const draft=JSON.parse(sessionStorage.getItem(writingDraftKey)||'null');
+  sessionStorage.removeItem(writingDraftKey);
+  if(!draft||draft.profile!==profile||draft.index!==index||!Array.isArray(draft.answers))return;
+  const fields=[...$('questions').querySelectorAll('fieldset')];
+  if(draft.answers.length!==fields.length)return;
+  fields.forEach((f,i)=>{
+   const matched=[...f.querySelectorAll('input')].find(input=>input.value===draft.answers[i]);
+   if(matched)matched.checked=true;
+  });
+ } catch {}
+}
 function renderTransfer(topic) {
  const section=$('transfer'), item=topic[5];
  section.replaceChildren();section.hidden=!item||reviewMode;
@@ -141,6 +165,13 @@ function renderTransfer(topic) {
  translation.append(node('summary','Показать перевод'),translated);
  example.append(node('summary','Сравнить с примером'),sentence,translation);
  section.append(node('h2','Примените правило'),node('p',prompt),node('p','Произнесите или запишите свой вариант, затем сравните с примером. Это самопроверка без баллов.','note'),example);
+ const task=level==='B2'?writingTasks[index]:null;
+ if(task){
+  const row=node('p',''),link=node('a','Написать фразу и получить подсказку');
+  link.href='mondatiras.html?level=B2&task='+task+'&origin=grammar'+(query.get('from')==='map'?'&map=1':'');
+  link.addEventListener('click',event=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)prepareWritingReturn();});
+  row.append(link);section.append(row,node('p','Дополнительное задание без баллов. Незаконченные ответы можно продолжить после возврата в этой вкладке.','note'));
+ }
 }
 function render() {
  const topic = DATA[level][index];
@@ -207,6 +238,6 @@ $('check').onclick=()=>{
  updateSummary();
 };
 if(window.frameElement?.hasAttribute('data-workshop'))$('courseBack').hidden=true;
-StudyHabit.track(()=>true);select(level,index);if(query.get('review')==='1')startReview();
+StudyHabit.track(()=>true);select(level,index);if(query.get('review')==='1')startReview();else restoreWritingReturn();
 })();
 </script></body></html>

@@ -485,6 +485,13 @@ if(chosen&&['A1','A2'].includes(level)&&/^[1-9][0-9]?$/.test(lesson)&&Number(les
  back.href='./?level='+level+'&'+name+'='+lesson+(params.get('guided')==='1'?'&guided=1':'');
  back.hidden=false;
 }
+const grammarTopic={ 'leave-suggestion':5, 'only-on-friday':6 };
+if(chosen?.level==='B2'&&grammarTopic[chosen.id]&&params.get('origin')==='grammar') {
+ const back=get('lessonBack');
+ back.href='kontrasztiv-nyelvtan.html?level=B2&topic='+grammarTopic[chosen.id]+'&resumeWriting=1'+(params.get('map')==='1'?'&from=map':'')+'#transfer';
+ back.textContent='← Вернуться к правилу';
+ back.hidden=false;
+}
 const drafts = new Map(), findings = new Map();
 const collection = () => rows.filter(row => row.level === level);
 const current = () => collection()[idx];
