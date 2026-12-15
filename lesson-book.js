@@ -716,6 +716,60 @@ function renderGrammarExamples(){
    section.append(input,check,feedback,hint);practice.append(section);
   });
   practice.append(status);target.append(practice);
+  // Sentence reconstruction: use the exact taught tokens, not arbitrary distractors.
+  const game=el('details');game.id='a2SentenceBuilder';
+  game.append(el('summary','Игра: соберите венгерское предложение'));
+  const board=el('div'),result=el('p');result.setAttribute('role','status');
+  const playable=examples.filter(row=>row[0].trim().split(/\s+/).length>=3);
+  let round=0,score=0;
+  function playRound(){
+   board.replaceChildren();
+   if(round>=playable.length){
+    result.textContent='Готово! Собрано: '+score+' / '+playable.length+'.';
+    const again=el('button','Играть ещё раз');again.type='button';
+    again.onclick=()=>{round=0;score=0;playRound()};board.append(again);return;
+   }
+   const [hu,ru,why]=playable[round],tokens=hu.trim().split(/\s+/);
+   const canonical=s=>s.normalize('NFC').toLocaleLowerCase('hu-HU').replace(/[.!?…]+$/u,'');
+   const order=randomOrder(tokens.map((word,id)=>({word,id})));
+   if(order.every((x,i)=>x.word===tokens[i]))order.push(order.shift());
+   let selected=[],finished=false;
+   const bank=el('div',undefined,'lesson-actions'),built=el('div',undefined,'lesson-actions');
+   const progress=el('p','Раунд '+(round+1)+' / '+playable.length+' · '+ru);
+   const feedback=el('p');feedback.setAttribute('aria-live','polite');
+   const undo=el('button','Убрать последнее слово'),reset=el('button','Начать заново'),check=el('button','Проверить'),next=el('button','Далее');
+   for(const b of [undo,reset,check,next])b.type='button';
+   next.hidden=true;
+   function draw(){
+    bank.replaceChildren();built.replaceChildren();
+    for(const token of order){
+     const b=el('button',token.word);b.type='button';b.disabled=finished||selected.includes(token.id);
+     b.onclick=()=>{selected.push(token.id);draw()};bank.append(b);
+    }
+    for(const id of selected){
+     const b=el('button',tokens[id]);b.type='button';b.disabled=finished;
+     b.setAttribute('aria-label','Убрать: '+tokens[id]);
+     b.onclick=()=>{selected=selected.filter(x=>x!==id);draw()};built.append(b);
+    }
+    undo.disabled=finished||!selected.length;reset.disabled=finished||!selected.length;
+    check.disabled=finished||selected.length!==tokens.length;
+   }
+   undo.onclick=()=>{selected.pop();draw()};reset.onclick=()=>{selected=[];feedback.textContent='';draw()};
+   check.onclick=()=>{
+    if(finished||selected.length!==tokens.length)return;
+    const candidate=selected.map(id=>tokens[id]).join(' ');
+    if(canonical(candidate)===canonical(hu)){
+     finished=true;score++;feedback.textContent='✓ Собрано по образцу. '+why;next.hidden=false;draw();
+    }else{
+     feedback.textContent='Порядок отличается от образца. В венгерском возможны разные порядки слов. В этой игре восстановите именно изученный образец.';
+    }
+   };
+   next.onclick=()=>{round++;playRound()};
+   const hint=el('details');hint.append(el('summary','Показать образец'),el('p',hu),el('p',why));
+   board.append(progress,el('p','Выберите слова по порядку.'),bank,el('p','Ваше предложение:'),built,undo,reset,check,feedback,hint,next);
+   result.textContent='Собрано: '+score+' / '+playable.length;draw();
+  }
+  if(playable.length){game.append(board,result);target.append(game);playRound();}
   return;
  }
  const table=el('table',undefined,'lesson-grammar-table');
