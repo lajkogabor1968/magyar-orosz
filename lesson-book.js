@@ -1283,6 +1283,37 @@ function stageView(){
  document.querySelector('.lesson-end').hidden=true;
  view.scrollIntoView({block:'start',behavior:'instant'});
 }
+function renderA2Listening(){
+ $('a2IndependentListening')?.remove();
+ if(level!=='A2')return;
+ const id=lessonIndex<3?'core-'+(lessonIndex+1):window.A2Units?.[lessonIndex-3]?.id;
+ const item=window.A2IndependentListening?.[id],parent=$('lessonDialogue');
+ if(!item||!parent)return;
+ const panel=el('details');panel.id='a2IndependentListening';
+ panel.append(el('summary','Аудирование: новый текст без подсказки'));
+ const intro=el('p','Послушайте новый текст и выберите ответ. Можно слушать повторно; текст откроется после ответа.');
+ const controls=el('div',undefined,'lesson-actions'),play=el('button','🔊 Слушать'),stop=el('button','■ Стоп');
+ const question=el('p',item.q),choices=el('div',undefined,'lesson-answer-options'),feedback=el('p');feedback.setAttribute('role','status');
+ const transcript=el('details');transcript.hidden=true;transcript.append(el('summary','Показать текст'),el('p',item.text));
+ const retry=el('button','Повторить упражнение');retry.type='button';retry.hidden=true;
+ play.type=stop.type='button';stop.disabled=true;let token=0,heard=false,done=false;
+ function enable(){for(const b of choices.querySelectorAll('button'))b.disabled=!heard||done;}
+ function cancel(){token++;window.TanuloTTS?.cancel();if(window.tanmuhelyActiveTeacherReading){window.tanmuhelyActiveTeacherReading.pause();window.tanmuhelyActiveTeacherReading=null;}play.disabled=false;stop.disabled=true;}
+ play.onclick=()=>{
+  const request=++token;play.disabled=true;stop.disabled=false;feedback.textContent='Воспроизведение…';
+  const finish=ok=>{if(request!==token||!panel.isConnected)return;play.disabled=false;stop.disabled=true;if(ok){heard=true;feedback.textContent='Теперь выберите ответ.';enable();}else feedback.textContent='Звук недоступен. Попробуйте ещё раз или откройте текст для чтения.';if(!ok)transcript.hidden=false;};
+  if(!say(item.text,{onend:()=>finish(true),onerror:()=>finish(false)}))finish(false);
+ };
+ stop.onclick=()=>{cancel();feedback.textContent='Остановлено. Можно прослушать снова.';};
+ function reset(){cancel();heard=false;done=false;transcript.hidden=true;transcript.open=false;retry.hidden=true;feedback.textContent='';choices.replaceChildren();
+  for(const option of randomOrder(item.options.map((text,i)=>({text,i})))){
+   const b=el('button',option.text,'integrated-answer');b.type='button';b.disabled=true;
+   b.onclick=()=>{if(!heard||done)return;done=true;cancel();const ok=option.i===item.answer;highlightAnswerButtons(choices,b,item.options[item.answer]);enable();feedback.textContent=ok?'✓ Верно!':'Правильный ответ: '+item.options[item.answer];transcript.hidden=false;retry.hidden=false;};choices.append(b);
+  }
+ }
+ retry.onclick=reset;panel.addEventListener('toggle',()=>{if(!panel.open)cancel();});
+ controls.append(play,stop);panel.append(intro,controls,question,choices,feedback,transcript,retry);parent.append(panel);reset();
+}
 function renderDialogueUnderstanding(){
  const container=$('integratedDialogueUnderstanding'),choices=$('integratedDialogueUnderstandingOptions');
  if(!container||!choices)return;
@@ -1450,7 +1481,7 @@ if(prerequisite){
   const translation=el('p',ru);translation.lang='ru';
   disclosure.append(summary,translation);words.append(disclosure);
  }
- row.append(words);dialog.append(row)}cardIndex=0;writeIndex=0;writingMisses=0;correctWriting=new Set();testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;flashcardsOpened=false;grammarReviewed=false;dialoguePractised=false;dialogueUnderstood=false;spokenTargetIndex=0;spokenTargetSentence='';flippedWords=new Set();checkedBatches=new Set();checkBatch=-1;checkStep=0;checkRendered='';quizMisses=[];testOrder=randomOrder(rows().map((_,i)=>i));restoreCheckpoint();cardIndex=resumeWordCard();grammarQuestion();renderDialogueUnderstanding();resumeQuiz();sentencePractice(true);$('integratedFlashcard').hidden=false;card();spelling();composition();test();stageView();renderGameRecommendation(testCompleted)}
+ row.append(words);dialog.append(row)}cardIndex=0;writeIndex=0;writingMisses=0;correctWriting=new Set();testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;flashcardsOpened=false;grammarReviewed=false;dialoguePractised=false;dialogueUnderstood=false;spokenTargetIndex=0;spokenTargetSentence='';flippedWords=new Set();checkedBatches=new Set();checkBatch=-1;checkStep=0;checkRendered='';quizMisses=[];testOrder=randomOrder(rows().map((_,i)=>i));restoreCheckpoint();cardIndex=resumeWordCard();grammarQuestion();renderDialogueUnderstanding();renderA2Listening();resumeQuiz();sentencePractice(true);$('integratedFlashcard').hidden=false;card();spelling();composition();test();stageView();renderGameRecommendation(testCompleted)}
 function validStep(value){
  const number=Number(value);
  return Number.isInteger(number)&&number>=0&&number<steps.length?number:0;
