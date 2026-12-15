@@ -694,6 +694,28 @@ function renderGrammarExamples(){
  const heading=el('h4','Примеры правила — Nyelvtani minták');
  if(level==='A2'){
   target.append(heading,...examples.map(([hu,ru,explanation])=>a2Pair(hu,ru,explanation)));
+  // Optional productive practice: keep existing lesson checkpoints intact.
+  const practice=el('details');practice.id='a2GrammarProduction';
+  practice.append(el('summary','Дополнительная практика: составьте предложения'));
+  const status=el('p','');status.setAttribute('role','status');
+  let solved=new Set();
+  examples.forEach(([hu,ru,explanation],i)=>{
+   const section=el('section');
+   section.append(el('p',(i+1)+'. Переведите на венгерский: '+ru));
+   const input=el('input');input.type='text';input.lang='hu';input.autocomplete='off';input.setAttribute('aria-label','Венгерское предложение '+(i+1));
+   const feedback=el('p');feedback.setAttribute('aria-live','polite');
+   const canonical=s=>s.normalize('NFC').toLocaleLowerCase('hu-HU').trim().replace(/[.!?…]+$/u,'').replace(/\\s+/g,' ');
+   const check=el('button','Проверить образец');check.type='button';
+   check.onclick=()=>{
+    if(!input.value.trim()){feedback.textContent='Сначала напишите предложение.';return;}
+    if(canonical(input.value)===canonical(hu)){solved.add(i);feedback.textContent='✓ Совпадает с образцом. '+explanation;}
+    else{feedback.textContent='Образец: '+hu+' · '+explanation+' Другие правильные формулировки возможны; сравните самостоятельно.';}
+    status.textContent='Совпадения с образцом: '+solved.size+' / '+examples.length+' (не оценка свободного перевода).';
+   };
+   const hint=el('details');hint.append(el('summary','Подсказка'),el('p',hu),el('p',explanation));
+   section.append(input,check,feedback,hint);practice.append(section);
+  });
+  practice.append(status);target.append(practice);
   return;
  }
  const table=el('table',undefined,'lesson-grammar-table');
