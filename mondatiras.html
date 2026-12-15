@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пишем по-венгерски · A1–A2</title>
+<style>
+:root{color-scheme:light;--green:#145240;--ink:#172d26;--muted:#41584d;--line:#c8d6cc;--paper:#fff;--bg:#edf5ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{width:min(100%,46rem);margin:auto;padding:1rem 1rem 2rem}a{color:var(--green)}nav{display:flex;flex-wrap:wrap;gap:.45rem 1.15rem}h1{line-height:1.13;margin:.8rem 0 .4rem}p{margin:.5rem 0}.muted{color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:1rem;padding:clamp(.85rem,3vw,1.35rem);margin-block:1rem;overflow-wrap:anywhere}
+.levels,.actions,.letters{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:.6rem}button,textarea{font:inherit;color:inherit}button{min-height:44px;min-width:44px;padding:.35rem .85rem;background:white;border:1px solid #879e90;border-radius:.65rem;cursor:pointer}
+button[aria-pressed=true],button[type=submit]{background:var(--green);border-color:var(--green);color:white}button:hover{text-decoration:underline}button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #116bba;outline-offset:3px}
+textarea{width:100%;margin-top:.25rem;padding:.65rem;border:1px solid #879e90;border-radius:.65rem;resize:vertical;min-height:5rem;background:white}.letters button{padding:.25rem;min-width:44px}.note{border-left:4px solid #769088;padding:.65rem .8rem;background:#f0f6f2;margin:.75rem 0}.note[data-state=correct]{border-color:#177143}.note[data-state=known],.note[data-state=accent]{border-color:#a04d0b}.note:empty{display:none}code,mark{font:inherit}mark{background:#ffdfad;color:#392200;padding:.1em .3em}summary{cursor:pointer;min-height:44px;padding:.5rem 0}label{font-weight:650}[hidden]{display:none!important}.sep{border-top:1px solid var(--line);padding-top:.6rem}li+li{margin-top:.35rem}
+</style>
+<script defer src="./mondatiras.js?v=1"></script>
+</head>
+<body><main>
+<nav aria-label="Навигация"><a href="./tananyag-utvonalak.html">← Каталог</a><a href="./">На главную</a></nav>
+<header><h1>Пишем по-венгерски</h1><p class="muted">A1–A2 · Одно короткое сообщение за раз</p></header>
+<p>Напишите фразу и получите подсказку на русском. Тренажёр распознаёт подготовленные варианты и типичные ошибки, но не оценивает любой свободный текст. Ответы не сохраняются и не отправляются.</p>
+<div class="levels" role="group" aria-label="Уровень"><button type="button" data-level="A1" aria-pressed="true">A1</button><button type="button" data-level="A2" aria-pressed="false">A2</button></div>
+<section class="card" aria-labelledby="goal">
+<p id="position" class="muted" aria-live="polite"></p><h2 id="goal" tabindex="-1"></h2><p id="prompt"></p>
+<details id="anna"><summary>Анна: что делать дальше?</summary><ol><li>Прочитайте ситуацию. Что вы хотите сообщить?</li><li id="hint"></li><li>Напишите одну фразу. Нажмите «Проверить» и при желании исправьте ответ.</li></ol></details>
+<form id="writing"><label for="answer">Ваш ответ по-венгерски</label><textarea id="answer" lang="hu" rows="2" maxlength="160" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="prompt"></textarea>
+<div class="letters" id="letters" role="group" aria-label="Венгерские буквы" lang="hu"></div>
+<div class="actions"><button type="submit">Проверить</button><button type="button" id="prev">Назад</button><button type="button" id="next">Следующее задание</button></div></form>
+<div id="feedback" class="note" role="status" aria-live="polite"></div>
+<details id="model" hidden><summary>Посмотреть пример ответа</summary><p id="sample" lang="hu"></p><details id="translation"><summary>Показать перевод</summary><p id="ru"></p></details></details>
+</section>
+<details class="sep"><summary>Варианты ответов и критерии проверки</summary><p>Раздел для самопроверки и преподавателя. Баллы не начисляются. На обоих уровнях подсказки необязательны.</p><ol id="key"></ol></details>
+<noscript><p>Для интерактивной проверки включите JavaScript.</p></noscript>
+</main></body></html>
