@@ -419,5 +419,575 @@ window.A2GrammarDrills={
       "barátja",
       "Множественность принадлежности: barátaim."
     ]
+  ],
+  "memorable-day": [
+    [
+      "Esett az eső, ___ otthon maradtunk.",
+      "ezért",
+      "mert",
+      "előtt",
+      "Ezért — поэтому, вводит следствие."
+    ],
+    [
+      "Nem indultunk ___ időben.",
+      "el",
+      "meg",
+      "be",
+      "При отрицании elindul: nem indultunk el."
+    ],
+    [
+      "A rossz idő ___ jól éreztük magunkat.",
+      "ellenére",
+      "miatt",
+      "alatt",
+      "Ellenére — несмотря на."
+    ],
+    [
+      "Tegnap ___ a hátizsákokat. (mi)",
+      "összekészítettük",
+      "összekészítettünk",
+      "összekészítjük",
+      "Определённое дополнение и прошлое: -tük."
+    ]
+  ],
+  "restaurant-order": [
+    [
+      "Egy levest ___. (én)",
+      "kérek",
+      "kérem",
+      "kérsz",
+      "Egy levest — неопределённое дополнение."
+    ],
+    [
+      "Ezt a halat ___. (én)",
+      "kérem",
+      "kérek",
+      "kéri",
+      "Ezt a halat — определённое дополнение."
+    ],
+    [
+      "A sajtból húsz deka___ kérek.",
+      "t",
+      "ban",
+      "hoz",
+      "Dekát — винительный падеж."
+    ],
+    [
+      "Külön számlát szeretnénk ___.",
+      "kérni",
+      "kérünk",
+      "kértünk",
+      "Szeretnénk + инфинитив."
+    ]
+  ],
+  "city-village": [
+    [
+      "A falu csendes___, mint a város.",
+      "ebb",
+      "en",
+      "ek",
+      "Сравнительная степень: csendesebb."
+    ],
+    [
+      "A fővárosban ___ a munkalehetőség. (больше)",
+      "több",
+      "sok",
+      "legtöbb",
+      "Sok → több."
+    ],
+    [
+      "Ez a ___ megoldás. (лучшее)",
+      "legjobb",
+      "jobb",
+      "jól",
+      "Legjobb — превосходная степень."
+    ],
+    [
+      "A bolt tíz kilométer___ van.",
+      "re",
+      "ben",
+      "től",
+      "Расстояние: tíz kilométerre."
+    ]
+  ],
+  "clothing-description": [
+    [
+      "A kabátok ___. (синие)",
+      "kékek",
+      "kék",
+      "kéket",
+      "Прилагательное-сказуемое согласуется с числом."
+    ],
+    [
+      "Kék ___ keresek. (пальто во мн. ч.)",
+      "kabátokat",
+      "kabátok",
+      "kabátot",
+      "Прилагательное перед существительным не изменяется; kabátokat — множественное число, винительный падеж."
+    ],
+    [
+      "Ez a szín jól áll ___. (тебе)",
+      "neked",
+      "tőled",
+      "hozzád",
+      "Jól áll valakinek."
+    ],
+    [
+      "Felpróbál___ ezt a kabátot? (én, разрешение)",
+      "hatom",
+      "hatok",
+      "hatsz",
+      "Определённое дополнение: felpróbálhatom."
+    ]
+  ],
+  "hotel-planning": [
+    [
+      "Három nap___ foglalunk szállást.",
+      "ra",
+      "ban",
+      "tól",
+      "Планируемый срок: -ra/-re."
+    ],
+    [
+      "A reggeli___ külön fizetünk. (за завтрак)",
+      "ért",
+      "ből",
+      "hez",
+      "Плата за что-либо: -ért."
+    ],
+    [
+      "A jegyet holnap ___ megvenni. (mi)",
+      "fogjuk",
+      "fogunk",
+      "fogtok",
+      "Определённое дополнение: fogjuk."
+    ],
+    [
+      "Kétágyas szobát szeretnék ___.",
+      "foglalni",
+      "foglalok",
+      "foglaltam",
+      "Szeretnék + инфинитив."
+    ]
+  ],
+  "unexpected-meeting": [
+    [
+      "Öt évvel ___ találkoztunk.",
+      "ezelőtt",
+      "óta",
+      "múlva",
+      "Ezelőtt обозначает момент в прошлом."
+    ],
+    [
+      "Fél éve itt ___. (én)",
+      "élek",
+      "éltem",
+      "élni",
+      "Продолжающееся действие: настоящее время."
+    ],
+    [
+      "Andrej___ találkoztam.",
+      "jel",
+      "vel",
+      "től",
+      "Andrejjel: -val/-vel уподобляется j."
+    ],
+    [
+      "Elmeséltük egymás___ a híreket.",
+      "nak",
+      "tól",
+      "hoz",
+      "Egymásnak — друг другу."
+    ]
+  ],
+  "life-experience": [
+    [
+      "Még soha ___ jártam ott.",
+      "nem",
+      "igen",
+      "már",
+      "Soha требует отрицания nem."
+    ],
+    [
+      "Három éve magyarul ___. (én, до сих пор)",
+      "tanulok",
+      "tanultam",
+      "tanulni",
+      "Продолжающееся действие: настоящее время."
+    ],
+    [
+      "Szükségem van egy szótár___.",
+      "ra",
+      "ból",
+      "ban",
+      "Szüksége van valamire."
+    ],
+    [
+      "Sokat kell gyakorol___. (nekem)",
+      "nom",
+      "nod",
+      "nia",
+      "Личный инфинитив: gyakorolnom."
+    ]
+  ],
+  "library": [
+    [
+      "Péntek___ nálam lehet a könyv. (до пятницы)",
+      "ig",
+      "re",
+      "től",
+      "Конечный срок: -ig."
+    ],
+    [
+      "Péntek___ visszahozom. (к пятнице)",
+      "re",
+      "ben",
+      "től",
+      "Mikorra? — -ra/-re."
+    ],
+    [
+      "Két hét___ kölcsönzöm ki.",
+      "re",
+      "ben",
+      "ből",
+      "Планируемая длительность: két hétre."
+    ],
+    [
+      "Több idő___ van szükségem.",
+      "re",
+      "ben",
+      "ből",
+      "Szükségem van valamire."
+    ]
+  ],
+  "weather-change": [
+    [
+      "A szél ___ elmarad a program.",
+      "miatt",
+      "alatt",
+      "mellett",
+      "Miatt выражает причину."
+    ],
+    [
+      "Esik az eső, ___ otthon maradunk.",
+      "ezért",
+      "mert",
+      "ha",
+      "Ezért вводит следствие."
+    ],
+    [
+      "A park helyett múzeum___ megyünk.",
+      "ba",
+      "ban",
+      "ból",
+      "Hová? — направление внутрь."
+    ],
+    [
+      "Menj___ inkább moziba! (mi, побуждение)",
+      "ünk",
+      "etek",
+      "enek",
+      "Menjünk — побуждение для первого лица мн. числа."
+    ]
+  ],
+  "moving-home": [
+    [
+      "Az ablak___ teszem a széket. (к окну)",
+      "hoz",
+      "nál",
+      "tól",
+      "Направление к объекту: -hoz."
+    ],
+    [
+      "A szék az ablak___ van.",
+      "nál",
+      "hoz",
+      "tól",
+      "Местонахождение: -nál."
+    ],
+    [
+      "Elviszem a széket az ablak___.",
+      "tól",
+      "nál",
+      "hoz",
+      "Движение от объекта: -tól."
+    ],
+    [
+      "A lámpát a fotel ___ teszem. (рядом, куда)",
+      "mellé",
+      "mellett",
+      "mellől",
+      "Hová? — mellé."
+    ]
+  ],
+  "course-enrolment": [
+    [
+      "Jelentkezem a tanfolyam___.",
+      "ra",
+      "on",
+      "ból",
+      "Jelentkezik valamire."
+    ],
+    [
+      "Részt veszek a tanfolyam___.",
+      "on",
+      "ra",
+      "ból",
+      "Részt vesz a tanfolyamon."
+    ],
+    [
+      "Érdeklődöm a kurzus ___. (интересуюсь)",
+      "iránt",
+      "mögött",
+      "alatt",
+      "Érdeklődik valami iránt."
+    ],
+    [
+      "Hétfő___ találkozunk.",
+      "n",
+      "re",
+      "ből",
+      "День недели: hétfőn."
+    ]
+  ],
+  "gift": [
+    [
+      "Anná___ veszek virágot.",
+      "nak",
+      "tól",
+      "hoz",
+      "Получатель: Annának."
+    ],
+    [
+      "___ adom a könyvet. (ему/ей)",
+      "Neki",
+      "Tőle",
+      "Hozzá",
+      "Neki — ему/ей."
+    ],
+    [
+      "A barátaim___ küldök üzenetet.",
+      "nak",
+      "tól",
+      "hoz",
+      "Получатель: barátaimnak."
+    ],
+    [
+      "Ezt a könyvet ___ Viktornak. (én)",
+      "veszem",
+      "veszek",
+      "veszed",
+      "Определённое дополнение: veszem."
+    ]
+  ],
+  "sports": [
+    [
+      "Tudok ___. (умею плавать)",
+      "úszni",
+      "úszom",
+      "úsztam",
+      "Tudok + инфинитив."
+    ],
+    [
+      "Itt lehet ___. (можно бегать)",
+      "futni",
+      "futok",
+      "futott",
+      "Lehet + инфинитив."
+    ],
+    [
+      "Ma úszhat___. (én)",
+      "ok",
+      "sz",
+      "unk",
+      "Úszhatok — могу плавать."
+    ],
+    [
+      "Edzés___ megyek.",
+      "re",
+      "en",
+      "ről",
+      "Irány: edzésre."
+    ]
+  ],
+  "directions": [
+    [
+      "A posta a bank ___ van. (рядом)",
+      "mellett",
+      "mellé",
+      "mellől",
+      "Hol? — mellett."
+    ],
+    [
+      "A ház ___ megyek. (к месту перед домом)",
+      "elé",
+      "előtt",
+      "elől",
+      "Hová? — elé."
+    ],
+    [
+      "A két bolt ___ állok.",
+      "között",
+      "közé",
+      "közül",
+      "Hol? — között."
+    ],
+    [
+      "A bank a bolt___ szemben van.",
+      "tal",
+      "hoz",
+      "ból",
+      "Bolttal: -val/-vel."
+    ]
+  ],
+  "phone-message": [
+    [
+      "Anna azt mondta, ___ később jön.",
+      "hogy",
+      "ha",
+      "mert",
+      "Hogy вводит содержание речи."
+    ],
+    [
+      "Azt kérte, hogy hív___ vissza. (én, őt)",
+      "jam",
+      "jak",
+      "jon",
+      "Определённое дополнение: hívjam vissza."
+    ],
+    [
+      "Péter azt mondta, hogy háromkor ___. (ő, настоящее)",
+      "érkezik",
+      "érkezem",
+      "érkezel",
+      "В косвенной речи: третье лицо."
+    ],
+    [
+      "Átadom az üzenetet Anná___.",
+      "nak",
+      "tól",
+      "hoz",
+      "Получатель: Annának."
+    ]
+  ],
+  "rules": [
+    [
+      "Itt ___ dohányozni. (запрещено)",
+      "tilos",
+      "szabad",
+      "kell",
+      "Tilos + инфинитив."
+    ],
+    [
+      "Itt ___ fényképezni. (разрешено)",
+      "szabad",
+      "tilos",
+      "kell",
+      "Szabad + инфинитив."
+    ],
+    [
+      "___ jegyet venni. (не нужно)",
+      "Nem kell",
+      "Tilos",
+      "Kell",
+      "Nem kell — нет необходимости."
+    ],
+    [
+      "Enni csak az előtér___ lehet.",
+      "ben",
+      "be",
+      "ből",
+      "Место: előtérben."
+    ]
+  ],
+  "shopping-online": [
+    [
+      "Még nem ___ meg a csomag. (múlt idő)",
+      "érkezett",
+      "érkezik",
+      "megérkezett",
+      "Отрицание: nem érkezett meg."
+    ],
+    [
+      "Már ___ a könyvet. (én, múlt idő)",
+      "megkaptam",
+      "megkapom",
+      "megkaptál",
+      "Megkaptam — я получил(а)."
+    ],
+    [
+      "Holnap átvesz___ a csomagot. (én)",
+      "em",
+      "ek",
+      "el",
+      "Определённое дополнение: átveszem."
+    ],
+    [
+      "E-mail___ kapok értesítést.",
+      "ben",
+      "be",
+      "ből",
+      "E-mailben — по электронной почте."
+    ]
+  ],
+  "help-neighbour": [
+    [
+      "Segítünk egymás___.",
+      "nak",
+      "tól",
+      "hoz",
+      "Segít valakinek."
+    ],
+    [
+      "A szomszédom___ beszélek.",
+      "mal",
+      "val",
+      "hoz",
+      "Szomszédommal — с моим соседом."
+    ],
+    [
+      "Kölcsönad___ a létrádat? (te, условное)",
+      "nád",
+      "nál",
+      "nék",
+      "Определённое дополнение: kölcsönadnád."
+    ],
+    [
+      "Megbeszéljük egymás___.",
+      "sal",
+      "nak",
+      "tól",
+      "Egymással — друг с другом."
+    ]
+  ],
+  "a2-recap": [
+    [
+      "Tegnap ___ a jegyet. (én, múlt idő)",
+      "megvettem",
+      "megveszem",
+      "megvenni",
+      "Определённое дополнение в прошедшем."
+    ],
+    [
+      "Holnap utazni ___. (mi)",
+      "fogunk",
+      "fogok",
+      "fogjuk",
+      "Без определённого дополнения: fogunk."
+    ],
+    [
+      "Ha több időm lenne, többet ___. (én)",
+      "olvasnék",
+      "olvasok",
+      "olvastam",
+      "Нереальное условие: -nék."
+    ],
+    [
+      "Büszke vagyok a sikerem___.",
+      "re",
+      "től",
+      "ben",
+      "Büszke valamire."
+    ]
   ]
 };
