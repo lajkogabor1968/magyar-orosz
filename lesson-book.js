@@ -694,6 +694,22 @@ function renderGrammarExamples(){
  const heading=el('h4','Примеры правила — Nyelvtani minták');
  if(level==='A2'){
   target.append(heading,...examples.map(([hu,ru,explanation])=>a2Pair(hu,ru,explanation)));
+  const tableLessonId=lessonIndex<3?'core-'+(lessonIndex+1):window.A2Units?.[lessonIndex-3]?.id;
+  const tableBank=window.A2GrammarTables;
+  for(const key of tableBank?.mapping?.[tableLessonId]||[]){
+   const model=tableBank.tables[key];if(!model)continue;
+   const details=el('details');details.className='a2-reference-table';
+   details.append(el('summary',model.title));
+   const scroll=el('div');scroll.style.overflowX='auto';scroll.tabIndex=0;
+   scroll.setAttribute('aria-label',model.title);
+   const table=el('table',undefined,'lesson-grammar-table');
+   const head=el('thead'),header=el('tr');
+   for(const label of model.heads){const th=el('th',label);th.scope='col';header.append(th);}
+   head.append(header);table.append(head);
+   const body=el('tbody');
+   for(const values of model.rows){const tr=el('tr');values.forEach((value,i)=>{const cell=el(i===0?'th':'td',value);if(i===0)cell.scope='row';cell.lang='hu';tr.append(cell)});body.append(tr);}
+   table.append(body);scroll.append(table);details.append(scroll,el('p',model.note));target.append(details);
+  }
   // Optional productive practice: keep existing lesson checkpoints intact.
   const practice=el('details');practice.id='a2GrammarProduction';
   practice.append(el('summary','Дополнительная практика: составьте предложения'));
