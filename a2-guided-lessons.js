@@ -4671,7 +4671,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         "tól"
       ],
       "ok": 0,
-      "why": "Hol? — hely: -nál."
+      "why": "Hol? — где? Суффикс -nál обозначает местонахождение у объекта."
     },
     "writingTranslations": [
       "Шкаф …",
@@ -4838,7 +4838,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         "ból"
       ],
       "ok": 0,
-      "why": "Részt vesz valamiben: здесь устойчивое tanfolyamon."
+      "why": "Глагол részt vesz требует определённого управления: részt vesz a tanfolyamon — участвует в занятиях."
     },
     "writingTranslations": [
       "Я записываюсь …",
