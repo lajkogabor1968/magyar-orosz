@@ -57,9 +57,9 @@ const sharedLevelPages=new Set(['elo-magyar-parbeszedek.html','a2-b1-uj-helyzete
 function linkForLevel(target,l){const [base,hash]=target.split('#');const [path,query]=base.split('?');if(!sharedLevelPages.has(path))return target;const params=new URLSearchParams(query||'');if(!params.has('level'))params.set('level',l);return path+'?'+params.toString()+(hash?'#'+hash:'');}
 
 function activate(l){remember(l);if(active()!==l)document.querySelector('.welcome .level[data-level="'+l+'"]')?.click();const input=radio.querySelector('input[value="'+l+'"]');if(input)input.checked=true;}
-function action(l,target){
+function action(l,target,guided=false){
  activate(l);
- if(target.startsWith('@lesson:')){const i=Number(target.slice(8));if(!Number.isInteger(i)||i<0)return;home.hidden=true;document.documentElement.classList.remove('landing-mode');window.TanuloWorkbook?.openLesson(i);return;}
+ if(target.startsWith('@lesson:')){const i=Number(target.slice(8));if(!Number.isInteger(i)||i<0)return;home.hidden=true;document.documentElement.classList.remove('landing-mode');if(guided)window.TanuloWorkbook?.openGuided(i);else window.TanuloWorkbook?.openLesson(i);return;}
  if(target==='@catalog'){
   home.hidden=false;document.documentElement.classList.add('landing-mode');$('landingChooseLesson')?.click();return;
  }
@@ -232,6 +232,6 @@ if(sharedQuery()&&directory){
  if(!home.hidden)requestAnimationFrame(()=>directory.querySelector('input')?.focus({preventScroll:true}));
 }
 const lessonRaw=queryParams.get('lesson')||'',lessonNumber=/^[1-9]\d{0,2}$/.test(lessonRaw)?Number(lessonRaw):0;
-if(lessonNumber&&levels.includes(requested)&&!home.hidden&&guidedTopics(requested).length>=lessonNumber)action(requested,'@lesson:'+(lessonNumber-1));
+if(lessonNumber&&levels.includes(requested)&&!home.hidden&&guidedTopics(requested).length>=lessonNumber)action(requested,'@lesson:'+(lessonNumber-1),requested==='A2'&&queryParams.get('guided')==='1');
 window.addEventListener('pageshow',compact);document.querySelector('.landing-back')?.addEventListener('click',compact);
 })();

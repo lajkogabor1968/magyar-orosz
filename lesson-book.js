@@ -1366,6 +1366,11 @@ function open(mode,targetIndex){
  }
  const state=read(KEY),route=routePosition(level,state);
  guided=mode==='guided'&&!!window.CourseLinear;
+ // A free A2 visit can update the bookmark, but must not move the guided frontier.
+ if(level==='A2'&&mode==='resume'&&Number.isInteger(targetIndex)&&window.CourseLinear&&!state.guidedPath?.A2){
+  CourseLinear.enter(state,level,route.index,courses[level].length);
+  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}
+ }
  if(guided){
   const path=CourseLinear.enter(state,level,route.index,courses[level].length);
   try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}

@@ -59,6 +59,11 @@ function guidedDialogues(level,scores=stored('hu-ru-'+level.toLowerCase()+'-dial
   href:i=>'./'+level.toLowerCase()+'.html?lesson='+i+'&route=guided'
  };
 }
+function a2Workbook(state=stored('magyarorosz.lesson-route.v1')){
+ const total=3+(window.A2Units||[]).length;
+ const route=window.CourseLinear.position(state,'A2',Number(state?.A2?.lessonIndex),total);
+ return {...route,total,href:i=>'./?level=A2&lesson='+(i+1)+'&guided=1'};
+}
 function dialogueCounts(scores,count){
  const list=Array.from({length:count},(_,i)=>scoreOf(scores,i)).filter(n=>n!==null);
  return {attempted:list.length,flawless:list.filter(n=>n===5).length,points:list.reduce((a,b)=>a+b,0)};
@@ -103,5 +108,5 @@ function write(key,state){
  // Only explicit user marks are saved here, not a snapshot of automatic results.
  localStorage.setItem(key,JSON.stringify({last:state.last,manual:state.manual}));
 }
-return {read,write,names,courses,scoreOf,dialogueCounts,dialogueDue,pickNext,guidedDialogues};
+return {read,write,names,courses,scoreOf,dialogueCounts,dialogueDue,pickNext,guidedDialogues,a2Workbook};
 })();

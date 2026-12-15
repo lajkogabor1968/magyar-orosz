@@ -33,7 +33,7 @@ section,li{background:white;border:1px solid #bfd7ce;border-radius:.9rem;padding
 <details id="free-course"><summary>Свободная практика: все занятия уровня</summary><p class="note">Здесь можно открыть любой материал, не проходя этапы по порядку.</p></details>
 <ol id="lessons"></ol>
 <p><a href="./tananyag-utvonalak.html">Открыть полный каталог материалов</a></p>
-</main><script src="a2-guided-lessons.js"></script><script src="study-habit.js?v=20261214-journey2"></script><script src="course-routes.js?v=guided3"></script><script src="b2-grammar-path.js?v=1"></script><script>
+</main><script src="a2-guided-lessons.js"></script><script src="study-habit.js?v=20261214-journey2"></script><script src="course-linear.js?v=1"></script><script src="course-routes.js?v=guided4"></script><script src="b2-grammar-path.js?v=1"></script><script>
 'use strict';
 const courses=CourseRoutes.courses;
 const raw=new URLSearchParams(location.search).get('level')?.toUpperCase();
@@ -41,7 +41,8 @@ const level=Object.prototype.hasOwnProperty.call(courses,raw)?raw:'A2';
 const {rows,key,state,automatic,details,review,attempted,flawless}=CourseRoutes.read(level);
 const $=id=>document.getElementById(id);
 const buttons=new Map(),guided=level==='A2'?null:CourseRoutes.guidedDialogues(level);
-if(!guided)$('free-course').hidden=true;
+const workbook=level==='A2'?CourseRoutes.a2Workbook():null;
+if(!guided&&!workbook)$('free-course').hidden=true;
 function renderGrammar(){
  const path=window.B2GrammarPath;
  if(level!=='B2'||!path)return;
@@ -87,6 +88,25 @@ if(guided){
   button.hidden=false;button.href=review[3];button.onclick=()=>select(review[0]);
  }
 }
+if(workbook){
+ $('guided-section').hidden=false;
+ $('map-caption').hidden=true;
+ $('free-course').append($('lessons'));
+ $('storage-note').textContent='Следующий урок открывается после 90% в проверке слов. Можно исправить ошибки и повторить проверку. Свободная практика не меняет очередь уроков.';
+ $('progress').setAttribute('aria-label','Позиция в маршруте A2');
+ rows.slice(0,workbook.total).forEach(([id,title,sub],i)=>{
+  const li=document.createElement('li'),status=document.createElement('small');
+  const open=i<=workbook.frontier;
+  const heading=document.createElement(open?'a':'span');
+  heading.textContent=title;
+  if(open)heading.href=workbook.href(i);
+  if(!workbook.complete&&i===workbook.index)heading.setAttribute('aria-current','step');
+  status.textContent=i<workbook.frontier?'Предыдущий этап':i===workbook.index?'Ваш следующий урок':'Закрыто до проверки предыдущего урока';
+  const goal=document.createElement('p');goal.className='note';goal.textContent=sub;
+  li.append(heading,' · ',status,goal);
+  $('guided-stages').append(li);
+ });
+}
 function update(){
  const count=state.done.length;
  $('progress-text').textContent='Завершено: '+count+' из '+rows.length+' на маршруте '+level;
@@ -97,6 +117,14 @@ function update(){
   if(!details.has(id))button.setAttribute('aria-pressed',String(done));
  }
  const resume=$('resume');
+ if(workbook){
+  const n=workbook.complete?0:workbook.index;
+  $('progress').value=workbook.frontier;
+  $('progress-text').textContent=workbook.complete?'Маршрут A2 завершён · '+workbook.total+' из '+workbook.total:'Маршрут A2 · Урок '+(n+1)+' из '+workbook.total;
+  resume.textContent=(workbook.complete?'Повторить: ':workbook.frontier||workbook.enrolled?'Продолжить: ':'Начать: ')+rows[n][1];
+  resume.href=workbook.href(n);
+  return;
+ }
  if(guided&&!guided.complete){
   resume.textContent='Продолжить: '+rows[guided.first][1];
   resume.href=guided.href(guided.first);resume.onclick=null;
@@ -110,7 +138,7 @@ function update(){
 $('back').href='./?level='+level;
 $('page-title').textContent='Карта курса '+level;
 $('levels').querySelector('[href="?level='+level+'"]').setAttribute('aria-current','page');
-$('progress').max=rows.length;
+$('progress').max=workbook?.total||rows.length;
 for(const [id,title,sub,href] of rows){
  const li=document.createElement('li'),heading=document.createElement('h2'),description=document.createElement('p'),controls=document.createElement('div'),link=document.createElement('a'),button=document.createElement('button');
  heading.textContent=title;description.textContent=sub;controls.className='lesson-actions';
