@@ -48,6 +48,17 @@ function scoreOf(scores,i){
  const n=scores?.[i]?.score;
  return Number.isInteger(n)&&n>=0&&n<=5?n:null;
 }
+function guidedDialogues(level,scores=stored('hu-ru-'+level.toLowerCase()+'-dialogues-v1')){
+ const titles=names[level]||[];
+ const best=titles.map((_,i)=>scoreOf(scores,i));
+ const first=best.findIndex(score=>score!==5);
+ const complete=first<0;
+ return {
+  total:titles.length,best,complete,first:complete?null:first,
+  canOpen:i=>Number.isInteger(i)&&i>=0&&i<titles.length&&(complete||i<=first),
+  href:i=>'./'+level.toLowerCase()+'.html?lesson='+i+'&route=guided'
+ };
+}
 function dialogueCounts(scores,count){
  const list=Array.from({length:count},(_,i)=>scoreOf(scores,i)).filter(n=>n!==null);
  return {attempted:list.length,flawless:list.filter(n=>n===5).length,points:list.reduce((a,b)=>a+b,0)};
@@ -92,5 +103,5 @@ function write(key,state){
  // Only explicit user marks are saved here, not a snapshot of automatic results.
  localStorage.setItem(key,JSON.stringify({last:state.last,manual:state.manual}));
 }
-return {read,write,names,courses,scoreOf,dialogueCounts,dialogueDue,pickNext};
+return {read,write,names,courses,scoreOf,dialogueCounts,dialogueDue,pickNext,guidedDialogues};
 })();

@@ -135,11 +135,13 @@
       $('homeProgressLabel').textContent = 'Пройдено уроков: ' + completed + ' из ' + lessons.length;
       $('homeProgressPercent').textContent = Math.round(100 * completed / lessons.length) + '%';
     } else {
-      const {rows,state,next,attempted,flawless}=CourseRoutes.read(level);
+      const {rows,state,next:suggested,attempted,flawless}=CourseRoutes.read(level);
+      const guided=CourseRoutes.guidedDialogues(level);
+      const next=guided.complete?suggested:rows[guided.first];
       const n=rows.indexOf(next)+1, done=state.done.length;
-      $('homeLessonPosition').textContent='Урок '+n+' из '+rows.length+' · '+level;
+      $('homeLessonPosition').textContent=guided.complete?'Урок '+n+' из '+rows.length+' · '+level:'Диалог '+n+' из '+guided.total+' · учебный маршрут '+level;
       $('homeLessonTitle').textContent=next[1];
-      $('homeLessonGoal').textContent=next[2];
+      $('homeLessonGoal').textContent=guided.complete?next[2]:'Прочитайте или прослушайте диалог. Решите 5 из 5 заданий, чтобы продолжить.';
       $('homeProgressBar').max=rows.length;
       $('homeProgressBar').value=done;
       $('homeProgressLabel').textContent='Завершено: '+done+' из '+rows.length+' на маршруте '+level+' · Попытки: '+attempted+' · Без ошибок: '+flawless;
@@ -282,6 +284,8 @@
     const level=selected();
     if(startWithAnna){location.assign('kezdes.html');return;}
     if(window.TanuloWorkbook.overview(level))return enterLesson(undefined,true);
+    const guided=CourseRoutes.guidedDialogues(level);
+    if(!guided.complete){location.assign(guided.href(guided.first));return;}
     const {key,state,next}=CourseRoutes.read(level);
     try{CourseRoutes.write(key,{...state,last:next[0]})}catch{}
     location.assign(next[3]);
