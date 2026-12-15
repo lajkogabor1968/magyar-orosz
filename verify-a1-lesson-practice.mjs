@@ -60,5 +60,5 @@ assert.match(index,/id="integratedShortPractice"[^>]+hidden/);
 assert.match(book,/shortPractice\.hidden=level!=='A1'/);
 assert.match(book,/a1-lesson-practice\.html\?lesson='\+\(lessonIndex\+1\)/);
 assert.match(landing,/params.get\('a1lesson'\)/);
-assert.match(landing,/enterLesson\(a1DeepLink-1\)/);
+assert.match(landing,/enterLesson\(a1DeepLink-1,params.get\('guided'\)==='1'\)/);
 console.log('46 complete rounds and deep links; listening gate, pending-result resume, phonetic fallback and retry verified.');

@@ -185,18 +185,24 @@ const localBackup=fs.readFileSync(path.join(dir,'progress-backup.js'),'utf8');
 // Exercise the actual Start handler for a guided learner. Other levels
 // may continue through the numbered route instead.
 const startHandler=landing.match(/^  start\.addEventListener\('click', [\s\S]*?^  \}\);/m);
-let resumed=0;
+let resumed=0, beginner=0;
 if(startHandler){
- vm.runInNewContext(startHandler[0],{
-  start:{addEventListener(event,handler){if(event==='click')handler();}},
-  selected:()=> 'A1',
-  window:{TanuloWorkbook:{overview:level=>level==='A1'?{lessons:all}:null}},
-  enterLesson(index){if(index===undefined)resumed++;}
- },{timeout:3000});
+ for(const startWithAnna of [false,true]){
+  vm.runInNewContext(startHandler[0],{
+   startWithAnna,
+   start:{addEventListener(event,handler){if(event==='click')handler();}},
+   location:{assign(url){if(startWithAnna&&url==='kezdes.html')beginner++;}},
+   selected:()=> 'A1',
+   window:{TanuloWorkbook:{overview:level=>level==='A1'?{lessons:all}:null}},
+   enterLesson(index,guided){if(!startWithAnna&&index===undefined&&guided===true)resumed++;}
+  },{timeout:3000});
+ }
 }
-const directLessonEntry = resumed===1 &&
- /function enterLesson\(index\)\s*\{\s*showApp\(\);\s*window\.TanuloWorkbook\.openLesson\(index\);\s*\}/.test(landing) &&
- source.includes("openLesson:index=>open('resume',index)");
+const directLessonEntry = resumed===1 && beginner===1 &&
+ landing.includes('if(guided)window.TanuloWorkbook.openGuided(index);') &&
+ landing.includes('else window.TanuloWorkbook.openLesson(index);') &&
+ source.includes("openLesson:index=>open('resume',index)") &&
+ source.includes("openGuided:index=>open('guided',index)");
 if(!directLessonEntry)
  errors.push('A1: landing no longer opens the guided lesson directly');
 if(!home.includes('<small>Начальный</small>')||!home.includes('<small>Выше среднего</small>')||
