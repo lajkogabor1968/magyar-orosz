@@ -1,10 +1,13 @@
 (()=>{
 'use strict';
-const m=window.HelyragMotor,$=id=>document.getElementById(id),root=$('case-view');
+const possessive=document.body.dataset.trainer==='possessive';
+const m=possessive?window.BirtokosMotor:window.HelyragMotor,$=id=>document.getElementById(id),root=$('case-view');
 if(!m||!root)return;
-const params=new URLSearchParams(location.search),key='magyarorosz.case-trainer.v1';
-const initial=['inner','surface','near','mixed'].includes(params.get('topic'))?params.get('topic'):'inner';
-const back=$('courseBack');if(params.get('level')==='A2')back.href='./?level=A2';
+const params=new URLSearchParams(location.search),key='magyarorosz.'+(possessive?'possessive-trainer':'case-trainer')+'.v1';
+const initial=Object.prototype.hasOwnProperty.call(m.topics,params.get('topic'))?params.get('topic'):(possessive?'mixed':'inner');
+const back=$('courseBack');
+if(possessive&&params.get('level')==='B1'){back.href='./?level=B1';back.textContent='← К курсу B1';}
+else if(params.get('level')==='A2')back.href='./?level=A2';
 const tag=(kind,txt,lang)=>{const n=document.createElement(kind);if(txt!==undefined)n.textContent=txt;if(lang)n.lang=lang;return n;};
 const add=(parent,kind,txt,lang)=>{const n=tag(kind,txt,lang);parent.append(n);return n;};
 const btn=(parent,text,fn,primary=false)=>{const b=add(parent,'button',text);b.type='button';b.onclick=fn;if(primary)b.className='primary';return b;};
@@ -62,7 +65,7 @@ function advance(){
 }
 const score=r=>r.answers.reduce((n,value,i)=>n+Number(m.diagnose(m.find.get(r.ids[i]),value).correct),0);
 function anna(anchor,phase,ru,hu){
- window.AnnaLessonGuide?.mount(anchor,()=>({phase,where:'Тренажёр: куда, где или откуда?',ru,hu}));
+ window.AnnaLessonGuide?.mount(anchor,()=>({phase,where:possessive?'Тренажёр: чей это предмет?':'Тренажёр: куда, где или откуда?',ru,hu}));
 }
 function choose(labels,value,name,onchange){
  const label=add(root,'label',name),select=add(label,'select');
@@ -72,9 +75,9 @@ function choose(labels,value,name,onchange){
  return label;
 }
 function intro(focus){
- const title=add(root,'h2','Выберите окончание по смыслу');
+ const title=add(root,'h2',possessive?'Выберите окончание по владельцу':'Выберите окончание по смыслу');
  anna(title,0,'Нажмите «Начать». Если хотите, сначала посмотрите пример с домом.','Nyomd meg a Kezdés gombot. Előtte megnézheted a ház példáját.');
- add(root,'p','Сначала решите: куда, где или откуда. Потом подберите венгерское окончание.');
+ add(root,'p',possessive?'Сначала определите: предмет мой, твой, его или её? По-венгерски владелец виден в окончании существительного.':'Сначала решите: куда, где или откуда. Потом подберите венгерское окончание.');
  const actions=row(root);
  btn(actions,state.run&&state.run.at<state.run.ids.length?'Продолжить сохранённый подход':'Начать 6 заданий',()=>{if(state.run&&state.run.at<state.run.ids.length){stage='run';render(true);}else begin();},true);
  if(errors().length)btn(actions,'Повторить ошибки ('+errors().length+')',()=>begin(true));
@@ -82,9 +85,9 @@ function intro(focus){
  settings.append(choose(m.topics,state.topic,'Группа окончаний',v=>state.topic=v));
  settings.append(choose({choose:'Выбрать вариант',write:'Написать слово'},state.mode,'Формат',v=>state.mode=v));
  add(settings,'p','Настройки действуют со следующего подхода.');
- const examples=add(root,'details');add(examples,'summary','Пример: дом, стол и врач');
+ const examples=add(root,'details');add(examples,'summary',possessive?'Пример: мой дом, твой дом, его дом':'Пример: дом, стол и врач');
  const list=add(examples,'ul');
- for(const [hu,ru] of [['házba · házban · házból','в дом · в доме · из дома'],['asztalra · asztalon · asztalról','на стол · на столе · со стола'],['orvoshoz · orvosnál · orvostól','к врачу · у врача · от врача']]){
+ for(const [hu,ru] of (possessive?[['házam · házad · háza','мой дом · твой дом · его или её дом'],['nevem · neved · neve','моё имя · твоё имя · его или её имя'],['telefonja · könyve','его или её телефон · его или её книга']]: [['házba · házban · házból','в дом · в доме · из дома'],['asztalra · asztalon · asztalról','на стол · на столе · со стола'],['orvoshoz · orvosnál · orvostól','к врачу · у врача · от врача']])){
   const item=add(list,'li');item.append(tag('span',hu,'hu'),document.createTextNode(' — '+ru));
  }
  if(state.last)add(root,'p','Предыдущий обычный подход: '+state.last.good+' / '+state.last.total+'.').className='case-meta';
@@ -95,7 +98,7 @@ function question(r,focus,afterAnswer){
  add(root,'p',(r.review?'Повторение':'Тренировка')+' · '+(r.at+1)+' / '+r.ids.length).className='case-meta';
  const meter=add(root,'progress');meter.max=r.ids.length;meter.value=r.answers.length;meter.setAttribute('aria-label','Выполненные задания');
  const title=add(root,'h2',m.direction[d].ru);title.tabIndex=-1;
- anna(title,entered===undefined?1:2,entered===undefined?'Сравните смысл фразы с вопросом и заполните пропуск.':'Посмотрите разбор окончания и переходите дальше.',entered===undefined?'Olvasd el a mondatot és egészítsd ki.':'Nézd meg a rag magyarázatát, majd lépj tovább.');
+ anna(title,entered===undefined?1:2,entered===undefined?(possessive?'Определите, чей предмет, и заполните пропуск.':'Сравните смысл фразы с вопросом и заполните пропуск.'):'Посмотрите разбор окончания и переходите дальше.',entered===undefined?'Olvasd el a mondatot és egészítsd ki.':'Nézd meg a rag magyarázatát, majd lépj tovább.');
  const frame=add(root,'p',f.hu,'hu');frame.className='case-frame';
  const lemma=add(root,'p','Исходное слово: ');add(lemma,'strong',w.lemma,'hu');
  add(root,'p',f.ru,'ru');
