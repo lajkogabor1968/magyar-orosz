@@ -6,6 +6,7 @@ const requestedLevel=params.get('level');
 const level=['A2','B1','B2'].includes(requestedLevel)?requestedLevel:'A1';
 const config={A2:window.TanmuhelyA2Five,B1:window.TanmuhelyB1Five,B2:window.TanmuhelyB2Five}[level]||null;
 const KEY='magyarorosz.'+level.toLowerCase()+'-daily-mission.v1', DAY=86400000;
+const spacing=window.MissionSpacing;
 const demoId=config?.demoId||'payment', demoTitle=config?.demoTitle||'Пробный урок: оплата в магазине';
 const demo=params.get('demo')===demoId&&params.get('review')!=='1';
 const missionUrl=(name,value)=>'a1-mission.html?'+(level!=='A1'?'level='+level+'&':'')+name+'='+value;
@@ -36,7 +37,7 @@ function repair(input){
  }
  if(plain(mistakes))for(const [id,m] of Object.entries(mistakes)){
   if(!items.has(id)||!plain(m)||!Number.isSafeInteger(m.due))continue;
-  validState.mistakes[id]={due:m.due,weak:m.weak===true,streak:Number.isInteger(m.streak)?Math.max(0,Math.min(4,m.streak)):0,lastError:Number.isSafeInteger(m.lastError)?m.lastError:m.due};
+  validState.mistakes[id]=spacing.hydrate(m);
  }
  return validState;
 }
@@ -46,15 +47,13 @@ function ensure(data,day){
  data.mission={day,index:data.next,cursor:0,answers:[],variant:2};return true;
 }
 function recordError(data,id,day){
- data.mistakes[id]={due:day,weak:true,streak:0,lastError:day};
+ data.mistakes[id]=spacing.miss(data.mistakes[id],day);
 }
-function reviewQueue(data,day){return Object.entries(data.mistakes).filter(([,m])=>m.due<=day).sort((a,b)=>Number(b[1].weak)-Number(a[1].weak)||a[1].due-b[1].due||a[0].localeCompare(b[0])).map(([k])=>k);}
+function reviewQueue(data,day){return Object.entries(data.mistakes).filter(([,m])=>m.due<=day).sort(spacing.compare).map(([k])=>k);}
 function reviewResult(data,id,chosen,day){
  const m=data.mistakes[id],q=items.get(id);if(!q||!m||m.due>day||!Number.isInteger(chosen)||chosen<0||chosen>=q.options.length)return false;
  if(chosen!==q.correct){recordError(data,id,day);return true;}
- if(m.lastError===day){data.mistakes[id]={...m,due:day+1,weak:false,streak:0};return true;}
- const streak=Math.min(m.streak+1,4);
- data.mistakes[id]={...m,due:day+[3,7,14,30][streak-1],weak:false,streak};
+ data.mistakes[id]=spacing.recall(m,day);
  return true;
 }
 function question(m){return m.cursor<scenarios[m.index][3].length?selectedQuestion(m.index,m.cursor,m.variant):null;}
@@ -200,6 +199,16 @@ function drawQuestion(q,chosen,respond,go,nextText,day){
  if(locked){const report=feedback(q,chosen);root.append(report,btn(nextText,go,'primary'));return report;}
  return null;
 }
+function nextReviewNote(data,ids,day){
+ const upcoming=ids.map(id=>data.mistakes[id]?.due).filter(d=>Number.isSafeInteger(d)&&d>day);
+ if(!upcoming.length)return null;
+ const due=Math.min(...upcoming),dated=new Date(due*DAY);
+ if(!Number.isFinite(dated.getTime()))return null;
+ const date=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'}).format(dated);
+ const line=el('p','Ближайшее повторение: '+(due===day+1?'завтра, ':'')+date+'.','muted');
+ line.dataset.nextReview=String(due);
+ return line;
+}
 function beginReview(only=null){
  const d=current(),keys=reviewQueue(d,days()).filter(id=>!only||only.includes(id)).slice(0,5);
  if(!keys.length){review=null;render(true);return;}
@@ -213,7 +222,9 @@ function showReview(jump){
   const checked=keys.length-textCount;
   root.append(el('p',checked?'Верно: '+recovered+' из '+checked+'. '+(recovered===keys.length?'Удачные ответы появятся позже, когда придёт время повторить.':'Неверные и непроверенные ответы остались в списке.'):'Нет оценённых ответов: вместо записи использован текст.'));
   if(textCount)root.append(el('p','По тексту: '+textCount+'. Аудирование не оценивалось.'));
-  const again=reviewQueue(current(),day).some(id=>!only||only.includes(id));
+  const data=current(),date=nextReviewNote(data,keys.filter((id,i)=>answers[i]===items.get(id).correct),day);
+  if(date)root.append(date);
+  const again=reviewQueue(data,day).some(id=>!only||only.includes(id));
   root.append(actionBox(...(again?[btn('Ещё раз повторить ошибки',()=>beginReview(only),'primary')]:[]),btn('К заданию дня',quit)));
   if(jump)focus(n);return;
  }
@@ -263,7 +274,7 @@ function render(jump=false,part=''){
   const a=actionBox(btn(m.answers.length?'Продолжить задание →':'Начать задание →',()=>{started=true;render(true);},'primary'));
   if(due.length)a.append(btn('Повторить сложное',()=>beginReview()));
   root.append(a);
-  const more=el('details');more.append(el('summary','Как считается результат?'),el('p','Считается первый ответ. Ошибки можно сразу разобрать; позже они появятся здесь снова. Прогресс сохраняется в этом браузере.'));
+  const more=el('details');more.append(el('summary','Как считается результат?'),el('p','Считается первый ответ. Ошибку можно исправить сразу, а затем повторить задание в другой день. Чем увереннее вы вспоминаете ответ, тем больше промежуток. Если задание снова не получилось, оно возвращается раньше. Прогресс сохраняется в этом браузере.'));
   root.append(more);if(!demo)root.append(actionBox(link(demoTitle,missionUrl('demo',demoId))));if(jump)focus(n);return;
  }
  const q=question(m),chosen=m.answers[m.cursor],n=h(title);
@@ -284,7 +295,15 @@ function render(jump=false,part=''){
  root.append(actionBox(btn('Отложить задание',()=>{started=false;render(true);})));
  if(jump)focus(part==='feedback'&&next?next:n);
 }
-if(params.get('review')==='1')beginReview();else render();
+if(params.get('review')==='1'){
+ if(reviewQueue(current(),days()).length)beginReview();
+ else {
+  render();
+  const data=current(),date=nextReviewNote(data,Object.keys(data.mistakes),days());
+  const message=el('p','На сегодня нет заданий к повторению.','status');
+  root.prepend(...(date?[message,date]:[message]));
+ }
+}else render();
 window.addEventListener('pagehide',()=>stopPlayback());
 window.addEventListener('pageshow',e=>{if(e.persisted&&!review)render();});
 })();
