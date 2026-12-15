@@ -154,7 +154,9 @@ try {
     await extras();
     assert.ok(await page.locator('#openCourseMap').isVisible());
     assert.match(await text('homeLessonPosition'),new RegExp('Урок 1 из '+count));
-    assert.ok(await page.locator('.a1-daily-mission-entry a[href^="napi"]').isVisible());
+    const daily=page.locator('.a1-daily-mission-entry a').first();
+    assert.ok(await daily.isVisible());
+    assert.equal(await daily.getAttribute('href'),level==='B1'?'a1-mission.html?level=B1&start=1':'napi-magyar.html?level=B2');
     await click('landingChooseLesson');
     assert.equal(await page.locator('#studyHub').isVisible(),true);
     const directory = page.locator('#studyHub .level-directory');

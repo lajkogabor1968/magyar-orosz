@@ -17,6 +17,7 @@ window.CourseReview = (() => {
     const due=map=>Object.values(map||{}).filter(x=>x&&Number.isFinite(x.due)&&x.due<=day).length;
     link(due(read('magyarorosz.a1-daily-mission.v1').mistakes),'Задание дня A1','a1-mission.html?review=1');
     link(due(read('magyarorosz.a2-daily-mission.v1').mistakes),'Пять минут A2: разобрать ошибки','a1-mission.html?level=A2&review=1');
+    link(due(read('magyarorosz.b1-daily-mission.v1').mistakes),'Пять минут B1: разобрать ошибки','a1-mission.html?level=B1&review=1');
     for(const level of ['A1','A2','B1','B2']){
       link(due(read('napi-hu-v1-'+level).cards),'Повторение ситуаций '+level,'napi-magyar.html?level='+level+'&review=1');
       const ids=StudyHabit.due('book:'+level+':').filter(id=>StudyHabit.task(id));
