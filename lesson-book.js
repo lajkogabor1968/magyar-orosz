@@ -770,7 +770,8 @@ function renderGrammarExamples(){
    result.textContent='Собрано: '+score+' / '+playable.length;draw();
   }
   if(playable.length){game.append(board,result);target.append(game);playRound();}
-  const extraDrills=window.A2GrammarDrills?.[window.A2Units?.[lessonIndex-3]?.id]||[];
+  const drillId=lessonIndex<3?'core-'+(lessonIndex+1):window.A2Units?.[lessonIndex-3]?.id;
+  const extraDrills=window.A2GrammarDrills?.[drillId]||[];
   if(extraDrills.length){
    const drill=el('details');drill.id='a2GrammarDrill';
    drill.append(el('summary','Грамматический спринт: окончания и формы'));

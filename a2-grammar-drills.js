@@ -1,5 +1,395 @@
 // Four contextual form-selection exercises per lesson; original content.
 window.A2GrammarDrills={
+  "core-1": [
+    [
+      "A holnapi program___ beszélgetünk.",
+      "ról",
+      "ból",
+      "hoz",
+      "Beszélget valamiről: -ról/-ről. Programról — о программе."
+    ],
+    [
+      "A terv___ beszélgetünk.",
+      "ről",
+      "ből",
+      "re",
+      "Гласная e требует варианта -ről."
+    ],
+    [
+      "Szeretnél ___ a tervekről?",
+      "beszélgetni",
+      "beszélgetsz",
+      "beszélgettem",
+      "После szeretnél употребляется инфинитив."
+    ],
+    [
+      "___ indulunk? (когда?)",
+      "Mikor",
+      "Hogyan",
+      "Miről",
+      "Mikor? — когда?"
+    ]
+  ],
+  "core-2": [
+    [
+      "Egy új lakás___ költözünk.",
+      "ba",
+      "ban",
+      "ból",
+      "Hová? — направление внутрь: lakásba."
+    ],
+    [
+      "A kert___ vagyok.",
+      "ben",
+      "be",
+      "ből",
+      "Hol? — место: kertben."
+    ],
+    [
+      "A ház___ jövök ki.",
+      "ból",
+      "ban",
+      "ba",
+      "Honnan? — изнутри: házból."
+    ],
+    [
+      "A második emelet___ lakom.",
+      "en",
+      "re",
+      "ről",
+      "На этаже: a második emeleten."
+    ]
+  ],
+  "core-3": [
+    [
+      "Tegnap magyarul ___. (én)",
+      "tanultam",
+      "tanulok",
+      "tanultál",
+      "Прошедшее время, первое лицо: tanultam."
+    ],
+    [
+      "Mit ___ tegnap? (te)",
+      "csináltál",
+      "csináltam",
+      "csinálsz",
+      "Прошедшее время, второе лицо: csináltál."
+    ],
+    [
+      "Tegnap este ___. (mi, гуляли)",
+      "sétáltunk",
+      "sétáltam",
+      "sétálunk",
+      "Первое лицо множественного числа прошедшего времени: -tunk."
+    ],
+    [
+      "Ma dolgozom, tegnap pedig ___. (én, читал)",
+      "olvastam",
+      "olvasok",
+      "olvastál",
+      "Tegnap указывает на прошлое; olvastam — я читал(а)."
+    ]
+  ],
+  "parcel": [
+    [
+      "___ átvenni egy csomagot. (én)",
+      "Szeretnék",
+      "Szeretném",
+      "Szeretnél",
+      "Неопределённый объект egy csomagot: szeretnék."
+    ],
+    [
+      "___ átvenni a csomagomat. (én)",
+      "Szeretném",
+      "Szeretnék",
+      "Szeretnéd",
+      "Определённый объект a csomagomat: szeretném."
+    ],
+    [
+      "Megmutat___ az igazolványát? (Ön, вежливая просьба)",
+      "ná",
+      "nál",
+      "nék",
+      "Вежливое условное наклонение с определённым объектом: megmutatná."
+    ],
+    [
+      "Kérem, írjon ___ itt!",
+      "alá",
+      "fel",
+      "be",
+      "Aláír — подписывать; в побуждении приставка после глагола."
+    ]
+  ],
+  "appointment": [
+    [
+      "Kettő___ négyig ráérek.",
+      "től",
+      "ig",
+      "kor",
+      "Начало промежутка: -tól/-től."
+    ],
+    [
+      "Nyolctól tíz___ dolgozom.",
+      "ig",
+      "től",
+      "kor",
+      "Конец промежутка: -ig."
+    ],
+    [
+      "Három___ találkozunk. (в три часа)",
+      "kor",
+      "ig",
+      "tól",
+      "Точное время: -kor."
+    ],
+    [
+      "Szerdá___ ráérek.",
+      "n",
+      "ra",
+      "ból",
+      "В среду: szerdán."
+    ]
+  ],
+  "market": [
+    [
+      "Ez az alma édes___. (слаще)",
+      "ebb",
+      "en",
+      "ek",
+      "Сравнительная степень édes → édesebb."
+    ],
+    [
+      "A zöld alma olcsóbb, ___ a piros.",
+      "mint",
+      "mert",
+      "ha",
+      "Mint — чем, при сравнении."
+    ],
+    [
+      "A piros alma drágább a zöld___.",
+      "nél",
+      "ből",
+      "ig",
+      "Сравнение: -nál/-nél; zöldnél."
+    ],
+    [
+      "Ez a körte ___, mint az alma. (лучше)",
+      "jobb",
+      "jó",
+      "legjobb",
+      "Jó → jobb, сравнительная степень."
+    ]
+  ],
+  "train": [
+    [
+      "Hol kell ___? (пересесть)",
+      "átszállni",
+      "átszállok",
+      "átszállunk",
+      "После kell здесь нужен инфинитив."
+    ],
+    [
+      "___ kell várni a következő vonatig. (ждать десять минут)",
+      "Tíz percet",
+      "Tíz perc",
+      "Tíz perccel",
+      "Длительность действия: tíz percet várni."
+    ],
+    [
+      "Hol szállunk ___? (пересаживаемся)",
+      "át",
+      "le",
+      "fel",
+      "Átszáll — пересаживаться; вопросительное слово отделяет приставку."
+    ],
+    [
+      "Tíz percünk van a vonat___. (до поезда)",
+      "ig",
+      "ra",
+      "ból",
+      "Конечная граница: -ig."
+    ]
+  ],
+  "repair": [
+    [
+      "Hívom a szerelőt, ___ csöpög a csap.",
+      "mert",
+      "ezért",
+      "pedig",
+      "Mert вводит причину."
+    ],
+    [
+      "Elromlott a mosógép, ___ szerelőt hívok.",
+      "ezért",
+      "mert",
+      "ha",
+      "Ezért вводит следствие."
+    ],
+    [
+      "___ hívlak, mert nincs meleg víz.",
+      "Azért",
+      "Ezért",
+      "Mikor",
+      "Azért …, mert … — причина действия."
+    ],
+    [
+      "Este otthon ___. (én, буду)",
+      "leszek",
+      "vagyok",
+      "voltam",
+      "Leszek — буду."
+    ]
+  ],
+  "invitation": [
+    [
+      "___ ráérek, elmegyek hozzád. (если)",
+      "Ha",
+      "Mert",
+      "Ezért",
+      "Ha вводит условие."
+    ],
+    [
+      "Ha korán végzek, tortát ___. (én)",
+      "sütök",
+      "sütünk",
+      "sütnek",
+      "В реальном условии будущее часто выражается настоящим временем."
+    ],
+    [
+      "Vigy___ valamit? (én, мне принести?)",
+      "ek",
+      "él",
+      "en",
+      "Vigyek? — вопрос о собственном действии."
+    ],
+    [
+      "Ha van időd, ___ süteményt! (te, принеси)",
+      "hozz",
+      "hozol",
+      "hoztál",
+      "Hozz — повелительное наклонение."
+    ]
+  ],
+  "lost": [
+    [
+      "Ez a kulcs ___. (мой)",
+      "az enyém",
+      "a tiéd",
+      "az övé",
+      "Az enyém — мой, моя, моё."
+    ],
+    [
+      "Ez a táska ___? (ваша, вежливо)",
+      "az öné",
+      "a tiéd",
+      "az enyém",
+      "Az öné — ваше при вежливом обращении."
+    ],
+    [
+      "Elveszítettem a táská___. (мою сумку)",
+      "mat",
+      "dat",
+      "ját",
+      "Táska → táskám → táskámat."
+    ],
+    [
+      "A kulcsom a zseb___ van. (в моём кармане)",
+      "emben",
+      "edben",
+      "ében",
+      "Zsebemben: моя принадлежность и место внутри."
+    ]
+  ],
+  "pharmacy": [
+    [
+      "Kérem, ___ el az utasítást! (Ön)",
+      "olvassa",
+      "olvasol",
+      "olvasott",
+      "Вежливое побуждение с определённым объектом: olvassa."
+    ],
+    [
+      "Kérem, ___ meg a gyógyszerészt! (Ön)",
+      "kérdezze",
+      "kérdezi",
+      "kérdezted",
+      "Определённое спряжение повелительного наклонения."
+    ],
+    [
+      "Kérem, ___ itt! (Ön, подождите)",
+      "várjon",
+      "vársz",
+      "vártam",
+      "Вежливое побуждение без определённого дополнения: várjon."
+    ],
+    [
+      "Ne ___ el az utasítást! (Ön, не забывайте)",
+      "felejtse",
+      "felejti",
+      "felejtette",
+      "Ne + повелительное наклонение, приставка после глагола."
+    ]
+  ],
+  "clothes": [
+    [
+      "Egy kabátot ___. (én)",
+      "veszek",
+      "veszem",
+      "veszel",
+      "Неопределённое дополнение: veszek."
+    ],
+    [
+      "Ezt a kabátot ___. (én)",
+      "megveszem",
+      "megveszek",
+      "megveszel",
+      "Определённое дополнение: megveszem."
+    ],
+    [
+      "Felpróbál___ ezt a kabátot? (én, разрешение)",
+      "hatom",
+      "hatok",
+      "hatsz",
+      "Определённое дополнение и возможность: felpróbálhatom."
+    ],
+    [
+      "Ez túl szűk. Van nagy___ méret?",
+      "obb",
+      "on",
+      "ok",
+      "Nagy → nagyobb."
+    ]
+  ],
+  "workhelp": [
+    [
+      "___ segíteni? (te, условное)",
+      "Tudnál",
+      "Tudna",
+      "Tudnék",
+      "Tudnál — второе лицо, обращение на ты."
+    ],
+    [
+      "___ segíteni? (Ön, вежливо)",
+      "Tudna",
+      "Tudnál",
+      "Tudnék",
+      "Tudna — вежливая просьба."
+    ],
+    [
+      "Megmutat___ a példát? (te, условное)",
+      "nád",
+      "nál",
+      "nék",
+      "Определённое дополнение: megmutatnád."
+    ],
+    [
+      "Elmagyaráz___ a szabályt? (Ön, условное)",
+      "ná",
+      "nál",
+      "nék",
+      "Вежливая просьба с определённым дополнением: elmagyarázná."
+    ]
+  ],
   "new-colleague": [
     [
       "Tegnap a boltban ___. (én)",
