@@ -116,6 +116,31 @@ try {
   for (const [index, unit] of a2Units.entries()) {
     assert.ok((await a2Catalog.nth(index + 3).innerText()).includes(unit.title), unit.id);
   }
+  // Protect all previously shipped A2 identities and saved scores.
+  assert.deepEqual(a2Units.slice(0,7).map(unit => unit.id),
+    ['parcel','appointment','market','train','repair','invitation','lost']);
+  await pressClose();
+  const savedA2 = await page.evaluate(() => {
+    const key = 'magyarorosz.lesson-route.v1';
+    const state = JSON.parse(localStorage.getItem(key) || '{}');
+    state.completed ||= {};
+    for(let i=0;i<10;i++) state.completed['A2:'+i] = {score:i+1,max:10};
+    localStorage.setItem(key,JSON.stringify(state));
+    return state.completed;
+  });
+  await page.reload();
+  await chooseLevel('A2');
+  await click('landingChooseLesson');
+  for (const [offset, unit] of a2Units.slice(7,10).entries()) {
+    await page.locator('#courseCatalogList button').nth(10+offset).click();
+    assert.equal(await text('integratedLessonLevel'),'A2');
+    assert.equal(await page.locator('#integratedLessonSelect').inputValue(),String(10+offset));
+    assert.equal(await text('integratedLessonHeading'),unit.title);
+    const current = await page.evaluate(() => JSON.parse(localStorage.getItem('magyarorosz.lesson-route.v1')).completed);
+    assert.deepEqual(current,savedA2);
+    await page.locator('.landing-back').click();
+    await click('landingChooseLesson');
+  }
   await page.locator('#courseCatalogList button').nth(1).click();
   assert.equal(await text('integratedLessonLevel'),'A2');
   assert.equal(await page.locator('#integratedLessonSelect').inputValue(),'1');
