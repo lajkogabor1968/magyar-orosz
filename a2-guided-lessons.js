@@ -1694,5 +1694,1200 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
     ]
   }
 ]);
+  // Six further source-based lessons with distinct grammar objectives.
+  units.push(...[
+  {
+    "id": "lost-past",
+    "hu": "Elveszett tárgy – múlt idejű elbeszélés",
+    "lesson": {
+      "title": "Потерянная вещь: рассказ о прошлом",
+      "goal": "Расскажите о происшествии в прошлом.",
+      "bridge": "Вспомните формы прошедшего времени.",
+      "words": [
+        "elveszít",
+        "észrevesz",
+        "pénztárca",
+        "otthagy",
+        "elfelejt",
+        "visszamegy"
+      ],
+      "extra": [
+        [
+          "elveszít",
+          "терять",
+          "Elveszítettem a táskámat.",
+          "Я потерял(а) сумку."
+        ],
+        [
+          "észrevesz",
+          "замечать",
+          "Észrevettem a hibát.",
+          "Я заметил(а) ошибку."
+        ],
+        [
+          "pénztárca",
+          "кошелёк",
+          "Hol a pénztárcám?",
+          "Где мой кошелёк?"
+        ],
+        [
+          "otthagy",
+          "оставлять",
+          "Ott hagytam a kulcsot.",
+          "Я оставил(а) там ключ."
+        ],
+        [
+          "elfelejt",
+          "забывать",
+          "Elfelejtettem a nevét.",
+          "Я забыл(а) его имя."
+        ],
+        [
+          "visszamegy",
+          "возвращаться",
+          "Visszamegyek a piacra.",
+          "Я возвращаюсь на рынок."
+        ]
+      ],
+      "grammar": [
+        "Прошедшее время: два спряжения",
+        "У некоторых глаголов основа меняется: vesz → vett, megy → ment. С определённым объектом: megtalálta a táskát. При отрицании приставка обычно стоит после глагола.",
+        "Vettem egy kenyeret. — Megtaláltam a táskát."
+      ],
+      "grammarTable": [
+        [
+          "Vettem egy kenyeret.",
+          "Я купил(а) хлеб.",
+          "неопределённый объект"
+        ],
+        [
+          "Megtaláltam a táskát.",
+          "Я нашёл (нашла) сумку.",
+          "определённый объект"
+        ],
+        [
+          "Nem hívtam fel a kávézót.",
+          "Я не позвонил(а) в кафе.",
+          "nem + глагол + приставка"
+        ]
+      ],
+      "preparation": [
+        [
+          "Vettem egy kenyeret.",
+          "Я купил(а) хлеб.",
+          "неопределённый объект"
+        ],
+        [
+          "Megtaláltam a táskát.",
+          "Я нашёл (нашла) сумку.",
+          "определённый объект"
+        ],
+        [
+          "Nem hívtam fel a kávézót.",
+          "Я не позвонил(а) в кафе.",
+          "nem + глагол + приставка"
+        ]
+      ],
+      "dialogue": [
+        "Olga: Jó napot!",
+        "Nem találtak egy kék táskát?",
+        "Eladó: Mikor járt itt?",
+        "Olga: Ma délelőtt.",
+        "A kulcsom is benne volt.",
+        "Eladó: Egy pillanat!",
+        "Erre a táskára gondol?",
+        "Olga: Igen, ez az!",
+        "Nagyon köszönöm!",
+        "Eladó: Szívesen!"
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Szombaton Olga a piacra ment.",
+            "В субботу Ольга пошла на рынок."
+          ],
+          [
+            "Vett egy kiló almát, kenyeret és sajtot.",
+            "Она купила килограмм яблок, хлеб и сыр."
+          ],
+          [
+            "Utána beült egy kávézóba.",
+            "Потом она зашла в кафе."
+          ],
+          [
+            "Amikor hazaért, észrevette, hogy nincs nála a kék táskája.",
+            "Когда она вернулась домой, то заметила, что синей сумки при ней нет."
+          ],
+          [
+            "A táskában volt a kulcsa és a pénztárcája.",
+            "В сумке были её ключ и кошелёк."
+          ],
+          [
+            "Először felhívta a kávézót, de ott nem találták a táskát.",
+            "Сначала она позвонила в кафе, но там сумку не нашли."
+          ],
+          [
+            "Ezután visszament a piacra.",
+            "После этого она вернулась на рынок."
+          ],
+          [
+            "Az egyik eladó felismerte Olgát, és megmutatta neki a táskát.",
+            "Один продавец узнал Ольгу и показал ей сумку."
+          ],
+          [
+            "Olga a zöldséges pult mellett felejtette.",
+            "Ольга оставила её возле овощного прилавка."
+          ],
+          [
+            "Szerencsére minden benne volt.",
+            "К счастью, всё осталось внутри."
+          ],
+          [
+            "Megköszönte az eladó segítségét, és boldogan hazament.",
+            "Она поблагодарила продавца за помощь и радостно пошла домой."
+          ]
+        ],
+        "q": "Где Ольга оставила сумку?",
+        "options": [
+          "У овощного прилавка.",
+          "В кафе.",
+          "В автобусе."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Потерянная вещь: рассказ о прошлом",
+        "Расскажите в 5–8 предложениях, как вы потеряли и нашли вещь.",
+        "Először … / Utána … / Szerencsére …"
+      ],
+      "min": 5,
+      "sourceLesson": 3
+    },
+    "translations": [
+      "Ольга: Добрый день!",
+      "Вы не находили синюю сумку?",
+      "Продавец: Когда вы здесь были?",
+      "Ольга: Сегодня утром.",
+      "В ней был и мой ключ.",
+      "Продавец: Одну минуту!",
+      "Вы имеете в виду эту сумку?",
+      "Ольга: Да, это она!",
+      "Большое спасибо!",
+      "Продавец: Пожалуйста!"
+    ],
+    "check": {
+      "q": "Nem ___ fel a kávézót. (én, múlt idő)",
+      "a": [
+        "hívtam",
+        "felhívom",
+        "hívok"
+      ],
+      "ok": 0,
+      "why": "При отрицании fel стоит после глагола; hívtam — первое лицо прошедшего времени."
+    },
+    "writingTranslations": [
+      "Сначала …",
+      "Затем …",
+      "К счастью …"
+    ],
+    "choiceTranslations": [
+      "я позвонил(а)",
+      "я позвоню (определённый объект)",
+      "я зову / звоню"
+    ]
+  },
+  {
+    "id": "market-quantity",
+    "hu": "Mennyiségek és fizetés",
+    "lesson": {
+      "title": "Количество и оплата",
+      "goal": "Закажите продукты с указанием количества и способа оплаты.",
+      "bridge": "Вспомните tárgyrag -t.",
+      "words": [
+        "vendéget vár",
+        "fél kiló",
+        "egy fej hagyma",
+        "darab",
+        "kifli",
+        "megkóstol"
+      ],
+      "extra": [
+        [
+          "vendéget vár",
+          "ждать гостей",
+          "Vendégeket várok.",
+          "Я жду гостей."
+        ],
+        [
+          "fél kiló",
+          "полкилограмма",
+          "Fél kiló sajtot kérek.",
+          "Полкилограмма сыра, пожалуйста."
+        ],
+        [
+          "egy fej hagyma",
+          "одна луковица",
+          "Egy fej hagymát veszek.",
+          "Я покупаю одну луковицу."
+        ],
+        [
+          "darab",
+          "штука",
+          "Két darabot kérek.",
+          "Две штуки, пожалуйста."
+        ],
+        [
+          "kifli",
+          "рогалик",
+          "Hat kiflit kérek.",
+          "Шесть рогаликов, пожалуйста."
+        ],
+        [
+          "megkóstol",
+          "пробовать на вкус",
+          "Megkóstolom a sajtot.",
+          "Я попробую сыр."
+        ]
+      ],
+      "grammar": [
+        "Количество и -val/-vel",
+        "После числительного существительное в единственном числе: három alma. При прямом дополнении: három almát. Способ оплаты: kártyával, készpénzzel.",
+        "Három alma van az asztalon. — Kérek három almát."
+      ],
+      "grammarTable": [
+        [
+          "Három alma van az asztalon.",
+          "На столе три яблока.",
+          "числительное + единственное число"
+        ],
+        [
+          "Kérek három almát.",
+          "Мне три яблока, пожалуйста.",
+          "винительный падеж"
+        ],
+        [
+          "Kártyával fizetek.",
+          "Я плачу картой.",
+          "-val/-vel"
+        ]
+      ],
+      "preparation": [
+        [
+          "Három alma van az asztalon.",
+          "На столе три яблока.",
+          "числительное + единственное число"
+        ],
+        [
+          "Kérek három almát.",
+          "Мне три яблока, пожалуйста.",
+          "винительный падеж"
+        ],
+        [
+          "Kártyával fizetek.",
+          "Я плачу картой.",
+          "-val/-vel"
+        ]
+      ],
+      "dialogue": [
+        "Vásárló: Jó napot kívánok!",
+        "Mennyibe kerül a paprika?",
+        "Eladó: Nyolcszáz forint kilója.",
+        "Vásárló: Akkor fél kilót kérek.",
+        "És kérek három paradicsomot is.",
+        "Eladó: Tessék, parancsoljon!",
+        "Mást adhatok?",
+        "Vásárló: Nem, köszönöm.",
+        "Fizethetek kártyával?",
+        "Eladó: Természetesen."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Marina szombaton vendégeket vár, ezért bevásárolni megy.",
+            "В субботу Марина ждёт гостей и поэтому идёт за покупками."
+          ],
+          [
+            "A piacon először zöldséget vesz.",
+            "На рынке она сначала покупает овощи."
+          ],
+          [
+            "Egy kiló paradicsomot, fél kiló paprikát és három fej hagymát kér.",
+            "Она просит килограмм помидоров, полкилограмма перца и три луковицы."
+          ],
+          [
+            "Az eladó megkérdezi, hogy szeretne-e uborkát is.",
+            "Продавец спрашивает, хочет ли она ещё и огурцов."
+          ],
+          [
+            "Marina két darabot választ.",
+            "Марина выбирает два."
+          ],
+          [
+            "Ezután a pékségben vesz egy kenyeret és hat kiflit.",
+            "Затем в пекарне она покупает буханку хлеба и шесть рогаликов."
+          ],
+          [
+            "A sajtboltban megkóstol egy sajtot, de túl drágának találja.",
+            "В сырном магазине она пробует один сыр, но считает, что он слишком дорогой."
+          ],
+          [
+            "Inkább húsz deka másik sajtot kér.",
+            "Вместо него она просит двести граммов другого сыра."
+          ],
+          [
+            "A pénztárnál kártyával szeretne fizetni.",
+            "На кассе она хочет расплатиться картой."
+          ],
+          [
+            "Hazafelé még bemegy egy kis üzletbe, mert otthon elfogyott a tej.",
+            "По дороге домой она ещё заходит в маленький магазин, потому что дома закончилось молоко."
+          ],
+          [
+            "Délre mindennel elkészül, így nyugodtan elkezdheti a főzést.",
+            "К полудню она со всем справляется и может спокойно начать готовить."
+          ]
+        ],
+        "q": "Что закончилось у Марины дома?",
+        "options": [
+          "Молоко.",
+          "Хлеб.",
+          "Помидоры."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Количество и оплата",
+        "Напишите список покупок с количествами и составьте короткий диалог у кассы.",
+        "Kérek … / Mennyibe kerül …? / Kártyával fizetek."
+      ],
+      "min": 5,
+      "sourceLesson": 4
+    },
+    "translations": [
+      "Покупатель: Добрый день!",
+      "Сколько стоит сладкий перец?",
+      "Продавец: Восемьсот форинтов за килограмм.",
+      "Покупатель: Тогда полкило, пожалуйста.",
+      "И ещё три помидора.",
+      "Продавец: Вот, пожалуйста!",
+      "Что-нибудь ещё?",
+      "Покупатель: Нет, спасибо.",
+      "Можно оплатить картой?",
+      "Продавец: Конечно."
+    ],
+    "check": {
+      "q": "Kérek három ___.",
+      "a": [
+        "almát",
+        "almákat",
+        "alma"
+      ],
+      "ok": 0,
+      "why": "После három существительное остаётся в единственном числе, а прямое дополнение получает -t: almát."
+    },
+    "writingTranslations": [
+      "Мне, пожалуйста, …",
+      "Сколько стоит …?",
+      "Я плачу картой."
+    ],
+    "choiceTranslations": [
+      "яблоко (вин. падеж)",
+      "яблоки (вин. падеж, мн. число)",
+      "яблоко (им. падеж)"
+    ]
+  },
+  {
+    "id": "weekend-future",
+    "hu": "Hétvégi tervek – jövő idő",
+    "lesson": {
+      "title": "Планы на выходные и будущее время",
+      "goal": "Согласуйте планы и предложите запасной вариант.",
+      "bridge": "Вспомните holnap и ha.",
+      "words": [
+        "terv",
+        "tervez",
+        "biciklizik",
+        "kiállítás",
+        "múzeum",
+        "helyett"
+      ],
+      "extra": [
+        [
+          "terv",
+          "план",
+          "Mi a terved?",
+          "Какой у тебя план?"
+        ],
+        [
+          "tervez",
+          "планировать",
+          "Kirándulást tervezünk.",
+          "Мы планируем поездку на природу."
+        ],
+        [
+          "biciklizik",
+          "ездить на велосипеде",
+          "Szombaton biciklizünk.",
+          "В субботу мы катаемся на велосипедах."
+        ],
+        [
+          "kiállítás",
+          "выставка",
+          "Kiállításra megyünk.",
+          "Мы идём на выставку."
+        ],
+        [
+          "múzeum",
+          "музей",
+          "A múzeum előtt találkozunk.",
+          "Мы встречаемся перед музеем."
+        ],
+        [
+          "helyett",
+          "вместо",
+          "Mozi helyett sétálunk.",
+          "Вместо кино мы гуляем."
+        ]
+      ],
+      "grammar": [
+        "Будущее: fog + инфинитив",
+        "Будущее можно выразить настоящим временем с указанием времени или конструкцией fog + инфинитив. При реальном условии с ha часто употребляется настоящее время.",
+        "Holnap sütök egy tortát. — Holnap sütni fogok."
+      ],
+      "grammarTable": [
+        [
+          "Holnap sütök egy tortát.",
+          "Завтра я испеку торт.",
+          "настоящее со значением будущего"
+        ],
+        [
+          "Holnap sütni fogok.",
+          "Завтра я буду печь.",
+          "инфинитив + fogok"
+        ],
+        [
+          "Ha esik az eső, otthon maradunk.",
+          "Если пойдёт дождь, останемся дома.",
+          "реальное условие"
+        ]
+      ],
+      "preparation": [
+        [
+          "Holnap sütök egy tortát.",
+          "Завтра я испеку торт.",
+          "настоящее со значением будущего"
+        ],
+        [
+          "Holnap sütni fogok.",
+          "Завтра я буду печь.",
+          "инфинитив + fogok"
+        ],
+        [
+          "Ha esik az eső, otthon maradunk.",
+          "Если пойдёт дождь, останемся дома.",
+          "реальное условие"
+        ]
+      ],
+      "dialogue": [
+        "Szása: Ráérsz szombaton délután?",
+        "Anna: Igen.",
+        "Miért kérdezed?",
+        "Szása: Van kedved megnézni egy kiállítást?",
+        "Anna: Szívesen!",
+        "Mikor találkozzunk?",
+        "Szása: Háromkor a múzeum előtt?",
+        "Anna: Nekem megfelel.",
+        "Ha változik valami, írj!"
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Szása és Anna péntek este a hétvégéről beszélgetnek.",
+            "В пятницу вечером Саша и Анна обсуждают выходные."
+          ],
+          [
+            "Szása szombaton szeretne biciklizni a Tisza mellett, Anna viszont inkább egy kiállításra menne.",
+            "В субботу Саша хочет покататься на велосипеде вдоль Тисы, а Анна предпочла бы сходить на выставку."
+          ],
+          [
+            "Megnézik a programokat, és úgy döntenek, hogy délelőtt bicikliznek, délután pedig múzeumba mennek.",
+            "Они смотрят афишу и решают утром покататься на велосипедах, а днём сходить в музей."
+          ],
+          [
+            "Ha esik az eső, a kerékpározás helyett moziba mennek.",
+            "Если пойдёт дождь, вместо велопрогулки они пойдут в кино."
+          ],
+          [
+            "Vasárnap Anna meghívja őket a testvéréhez ebédre.",
+            "В воскресенье Анна приглашает их на обед к своему брату или сестре."
+          ],
+          [
+            "Szása süteményt fog sütni, Anna pedig virágot vesz.",
+            "Саша испечёт пирог, а Анна купит цветы."
+          ],
+          [
+            "Este felhívják a barátaikat is, mert jövő héten közös kirándulást szeretnének szervezni.",
+            "Вечером они также звонят друзьям, потому что на следующей неделе хотят вместе организовать поездку."
+          ],
+          [
+            "Szása már nagyon várja a hétvégét: végre lesz ideje pihenni és találkozni azokkal, akiket szeret.",
+            "Саша уже очень ждёт выходных: наконец будет время отдохнуть и встретиться с близкими."
+          ]
+        ],
+        "q": "Что они сделают, если пойдёт дождь?",
+        "options": [
+          "Пойдут в кино.",
+          "Поедут на велосипедах.",
+          "Пойдут на рынок."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Планы на выходные и будущее время",
+        "Напишите планы на выходные и предложите другу другое занятие на случай дождя.",
+        "Szombaton … / Vasárnap … / Ha esik az eső, …"
+      ],
+      "min": 5,
+      "sourceLesson": 5
+    },
+    "translations": [
+      "Саша: Ты свободна в субботу после обеда?",
+      "Анна: Да.",
+      "А почему ты спрашиваешь?",
+      "Саша: Хочешь сходить на выставку?",
+      "Анна: С удовольствием!",
+      "Когда встретимся?",
+      "Саша: В три перед музеем?",
+      "Анна: Мне подходит.",
+      "Если что-то изменится, напиши!"
+    ],
+    "check": {
+      "q": "Holnap süteményt fogok ___.",
+      "a": [
+        "sütni",
+        "sütök",
+        "sütöttem"
+      ],
+      "ok": 0,
+      "why": "После fogok употребляется инфинитив sütni."
+    },
+    "writingTranslations": [
+      "В субботу …",
+      "В воскресенье …",
+      "Если пойдёт дождь, …"
+    ],
+    "choiceTranslations": [
+      "печь",
+      "я пеку",
+      "я пёк (пекла)"
+    ]
+  },
+  {
+    "id": "travel-personal",
+    "hu": "Utazás – személyragos főnévi igenév",
+    "lesson": {
+      "title": "Путешествие и личный инфинитив",
+      "goal": "Расскажите о необходимых действиях в поездке.",
+      "bridge": "Вспомните kell и инфинитив.",
+      "words": [
+        "menetrend",
+        "járat",
+        "vonatjegy",
+        "oda-vissza jegy",
+        "átszállás",
+        "vágány"
+      ],
+      "extra": [
+        [
+          "menetrend",
+          "расписание",
+          "Megnézem a menetrendet.",
+          "Я посмотрю расписание."
+        ],
+        [
+          "járat",
+          "рейс",
+          "Mikor indul a járat?",
+          "Когда отправляется рейс?"
+        ],
+        [
+          "vonatjegy",
+          "билет на поезд",
+          "Két vonatjegyet kérek.",
+          "Два билета на поезд, пожалуйста."
+        ],
+        [
+          "oda-vissza jegy",
+          "билет туда и обратно",
+          "Oda-vissza jegyet veszek.",
+          "Я покупаю билет туда и обратно."
+        ],
+        [
+          "átszállás",
+          "пересадка",
+          "Egy átszállás lesz.",
+          "Будет одна пересадка."
+        ],
+        [
+          "vágány",
+          "железнодорожный путь",
+          "Melyik vágányról indul?",
+          "С какого пути отправляется?"
+        ]
+      ],
+      "grammar": [
+        "Личный инфинитив с kell",
+        "Личное окончание инфинитива показывает, кто должен выполнить действие: szállnom — я, szállnod — ты, szállnunk — мы. Без личного окончания необходимость может быть общей.",
+        "Át kell szállnom. — Át kell szállnod."
+      ],
+      "grammarTable": [
+        [
+          "Át kell szállnom.",
+          "Мне нужно пересесть.",
+          "я"
+        ],
+        [
+          "Át kell szállnod.",
+          "Тебе нужно пересесть.",
+          "ты"
+        ],
+        [
+          "Át kell szállnunk.",
+          "Нам нужно пересесть.",
+          "мы"
+        ]
+      ],
+      "preparation": [
+        [
+          "Át kell szállnom.",
+          "Мне нужно пересесть.",
+          "я"
+        ],
+        [
+          "Át kell szállnod.",
+          "Тебе нужно пересесть.",
+          "ты"
+        ],
+        [
+          "Át kell szállnunk.",
+          "Нам нужно пересесть.",
+          "мы"
+        ]
+      ],
+      "dialogue": [
+        "Utas: Jó napot kívánok!",
+        "Két jegyet szeretnék kérni Pécsre, szombat reggelre.",
+        "Pénztáros: Egy útra vagy oda-vissza?",
+        "Utas: Oda-vissza, vasárnapi visszaúttal.",
+        "Pénztáros: Rendben.",
+        "A reggeli járatnál egyszer át kell szállni.",
+        "Utas: Hol kell átszállnunk?",
+        "Pénztáros: A jegyen szerepel az átszállás helye és ideje.",
+        "Utas: Köszönöm szépen.",
+        "Melyik vágányról indul a vonat?"
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Viktor és Liza hétvégén Pécsre utaznak.",
+            "На выходных Виктор и Лиза едут в Печ."
+          ],
+          [
+            "Péntek este megnézik a menetrendet, és kiválasztanak egy szombat reggeli vonatot.",
+            "В пятницу вечером они смотрят расписание и выбирают поезд на субботнее утро."
+          ],
+          [
+            "Az út során egyszer át kell szállniuk.",
+            "По дороге нужно один раз пересесть."
+          ],
+          [
+            "Viktor megveszi a jegyeket az interneten, Liza pedig szobát foglal egy kis szállodában.",
+            "Виктор покупает билеты в интернете, а Лиза бронирует номер в небольшой гостинице."
+          ],
+          [
+            "Szombaton időben kimennek az állomásra, de nem tudják, melyik vágányról indul a vonat.",
+            "В субботу они вовремя приезжают на станцию, но не знают, с какого пути отправляется поезд."
+          ],
+          [
+            "Megkérdeznek egy vasúti dolgozót, aki megmutatja nekik a helyes irányt.",
+            "Они спрашивают у железнодорожника, и он показывает им, куда идти."
+          ],
+          [
+            "Pécsen először a szállodába mennek, ahol a csomagjaikat hagyják.",
+            "В Пече они сначала идут в гостиницу, чтобы оставить багаж."
+          ],
+          [
+            "Délután megnézik a városközpontot, és egy étteremben vacsoráznak.",
+            "После обеда они осматривают центр города и ужинают в ресторане."
+          ],
+          [
+            "Vasárnap hazautaznak.",
+            "В воскресенье они возвращаются домой."
+          ],
+          [
+            "Mindketten örülnek, hogy az utazás alatt több helyzetben is magyarul tudtak beszélni.",
+            "Оба рады, что во время поездки смогли поговорить по-венгерски в нескольких ситуациях."
+          ]
+        ],
+        "q": "Сколько пересадок предстоит Виктору и Лизе?",
+        "options": [
+          "Одна.",
+          "Две.",
+          "Ни одной."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Путешествие и личный инфинитив",
+        "Опишите двухдневную поездку: транспорт, пересадку, гостиницу и планы.",
+        "Pécsre utazunk. / Át kell szállnunk. / Szobát foglalunk."
+      ],
+      "min": 5,
+      "sourceLesson": 9
+    },
+    "translations": [
+      "Пассажир: Добрый день!",
+      "Мне два билета до Печа на субботу утром.",
+      "Кассир: В одну сторону или туда и обратно?",
+      "Пассажир: Туда и обратно, обратно в воскресенье.",
+      "Кассир: Хорошо.",
+      "На утреннем рейсе потребуется одна пересадка.",
+      "Пассажир: Где нам нужно пересесть?",
+      "Кассир: Место и время пересадки указаны в билете.",
+      "Пассажир: Большое спасибо.",
+      "С какого пути отправляется поезд?"
+    ],
+    "check": {
+      "q": "Át kell ___. (mi)",
+      "a": [
+        "szállnunk",
+        "szállnom",
+        "szállnod"
+      ],
+      "ok": 0,
+      "why": "Mi требует личной формы szállnunk."
+    },
+    "writingTranslations": [
+      "Мы едем в Печ.",
+      "Нам нужно пересесть.",
+      "Мы бронируем номер."
+    ],
+    "choiceTranslations": [
+      "нам пересесть",
+      "мне пересесть",
+      "тебе пересесть"
+    ]
+  },
+  {
+    "id": "professions-role",
+    "hu": "Foglalkozások – -ként",
+    "lesson": {
+      "title": "Профессии и рабочий опыт",
+      "goal": "Расскажите о профессии, навыках и опыте работы.",
+      "bridge": "Вспомните dolgozom и tudok.",
+      "words": [
+        "foglalkozás",
+        "autószerelő",
+        "üzem",
+        "alkatrész",
+        "műszak",
+        "önéletrajz"
+      ],
+      "extra": [
+        [
+          "foglalkozás",
+          "профессия",
+          "Mi a foglalkozása?",
+          "Кем вы работаете?"
+        ],
+        [
+          "autószerelő",
+          "автомеханик",
+          "Autószerelőként dolgozom.",
+          "Я работаю автомехаником."
+        ],
+        [
+          "üzem",
+          "предприятие",
+          "Egy üzemben dolgozik.",
+          "Он работает на предприятии."
+        ],
+        [
+          "alkatrész",
+          "деталь",
+          "Új alkatrészt keresek.",
+          "Я ищу новую деталь."
+        ],
+        [
+          "műszak",
+          "смена",
+          "Mikor kezdődik a műszak?",
+          "Когда начинается смена?"
+        ],
+        [
+          "önéletrajz",
+          "резюме",
+          "Elküldöm az önéletrajzomat.",
+          "Я отправлю своё резюме."
+        ]
+      ],
+      "grammar": [
+        "Роль: -ként; умение: tud + инфинитив",
+        "Окончание -ként обозначает роль или профессию: tanárként dolgozom. Оно одинаково для слов с разными гласными. Tudok + инфинитив обозначает умение.",
+        "Autószerelő vagyok. — Autószerelőként dolgozom."
+      ],
+      "grammarTable": [
+        [
+          "Autószerelő vagyok.",
+          "Я автомеханик.",
+          "профессия"
+        ],
+        [
+          "Autószerelőként dolgozom.",
+          "Я работаю автомехаником.",
+          "роль: -ként"
+        ],
+        [
+          "Tudok autót szerelni.",
+          "Я умею ремонтировать автомобили.",
+          "tudok + инфинитив"
+        ]
+      ],
+      "preparation": [
+        [
+          "Autószerelő vagyok.",
+          "Я автомеханик.",
+          "профессия"
+        ],
+        [
+          "Autószerelőként dolgozom.",
+          "Я работаю автомехаником.",
+          "роль: -ként"
+        ],
+        [
+          "Tudok autót szerelni.",
+          "Я умею ремонтировать автомобили.",
+          "tudok + инфинитив"
+        ]
+      ],
+      "dialogue": [
+        "Pavel: Jó napot kívánok!",
+        "Az autószerelői állás miatt telefonálok.",
+        "Munkáltató: Jó napot!",
+        "Van szerelői tapasztalata?",
+        "Pavel: Igen, korábban öt évig dolgoztam autószerelőként.",
+        "Munkáltató: Mikor tudna munkába állni?",
+        "Pavel: Januártól.",
+        "Milyen a munkaidő?",
+        "Munkáltató: Hétfőtől péntekig, reggel nyolctól délután négyig.",
+        "Pavel: Köszönöm.",
+        "Hová küldhetem az önéletrajzomat?",
+        "Munkáltató: A hirdetésben megadott e-mail-címre."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Pavel három éve él Magyarországon.",
+            "Павел живёт в Венгрии три года."
+          ],
+          [
+            "Korábban autószerelőként dolgozott, most egy üzemben szerel össze alkatrészeket.",
+            "Раньше он работал автомехаником, а теперь собирает детали на заводе."
+          ],
+          [
+            "Reggel hatkor kezd, délután kettőkor végez.",
+            "Он начинает работать в шесть утра и заканчивает в два часа дня."
+          ],
+          [
+            "A felesége, Olga egy szállodában dolgozik recepciósként.",
+            "Его жена Ольга работает администратором в гостинице."
+          ],
+          [
+            "Ő gyakran délutános műszakban van.",
+            "Она часто работает во вторую смену."
+          ],
+          [
+            "Pavel szeretne a szakmájában elhelyezkedni, ezért álláshirdetéseket olvas.",
+            "Павел хочет найти работу по специальности, поэтому читает объявления."
+          ],
+          [
+            "Talált egy autószervizt, ahol gyakorlattal rendelkező szerelőt keresnek.",
+            "Он нашёл автосервис, где ищут механика с опытом."
+          ],
+          [
+            "A hirdetés szerint fontos a pontos munkavégzés és az alapfokú magyar nyelvtudás.",
+            "В объявлении сказано, что важны аккуратность в работе и базовое знание венгерского."
+          ],
+          [
+            "Pavel telefonon érdeklődik az állásról, majd elküldi az önéletrajzát.",
+            "Павел звонит, чтобы узнать о вакансии, а затем отправляет резюме."
+          ],
+          [
+            "A következő héten személyes beszélgetésre hívják.",
+            "На следующей неделе его приглашают на личную беседу."
+          ],
+          [
+            "Előtte a feleségével gyakorolja, hogyan mutassa be magyarul a korábbi munkáját.",
+            "Перед ней он тренируется с женой рассказывать по-венгерски о своей прежней работе."
+          ]
+        ],
+        "q": "Кем Павел работал раньше?",
+        "options": [
+          "Автомехаником.",
+          "Поваром.",
+          "Администратором."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Профессии и рабочий опыт",
+        "Напишите короткое профессиональное представление с вымышленными или реальными данными.",
+        "Korábban … dolgoztam. / Tudok … / Reggel … kezdek."
+      ],
+      "min": 5,
+      "sourceLesson": 13
+    },
+    "translations": [
+      "Павел: Добрый день!",
+      "Звоню насчёт вакансии автомеханика.",
+      "Работодатель: Добрый день!",
+      "У вас есть опыт работы механиком?",
+      "Павел: Да, раньше я пять лет работал автомехаником.",
+      "Работодатель: Когда вы могли бы приступить к работе?",
+      "Павел: С января.",
+      "Какой рабочий график?",
+      "Работодатель: С понедельника по пятницу, с восьми утра до четырёх дня.",
+      "Павел: Спасибо.",
+      "Куда можно отправить резюме?",
+      "Работодатель: На электронную почту, указанную в объявлении."
+    ],
+    "check": {
+      "q": "Olga recepciós___ dolgozik.",
+      "a": [
+        "ként",
+        "ból",
+        "hoz"
+      ],
+      "ok": 0,
+      "why": "-ként обозначает роль: recepciósként — в качестве администратора."
+    },
+    "writingTranslations": [
+      "Раньше я работал(а) …",
+      "Я умею …",
+      "Утром я начинаю …"
+    ],
+    "choiceTranslations": [
+      "в качестве",
+      "из",
+      "к"
+    ]
+  },
+  {
+    "id": "family-possessive",
+    "hu": "Család – több birtok",
+    "lesson": {
+      "title": "Семья и множественное число принадлежности",
+      "goal": "Расскажите о близких и нескольких принадлежащих вам предметах.",
+      "bridge": "Вспомните barátom, barátod, barátja.",
+      "words": [
+        "családtag",
+        "rokon",
+        "házastárs",
+        "testvér",
+        "báty",
+        "öcs"
+      ],
+      "extra": [
+        [
+          "családtag",
+          "член семьи",
+          "Sok családtag érkezik.",
+          "Приедет много членов семьи."
+        ],
+        [
+          "rokon",
+          "родственник",
+          "Rokonokkal találkozom.",
+          "Я встречаюсь с родственниками."
+        ],
+        [
+          "házastárs",
+          "супруг, супруга",
+          "A házastársammal utazom.",
+          "Я еду с супругом (супругой)."
+        ],
+        [
+          "testvér",
+          "брат или сестра",
+          "Két testvérem van.",
+          "У меня двое братьев или сестёр."
+        ],
+        [
+          "báty",
+          "старший брат",
+          "A bátyám Szegeden él.",
+          "Мой старший брат живёт в Сегеде."
+        ],
+        [
+          "öcs",
+          "младший брат",
+          "Az öcsém tanul.",
+          "Мой младший брат учится."
+        ]
+      ],
+      "grammar": [
+        "Несколько предметов принадлежности",
+        "Сравните barátom (мой друг) и barátaim (мои друзья). Показатель множественности принадлежности -i стоит перед личным окончанием. Форма зависит от основы: könyvem → könyveim.",
+        "Ez a barátom. — Ők a barátaim."
+      ],
+      "grammarTable": [
+        [
+          "Ez a barátom.",
+          "Это мой друг.",
+          "один друг"
+        ],
+        [
+          "Ők a barátaim.",
+          "Это мои друзья.",
+          "несколько друзей"
+        ],
+        [
+          "Ezek a könyveim.",
+          "Это мои книги.",
+          "könyv → könyveim"
+        ]
+      ],
+      "preparation": [
+        [
+          "Ez a barátom.",
+          "Это мой друг.",
+          "один друг"
+        ],
+        [
+          "Ők a barátaim.",
+          "Это мои друзья.",
+          "несколько друзей"
+        ],
+        [
+          "Ezek a könyveim.",
+          "Это мои книги.",
+          "könyv → könyveim"
+        ]
+      ],
+      "dialogue": [
+        "Olga: Szia, Éva!",
+        "Ráérsz vasárnap?",
+        "Éva: Igen, miért?",
+        "Olga: Családi ebédet szervezünk.",
+        "Van kedved eljönni?",
+        "Éva: Nagyon szívesen!",
+        "Vigyek valamit?",
+        "Olga: Ha szeretnél, hozhatsz egy kis süteményt.",
+        "Éva: Rendben.",
+        "Mikorra menjek?",
+        "Olga: Délre várunk.",
+        "A testvéremék is itt lesznek.",
+        "Éva: Köszönöm a meghívást!"
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Olga vasárnap családi ebédet szervez.",
+            "В воскресенье Ольга устраивает семейный обед."
+          ],
+          [
+            "A testvére a férjével és két gyermekével érkezik.",
+            "Её сестра приезжает с мужем и двумя детьми."
+          ],
+          [
+            "Olga meghívja a szomszédját, Évát is, mert régóta jó barátnők.",
+            "Ольга приглашает и соседку Еву, потому что они давно дружат."
+          ],
+          [
+            "Délelőtt a konyhában készül az ebéd, a gyerekek pedig a kertben játszanak.",
+            "Утром на кухне готовят обед, а дети играют в саду."
+          ],
+          [
+            "Éva süteményt hoz, Olga testvére pedig salátát készít.",
+            "Ева приносит выпечку, а сестра Ольги готовит салат."
+          ],
+          [
+            "Ebéd közben a családtagok mesélnek a munkájukról és a hétvégi programjaikról.",
+            "За обедом члены семьи рассказывают о работе и о планах на выходные."
+          ],
+          [
+            "Olga megmutatja a nyaraláson készült fényképeit.",
+            "Ольга показывает фотографии из отпуска."
+          ],
+          [
+            "Délután közösen társasjátékoznak.",
+            "Днём они вместе играют в настольные игры."
+          ],
+          [
+            "Amikor a vendégek hazamennek, megköszönik a meghívást.",
+            "Уходя домой, гости благодарят за приглашение."
+          ],
+          [
+            "Olga örül, hogy ilyen kellemes napot tölthetett a szeretteivel.",
+            "Ольга рада, что смогла так приятно провести день с близкими."
+          ],
+          [
+            "Megbeszélik, hogy a következő hónapban ismét találkoznak, ezúttal Évánál.",
+            "Они договариваются снова встретиться через месяц, на этот раз у Евы."
+          ]
+        ],
+        "q": "Что приносит Эва?",
+        "options": [
+          "Выпечку.",
+          "Суп.",
+          "Цветы."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Семья и множественное число принадлежности",
+        "Опишите семью или друзей и составьте приглашение на обед.",
+        "A családom … / A barátaim … / Vasárnap …"
+      ],
+      "min": 5,
+      "sourceLesson": 14
+    },
+    "translations": [
+      "Ольга: Привет, Ева!",
+      "Ты свободна в воскресенье?",
+      "Ева: Да, а почему?",
+      "Ольга: Мы устраиваем семейный обед.",
+      "Хочешь прийти?",
+      "Ева: С удовольствием!",
+      "Что-нибудь принести?",
+      "Ольга: Если хочешь, можешь принести немного выпечки.",
+      "Ева: Хорошо.",
+      "К которому часу прийти?",
+      "Ольга: Ждём к полудню.",
+      "Мой брат или моя сестра тоже придёт с семьёй.",
+      "Ева: Спасибо за приглашение!"
+    ],
+    "check": {
+      "q": "Ők az én ___. (több barát)",
+      "a": [
+        "barátaim",
+        "barátom",
+        "barátja"
+      ],
+      "ok": 0,
+      "why": "Barátaim обозначает нескольких друзей, принадлежащих к кругу говорящего."
+    },
+    "writingTranslations": [
+      "Моя семья …",
+      "Мои друзья …",
+      "В воскресенье …"
+    ],
+    "choiceTranslations": [
+      "мои друзья",
+      "мой друг",
+      "его/её друг"
+    ]
+  }
+]);
   return units;
 })();

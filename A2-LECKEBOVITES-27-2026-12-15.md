@@ -1,0 +1,3 @@
+# A2 – 27 irányított lecke
+
+Hat új lecke a korábbi saját A2–B1 forrásanyag utolsó hat A2 témájából. Elkülönített nyelvtani célok: múlt idejű tárgyas ragozás és igekötő, mennyiség és fizetés, jövő idő, személyragos főnévi igenév, -ként, több birtok. A korábbi 21 lecke sorrendje és azonosítója változatlan. A teljes eredeti olvasmány és párbeszéd megmaradt, új célzott szókártyák és nyelvtani példák készültek. Szerkezeti ellenőrzés megtörtént; böngészős és anyanyelvi ellenőrzés, teljes hangosítás még szükséges. A 14 részletes A2 forráslecke immár mind szerepel a vezetett útban, eltérő nyelvtani fókuszokkal.
