@@ -120,6 +120,11 @@ def smoke_online(adb, shell, pkg, log, native_open, native_home, native_resume, 
         assert 'lesson=4' not in read_last(), 'Fresh emulator unexpectedly has that lesson saved before opening it'
         cdp.click('a[href^="tanulasi-terkep.html?level=A2"]')
         until(lambda: cdp.js('location.pathname')==MAP and cdp.js("""!!document.querySelector('#lessons a[href*="lesson=4"]')"""),'A2 roadmap')
+        # The unified A2 map hides free-access lessons inside a disclosure.
+        # Open it as a learner would instead of hitting an invisible row.
+        if not cdp.js("document.querySelector('#free-course').open"):
+            cdp.click('#free-course > summary')
+        until(lambda: cdp.js("document.querySelector('#free-course').open"),'A2 free practice opened')
         cdp.click('#lessons a[href*="lesson=4"]')
         def lesson_ready():
             current = urlparse(cdp.js('location.href') or '')
