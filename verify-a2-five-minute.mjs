@@ -37,6 +37,7 @@ try{
   const beforeA1=await raw(a1),beforeA2=await raw(a2);
   if(demo)await open('a1-mission.html?level=A2&demo=parcel');
   else await entry.click();
+  await page.waitForFunction(level=>document.title.endsWith(level)&&document.querySelector('#screen h2'), 'A2');
   assert.match(await page.title(),/A2$/);
   assert.equal(await page.locator('#missionCourseBack').getAttribute('href'),'./?level=A2');
   if(demo){

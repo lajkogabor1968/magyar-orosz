@@ -37,6 +37,7 @@ try{
   const beforeA1=await raw(a1),beforeA2=await raw(a2),beforeB1=await raw(b1);
   if(demo)await open('a1-mission.html?level=B1&demo=tap-repair');
   else await entry.click();
+  await page.waitForFunction(level=>document.title.endsWith(level)&&document.querySelector('#screen h2'), 'B1');
   assert.match(await page.title(),/B1$/);
   assert.equal(await page.locator('#missionCourseBack').getAttribute('href'),'./?level=B1');
   async function write(text,score){

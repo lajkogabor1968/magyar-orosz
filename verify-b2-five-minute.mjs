@@ -36,6 +36,7 @@ try{
   const beforeLower=await Promise.all(lower.map(raw)),beforeB2=await raw(b2);
   if(demo)await open('a1-mission.html?level=B2&demo=hybrid');
   else await entry.click();
+  await page.waitForFunction(level=>document.title.endsWith(level)&&document.querySelector('#screen h2'), 'B2');
   assert.match(await page.title(),/B2$/);
   assert.equal(await page.locator('#missionCourseBack').getAttribute('href'),'./?level=B2');
   async function write(text,score){
