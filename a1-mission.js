@@ -1,10 +1,10 @@
-/* A1–B1 daily situational missions. Local first answers and recovery are separate evidence. */
+/* A1–B2 daily situational missions. Local first answers and recovery are separate evidence. */
 (()=>{
 'use strict';
 const params=new URLSearchParams(location.search);
 const requestedLevel=params.get('level');
-const level=['A2','B1'].includes(requestedLevel)?requestedLevel:'A1';
-const config=level==='B1'?window.TanmuhelyB1Five:level==='A2'?window.TanmuhelyA2Five:null;
+const level=['A2','B1','B2'].includes(requestedLevel)?requestedLevel:'A1';
+const config={A2:window.TanmuhelyA2Five,B1:window.TanmuhelyB1Five,B2:window.TanmuhelyB2Five}[level]||null;
 const KEY='magyarorosz.'+level.toLowerCase()+'-daily-mission.v1', DAY=86400000;
 const demoId=config?.demoId||'payment', demoTitle=config?.demoTitle||'Пробный урок: оплата в магазине';
 const demo=params.get('demo')===demoId&&params.get('review')!=='1';
