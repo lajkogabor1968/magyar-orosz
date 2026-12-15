@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {assertBlockingScriptOrder} from './test-script-order.mjs';
 import {readFileSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -75,7 +76,7 @@ for(const [offset,lesson] of lessons.entries()){
 }
 
 const scripts=read('index.html');
-assert.match(scripts,/src="a1-guided-lessons-17-20\.js[^\"]*"[^\n]*src="a1-guided-lessons-21-24\.js[^\"]*"[^\n]*src="lesson-book\.js/);
+assertBlockingScriptOrder(scripts, ["a1-guided-lessons-17-20.js","a1-guided-lessons-21-24.js","lesson-book.js"]);
 assert.match(book,/courses\.A1\.push\(\.\.\.actionUnits\.lessons\)/);
 assert.match(book,/Object\.assign\(checks,actionUnits\.checks\)/);
 assert.match(book,/chapterVisuals\.A1\.push\(\.\.\.actionUnits\.visuals\)/);

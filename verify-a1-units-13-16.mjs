@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {assertBlockingScriptOrder} from './test-script-order.mjs';
 import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -82,8 +83,7 @@ assert.match(book, /Object\.assign\(checks,familyAndWorkUnits\.checks\)/,
   'Az új nyelvtani kérdések nem csatlakoznak az alkalmazáshoz.');
 assert.match(book, /chapterVisuals\.A1\.push\(\.\.\.familyAndWorkUnits\.visuals\)/,
   'Az új tematikus ábrák nem csatlakoznak az alkalmazáshoz.');
-assert.match(read('index.html'), /src="a1-guided-lessons-13-16\.js[^\"]*"[^\n]*src="lesson-book\.js/,
-  'A böngésző az új tananyagot a leckemotor előtt kell, hogy betöltse.');
+assertBlockingScriptOrder(read('index.html'), ["a1-guided-lessons-13-16.js","lesson-book.js"]);
 
 console.log('✓ A1 13–16: négy teljes kétnyelvű lecke, hibátlan szerkezeti kapcsolatok.');
 console.log('✓ Helyes leckesorrend, 4 nyelvtani kérdés, 4 olvasmány és 4 ötmondatos írásfeladat.');

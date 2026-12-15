@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {assertBlockingScriptOrder} from './test-script-order.mjs';
 import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -68,8 +69,7 @@ assert.match(book, /render\(\)\{(?:window\.TanuloVoiceCompareReset\?\.\(\);)?\$\
   'Leckeváltás után az előző lecke visszajelzését törölni kell.');
 assert.match(book, /const answer=reading\.options\[reading\.answer\];/,
   'Az olvasmány-visszajelzésnek egyetlen záró írásjelet szabad hozzáadnia.');
-assert.match(read('index.html'), /src="a1-guided-lessons-next\.js[^\"]*"[^\n]*src="lesson-book\.js/,
-  'A folytatásnak a tanulói felület betöltése előtt kell érkeznie.');
+assertBlockingScriptOrder(read('index.html'), ["a1-guided-lessons-next.js","lesson-book.js"]);
 assert.match(book, /courses\.A1\.push\(\.\.\.continuation\.lessons\)/,
   'A 9–12. lecke nem kapcsolódik a tanulási útvonalhoz.');
 assert.match(book, /Object\.assign\(checks,continuation\.checks\)/,

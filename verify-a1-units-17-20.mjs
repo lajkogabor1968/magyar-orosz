@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {assertBlockingScriptOrder} from './test-script-order.mjs';
 import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -78,8 +79,7 @@ assert.match(book, /Object\.assign\(checks,locationUnits\.checks\)/,
   'Az új nyelvtani javítókulcsok nincsenek bekötve.');
 assert.match(book, /chapterVisuals\.A1\.push\(\.\.\.locationUnits\.visuals\)/,
   'Az új leckék vizuális példái nincsenek bekötve.');
-assert.match(read('index.html'), /src="a1-guided-lessons-17-20\.js[^\"]*"[^\n]*src="lesson-book\.js/,
-  'Az új tartalomnak a leckeprogram előtt kell betöltődnie.');
+assertBlockingScriptOrder(read('index.html'), ["a1-guided-lessons-17-20.js","lesson-book.js"]);
 
 console.log('✓ A1 17–20: 4 kétnyelvű helyviszony-lecke; 4 javítókulcs, 4 olvasmány és 4 írásfeladat.');
 console.log('✓ Minden új szóhoz magyar–orosz példa, legfeljebb 20 kártya és tanári sorrend tartozik.');
