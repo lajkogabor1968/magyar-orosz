@@ -1070,7 +1070,7 @@ function renderErrorSummary(){
 function renderAnnaLesson(){
  const panel=$('annaLesson');
  if(!panel)return;
- panel.hidden=level!=='A1';
+ panel.hidden=!['A1','A2'].includes(level);
  if(panel.hidden)return;
  const phase=step<2?0:step<5?1:2;
  panel.querySelectorAll('#annaLessonPlan > li').forEach((item,i)=>{
@@ -1086,6 +1086,10 @@ function renderAnnaLesson(){
   ['Прочитайте короткий текст и ответьте на вопрос по нему.','Olvasd el a rövid szöveget, majd válaszolj a hozzá tartozó kérdésre.'],
   ['Ответьте на текущий вопрос. Проверку можно проходить не спеша.','Válaszolj az éppen látható kérdésre. Nem kell sietni.']
  ];
+ if(level==='A2'){
+  suggestions[0]=['Откройте переводы пяти разных карточек, чтобы продолжить. Начните с одной.','A továbblépéshez nyisd meg öt különböző kártya fordítását. Kezdj eggyel.'];
+  suggestions[4]=['Напишите короткий текст по образцу и проверьте его структуру.','Írj rövid szöveget a minta alapján, majd nézd át a szerkezetét.'];
+ }
  const [ru,hu]=canAdvance()
   ? (step===5?['Нажмите «Завершить урок».','Nyomd meg a Lecke befejezése gombot.']:['Нажмите «Следующий шаг».','Nyomd meg a Következő lépés gombot.'])
   : suggestions[step];
@@ -1095,7 +1099,7 @@ function renderAnnaLesson(){
 const annaLessonPanel=$('annaLesson');
 if(annaLessonPanel)annaLessonPanel.addEventListener('toggle',()=>{if(annaLessonPanel.open)renderAnnaLesson()});
 function stageView(){
- if($('annaLesson'))$('annaLesson').hidden=level!=='A1';
+ if($('annaLesson'))$('annaLesson').hidden=!['A1','A2'].includes(level);
  const quick=$('integratedQuickSections');
  if(quick){quick.hidden=level!=='A1';quick.querySelectorAll('[data-preview-section]').forEach(b=>{b.setAttribute('aria-pressed','false');});$('integratedQuickReturn').hidden=true;$('integratedQuickHint').textContent='Просмотр не меняет ваш этап и не заменяет проверку знаний.';}
  $('integratedStepNext').hidden=false;

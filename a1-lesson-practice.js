@@ -74,10 +74,14 @@ function home(){
  }
  focus(heading);
 }
+function practiceAnna(heading,unit,phase,ru,hu) {
+ window.AnnaLessonGuide?.mount(heading,()=>({phase,ru,hu,where:'Сейчас: короткая тренировка к уроку '+unit.id+'.'}));
+}
 function landing(unit){
  clear();
  append(root,'p','Урок '+unit.id+' из 46','kicker');
  const h=head(unit.title);
+ practiceAnna(h,unit,0,'Откройте «Подготовка» и прочитайте один пример. Знакомую тему можно сразу практиковать.','Nyisd meg a felkészítőt, és olvass el egy példát. Ismerős témánál rögtön gyakorolhatsz.');
  append(root,'p','Изучите правило и примеры, затем проверьте себя. Если тема уже знакома, можно начать сразу.');
  const options=append(root,'div',undefined,'actions'), r=record(unit.id);
  const run=unfinished(r.attempt);
@@ -111,6 +115,8 @@ function question(unit,index){
  append(root,'p',(a.mode==='retry'?'Работа над ошибками':'Урок '+unit.id)+' · '+(index+1)+' / '+a.items.length,'kicker');
  const prog=append(root,'progress',undefined,'prog');prog.max=a.items.length;prog.value=index;prog.setAttribute('aria-label','Задания в этой тренировке');
  const heading=head(task.ask);
+ practiceAnna(heading,unit,result?2:1,result?'Посмотрите обратную связь и перейдите к следующему заданию.':task.type==='listen'?'Прослушайте фразу или воспользуйтесь режимом чтения.':'Прочитайте задание и дайте один ответ.',result?'Nézd meg a visszajelzést, majd lépj tovább.':task.type==='listen'?'Hallgasd meg a mondatot, vagy válaszd az olvasó módot.':'Olvasd el a feladatot, és adj egy választ.');
+
  const alternative=task.type==='listen'?'Прочитайте реплику. Что она значит?':'';
  if(task.cue)append(root,'p',task.cue,'meta');
  let area, feedback, chooseButtons=[], input, go, playNormal, playSlow;
@@ -201,6 +207,8 @@ function finish(unit){
  clear();
  const r=record(unit.id), a=r.attempt;
  append(root,'p','Урок '+unit.id+' · '+unit.title,'kicker');const h=head(a.mode==='retry'?'Повторение завершено':'Тренировка завершена');
+ practiceAnna(h,unit,2,'Посмотрите результат. Можно повторить трудные задания или открыть следующий урок.','Nézd meg az eredményt. Ismételhetsz, vagy megnyithatod a következő leckét.');
+
  append(root,'p','Верно с первой попытки: '+a.answers.filter(x=>x.good).length+' / '+a.items.length,'prompt');
  if(a.answers.some(x=>x.asText))append(root,'p','Одно задание выполнено как чтение; аудирование в этой попытке не засчитано.');
  if(a.mode==='retry'&&r.latest)append(root,'p','Основной результат не изменился: '+r.latest.score+' / '+r.latest.total+'.','muted');

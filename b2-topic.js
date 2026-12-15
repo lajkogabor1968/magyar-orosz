@@ -16,6 +16,47 @@
   const display = (target, r, h) => target.replaceChildren(bilingual(r, h));
   const sections = [...main.querySelectorAll('details.lesson')];
   const reading = sections[5];
+  function connectAnna() {
+    const title = main.querySelector('h1') || document.querySelector('h1');
+    let active = sections.find(s => s.open), lastField = null;
+    const refresh = window.AnnaLessonGuide?.mount(title, () => {
+      const current = active && active.open ? active : sections.find(s => s.open);
+      const n = sections.indexOf(current);
+      const heading = current?.querySelector('summary [lang="ru"]')?.textContent;
+      const where = heading ? 'Сейчас: '+heading+'.' : 'Сейчас: начало тематического урока B2.';
+      const give = (phase,ru,hu) => ({where,phase,ru,hu});
+      if (n < 0 || n === 0) return give(0,'Откройте раздел «Словарь» и выберите одно полезное выражение.', 'Nyisd meg a szókincset, és válassz egy hasznos kifejezést.');
+      if (n === 6 || n === 7) {
+        const filled = n===7 && Boolean(current.querySelector('textarea')?.value.trim());
+        return filled ? give(2,'Проверьте, понятно ли ваше главное утверждение и подкреплено ли оно примером.', 'Nézd meg, érthető-e a fő állításod, és alátámasztottad-e példával.')
+          : give(1,n===6?'Сформулируйте свою позицию и назовите один аргумент.':'Напишите первое предложение своего ответа.',n===6?'Mondd el az álláspontodat, majd hozz egy érvet.':'Írd le a válaszod első mondatát.');
+      }
+      if(n===2 && current.querySelector('fieldset[data-answer][disabled]')) return give(0,'Прослушайте диалог до конца или выберите отдельный режим чтения.','Hallgasd végig a párbeszédet, vagy válaszd a külön olvasó módot.');
+      const field=lastField?.closest('.lesson')===current?lastField:null;
+      if(field?.querySelector('.b2-wrong'))return give(2,'Прочитайте подсказку под последним ответом и попробуйте ещё раз.','Olvasd el a legutóbbi válasz alatti visszajelzést, majd próbáld újra.');
+      if(field?.querySelector('.b2-correct'))return give(2,'Посмотрите пояснение к ответу, затем переходите к следующему заданию.','Nézd meg a válasz magyarázatát, majd lépj a következő feladatra.');
+      if(n===5)return give(1,'Прочитайте абзац и найдите в нём опору для первого ответа.','Olvass el egy bekezdést, és keresd meg benne, mi támasztja alá az első választ.');
+      return give(1,'Разберите один пример и попробуйте ответить на следующий вопрос.', 'Nézz meg egy példát, majd próbálj válaszolni a következő kérdésre.');
+    });
+    if(!refresh)return;
+    sections.forEach(section=>section.addEventListener('toggle',()=>{if(section.open)active=section;refresh();}));
+    main.addEventListener('change',event=>{
+      const section=event.target.closest('.lesson');
+      if(!section)return;
+      active=section;lastField=event.target.closest('fieldset[data-answer]');Promise.resolve().then(refresh);
+    });
+    main.addEventListener('input',event=>{if(event.target.id==='writing'){active=event.target.closest('.lesson');refresh();}});
+    if(typeof MutationObserver==='function'){
+      const watch=new MutationObserver(refresh);
+      sections[2]?.querySelectorAll('fieldset[data-answer]').forEach(field=>watch.observe(field,{attributes:true,attributeFilter:['disabled']}));
+    }
+  }
+  if(window.AnnaLessonGuide)connectAnna();
+  else {
+    const script=document.createElement('script');script.src='anna-lesson-guide.js?v=1';
+    script.onload=connectAnna;document.head.append(script);
+  }
+
   sections.forEach(section => {
     const summary = section.querySelector('summary');
     const secondary = summary.querySelector('small');
