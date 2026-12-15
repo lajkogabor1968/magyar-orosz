@@ -164,6 +164,28 @@ def smoke_online(adb, shell, pkg, log, native_open, native_home, native_resume, 
         until(lesson_ready,'native Continue returns to Csomagátvétel')
         assert cdp.js("""JSON.parse(localStorage.getItem('magyarorosz.lesson-checkpoint.v1')||'{}')['A2:3']?.flipped?.includes(0)"""),'translation checkpoint was lost'
         log('PASS native Back/Continue preserve the actual lesson and checkpoint; map does not add study time')
+        last_lesson=read_last()
+        native_open()
+        selector='a[href="hangparok.html"]'
+        until(lambda: cdp.js('location.pathname')==CATALOG and cdp.js(
+            f'!!document.querySelector({json.dumps(selector)})'), 'shared catalogue links to sound-pair practice')
+        cdp.click(selector)
+        until(lambda: cdp.js("""location.pathname==='/magyar-orosz/hangparok.html' &&
+             document.readyState==='complete' && document.querySelector('#mode')?.disabled===false
+        """), 'sound-pair trainer inside the WebView', timeout=65)
+        assert read_last()==last_lesson, 'Sound-pair practice replaced the last lesson'
+        cdp.click('#mode')
+        until(lambda: cdp.js("!document.querySelector('#study').hidden"),'unscored sound comparison')
+        assert cdp.js("document.querySelector('#round').hidden && document.querySelector('#result').hidden")
+        cdp.click('#studyWords .word-row button')
+        until(lambda: cdp.js("document.querySelector('#studyStatus').textContent==='Запись закончилась.'"),
+              'sound-pair recording completes in WebView',timeout=40)
+        assert read_last()==last_lesson, 'Audio practice replaced the last lesson'
+        native_home()
+        native_resume()
+        until(lesson_ready,'native Continue still returns to Csomagátvétel after sound pairs')
+        assert cdp.js("""JSON.parse(localStorage.getItem('magyarorosz.lesson-checkpoint.v1')||'{}')['A2:3']?.flipped?.includes(0)"""),'translation checkpoint was lost after sound-pair practice'
+        log('PASS Android sound-pair comparison plays a recording and Continue preserves the original A2 lesson and checkpoint')
     finally:
         cdp.close()
         adb('forward','--remove',f'tcp:{port}')

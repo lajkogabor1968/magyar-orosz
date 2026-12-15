@@ -186,7 +186,7 @@ public class MainActivity extends ComponentActivity {
   l.addView(label("Сегодня: "+studySeconds(today())/60+" / "+goal()+" мин.",17));ProgressBar daily=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);daily.setMax(goal()*60);daily.setProgress((int)Math.min(goal()*60,studySeconds(today())));l.addView(daily);
   button(l,"Что учить сегодня? · Mai ajánlás",()->dailyPlan());
   String selected=prefs.getString("preferred-level","");if(validLevel(selected))button(l,"Мой уровень · "+selected,()->open(LANG+"?level="+selected));
-  String last=prefs.getString("last","");if(isStudyPage(Uri.parse(last)))button(l,"Продолжить обучение · Folytatás",()->open(last));
+  String last=prefs.getString("last","");if(isResumeLesson(Uri.parse(last)))button(l,"Продолжить обучение · Folytatás",()->open(last));
   l.addView(label("Учебные материалы · Tananyag",19));
   button(l,"Magyar nyelv · Венгерский язык A1–B2",()->languageMenu());
   button(l,"Kulturális ismeretek · Культура Венгрии",()->cultureMenu());
@@ -264,7 +264,7 @@ public class MainActivity extends ComponentActivity {
  void languageMenu(){
   stopStudy();if(web!=null){web.stopLoading();web.onPause();} home=true;panel="language";loading.setVisibility(View.GONE);
   LinearLayout l=screen();l.addView(label("Magyar nyelv · Венгерский язык",25));
-  String previous=prefs.getString("last-language","");if(isStudyPage(Uri.parse(previous)))button(l,"Folytatás · Продолжить урок",()->open(previous));
+  String previous=prefs.getString("last-language","");if(isResumeLesson(Uri.parse(previous)))button(l,"Folytatás · Продолжить урок",()->open(previous));
   button(l,"Все уроки · A1–B2",()->open(LANG));
   button(l,"Szintfelmérő · Определение уровня",()->open(LANG+"szintfelmero.html"));
   button(l,"A1 · Начальный",()->open(LANG+"?level=A1"));
@@ -291,6 +291,7 @@ public class MainActivity extends ComponentActivity {
  boolean isCourseMap(Uri uri){return safe(uri)&&("/magyar-orosz/"+COURSE_MAP_PATH).equals(uri.getPath());}
  // The catalogue and route map are navigation, not a lesson or study time.
  boolean isStudyPage(Uri uri){return safe(uri)&&!isSharedCatalog(uri)&&!isCourseMap(uri);}
+ boolean isResumeLesson(Uri uri){return isStudyPage(uri)&&!"/magyar-orosz/hangparok.html".equals(uri.getPath());}
 
  void help(){
   panel="help";LinearLayout l=screen();l.addView(label("Помощь · Súgó",26));
@@ -972,7 +973,7 @@ public class MainActivity extends ComponentActivity {
   milestones(l);
   l.addView(label("Учитывается время открытого онлайн-урока и активных экранов локальных упражнений. Меню, экраны результатов и фон не учитываются. Это не оценка знаний.",14));
   l.addView(label("A megnyitott online leckében és a helyi gyakorlatok aktív képernyőjén töltött előtéridő számít. A menü, az eredményképernyő és a háttérben töltött idő nem.",14));
-  button(l,"Мои результаты · Fejlődési napló",()->progressMenu());String previous=prefs.getString("last","");button(l,"Продолжить обучение · Folytatás",()->open(isStudyPage(Uri.parse(previous))?previous:LANG));button(l,"← Главная",()->home());
+  button(l,"Мои результаты · Fejlődési napló",()->progressMenu());String previous=prefs.getString("last","");button(l,"Продолжить обучение · Folytatás",()->open(isResumeLesson(Uri.parse(previous))?previous:LANG));button(l,"← Главная",()->home());
  }
  String safeRetry(String url){return safe(Uri.parse(url))?url:(safe(Uri.parse(requestedLesson))?requestedLesson:LANG);}
  void showError(String url,boolean webRestart){
@@ -1010,7 +1011,11 @@ public class MainActivity extends ComponentActivity {
     @Override public void onPageFinished(WebView w,String u){
      Uri uri=Uri.parse(u);
      if(w==web&&w.getParent()==body&&!home&&isStudyPage(uri)&&failedUrl.isEmpty()){
-      startStudy();SharedPreferences.Editor e=prefs.edit().putString("last",u);if(u.startsWith(LANG))e.putString("last-language",u);else if(u.startsWith(CULT))e.putString("last-culture",u);e.apply();
+      startStudy();
+      // Supplemental sound comparison counts as practice but must not replace the ongoing course lesson.
+      if(isResumeLesson(uri)){
+       SharedPreferences.Editor e=prefs.edit().putString("last",u);if(u.startsWith(LANG))e.putString("last-language",u);else if(u.startsWith(CULT))e.putString("last-culture",u);e.apply();
+      }
      }
     }
     @Override public void onPageStarted(WebView w,String u,android.graphics.Bitmap f){if(w!=web||w.getParent()!=body||home)return;stopStudy();if(safe(Uri.parse(u)))requestedLesson=u;failedUrl="";loading.setProgress(0);loading.setVisibility(View.VISIBLE);}
