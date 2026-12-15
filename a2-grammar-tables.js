@@ -415,6 +415,267 @@ window.A2GrammarTables={
         ]
       ],
       "note": "Annának adom a könyvet. / Péternek adom a könyvet. Некоторые глаголы также требуют -nak/-nek: örülök a sikernek."
+    },
+    "time": {
+      "title": "Время: начало, конец и срок",
+      "heads": [
+        "Вопрос",
+        "Венгерская форма",
+        "Русский перевод"
+      ],
+      "rows": [
+        [
+          "Mikor?",
+          "háromkor",
+          "в три часа"
+        ],
+        [
+          "Mikortól?",
+          "háromtól",
+          "с трёх часов"
+        ],
+        [
+          "Meddig?",
+          "ötig",
+          "до пяти часов"
+        ],
+        [
+          "Mikorra?",
+          "péntekre",
+          "к пятнице"
+        ],
+        [
+          "Mennyi időre?",
+          "két hétre",
+          "на две недели"
+        ],
+        [
+          "Mennyi ideig?",
+          "két órán át",
+          "в течение двух часов"
+        ],
+        [
+          "Mikor?",
+          "szerdán",
+          "в среду"
+        ]
+      ],
+      "note": "Háromtól ötig dolgozom — работаю с трёх до пяти. Péntekig nálam van a könyv — книга у меня до пятницы; péntekre visszahozom — верну к пятнице."
+    },
+    "connectors": {
+      "title": "Причина, следствие и условие",
+      "heads": [
+        "Связка",
+        "Пример",
+        "Русский перевод"
+      ],
+      "rows": [
+        [
+          "mert",
+          "Otthon maradok, mert esik az eső.",
+          "Я остаюсь дома, потому что идёт дождь."
+        ],
+        [
+          "ezért",
+          "Esik az eső, ezért otthon maradok.",
+          "Идёт дождь, поэтому я остаюсь дома."
+        ],
+        [
+          "azért …, mert",
+          "Azért hívlak, mert segítség kell.",
+          "Звоню тебе, потому что нужна помощь."
+        ],
+        [
+          "miatt",
+          "Az eső miatt elmarad a program.",
+          "Из-за дождя мероприятие отменяется."
+        ],
+        [
+          "ha",
+          "Ha ráérek, elmegyek.",
+          "Если буду свободен, пойду."
+        ],
+        [
+          "ellenére",
+          "Az eső ellenére elmentünk.",
+          "Несмотря на дождь, мы пошли."
+        ]
+      ],
+      "note": "Mert вводит причину, ezért — следствие, ha — условие. Miatt и ellenére стоят после существительного; это послелоги, а не союзы."
+    },
+    "postpositions": {
+      "title": "Послелоги: где, куда, откуда",
+      "heads": [
+        "Hol? Где?",
+        "Hová? Куда?",
+        "Honnan? Откуда?"
+      ],
+      "rows": [
+        [
+          "a ház előtt",
+          "a ház elé",
+          "a ház elől"
+        ],
+        [
+          "a ház mögött",
+          "a ház mögé",
+          "a ház mögül"
+        ],
+        [
+          "a ház mellett",
+          "a ház mellé",
+          "a ház mellől"
+        ],
+        [
+          "az asztal alatt",
+          "az asztal alá",
+          "az asztal alól"
+        ],
+        [
+          "az asztal fölött",
+          "az asztal fölé",
+          "az asztal fölül"
+        ],
+        [
+          "a házak között",
+          "a házak közé",
+          "a házak közül"
+        ]
+      ],
+      "note": "A szék az ablak mellett van — стул рядом с окном. A széket az ablak mellé teszem — ставлю стул рядом с окном. A széket az ablak mellől viszem el — убираю стул от окна."
+    },
+    "modals": {
+      "title": "Возможность, умение, необходимость",
+      "heads": [
+        "Форма",
+        "Пример",
+        "Русский перевод"
+      ],
+      "rows": [
+        [
+          "tud + infinitivus",
+          "Tudok úszni.",
+          "Я умею плавать."
+        ],
+        [
+          "-hat/-het",
+          "Ma úszhatok.",
+          "Сегодня я могу поплавать."
+        ],
+        [
+          "lehet",
+          "Itt lehet úszni.",
+          "Здесь можно плавать."
+        ],
+        [
+          "szabad",
+          "Szabad fényképezni.",
+          "Разрешено фотографировать."
+        ],
+        [
+          "tilos",
+          "Tilos dohányozni.",
+          "Запрещено курить."
+        ],
+        [
+          "kell",
+          "Jegyet kell venni.",
+          "Нужно купить билет."
+        ],
+        [
+          "nem kell",
+          "Nem kell jegyet venni.",
+          "Не нужно покупать билет."
+        ]
+      ],
+      "note": "Nem kell означает отсутствие необходимости, а не запрет. Для запрета употребляйте tilos или nem szabad."
+    },
+    "ownership": {
+      "title": "Самостоятельные притяжательные местоимения",
+      "heads": [
+        "Лицо",
+        "Один предмет",
+        "Несколько предметов"
+      ],
+      "rows": [
+        [
+          "én",
+          "az enyém",
+          "az enyéim"
+        ],
+        [
+          "te",
+          "a tiéd",
+          "a tieid"
+        ],
+        [
+          "ő / Ön",
+          "az övé / az öné",
+          "az övéi / az önéi"
+        ],
+        [
+          "mi",
+          "a miénk",
+          "a mieink"
+        ],
+        [
+          "ti",
+          "a tiétek",
+          "a tieitek"
+        ],
+        [
+          "ők / Önök",
+          "az övék / az önöké",
+          "az övéik / az önökéi"
+        ]
+      ],
+      "note": "Ez a könyv az enyém — эта книга моя. Ezek a könyvek az enyéim — эти книги мои. Род не различается."
+    },
+    "government": {
+      "title": "Управление: глагол и окончание",
+      "heads": [
+        "Конструкция",
+        "Пример",
+        "Русский перевод"
+      ],
+      "rows": [
+        [
+          "örül valaminek",
+          "Örülök a sikernek.",
+          "Я рад(а) успеху."
+        ],
+        [
+          "fél valamitől",
+          "Félek a vizsgától.",
+          "Я боюсь экзамена."
+        ],
+        [
+          "büszke valamire",
+          "Büszke vagyok a munkámra.",
+          "Я горжусь своей работой."
+        ],
+        [
+          "jelentkezik valamire",
+          "Jelentkezem a tanfolyamra.",
+          "Я записываюсь на курсы."
+        ],
+        [
+          "részt vesz valamiben",
+          "Részt veszek a programban.",
+          "Я участвую в программе."
+        ],
+        [
+          "érdeklődik valami iránt",
+          "Érdeklődöm a tanfolyam iránt.",
+          "Я интересуюсь курсами."
+        ],
+        [
+          "szüksége van valamire",
+          "Szükségem van időre.",
+          "Мне нужно время."
+        ]
+      ],
+      "note": "Учите глагол или выражение вместе с управлением. Венгерское окончание не всегда соответствует русскому падежу."
     }
   },
   "mapping": {
@@ -432,19 +693,25 @@ window.A2GrammarTables={
       "conditional",
       "imperative"
     ],
-    "appointment": [],
+    "appointment": [
+      "time"
+    ],
     "market": [
       "compare"
     ],
     "train": [
       "infinitive"
     ],
-    "repair": [],
+    "repair": [
+      "connectors"
+    ],
     "invitation": [
-      "imperative"
+      "imperative",
+      "connectors"
     ],
     "lost": [
-      "possessive"
+      "possessive",
+      "ownership"
     ],
     "pharmacy": [
       "imperative"
@@ -461,10 +728,12 @@ window.A2GrammarTables={
       "future"
     ],
     "weekday": [
-      "present"
+      "present",
+      "time"
     ],
     "neighbourhood": [
-      "place"
+      "place",
+      "postpositions"
     ],
     "culture-leisure": [
       "present",
@@ -475,7 +744,8 @@ window.A2GrammarTables={
       "infinitive"
     ],
     "emotions": [
-      "dative"
+      "dative",
+      "government"
     ],
     "technology": [
       "imperative"
@@ -490,7 +760,8 @@ window.A2GrammarTables={
       "present"
     ],
     "weekend-future": [
-      "future"
+      "future",
+      "connectors"
     ],
     "travel-personal": [
       "infinitive",
@@ -503,7 +774,8 @@ window.A2GrammarTables={
       "possessive"
     ],
     "memorable-day": [
-      "past"
+      "past",
+      "connectors"
     ],
     "restaurant-order": [
       "present"
@@ -515,40 +787,52 @@ window.A2GrammarTables={
       "compare"
     ],
     "hotel-planning": [
-      "future"
+      "future",
+      "time"
     ],
     "unexpected-meeting": [
-      "past"
+      "past",
+      "time"
     ],
     "life-experience": [
       "past",
-      "infinitive"
+      "infinitive",
+      "government"
     ],
-    "library": [],
+    "library": [
+      "time",
+      "government"
+    ],
     "weather-change": [
-      "imperative"
+      "imperative",
+      "connectors"
     ],
     "moving-home": [
-      "place"
+      "place",
+      "postpositions"
     ],
     "course-enrolment": [
-      "place"
+      "place",
+      "government"
     ],
     "gift": [
       "dative"
     ],
     "sports": [
-      "present"
+      "present",
+      "modals"
     ],
     "directions": [
       "place",
-      "imperative"
+      "imperative",
+      "postpositions"
     ],
     "phone-message": [
       "imperative"
     ],
     "rules": [
-      "infinitive"
+      "infinitive",
+      "modals"
     ],
     "shopping-online": [
       "past",
@@ -561,7 +845,8 @@ window.A2GrammarTables={
     "a2-recap": [
       "past",
       "future",
-      "conditional"
+      "conditional",
+      "connectors"
     ]
   }
 };
