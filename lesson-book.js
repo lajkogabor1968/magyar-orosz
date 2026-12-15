@@ -770,6 +770,36 @@ function renderGrammarExamples(){
    result.textContent='Собрано: '+score+' / '+playable.length;draw();
   }
   if(playable.length){game.append(board,result);target.append(game);playRound();}
+  const extraDrills=window.A2GrammarDrills?.[window.A2Units?.[lessonIndex-3]?.id]||[];
+  if(extraDrills.length){
+   const drill=el('details');drill.id='a2GrammarDrill';
+   drill.append(el('summary','Грамматический спринт: окончания и формы'));
+   const task=el('div'),progress=el('p');progress.setAttribute('role','status');
+   let current=0,firstTry=0;
+   function showDrill(){
+    task.replaceChildren();
+    if(current===extraDrills.length){
+     progress.textContent='С первого раза: '+firstTry+' / '+extraDrills.length;
+     const retry=el('button','Повторить');retry.type='button';retry.onclick=()=>{current=0;firstTry=0;showDrill()};task.append(retry);return;
+    }
+    const [prompt,right,...tail]=extraDrills[current],why=tail.pop(),options=[right,...tail];
+    progress.textContent='Вопрос '+(current+1)+' / '+extraDrills.length;
+    const question=el('p',prompt),choices=el('div',undefined,'lesson-actions'),feedback=el('p');feedback.setAttribute('aria-live','polite');
+    let misses=0,answered=false;
+    const next=el('button','Далее');next.type='button';next.hidden=true;next.onclick=()=>{current++;showDrill()};
+    for(const option of randomOrder(options)){
+     const button=el('button',option);button.type='button';
+     button.onclick=()=>{
+      if(answered)return;
+      const good=option===right;
+      if(good){answered=true;if(!misses)firstTry++;feedback.textContent='✓ Верно. '+why;next.hidden=false;choices.querySelectorAll('button').forEach(b=>b.disabled=true);}
+      else{misses++;button.disabled=true;feedback.textContent='Попробуйте ещё раз. '+why;}
+     };choices.append(button);
+    }
+    task.append(question,choices,feedback,next);
+   }
+   drill.append(progress,task);target.append(drill);showDrill();
+  }
   return;
  }
  const table=el('table',undefined,'lesson-grammar-table');
