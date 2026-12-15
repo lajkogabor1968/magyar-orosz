@@ -106,7 +106,16 @@ try {
   await chooseLevel('A2');
   assert.equal(await page.locator('#homeConversation').isVisible(),false);
   await click('landingChooseLesson');
-  assert.equal(await page.locator('#courseCatalogList button').count(),10);
+  // Three original lessons plus append-only A2 extensions.
+  const a2Units = await page.evaluate(() => window.A2Units.map(({id,lesson}) => ({id,title:lesson.title})));
+  assert.equal(new Set(a2Units.map(unit => unit.id)).size, a2Units.length);
+  assert.deepEqual(a2Units.slice(7,10).map(unit => unit.id), ['pharmacy','clothes','workhelp']);
+  assert.ok(a2Units.length >= 10);
+  const a2Catalog = page.locator('#courseCatalogList button');
+  assert.equal(await a2Catalog.count(), 3 + a2Units.length);
+  for (const [index, unit] of a2Units.entries()) {
+    assert.ok((await a2Catalog.nth(index + 3).innerText()).includes(unit.title), unit.id);
+  }
   await page.locator('#courseCatalogList button').nth(1).click();
   assert.equal(await text('integratedLessonLevel'),'A2');
   assert.equal(await page.locator('#integratedLessonSelect').inputValue(),'1');
