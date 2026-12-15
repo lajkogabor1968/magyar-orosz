@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Перенос прогресса · Magyar–orosz Tanulóműhely</title>
+<link rel="stylesheet" href="helyrag-edzo.css?v=1">
+<script defer src="progress-backup.js?v=3"></script>
+</head><body><main>
+<nav aria-label="Навигация"><a href="./">← К курсу</a></nav>
+<header><p class="kicker">Magyar–orosz Tanulóműhely</p><h1>Перенос прогресса</h1><p>Резервная копия без регистрации и без загрузки на сервер.</p></header>
+<section class="case-card" aria-label="Резервная копия">
+<ol>
+ <li>На старом устройстве скачайте файл.</li>
+ <li>Перенесите его на новое устройство и откройте там эту же страницу.</li>
+ <li>Выберите файл, ознакомьтесь с количеством изменений и подтвердите перенос.</li>
+</ol>
+<div class="buttons">
+ <button class="primary" type="button" id="progressBackupDownload">Скачать резервную копию</button>
+ <label for="progressBackupFile">Выбрать файл резервной копии <input id="progressBackupFile" type="file" accept=".json,application/json"></label>
+</div>
+<details><summary>Если приложение не открывает файл: перенести текстом</summary>
+<p>На старом устройстве откройте текст копии и скопируйте его. На новом вставьте его в поле ниже и нажмите «Восстановить из текста».</p>
+<label for="progressBackupText">Текст резервной копии</label>
+<textarea id="progressBackupText" rows="5" spellcheck="false" autocomplete="off" style="width:100%;margin-block:.5rem"></textarea>
+<div class="buttons"><button type="button" id="progressBackupShowText">Показать текст копии</button><button type="button" id="progressBackupUseText">Восстановить из текста</button></div>
+</details>
+<p id="progressBackupStatus" role="status" aria-live="polite"></p>
+<p>Переносятся поддерживаемые записи курса, включая результаты диалогов B1–B2, ежедневные упражнения и тренажёры. Если на новом устройстве уже есть результаты диалогов B1–B2, сохраняется лучший балл за каждый диалог. Другие существующие записи не заменяются. Старые копии версий 1 и 2 поддерживаются.</p>
+<p>Файл может содержать ваши учебные ответы. Пароли, данные входа и записи аккаунта Premium не копируются. Это ручной перенос, а не автоматическая синхронизация. В приложении копируются данные онлайн-курса. Отдельные офлайн-занятия приложения сюда не входят.</p>
+</section>
+</main></body></html>

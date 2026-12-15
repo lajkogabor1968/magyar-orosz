@@ -153,7 +153,7 @@ try {
     assert.equal(await page.locator('#homeProgressBar').evaluate(bar=>bar.max),count);
     await extras();
     assert.ok(await page.locator('#openCourseMap').isVisible());
-    assert.match(await text('homeLessonPosition'),new RegExp('Урок 1 из '+count));
+    assert.equal(await text('homeLessonPosition'),'Диалог 1 из 10 · учебный маршрут '+level);
     const daily=page.locator('.a1-daily-mission-entry a').first();
     assert.ok(await daily.isVisible());
     assert.equal(await daily.getAttribute('href'),'a1-mission.html?level='+level+'&start=1');
@@ -171,6 +171,8 @@ try {
     assert.equal(await page.locator('#landingLevelMenu input:checked').inputValue(),level);
     await click('landingStart');
     assert.equal(new URL(page.url()).pathname.split('/').at(-1), level.toLowerCase()+'.html');
+    assert.equal(new URL(page.url()).searchParams.get('route'),'guided');
+    assert.equal(new URL(page.url()).searchParams.get('lesson'),'0');
     await page.goto(home);
   }
   const beforeReview = await route();
