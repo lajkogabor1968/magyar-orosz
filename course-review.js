@@ -19,6 +19,20 @@ window.CourseReview = (() => {
     link(due(read('magyarorosz.a2-daily-mission.v1').mistakes),'Пять минут A2: разобрать ошибки','a1-mission.html?level=A2&review=1');
     link(due(read('magyarorosz.b1-daily-mission.v1').mistakes),'Пять минут B1: разобрать ошибки','a1-mission.html?level=B1&review=1');
     link(due(read('magyarorosz.b2-daily-mission.v1').mistakes),'Пять минут B2: разобрать ошибки','a1-mission.html?level=B2&review=1');
+    const trainerLevel=new URLSearchParams(location.search).get('level');
+    const trainerSuffix=['A2','B1'].includes(trainerLevel)?'&level='+trainerLevel:'';
+    const trainers=[
+      ['case-trainer','Место: куда, где, откуда?','helyrag-edzo'],
+      ['possessive-trainer','Принадлежность: чей предмет?','birtokos-edzo'],
+      ['conjugation-trainer','Спряжение: kérek или kérem?','igeragozas-edzo'],
+      ['past-tense-trainer','Прошедшее время: írtál или írtad?','mult-ido-edzo']
+    ];
+    for(const [key,label,path] of trainers){
+      const session=read('magyarorosz.'+key+'.v1');
+      if(session.version!==1)continue;
+      const n=Object.values(session.errors||{}).filter(x=>Number.isSafeInteger(x)&&x>0).length;
+      link(n,label,path+'.html?review=1'+trainerSuffix);
+    }
     for(const level of ['A1','A2','B1','B2']){
       link(due(read('napi-hu-v1-'+level).cards),'Повторение ситуаций '+level,'napi-magyar.html?level='+level+'&review=1');
       const ids=StudyHabit.due('book:'+level+':').filter(id=>StudyHabit.task(id));

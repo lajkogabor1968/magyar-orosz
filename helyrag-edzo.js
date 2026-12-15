@@ -14,7 +14,7 @@ const btn=(parent,text,fn,primary=false)=>{const b=add(parent,'button',text);b.t
 const row=(p)=>{const d=add(p,'div');d.className='buttons';return d;};
 const notice=$('storage-note');
 function load(){
- const state={topic:initial,mode:'choose',errors:{},run:null,last:null};
+ const state={topic:initial,mode:'choose',errors:{},run:null,parked:null,last:null};
  let s;try{s=JSON.parse(localStorage.getItem(key));}catch(_){}
  if(!s||s.version!==1)return state;
  if(Object.prototype.hasOwnProperty.call(m.topics,s.topic))state.topic=s.topic;
@@ -23,10 +23,15 @@ function load(){
   if(m.find.has(id)&&Number.isSafeInteger(count)&&count>0)state.errors[id]=count;
  }
  if(s.last&&Number.isInteger(s.last.total)&&s.last.total>0&&s.last.total<=6&&Number.isInteger(s.last.good)&&s.last.good>=0&&s.last.good<=s.last.total)state.last=s.last;
- const r=s.run;
+ const parseRun=r=>{
  if(r&&Array.isArray(r.ids)&&r.ids.length>0&&r.ids.length<=6&&new Set(r.ids).size===r.ids.length&&r.ids.every(id=>m.find.has(id))&&Array.isArray(r.answers)&&r.answers.length<=r.ids.length&&r.answers.every(a=>typeof a==='string'&&a.length<=70)&&Number.isInteger(r.at)&&r.at>=0&&r.at<=r.ids.length&&r.answers.length>=r.at&&r.answers.length<=r.at+1&&['choose','write'].includes(r.mode)&&Object.prototype.hasOwnProperty.call(m.topics,r.topic)&&Number.isInteger(r.seed)){
-  state.run={ids:r.ids,answers:r.answers,at:r.at,mode:r.mode,topic:r.topic,seed:r.seed,review:r.review===true};
+  return {ids:r.ids,answers:r.answers,at:r.at,mode:r.mode,topic:r.topic,seed:r.seed,review:r.review===true};
  }
+ return null;
+ };
+ state.run=parseRun(s.run);
+ const parked=parseRun(s.parked);
+ if(parked&&!parked.review&&parked.at<parked.ids.length)state.parked=parked;
  return state;
 }
 let state=load(),stage=state.run?'run':'intro';
@@ -40,7 +45,17 @@ function seeded(seed,id){
  for(const c of id)n=(Math.imul(n,31)+c.codePointAt(0))>>>0;
  return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};
 }
+const unfinished=r=>r&&r.at<r.ids.length;
+function resumeRegular(){
+ state.run=state.parked;state.parked=null;
+ stage='run';save();render(true);
+}
 function begin(review=false){
+ if(!review&&state.parked){resumeRegular();return;}
+ if(review&&unfinished(state.run)){
+  if(state.run.review){stage='run';render(true);return;}
+  if(!state.parked)state.parked=state.run;
+ }
  const previous=state.run?.ids||[];
  const ids=review?errors().slice(0,6):m.round(state.topic,previous);
  if(!ids.length)return;
@@ -81,6 +96,7 @@ function intro(focus){
  const actions=row(root);
  btn(actions,state.run&&state.run.at<state.run.ids.length?'Продолжить сохранённый подход':'Начать 6 заданий',()=>{if(state.run&&state.run.at<state.run.ids.length){stage='run';render(true);}else begin();},true);
  if(errors().length)btn(actions,'Повторить ошибки ('+errors().length+')',()=>begin(true));
+ if(params.get('review')==='1'&&!errors().length)add(root,'p','В этом тренажёре сейчас нет ошибок к повторению.').className='case-meta';
  const settings=add(root,'details');add(settings,'summary','Тема и способ ответа');
  settings.append(choose(m.topics,state.topic,conjugation?'Тип спряжения':'Группа окончаний',v=>state.topic=v));
  settings.append(choose({choose:'Выбрать вариант',write:'Написать слово'},state.mode,'Формат',v=>state.mode=v));
@@ -134,9 +150,10 @@ function done(r,focus){
  anna(title,2,'Повторите трудные формы или начните новый подход.','Ismételd a nehéz alakokat, vagy indíts új kört.');
  add(root,'p','Верно с первого раза: '+score(r)+' из '+r.ids.length+'.');
  if(r.review&&state.last)add(root,'p','Результат обычного подхода не изменился: '+state.last.good+' / '+state.last.total+'.');
+ if(r.review&&state.parked)add(root,'p','Ваш незаконченный обычный подход сохранён.');
  const box=row(root);
  if(errors().length)btn(box,'Повторить ошибки ('+errors().length+')',()=>begin(true),true);
- btn(box,'Новый подход',()=>begin(),!errors().length);
+ btn(box,state.parked?'Продолжить обычный подход':'Новый подход',()=>begin(),!errors().length);
  btn(box,'В меню тренажёра',()=>{stage='intro';render(true);});
  if(focus)title.focus();
 }
@@ -146,5 +163,6 @@ function render(focus=false,afterAnswer=false){
  const r=state.run;
  if(r.at>=r.ids.length)done(r,focus);else question(r,focus,afterAnswer);
 }
-render();
+if(params.get('review')==='1'&&errors().length)begin(true);
+else render();
 })();
