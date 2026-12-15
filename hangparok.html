@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Венгерские звуки на слух · Magyar–orosz Tanulóműhely</title>
+<meta name="description" content="Бесплатная короткая тренировка для русскоязычных: различайте венгерские звуки на слух, сравнивайте записи и повторяйте ошибки.">
+<style>
+:root{color-scheme:light;--green:#14594c;--soft:#eef7f3;--line:#bfd5cc;--ink:#172e29}*{box-sizing:border-box}body{margin:0;background:#f2f7f4;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{width:min(100%,43rem);padding:1rem;margin:auto}[hidden]{display:none!important}h1,h2,h3{line-height:1.2;overflow-wrap:anywhere}h1{font-size:clamp(1.7rem,6vw,2.4rem);margin:.8rem 0}.card{background:white;border:1px solid var(--line);border-radius:1rem;padding:clamp(.85rem,4vw,1.35rem);margin:1rem 0}
+a{color:var(--green)}button,summary,a.back{touch-action:manipulation;min-height:44px}button{border:1px solid var(--green);border-radius:.55rem;background:white;color:var(--ink);padding:.48rem .7rem;max-width:100%;font:inherit;text-align:start}button:not(:disabled),summary{cursor:pointer}button:disabled{opacity:.55}.primary,.choices button:not(:disabled){background:var(--green);color:white}.primary{font-weight:700}
+:focus-visible{outline:3px solid #995416;outline-offset:3px}.back{display:inline-flex;align-items:center}.controls,.choices{display:flex;flex-wrap:wrap;gap:.45rem}.choices button{min-width:5rem;text-align:center;font-size:1.18rem}.choices .right{border:2px solid #187348;background:#e1f4e8;opacity:1}.choices .wrong{border:2px solid #a34a37;background:#ffede7;opacity:1}
+details{margin:.65rem 0}summary{display:list-item;padding:.5rem 0;color:var(--green);font-weight:650}summary::marker{font-size:1em}.guide{border-top:1px solid var(--line);padding-top:.25rem}.note{color:#36594e}.feedback{background:var(--soft);border-radius:.7rem;padding:.7rem;margin:1rem 0}.feedback p{margin:.35rem 0}.word{font-weight:750}.word-row{border-top:1px solid var(--line);padding-top:.4rem;margin-top:.4rem}.word-row details{margin:.1rem 0}#contrast{margin-top:.3rem}
+</style>
+<script defer src="hangparok.js?v=1"></script></head>
+<body><main>
+<a class="back" href="tananyag-utvonalak.html#gyakorlas">← Назад к каталогу</a>
+<p class="note">A1–A2 · 8 коротких заданий · без таймера</p>
+<h1>Какое слово вы слышите?</h1>
+<p>Одно различие в звуке может менять смысл: <span lang="hu">kar</span> или <span lang="hu">kár</span>? Понимать перевод заранее не нужно.</p>
+<details class="guide"><summary>Анна: три шага</summary>
+<ol><li>Прослушайте слово. Если нужно, включите медленное воспроизведение.</li><li>Выберите написание, которое соответствует записи.</li><li>Прочитайте объяснение, сравните записи и повторите вслух, если хотите.</li></ol>
+<p>Подсказки необязательны. Микрофон не нужен: тренажёр проверяет слух, а не произношение.</p>
+<details><summary>Шаги по-венгерски</summary><ol lang="hu"><li>Hallgasd meg a szót.</li><li>Válaszd ki, melyiket hallottad.</li><li>Nézd meg a magyarázatot, hasonlítsd össze a felvételeket, és ha szeretnéd, mondd ki a szavakat.</li></ol></details>
+<button id="ask" type="button">Анна, что дальше?</button><p id="annaStatus" role="status"></p></details>
+<section class="card" id="round" aria-labelledby="contrast">
+<p id="progress" class="note"></p>
+<h2 id="contrast" lang="hu"></h2>
+<div class="controls" id="playback">
+<button type="button" class="primary" id="play">▶ Послушать слово</button>
+<button type="button" id="slow">🐢 Медленно · 75%</button>
+<button type="button" id="stop" hidden>■ Стоп</button>
+</div>
+<p class="note" id="audioStatus" role="status"></p>
+<div class="choices" id="choices" role="group" aria-label="Какое слово вы слышали?"></div>
+<div class="feedback" id="feedback" hidden>
+<p id="answerStatus" role="status"></p><p id="explanation"></p><div id="examples"></div>
+</div>
+<div class="controls"><button id="skip" type="button">Сравнить без оценки</button><button id="next" type="button" class="primary" hidden>Следующее задание →</button></div>
+</section>
+<section class="card" id="result" hidden aria-labelledby="resultTitle">
+<h2 id="resultTitle" tabindex="-1">Результат тренировки</h2><p id="score"></p><p id="prior" class="note" hidden></p>
+<div class="controls"><button id="retry" type="button" class="primary" hidden>Повторить ошибки</button><button id="restart" type="button">Новый круг</button></div>
+</section>
+<noscript><p>Для упражнения нужно включить JavaScript.</p></noscript>
+</main></body></html>

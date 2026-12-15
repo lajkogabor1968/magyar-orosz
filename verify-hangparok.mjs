@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const base=process.env.EAR_TEST_URL||'http://127.0.0.1:8765/';
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox'],...(process.env.EAR_TEST_PROXY?{proxy:{server:process.env.EAR_TEST_PROXY}}:{})});
+const root=url=>new URL(url,base).href;
+try{
+ for(const width of [390,820]){
+  const page=await browser.newPage({viewport:{width,height:800},ignoreHTTPSErrors:true});
+  const errors=[];const hits=new Set();
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('response',r=>{if(/\/audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(r.url())&&r.ok())hits.add(r.url())});
+  await page.addInitScript(()=>{Math.random=()=>.1});
+  await page.goto(root('tananyag-utvonalak.html#gyakorlas'));
+  await page.locator('a[href="hangparok.html"]').click();
+  assert.match(page.url(),/hangparok\.html/);
+  const choices=page.locator('#choices button');
+  const next=page.locator('#next'),feedback=page.locator('#feedback');
+  await page.locator('.guide > summary').click();
+  await page.locator('#ask').click();
+  assert.match(await page.locator('#annaStatus').innerText(),/^1\./);
+  assert.equal(await choices.count(),2);
+  assert.equal(await choices.first().isDisabled(),true);
+  assert.equal(await feedback.isVisible(),false);
+  await page.locator('#slow').click();
+  assert.equal(await choices.first().isDisabled(),true);
+  await page.getByText('Запись закончилась. Выберите слово.',{exact:true}).waitFor();
+  await page.locator('#ask').click();
+  assert.match(await page.locator('#annaStatus').innerText(),/^2\./);
+  await page.locator('#choices button[data-index="1"]').click();
+  assert.match(await page.locator('#answerStatus').innerText(),/В записи прозвучало/);
+  assert.equal(await page.locator('.word-row details[open]').count(),0);
+  await page.locator('.word-row').first().locator('summary').click();
+  assert.match(await page.locator('.word-row details[open] p').innerText(),/[А-Яа-я]/);
+  assert.equal(await page.locator('.word-row details[open]').count(),1);
+  await page.locator('#ask').click();
+  assert.match(await page.locator('#annaStatus').innerText(),/^3\./);
+  const wrongContrast=await page.locator('#contrast').innerText();
+  await next.click();
+  await page.locator('#skip').click();
+  assert.match(await page.locator('#answerStatus').innerText(),/Без оценки/);
+  await next.click();
+  for(let i=2;i<8;i++){
+   await page.locator('#play').click();
+   await page.getByText('Запись закончилась. Выберите слово.',{exact:true}).waitFor();
+   await page.locator('#choices button[data-index="0"]').click();
+   await next.click();
+  }
+  assert.match(await page.locator('#score').innerText(),/6 из 7.*Без оценки: 1/);
+  assert.equal(hits.size,7);
+  await page.locator('#retry').click();
+  assert.match(await page.locator('#progress').innerText(),/Повторение.*1 из 1/);
+  assert.equal(await page.locator('#contrast').innerText(),wrongContrast);
+  await page.locator('#play').click();
+  await page.getByText('Запись закончилась. Выберите слово.',{exact:true}).waitFor();
+  await page.locator('#choices button[data-index="0"]').click();
+  await next.click();
+  assert.match(await page.locator('#score').innerText(),/1 из 1/);
+  assert.match(await page.locator('#prior').innerText(),/6 из 7.*Без оценки: 1/);
+  await page.locator('#restart').click();
+  await page.route(/\/audio\/elevenlabs\//,route=>route.abort());
+  await page.locator('#play').click();
+  await page.getByText(/Запись не загрузилась/).waitFor();
+  assert.equal(await choices.first().isDisabled(),true);
+  await page.locator('#skip').click();
+  assert.match(await page.locator('#answerStatus').innerText(),/Без оценки/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  assert.deepEqual(errors,[]);
+  console.log(`PASS ${width}px: catalogue, Anna 1–2–3, real audio gate, Russian feedback, skip, failed sound, mistake-only retry with first score kept`);
+  await page.close();
+ }
+}finally{await browser.close()}
