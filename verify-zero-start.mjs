@@ -30,7 +30,9 @@ try {
       await page.locator('#zeroStartLink').click();
     }else{
       await page.goto(new URL('gyors-szintfelmero.html',base).href);
-      await page.getByRole('link',{name:'Я начинающий → с нуля, без теста'}).click();
+      assert.equal(await page.getByRole('link',{name:'Я начинающий → с нуля, без теста'}).getAttribute('href'),'kezdes.html');
+      await page.goto(new URL('tananyag-utvonalak.html',base).href);
+      await page.getByRole('link',{name:/Начать с нуля с Анной/}).click();
     }
     await page.locator('.phrase[lang=hu]').waitFor();
     assert.match(await at(),/Фраза 1 из 5/);
