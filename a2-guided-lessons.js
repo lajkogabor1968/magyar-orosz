@@ -2889,5 +2889,1297 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
     ]
   }
 ]);
+  // Original thematic readings reused with new grammar and speaking practice.
+  units.push(...[
+  {
+    "id": "memorable-day",
+    "hu": "Események sorrendje",
+    "lesson": {
+      "title": "Последовательность событий",
+      "goal": "Расскажите о прошедшей поездке по порядку.",
+      "bridge": "Повторите знакомые слова и конструкции.",
+      "words": [
+        "Először",
+        "aztán",
+        "később",
+        "végül",
+        "hátizsák",
+        "kilátó"
+      ],
+      "extra": [
+        [
+          "Először",
+          "сначала",
+          "Először reggeliztünk.",
+          "Сначала мы позавтракали."
+        ],
+        [
+          "aztán",
+          "затем",
+          "Aztán elindultunk.",
+          "Затем мы отправились."
+        ],
+        [
+          "később",
+          "позже",
+          "Később megérkeztünk.",
+          "Позже мы прибыли."
+        ],
+        [
+          "végül",
+          "в конце",
+          "Végül hazamentünk.",
+          "В конце мы пошли домой."
+        ],
+        [
+          "hátizsák",
+          "рюкзак",
+          "A hátizsák nehéz.",
+          "Рюкзак тяжёлый."
+        ],
+        [
+          "kilátó",
+          "смотровая вышка",
+          "A kilátónál pihentünk.",
+          "Мы отдыхали у смотровой вышки."
+        ]
+      ],
+      "grammar": [
+        "Связки: először, aztán, végül",
+        "Для последовательности используйте először (сначала), aztán (затем), végül (в конце). Mert вводит причину, ezért — следствие.",
+        "Mert esett az eső, később indultunk. — Esett az eső, ezért később indultunk."
+      ],
+      "grammarTable": [
+        [
+          "Mert esett az eső, később indultunk.",
+          "Поскольку шёл дождь, мы отправились позже.",
+          "причина: mert"
+        ],
+        [
+          "Esett az eső, ezért később indultunk.",
+          "Шёл дождь, поэтому мы отправились позже.",
+          "следствие: ezért"
+        ],
+        [
+          "Végül hazaértünk.",
+          "В конце мы добрались домой.",
+          "завершение"
+        ]
+      ],
+      "preparation": [
+        [
+          "Mert esett az eső, később indultunk.",
+          "Поскольку шёл дождь, мы отправились позже.",
+          "причина: mert"
+        ],
+        [
+          "Esett az eső, ezért később indultunk.",
+          "Шёл дождь, поэтому мы отправились позже.",
+          "следствие: ezért"
+        ],
+        [
+          "Végül hazaértünk.",
+          "В конце мы добрались домой.",
+          "завершение"
+        ]
+      ],
+      "dialogue": [
+        "Szia! Milyen volt a kirándulás?",
+        "Jó volt, de reggel esett az eső.",
+        "Mit csináltatok aztán?",
+        "Később sétáltunk az erdőben."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Tavaly májusban a barátaimmal kirándulni mentünk a Bükkbe.",
+            "В мае прошлого года мы с друзьями отправились на прогулку в горы Бюкк."
+          ],
+          [
+            "Már előző este összekészítettük a hátizsákokat.",
+            "Ещё накануне вечером собрали рюкзаки."
+          ],
+          [
+            "Reggel azonban esett az eső, ezért két órával később indultunk el.",
+            "Однако утром шёл дождь, поэтому мы отправились на два часа позже."
+          ],
+          [
+            "Amikor megérkeztünk, még felhős volt az ég, de délre kisütött a nap.",
+            "Когда приехали, небо ещё было облачным, но к полудню выглянуло солнце."
+          ],
+          [
+            "Az erdőben sétáltunk, fényképeztünk és egy kilátónál ebédeltünk.",
+            "Мы гуляли по лесу, фотографировали и обедали у смотровой площадки."
+          ],
+          [
+            "Hazafelé megálltunk egy kis faluban, ahol finom rétest ettünk.",
+            "По дороге домой остановились в маленькой деревне, где съели вкусный штрудель."
+          ],
+          [
+            "Este fáradtan, de vidáman értünk haza.",
+            "Вечером вернулись домой уставшими, но весёлыми."
+          ],
+          [
+            "A rossz idő ellenére nagyon jól éreztük magunkat.",
+            "Несмотря на плохую погоду, мы прекрасно провели время."
+          ],
+          [
+            "Jövőre is szeretnénk együtt kirándulni.",
+            "В следующем году тоже хотим вместе отправиться на прогулку."
+          ]
+        ],
+        "q": "Почему они отправились позже?",
+        "options": [
+          "Потому что шёл дождь.",
+          "Потому что заблудились.",
+          "Потому что светило солнце."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Последовательность событий",
+        "Расскажите в пяти предложениях о памятном дне.",
+        "Először … / Aztán … / Végül …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Привет! Как прошла прогулка?",
+      "Хорошо, но утром шёл дождь.",
+      "Что вы делали потом?",
+      "Позже мы гуляли в лесу."
+    ],
+    "check": {
+      "q": "Esett az eső, ___ később indultunk.",
+      "a": [
+        "ezért",
+        "mert",
+        "előtt"
+      ],
+      "ok": 0,
+      "why": "Ezért вводит следствие."
+    },
+    "writingTranslations": [
+      "Сначала …",
+      "Затем …",
+      "В конце …"
+    ],
+    "choiceTranslations": [
+      "поэтому",
+      "потому что",
+      "перед"
+    ]
+  },
+  {
+    "id": "restaurant-order",
+    "hu": "Éttermi rendelés",
+    "lesson": {
+      "title": "Заказ в ресторане",
+      "goal": "Закажите еду и попросите отдельный счёт.",
+      "bridge": "Повторите знакомые слова и конструкции.",
+      "words": [
+        "étlap",
+        "előétel",
+        "köret",
+        "desszert",
+        "számla",
+        "ízlik"
+      ],
+      "extra": [
+        [
+          "étlap",
+          "меню",
+          "Kérem az étlapot.",
+          "Меню, пожалуйста."
+        ],
+        [
+          "előétel",
+          "закуска",
+          "Előételt kérek.",
+          "Мне закуску, пожалуйста."
+        ],
+        [
+          "köret",
+          "гарнир",
+          "Rizst kérek köretnek.",
+          "Мне рис на гарнир."
+        ],
+        [
+          "desszert",
+          "десерт",
+          "Kérsz desszertet?",
+          "Хочешь десерт?"
+        ],
+        [
+          "számla",
+          "счёт",
+          "Külön számlát kérünk.",
+          "Нам отдельные счета."
+        ],
+        [
+          "ízlik",
+          "нравиться на вкус",
+          "Ízlik a leves.",
+          "Мне нравится суп."
+        ]
+      ],
+      "grammar": [
+        "Kérek és kérem",
+        "Kérek egy levest — неопределённое дополнение; kérem ezt a levest — определённое. Ebből и abból обозначают выбор из указанного продукта.",
+        "Kérek egy levest. — Kérem ezt a levest."
+      ],
+      "grammarTable": [
+        [
+          "Kérek egy levest.",
+          "Мне суп, пожалуйста.",
+          "неопределённое"
+        ],
+        [
+          "Kérem ezt a levest.",
+          "Мне этот суп, пожалуйста.",
+          "определённое"
+        ],
+        [
+          "Abból kérek húsz dekát.",
+          "Мне двести граммов того продукта.",
+          "abból — из того"
+        ]
+      ],
+      "preparation": [
+        [
+          "Kérek egy levest.",
+          "Мне суп, пожалуйста.",
+          "неопределённое"
+        ],
+        [
+          "Kérem ezt a levest.",
+          "Мне этот суп, пожалуйста.",
+          "определённое"
+        ],
+        [
+          "Abból kérek húsz dekát.",
+          "Мне двести граммов того продукта.",
+          "abból — из того"
+        ]
+      ],
+      "dialogue": [
+        "Mit parancsol?",
+        "Ezt a levest kérem.",
+        "Kér desszertet is?",
+        "Nem, köszönöm. Külön szeretnénk fizetni."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Szombaton vendégeket vártam, ezért reggel kimentem a piacra.",
+            "В субботу я ждал(а) гостей, поэтому утром отправился/отправилась на рынок."
+          ],
+          [
+            "Először zöldséget vettem: egy kiló burgonyát, fél kiló paradicsomot és két paprikát.",
+            "Сначала купил(а) овощи: килограмм картофеля, полкилограмма помидоров и два перца."
+          ],
+          [
+            "A sajtosnál megkóstoltam egy helyi sajtot.",
+            "У продавца сыра попробовал(а) местный сыр."
+          ],
+          [
+            "Nagyon ízlett, így abból is vettem húsz dekát.",
+            "Он мне очень понравился, поэтому купил(а) ещё двести граммов этого сыра."
+          ],
+          [
+            "Délben a barátnőmmel egy étteremben ebédeltünk.",
+            "В полдень мы с подругой пообедали в ресторане."
+          ],
+          [
+            "Ő zöldséglevest rendelt, én rántott halat kértem rizzsel.",
+            "Она заказала овощной суп, а я попросил(а) рыбу в панировке с рисом."
+          ],
+          [
+            "A pincér megkérdezte, kérünk-e desszertet.",
+            "Официант спросил, хотим ли мы десерт."
+          ],
+          [
+            "Mivel már jóllaktunk, csak két kávét rendeltünk.",
+            "Поскольку мы уже наелись, заказали только два кофе."
+          ],
+          [
+            "Fizetéskor külön számlát kértünk.",
+            "При оплате попросили отдельные счета."
+          ],
+          [
+            "Hazafelé még kenyeret is vásároltam.",
+            "По дороге домой я купил(а) ещё хлеб."
+          ],
+          [
+            "Este a vendégeimmel együtt készítettük el a vacsorát.",
+            "Вечером мы вместе с гостями приготовили ужин."
+          ]
+        ],
+        "q": "Что купил рассказчик по дороге домой?",
+        "options": [
+          "Хлеб.",
+          "Яблоки.",
+          "Молоко."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Заказ в ресторане",
+        "Составьте диалог в ресторане: заказ, напиток, оплата.",
+        "Kérek … / Ezt … / Külön …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Что желаете?",
+      "Мне этот суп, пожалуйста.",
+      "Хотите также десерт?",
+      "Нет, спасибо. Мы хотели бы заплатить отдельно."
+    ],
+    "check": {
+      "q": "Ezt a levest ___. (én)",
+      "a": [
+        "kérem",
+        "kérek",
+        "kérsz"
+      ],
+      "ok": 0,
+      "why": "Ezt a levest — определённое дополнение: kérem."
+    },
+    "writingTranslations": [
+      "Мне, пожалуйста, …",
+      "Это …",
+      "Отдельно …"
+    ],
+    "choiceTranslations": [
+      "я прошу (определённое)",
+      "я прошу (неопределённое)",
+      "ты просишь"
+    ]
+  },
+  {
+    "id": "city-village",
+    "hu": "Város és falu összehasonlítása",
+    "lesson": {
+      "title": "Город и деревня",
+      "goal": "Сравните два места и обоснуйте мнение.",
+      "bridge": "Повторите знакомые слова и конструкции.",
+      "words": [
+        "település",
+        "munkalehetőség",
+        "forgalom",
+        "előny",
+        "hátrány",
+        "megoldás"
+      ],
+      "extra": [
+        [
+          "település",
+          "населённый пункт",
+          "Kis településen lakom.",
+          "Я живу в небольшом населённом пункте."
+        ],
+        [
+          "munkalehetőség",
+          "возможность трудоустройства",
+          "Több a munkalehetőség.",
+          "Возможностей для работы больше."
+        ],
+        [
+          "forgalom",
+          "движение транспорта",
+          "Nagy a forgalom.",
+          "Движение интенсивное."
+        ],
+        [
+          "előny",
+          "преимущество",
+          "Ez nagy előny.",
+          "Это большое преимущество."
+        ],
+        [
+          "hátrány",
+          "недостаток",
+          "A zaj hátrány.",
+          "Шум — недостаток."
+        ],
+        [
+          "megoldás",
+          "решение",
+          "Ez a legjobb megoldás.",
+          "Это лучшее решение."
+        ]
+      ],
+      "grammar": [
+        "Fokozás: jobb, több, legjobb",
+        "Сравнительная степень образуется с -bb; особые формы jó → jobb, sok → több. Превосходная степень: legjobb. Sokkal усиливает сравнение.",
+        "A falu csendesebb, mint a város. — Itt sokkal jobb a levegő."
+      ],
+      "grammarTable": [
+        [
+          "A falu csendesebb, mint a város.",
+          "Деревня тише города.",
+          "-bb + mint"
+        ],
+        [
+          "Itt sokkal jobb a levegő.",
+          "Здесь воздух гораздо лучше.",
+          "jó → jobb"
+        ],
+        [
+          "Ez a legjobb megoldás.",
+          "Это лучшее решение.",
+          "leg- + jobb"
+        ]
+      ],
+      "preparation": [
+        [
+          "A falu csendesebb, mint a város.",
+          "Деревня тише города.",
+          "-bb + mint"
+        ],
+        [
+          "Itt sokkal jobb a levegő.",
+          "Здесь воздух гораздо лучше.",
+          "jó → jobb"
+        ],
+        [
+          "Ez a legjobb megoldás.",
+          "Это лучшее решение.",
+          "leg- + jobb"
+        ]
+      ],
+      "dialogue": [
+        "Hol szeretnél élni?",
+        "Egy faluban, mert csendesebb.",
+        "És mi a hátránya?",
+        "Ritkábban jár a busz."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Három éve Budapesten éltem, de tavaly egy kisebb településre költöztem.",
+            "Три года назад я жил(а) в Будапеште, но в прошлом году переехал(а) в населённый пункт поменьше."
+          ],
+          [
+            "A fővárosban sokkal több a munkalehetőség, és a tömegközlekedés is kényelmesebb.",
+            "В столице гораздо больше возможностей для работы, и общественный транспорт удобнее."
+          ],
+          [
+            "A lakások viszont drágábbak, az utcák pedig zajosabbak.",
+            "Однако квартиры дороже, а улицы шумнее."
+          ],
+          [
+            "A faluban olcsóbb a lakhatás, tisztább a levegő és közelebb van a természet.",
+            "В деревне жильё дешевле, воздух чище, а природа ближе."
+          ],
+          [
+            "Reggel madárhangra ébredek, este nyugodtan sétálhatok.",
+            "Утром просыпаюсь под пение птиц, вечером могу спокойно гулять."
+          ],
+          [
+            "Azonban a legközelebbi nagyobb üzlet tíz kilométerre van, és ritkábban jár a busz.",
+            "Однако ближайший крупный магазин находится в десяти километрах, и автобус ходит реже."
+          ],
+          [
+            "Hetente kétszer beutazom a városba dolgozni, a többi napon otthonról dolgozom.",
+            "Два раза в неделю езжу в город на работу, в остальные дни работаю из дома."
+          ],
+          [
+            "Számomra ez a legjobb megoldás.",
+            "Для меня это лучшее решение."
+          ],
+          [
+            "Aki szereti a kulturális programokat, annak valószínűleg a nagyváros megfelelőbb.",
+            "Тем, кто любит культурные мероприятия, вероятно, больше подходит большой город."
+          ],
+          [
+            "Szerintem nem az a fontos, hogy hol élünk, hanem az, hogy jól érezzük magunkat.",
+            "По-моему, важно не то, где мы живём, а то, чтобы нам было хорошо."
+          ]
+        ],
+        "q": "Какое преимущество деревни названо в тексте?",
+        "options": [
+          "Воздух чище.",
+          "Рабочих мест больше.",
+          "Автобус ходит чаще."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Город и деревня",
+        "Сравните город и деревню, назовите два преимущества и один недостаток.",
+        "Szerintem … / A város … / A falu …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Где ты хотел(а) бы жить?",
+      "В деревне, потому что там тише.",
+      "А в чём недостаток?",
+      "Автобус ходит реже."
+    ],
+    "check": {
+      "q": "Ez a ___ megoldás. (лучшее)",
+      "a": [
+        "legjobb",
+        "jobb",
+        "jó"
+      ],
+      "ok": 0,
+      "why": "Превосходная степень jó — legjobb."
+    },
+    "writingTranslations": [
+      "По-моему, …",
+      "Город …",
+      "Деревня …"
+    ],
+    "choiceTranslations": [
+      "лучший",
+      "лучше",
+      "хороший"
+    ]
+  },
+  {
+    "id": "clothing-description",
+    "hu": "Ruhák és tulajdonságok",
+    "lesson": {
+      "title": "Одежда и её описание",
+      "goal": "Опишите одежду и скажите, подходит ли она.",
+      "bridge": "Повторите знакомые слова и конструкции.",
+      "words": [
+        "csizma",
+        "csíkos",
+        "egyszínű",
+        "bő",
+        "árcédula",
+        "blokk"
+      ],
+      "extra": [
+        [
+          "csizma",
+          "сапоги",
+          "Meleg csizmát keresek.",
+          "Я ищу тёплые сапоги."
+        ],
+        [
+          "csíkos",
+          "полосатый",
+          "Csíkos inget viselek.",
+          "Я ношу полосатую рубашку."
+        ],
+        [
+          "egyszínű",
+          "однотонный",
+          "Egyszínű pólót kérek.",
+          "Мне однотонную футболку."
+        ],
+        [
+          "bő",
+          "свободный",
+          "Ez a nadrág túl bő.",
+          "Эти брюки слишком свободные."
+        ],
+        [
+          "árcédula",
+          "ценник",
+          "Hol az árcédula?",
+          "Где ценник?"
+        ],
+        [
+          "blokk",
+          "кассовый чек",
+          "Megvan a blokk.",
+          "Чек сохранился."
+        ]
+      ],
+      "grammar": [
+        "Melléknév többes számban",
+        "Перед существительным прилагательное не получает множественное окончание: kék kabátok. В роли сказуемого: A kabátok kékek. Jól áll neked — тебе идёт.",
+        "Kék kabátokat keresek. — A kabátok kékek."
+      ],
+      "grammarTable": [
+        [
+          "Kék kabátokat keresek.",
+          "Я ищу синие пальто.",
+          "прилагательное перед существительным"
+        ],
+        [
+          "A kabátok kékek.",
+          "Пальто синие.",
+          "сказуемое во множественном числе"
+        ],
+        [
+          "Ez a szín jól áll neked.",
+          "Этот цвет тебе идёт.",
+          "jól áll + -nak/-nek"
+        ]
+      ],
+      "preparation": [
+        [
+          "Kék kabátokat keresek.",
+          "Я ищу синие пальто.",
+          "прилагательное перед существительным"
+        ],
+        [
+          "A kabátok kékek.",
+          "Пальто синие.",
+          "сказуемое во множественном числе"
+        ],
+        [
+          "Ez a szín jól áll neked.",
+          "Этот цвет тебе идёт.",
+          "jól áll + -nak/-nek"
+        ]
+      ],
+      "dialogue": [
+        "Milyen színű kabátot keresel?",
+        "Sötétkéket szeretnék.",
+        "Ez jól áll neked.",
+        "Felpróbálom, köszönöm."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Közeledik a tél, ezért szombaton elmentem egy ruhaboltba.",
+            "Приближается зима, поэтому в субботу я пошёл/пошла в магазин одежды."
+          ],
+          [
+            "Meleg kabátot és kényelmes csizmát kerestem.",
+            "Искал(а) тёплое пальто и удобные сапоги."
+          ],
+          [
+            "Az eladó először egy fekete kabátot mutatott.",
+            "Продавец сначала показал чёрное пальто."
+          ],
+          [
+            "Felpróbáltam, de túl szűk volt a vállamnál.",
+            "Я примерил(а) его, но оно оказалось слишком тесным в плечах."
+          ],
+          [
+            "Egy nagyobb, sötétkék kabát sokkal jobban állt rajtam.",
+            "Тёмно-синее пальто большего размера сидело на мне гораздо лучше."
+          ],
+          [
+            "Megnéztem az árcédulát: a kabát eredetileg harmincezer forintba került, most azonban húsz százalékkal olcsóbb volt.",
+            "Я посмотрел(а) на ценник: первоначально пальто стоило тридцать тысяч форинтов, но теперь было на двадцать процентов дешевле."
+          ],
+          [
+            "A csizmából nem volt megfelelő méret, ezért azt nem vettem meg.",
+            "Сапог подходящего размера не было, поэтому я их не купил(а)."
+          ],
+          [
+            "Fizetés előtt megkérdeztem, hogy kicserélhetem-e a kabátot, ha mégsem tetszik.",
+            "Перед оплатой спросил(а), можно ли обменять пальто, если оно всё-таки мне не понравится."
+          ],
+          [
+            "Az eladó szerint harminc napon belül visszavihetem, ha megvan a blokk és a kabátot nem hordtam.",
+            "По словам продавца, его можно вернуть в течение тридцати дней, если сохранился чек и пальто не носили."
+          ],
+          [
+            "Végül elégedetten mentem haza.",
+            "В итоге я вернулся/вернулась домой довольным/довольной."
+          ]
+        ],
+        "q": "Какое пальто искал рассказчик?",
+        "options": [
+          "Тёплое зимнее.",
+          "Лёгкое летнее.",
+          "Дождевик."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Одежда и её описание",
+        "Опишите три предмета одежды и объясните свой выбор.",
+        "A kabát … / A cipők … / Jól áll …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Пальто какого цвета ты ищешь?",
+      "Я хотел(а) бы тёмно-синее.",
+      "Это тебе идёт.",
+      "Я примерю, спасибо."
+    ],
+    "check": {
+      "q": "A kabátok ___. (синие)",
+      "a": [
+        "kékek",
+        "kék",
+        "kéket"
+      ],
+      "ok": 0,
+      "why": "Прилагательное-сказуемое согласуется с множественным числом: kékek."
+    },
+    "writingTranslations": [
+      "Пальто …",
+      "Обувь …",
+      "Идёт …"
+    ],
+    "choiceTranslations": [
+      "синие",
+      "синий",
+      "синий (вин. падеж)"
+    ]
+  },
+  {
+    "id": "hotel-planning",
+    "hu": "Szállásfoglalás",
+    "lesson": {
+      "title": "Бронирование жилья",
+      "goal": "Уточните условия проживания и длительность поездки.",
+      "bridge": "Повторите знакомые слова и конструкции.",
+      "words": [
+        "szállás",
+        "foglalás",
+        "kétágyas szoba",
+        "éjszaka",
+        "tartalmaz",
+        "visszaigazolás"
+      ],
+      "extra": [
+        [
+          "szállás",
+          "жильё на время поездки",
+          "Szállást keresünk.",
+          "Мы ищем жильё."
+        ],
+        [
+          "foglalás",
+          "бронирование",
+          "Megvan a foglalás.",
+          "Бронь подтверждена."
+        ],
+        [
+          "kétágyas szoba",
+          "двухместный номер",
+          "Kétágyas szobát kérek.",
+          "Мне двухместный номер."
+        ],
+        [
+          "éjszaka",
+          "ночь",
+          "Két éjszakára maradunk.",
+          "Мы остаёмся на две ночи."
+        ],
+        [
+          "tartalmaz",
+          "включать",
+          "Az ár tartalmazza a reggelit.",
+          "Цена включает завтрак."
+        ],
+        [
+          "visszaigazolás",
+          "подтверждение",
+          "Megkaptam a visszaigazolást.",
+          "Я получил(а) подтверждение."
+        ]
+      ],
+      "grammar": [
+        "Időtartam: -ra/-re",
+        "Для запланированной длительности: három napra, két éjszakára. Для цены или услуги: a reggeli benne van az árban; a parkolásért külön fizetünk.",
+        "Három napra utazunk. — Két éjszakára foglalok szobát."
+      ],
+      "grammarTable": [
+        [
+          "Három napra utazunk.",
+          "Мы едем на три дня.",
+          "-ra"
+        ],
+        [
+          "Két éjszakára foglalok szobát.",
+          "Я бронирую номер на две ночи.",
+          "-ra"
+        ],
+        [
+          "A parkolásért külön fizetünk.",
+          "За парковку платим отдельно.",
+          "-ért — за"
+        ]
+      ],
+      "preparation": [
+        [
+          "Három napra utazunk.",
+          "Мы едем на три дня.",
+          "-ra"
+        ],
+        [
+          "Két éjszakára foglalok szobát.",
+          "Я бронирую номер на две ночи.",
+          "-ra"
+        ],
+        [
+          "A parkolásért külön fizetünk.",
+          "За парковку платим отдельно.",
+          "-ért — за"
+        ]
+      ],
+      "dialogue": [
+        "Van szabad kétágyas szobájuk?",
+        "Igen. Hány éjszakára?",
+        "Két éjszakára. Az ár tartalmazza a reggelit?",
+        "Igen, tartalmazza."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Jövő hónapban három napra Pécsre utazunk a férjemmel.",
+            "В следующем месяце мы с мужем поедем на три дня в Печ."
+          ],
+          [
+            "Már lefoglaltunk egy kétágyas szobát a belváros közelében.",
+            "Мы уже забронировали двухместный номер недалеко от центра."
+          ],
+          [
+            "A szállás ára tartalmazza a reggelit, de a parkolásért külön kell fizetni.",
+            "В стоимость проживания входит завтрак, но за парковку нужно платить отдельно."
+          ],
+          [
+            "Vonattal szeretnénk utazni, mert így kényelmesebb, és nem kell parkolóhelyet keresnünk.",
+            "Хотим ехать на поезде, потому что так удобнее и не нужно искать парковочное место."
+          ],
+          [
+            "A jegyeket holnap fogjuk megvenni az interneten.",
+            "Билеты купим завтра в интернете."
+          ],
+          [
+            "Pénteken délután érkezünk, és vasárnap este indulunk haza.",
+            "Приедем в пятницу днём, а в воскресенье вечером отправимся домой."
+          ],
+          [
+            "Szombaton megnézzük a belvárost, meglátogatunk egy múzeumot, majd egy helyi étteremben vacsorázunk.",
+            "В субботу осмотрим центр города, посетим музей, затем поужинаем в местном ресторане."
+          ],
+          [
+            "Ha jó idő lesz, vasárnap kirándulunk a Mecsekben.",
+            "Если будет хорошая погода, в воскресенье отправимся на прогулку в горы Мечек."
+          ],
+          [
+            "Ha esik az eső, inkább egy kiállítást nézünk meg.",
+            "Если пойдёт дождь, лучше посетим выставку."
+          ],
+          [
+            "Indulás előtt összecsomagoljuk a ruháinkat, és ellenőrizzük a foglalás visszaigazolását.",
+            "Перед отъездом упакуем одежду и проверим подтверждение бронирования."
+          ],
+          [
+            "Már nagyon várjuk az utazást.",
+            "Мы уже очень ждём поездки."
+          ]
+        ],
+        "q": "Что они ещё не купили?",
+        "options": [
+          "Билет на поезд.",
+          "Проживание.",
+          "Пальто."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Бронирование жилья",
+        "Напишите запрос в гостиницу: даты, число гостей, завтрак.",
+        "Szobát foglalok … / Az ár … / Pénteken …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "У вас есть свободный двухместный номер?",
+      "Да. На сколько ночей?",
+      "На две ночи. Цена включает завтрак?",
+      "Да, включает."
+    ],
+    "check": {
+      "q": "Két éjszaká___ foglalok szobát.",
+      "a": [
+        "ra",
+        "ból",
+        "ban"
+      ],
+      "ok": 0,
+      "why": "-ra показывает планируемую длительность."
+    },
+    "writingTranslations": [
+      "Я бронирую номер …",
+      "Цена …",
+      "В пятницу …"
+    ],
+    "choiceTranslations": [
+      "на (срок)",
+      "из",
+      "в"
+    ]
+  },
+  {
+    "id": "unexpected-meeting",
+    "hu": "Találkozás és időviszonyok",
+    "lesson": {
+      "title": "Неожиданная встреча",
+      "goal": "Расскажите, когда произошло событие и сколько времени оно продолжается.",
+      "bridge": "Повторите знакомые слова и конструкции.",
+      "words": [
+        "váratlan",
+        "ismerős",
+        "ezelőtt",
+        "azóta",
+        "egymásnak",
+        "véletlenül"
+      ],
+      "extra": [
+        [
+          "váratlan",
+          "неожиданный",
+          "Váratlan találkozás volt.",
+          "Это была неожиданная встреча."
+        ],
+        [
+          "ismerős",
+          "знакомый",
+          "Egy ismerőssel találkoztam.",
+          "Я встретился(-ась) со знакомым."
+        ],
+        [
+          "ezelőtt",
+          "назад",
+          "Két éve érkeztem, azaz két évvel ezelőtt.",
+          "Я приехал(а) два года назад."
+        ],
+        [
+          "azóta",
+          "с тех пор",
+          "Azóta itt élek.",
+          "С тех пор я живу здесь."
+        ],
+        [
+          "egymásnak",
+          "друг другу",
+          "Írunk egymásnak.",
+          "Мы пишем друг другу."
+        ],
+        [
+          "véletlenül",
+          "случайно",
+          "Véletlenül találkoztunk.",
+          "Мы случайно встретились."
+        ]
+      ],
+      "grammar": [
+        "Ezelőtt és -ja/-je",
+        "Öt évvel ezelőtt указывает на событие в прошлом; öt éve itt élek — продолжающееся действие. Azóta — с тех пор.",
+        "Két évvel ezelőtt érkeztem. — Két éve itt élek."
+      ],
+      "grammarTable": [
+        [
+          "Két évvel ezelőtt érkeztem.",
+          "Я приехал(а) два года назад.",
+          "событие"
+        ],
+        [
+          "Két éve itt élek.",
+          "Я живу здесь уже два года.",
+          "продолжающееся действие"
+        ],
+        [
+          "Azóta tanulok magyarul.",
+          "С тех пор я учу венгерский.",
+          "azóta"
+        ]
+      ],
+      "preparation": [
+        [
+          "Két évvel ezelőtt érkeztem.",
+          "Я приехал(а) два года назад.",
+          "событие"
+        ],
+        [
+          "Két éve itt élek.",
+          "Я живу здесь уже два года.",
+          "продолжающееся действие"
+        ],
+        [
+          "Azóta tanulok magyarul.",
+          "С тех пор я учу венгерский.",
+          "azóta"
+        ]
+      ],
+      "dialogue": [
+        "Mióta élsz itt?",
+        "Fél éve.",
+        "Mikor érkeztél?",
+        "Fél évvel ezelőtt."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Múlt pénteken, amikor hazafelé mentem a munkából, a buszmegállóban megláttam egy ismerős arcot.",
+            "В прошлую пятницу, когда я возвращался/возвращалась домой с работы, на автобусной остановке я увидел(а) знакомое лицо."
+          ],
+          [
+            "Andrej volt az, egy régi kollégám, akivel öt évvel ezelőtt együtt dolgoztam.",
+            "Это был Андрей, мой бывший коллега, с которым я работал(а) пять лет назад."
+          ],
+          [
+            "Először nem ismert meg, mert azóta megváltozott a frizurám.",
+            "Сначала он меня не узнал, потому что с тех пор моя причёска изменилась."
+          ],
+          [
+            "Amikor bemutatkoztam, nagyon megörült.",
+            "Когда я представился/представилась, он очень обрадовался."
+          ],
+          [
+            "Kiderült, hogy fél éve Magyarországon él, és egy közeli cégnél dolgozik.",
+            "Оказалось, что он уже полгода живёт в Венгрии и работает в компании неподалёку."
+          ],
+          [
+            "Beültünk egy kávézóba, ahol elmeséltük egymásnak, mi történt velünk az elmúlt években.",
+            "Мы зашли в кафе, где рассказали друг другу, что произошло с нами за последние годы."
+          ],
+          [
+            "Andrej közben sokat tanult magyarul, de még nehezen érti a gyors beszédet.",
+            "Андрей за это время много занимался венгерским, но пока с трудом понимает быструю речь."
+          ],
+          [
+            "Megbeszéltük, hogy vasárnap találkozunk, és együtt gyakoroljuk a nyelvet.",
+            "Мы договорились встретиться в воскресенье и вместе практиковать язык."
+          ],
+          [
+            "Telefonszámot cseréltünk, aztán hazamentem.",
+            "Обменялись номерами телефонов, затем я отправился/отправилась домой."
+          ],
+          [
+            "Jó érzés volt újra látni egy régi barátot.",
+            "Было приятно снова увидеть старого друга."
+          ]
+        ],
+        "q": "Где они разговаривали?",
+        "options": [
+          "В кафе.",
+          "На работе.",
+          "В поезде."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Неожиданная встреча",
+        "Расскажите о встрече со старым знакомым.",
+        "Két éve … / Azóta … / Múlt pénteken …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Как давно ты здесь живёшь?",
+      "Полгода.",
+      "Когда ты приехал(а)?",
+      "Полгода назад."
+    ],
+    "check": {
+      "q": "Két évvel ___ érkeztem. (два года назад)",
+      "a": [
+        "ezelőtt",
+        "óta",
+        "múlva"
+      ],
+      "ok": 0,
+      "why": "Ezelőtt обозначает момент в прошлом."
+    },
+    "writingTranslations": [
+      "Уже два года …",
+      "С тех пор …",
+      "В прошлую пятницу …"
+    ],
+    "choiceTranslations": [
+      "назад",
+      "с (начального момента)",
+      "через"
+    ]
+  },
+  {
+    "id": "life-experience",
+    "hu": "Élettapasztalat és eredmény",
+    "lesson": {
+      "title": "Жизненный опыт",
+      "goal": "Расскажите о том, что уже сделали и чего ещё не пробовали.",
+      "bridge": "Повторите знакомые слова и конструкции.",
+      "words": [
+        "élettapasztalat",
+        "eleinte",
+        "önállóan",
+        "magabiztos",
+        "eddig",
+        "siker"
+      ],
+      "extra": [
+        [
+          "élettapasztalat",
+          "жизненный опыт",
+          "Fontos az élettapasztalat.",
+          "Жизненный опыт важен."
+        ],
+        [
+          "eleinte",
+          "поначалу",
+          "Eleinte nehéz volt.",
+          "Поначалу было трудно."
+        ],
+        [
+          "önállóan",
+          "самостоятельно",
+          "Önállóan tanulok.",
+          "Я учусь самостоятельно."
+        ],
+        [
+          "magabiztos",
+          "уверенный",
+          "Magabiztosabb vagyok.",
+          "Я увереннее."
+        ],
+        [
+          "eddig",
+          "до сих пор",
+          "Eddig két könyvet olvastam el.",
+          "До сих пор я прочитал(а) две книги."
+        ],
+        [
+          "siker",
+          "успех",
+          "Örülök a sikernek.",
+          "Я рад(а) успеху."
+        ]
+      ],
+      "grammar": [
+        "Már, még, még soha",
+        "Для жизненного опыта в венгерском используется прошедшее время. Már — уже; még nem — ещё не; még soha nem — ещё ни разу не. Eddig — до настоящего момента.",
+        "Már jártam Pécsen. — Még nem voltam Egerben."
+      ],
+      "grammarTable": [
+        [
+          "Már jártam Pécsen.",
+          "Я уже побывал(а) в Пече.",
+          "már"
+        ],
+        [
+          "Még nem voltam Egerben.",
+          "Я ещё не был(а) в Эгере.",
+          "még nem"
+        ],
+        [
+          "Még soha nem voltam Debrecenben.",
+          "Я ещё ни разу не был(а) в Дебрецене.",
+          "még soha nem"
+        ]
+      ],
+      "preparation": [
+        [
+          "Már jártam Pécsen.",
+          "Я уже побывал(а) в Пече.",
+          "már"
+        ],
+        [
+          "Még nem voltam Egerben.",
+          "Я ещё не был(а) в Эгере.",
+          "még nem"
+        ],
+        [
+          "Még soha nem voltam Debrecenben.",
+          "Я ещё ни разу не был(а) в Дебрецене.",
+          "még soha nem"
+        ]
+      ],
+      "dialogue": [
+        "Jártál már Pécsen?",
+        "Igen, tavaly jártam ott.",
+        "És Debrecenben?",
+        "Ott még soha nem voltam."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Amikor három évvel ezelőtt Magyarországra költöztem, még alig beszéltem magyarul.",
+            "Когда три года назад я переехал(а) в Венгрию, я ещё почти не говорил(а) по-венгерски."
+          ],
+          [
+            "Az első hónapokban nehéz volt egyedül ügyeket intéznem.",
+            "В первые месяцы было трудно самостоятельно решать разные вопросы."
+          ],
+          [
+            "Azóta rendszeresen járok nyelvórára, és egyre magabiztosabban beszélek.",
+            "С тех пор я регулярно хожу на языковые занятия и говорю всё увереннее."
+          ],
+          [
+            "Már jártam Pécsen, Egerben és Szegeden, de Debrecenben még soha nem voltam.",
+            "Я уже побывал(а) в Пече, Эгере и Сегеде, но в Дебрецене ещё ни разу не был(а)."
+          ],
+          [
+            "Tavaly először készítettem halászlevet a magyar barátaimmal.",
+            "В прошлом году я впервые приготовил(а) венгерский рыбный суп с венгерскими друзьями."
+          ],
+          [
+            "Eleinte féltem, hogy túl csípős lesz, de végül nagyon ízlett.",
+            "Сначала боялся/боялась, что он будет слишком острым, но в итоге он мне очень понравился."
+          ],
+          [
+            "A munkahelyemen is sok új szót tanultam.",
+            "На работе я тоже выучил(а) много новых слов."
+          ],
+          [
+            "Eddig két magyar könyvet olvastam el, bár néha még szükségem van szótárra.",
+            "К настоящему моменту я прочитал(а) две венгерские книги, хотя иногда ещё нужен словарь."
+          ],
+          [
+            "A legnagyobb sikerem az volt, amikor egyedül intéztem el egy hivatalos ügyet magyarul.",
+            "Моим самым большим успехом было то, что я самостоятельно решил(а) официальный вопрос на венгерском."
+          ],
+          [
+            "Most szeretnék nyelvvizsgát tenni.",
+            "Теперь хочу сдать языковой экзамен."
+          ],
+          [
+            "Tudom, hogy ehhez még sokat kell gyakorolnom, de büszke vagyok arra, amit eddig elértem.",
+            "Знаю, что для этого ещё нужно много практиковаться, но горжусь тем, чего уже достиг(ла)."
+          ]
+        ],
+        "q": "Где рассказчик ещё не бывал?",
+        "options": [
+          "В Дебрецене.",
+          "В Венгрии.",
+          "В нескольких городах."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Жизненный опыт",
+        "Расскажите о трёх достижениях и двух планах.",
+        "Már … / Még nem … / Eddig …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Ты уже бывал(а) в Пече?",
+      "Да, я был(а) там в прошлом году.",
+      "А в Дебрецене?",
+      "Там я ещё ни разу не был(а)."
+    ],
+    "check": {
+      "q": "Még soha ___ voltam ott.",
+      "a": [
+        "nem",
+        "igen",
+        "már"
+      ],
+      "ok": 0,
+      "why": "В отрицательном предложении со soha требуется nem."
+    },
+    "writingTranslations": [
+      "Уже …",
+      "Ещё не …",
+      "До сих пор …"
+    ],
+    "choiceTranslations": [
+      "не",
+      "да",
+      "уже"
+    ]
+  }
+]);
   return units;
 })();

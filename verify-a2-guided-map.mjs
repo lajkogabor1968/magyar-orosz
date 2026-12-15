@@ -15,7 +15,7 @@ for(const width of [390,820]){
  const mapStage=(n)=>p.locator('#guided-stages > li').nth(n-1);
  await open('tananyag-utvonalak.html');
  await p.locator('a[href="'+map+'"]').click();
- assert.match(await p.locator('#progress-text').textContent(),/Урок 1 из 27/);
+ assert.match(await p.locator('#progress-text').textContent(),/Урок 1 из 34/);
  assert.equal(await resume.getAttribute('href'),'./?level=A2&lesson=1&guided=1');
  assert.equal(await p.locator('#free-course').getAttribute('open'),null);
  await p.locator('#guided-course > summary').click();
@@ -24,22 +24,22 @@ for(const width of [390,820]){
  await p.locator('#free-course > summary').click();
  const free=p.locator('#lessons > li').nth(3);
  await free.getByRole('button').click();
- assert.match(await p.locator('#progress-text').textContent(),/Урок 1 из 27/);
+ assert.match(await p.locator('#progress-text').textContent(),/Урок 1 из 34/);
  await free.getByRole('link').click();
  await p.locator('#integratedLessonHeading').waitFor();
  assert.match(await p.locator('#integratedLessonCounter').textContent(),/Урок 4/);
  assert.equal(await gate.isVisible(),false);
  assert.equal((await state()).guidedPath.A2.frontier,0);
- await open(map);assert.match(await p.locator('#progress-text').textContent(),/Урок 1 из 27/);
+ await open(map);assert.match(await p.locator('#progress-text').textContent(),/Урок 1 из 34/);
  await open('?level=A2&lesson=10&guided=1');
  await gate.waitFor();
- assert.match(await p.locator('#integratedLessonCounter').textContent(),/Урок 1 из 27/);
+ assert.match(await p.locator('#integratedLessonCounter').textContent(),/Урок 1 из 34/);
  // Seed only earlier route stages; answer the actual lesson 4 quiz.
  await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.guidedPath.A2.frontier=3;s.A2={lessonIndex:3,step:5};s.a2LessonStages={3:5};localStorage.setItem(k,JSON.stringify(s));},key);
  await open(map);
  assert.equal(await resume.getAttribute('href'),'./?level=A2&lesson=4&guided=1');
  await resume.click();await gate.waitFor();
- assert.match(await p.locator('#integratedLessonCounter').textContent(),/Урок 4 из 27/);
+ assert.match(await p.locator('#integratedLessonCounter').textContent(),/Урок 4 из 34/);
  const quiz=async fraction=>{
   for(let i=0;i<6;i++){
    const expect=await p.evaluate(()=>{
@@ -59,13 +59,13 @@ for(const width of [390,820]){
  assert.match(await p.locator('#integratedAnswerFeedback').textContent(),/5 \/ 6/);
  assert.equal(await advance.isDisabled(),true);
  assert.equal((await state()).guidedPath.A2.frontier,3);
- await open(map);assert.match(await p.locator('#progress-text').textContent(),/Урок 4 из 27/);
+ await open(map);assert.match(await p.locator('#progress-text').textContent(),/Урок 4 из 34/);
  await resume.click();await gate.waitFor();
  await p.locator('#guidedRetry').click();await quiz(6);
  assert.match(await p.locator('#integratedAnswerFeedback').textContent(),/6 \/ 6/);
  await advance.click();
  assert.equal((await state()).guidedPath.A2.frontier,4);
- await open(map);assert.match(await p.locator('#progress-text').textContent(),/Урок 5 из 27/);
+ await open(map);assert.match(await p.locator('#progress-text').textContent(),/Урок 5 из 34/);
  assert.equal(await resume.getAttribute('href'),'./?level=A2&lesson=5&guided=1');
  await open('?level=A2');assert.match(await p.locator('#homeLessonPosition').textContent(),/Урок 5/);
  assert.deepEqual(errors,[]);
