@@ -209,6 +209,150 @@ const rows = [
         "a": "időpont"
       }
     }
+  },
+  {
+    "id": "intro",
+    "level": "A1",
+    "goal": "Могу представиться.",
+    "prompt": "Представьтесь: «Я Анна». Используйте имя Anna и форму глагола «быть».",
+    "hint": "О себе говорим в первом лице: «я».",
+    "ok": [
+      "Anna vagyok.",
+      "Én Anna vagyok.",
+      "Én vagyok Anna."
+    ],
+    "ru": "Я Анна.",
+    "errors": {
+      "person": {
+        "forms": [
+          "Anna vagy",
+          "Anna van",
+          "Anna"
+        ],
+        "fix": "Anna vagy значит «ты Анна». Для «я Анна» нужна форма vagyok. Форму van здесь не употребляют.",
+        "a": ""
+      }
+    }
+  },
+  {
+    "id": "place",
+    "level": "A1",
+    "goal": "Могу сказать, где нахожусь.",
+    "prompt": "Скажите: «Я в магазине». Используйте bolt и vagyok.",
+    "hint": "На вопрос «где?» нужно окончание места, а не направления.",
+    "ok": [
+      "A boltban vagyok.",
+      "Én a boltban vagyok."
+    ],
+    "ru": "Я в магазине.",
+    "errors": {
+      "location": {
+        "forms": [
+          "A boltba vagyok",
+          "Én a boltba vagyok",
+          "A bolt vagyok"
+        ],
+        "fix": "На вопрос «где?» отвечает -ban: boltban. Форма boltba отвечает на «куда?».",
+        "a": "boltban"
+      }
+    }
+  },
+  {
+    "id": "parcel",
+    "level": "A2",
+    "goal": "Могу попросить выдать посылку.",
+    "prompt": "В пункте выдачи скажите: «Я хотел(а) бы забрать посылку». Используйте átvenni и egy csomag.",
+    "hint": "Речь об одной посылке, без указания, о какой именно.",
+    "ok": [
+      "Szeretnék átvenni egy csomagot.",
+      "Szeretnék egy csomagot átvenni.",
+      "Egy csomagot szeretnék átvenni.",
+      "Átvennék egy csomagot."
+    ],
+    "ru": "Я хотел(а) бы забрать посылку.",
+    "errors": {
+      "definite": {
+        "forms": [
+          "Szeretném átvenni egy csomagot",
+          "Egy csomagot szeretném átvenni",
+          "Szeretném egy csomagot átvenni"
+        ],
+        "fix": "С egy csomagot нужна неопределённая форма szeretnék. С конкретной посылкой можно сказать: Szeretném átvenni a csomagot.",
+        "a": "szeretném"
+      }
+    }
+  },
+  {
+    "id": "market",
+    "level": "A2",
+    "goal": "Могу сравнить цены.",
+    "prompt": "Скажите на рынке: «Яблоко дешевле груши». Используйте alma, körte и olcsó.",
+    "hint": "Сравнительная степень образуется с -bb. Два способа назвать предмет сравнения: mint или окончание.",
+    "ok": [
+      "Az alma olcsóbb, mint a körte.",
+      "Az alma olcsóbb mint a körte.",
+      "Az alma olcsóbb a körténél.",
+      "A körténél olcsóbb az alma."
+    ],
+    "ru": "Яблоко дешевле груши.",
+    "errors": {
+      "compare": {
+        "forms": [
+          "Az alma olcsó a körténél",
+          "Az alma olcsó, mint a körte",
+          "Az alma olcsóbb a körte"
+        ],
+        "fix": "Для «дешевле» нужна форма olcsóbb. Второй предмет можно назвать с mint a körte или формой a körténél.",
+        "a": "olcsóbb"
+      }
+    }
+  },
+  {
+    "id": "train",
+    "level": "A2",
+    "goal": "Могу спросить, где пересесть.",
+    "prompt": "На вокзале спросите: «Где мне нужно пересесть?» Используйте hol, kell и átszállni.",
+    "hint": "«Пересесть» — átszállni. В выражении с kell можно назвать действующего человека личным окончанием инфинитива.",
+    "ok": [
+      "Hol kell átszállnom?",
+      "Hol kell átszállni?"
+    ],
+    "ru": "Где мне нужно пересесть?",
+    "errors": {
+      "wordOrder": {
+        "forms": [
+          "Hol át kell szállnom",
+          "Hol át kell szállni",
+          "Hol kell szállnom"
+        ],
+        "fix": "В нейтральном вопросе о пересадке hol ставят перед kell, а át остаётся вместе с инфинитивом: kell átszállni или kell átszállnom.",
+        "a": "átszállni"
+      }
+    }
+  },
+  {
+    "id": "repair",
+    "level": "A2",
+    "goal": "Могу сообщить о поломке в квартире.",
+    "prompt": "Напишите хозяину: «Кран не работает». Используйте csap и működik.",
+    "hint": "Прямое отрицание ставится перед глаголом.",
+    "ok": [
+      "A csap nem működik.",
+      "Nem működik a csap.",
+      "Ez a csap nem működik."
+    ],
+    "ru": "Кран не работает.",
+    "errors": {
+      "negation": {
+        "forms": [
+          "A csap működik nem",
+          "A csap nem működnek",
+          "A csap nem működni"
+        ],
+        "fix": "С единственным числом a csap употребляем működik. Отрицание ставится перед ним: nem működik.",
+        "a": "működik"
+      }
+    }
   }
 ];
 const normalize = value => String(value).normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ').replace(/[.!?…]+$/u,'').trim();
@@ -234,8 +378,17 @@ if (typeof module !== 'undefined') {module.exports = {rows,assess}; return;}
 const get = id => document.getElementById(id);
 const input = get('answer'), feedback = get('feedback'), model = get('model');
 const controls = [...document.querySelectorAll('[data-level]')];
-const initial = new URLSearchParams(location.search).get('level');
-let level = initial === 'A2' ? 'A2' : 'A1', idx = 0;
+const params = new URLSearchParams(location.search);
+const initial = params.get('level');
+const chosen = rows.find(row=>row.id===params.get('task')&&(!initial||initial===row.level));
+let level = chosen?.level || (initial === 'A2' ? 'A2' : 'A1');
+let idx = chosen ? rows.filter(row=>row.level===level).indexOf(chosen) : 0;
+const lesson = params.get('from') || '';
+if(chosen&&/^[1-9][0-9]?$/.test(lesson)&&Number(lesson)<=(level==='A1'?46:13)){
+ const back=get('lessonBack'), name=level==='A1'?'a1lesson':'lesson';
+ back.href='./?level='+level+'&'+name+'='+lesson+(params.get('guided')==='1'?'&guided=1':'');
+ back.hidden=false;
+}
 const drafts = new Map(), findings = new Map();
 const collection = () => rows.filter(row => row.level === level);
 const current = () => collection()[idx];

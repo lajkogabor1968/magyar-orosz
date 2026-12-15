@@ -927,8 +927,21 @@ function spellingCheck(){const v=rows()[writeIndex%rows().length],got=norm($('in
  ?'Попробуйте написать слово ещё раз без подсказки.'
  :'Правильно: '+v.hu+'. Напишите ещё раз.';
  $('integratedWritingFeedback').textContent=(accentTip||'Есть ошибка в буквах или их порядке. ')+correction}$('integratedWritingProgress').textContent='Верно написано: '+correctWriting.size+' / '+rows().length}
+function writingBridge(hints){
+ $('lessonWritingBridge')?.remove();
+ const extension=window.A2Units?.[lessonIndex-3]?.id;
+ const task=level==='A1'?({1:'intro',4:'coffee',7:'place'})[lessonIndex]:
+  ({0:'meet',2:'read'})[lessonIndex]||({parcel:'parcel',appointment:'change',market:'market',train:'train',repair:'repair'})[extension];
+ if(!task)return;
+ const box=el('p');box.id='lessonWritingBridge';
+ const link=el('a','Потренировать одну фразу с разбором');
+ link.href='mondatiras.html?level='+level+'&task='+task+'&from='+(lessonIndex+1)+(guided?'&guided=1':'');
+ box.append(link,document.createTextNode(' · По желанию. Тренажёр объяснит типичные ошибки, но не оценивает весь текст.'));
+ hints.before(box);
+}
 function composition(){const l=lesson(),key=level+':'+lessonIndex;$('integratedCompositionPrompt').textContent=l.composition[0]+'. '+l.composition[1];const hints=$('integratedCompositionHints'),old=$('a2WritingModels');
  if(old)old.remove();
+ writingBridge(hints);
  hints.textContent=level==='A2'?'Примеры начала предложений:':'Примеры начала предложений: '+l.composition[2];
  if(level==='A2'){
   const models=el('div');models.id='a2WritingModels';
