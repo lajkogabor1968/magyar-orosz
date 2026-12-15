@@ -139,23 +139,24 @@ function shuffled(items){
  for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}
  return copy;
 }
-let round=[],position=0,target=0,heard=false,resolved=false,attempt=[],first=null,repair=false,token=0,audio=null;
+let round=[],position=0,target=0,heard=false,resolved=false,attempt=[],first=null,repair=false,token=0,audio=null,studyMode=false;
 function cancel(){
  token++;
  if(audio){audio.onended=null;audio.onerror=null;audio.pause();audio=null}
- show('stop',false);
+ show('stop',false);show('studyStop',false);
 }
 function play(path,rate,counts){
  cancel();
  const id=token;
  const current=new Audio(path);
  audio=current;current.playbackRate=rate;
- show('stop',true);
- txt('audioStatus',rate===1?'Идёт воспроизведение.':'Идёт медленное воспроизведение.');
+ const statusId=studyMode?'studyStatus':'audioStatus';
+ show(studyMode?'studyStop':'stop',true);
+ txt(statusId,rate===1?'Идёт воспроизведение.':'Идёт медленное воспроизведение.');
  const fail=()=>{
   if(id!==token||audio!==current)return;
   cancel();
-  txt('audioStatus','Запись не загрузилась. Попробуйте ещё раз или сравните слова без оценки.');
+  txt(statusId,'Запись не загрузилась. Попробуйте ещё раз или сравните слова без оценки.');
  };
  current.onerror=fail;
  current.onended=()=>{
@@ -167,7 +168,7 @@ function play(path,rate,counts){
    txt('audioStatus','Запись закончилась. Выберите слово.');
    const focusId=document.activeElement?.id;
    if(focusId==='play'||focusId==='slow'||focusId==='stop')el('choices').firstElementChild?.focus();
-  }else txt('audioStatus','Запись закончилась.');
+  }else txt(statusId,'Запись закончилась.');
  };
  current.play().catch(fail);
 }
@@ -257,3 +258,49 @@ el('ask').addEventListener('click',()=>{
 window.addEventListener('pagehide',cancel);
 start(ids,false,false);
 el('ask').disabled=false;
+const params=new URLSearchParams(location.search);
+if(params.get('from')==='start'){
+ el('courseBack').href='kezdes.html';
+ txt('courseBack','← Назад к первым словам с Анной');
+}
+for(const [i,pair] of pairs.entries()){
+ const option=make('option',pair.words.map(w=>w[0]).join(' / '),'hu');
+ option.value=String(i);el('studyPair').append(option);
+}
+function studyCard(){
+ cancel();
+ const pair=pairs[Number(el('studyPair').value)]||pairs[0];
+ txt('studyWhy',pair.why);txt('studyStatus','');
+ const list=el('studyWords');list.replaceChildren();
+ for(const [hu,ru,path] of pair.words){
+  const row=make('div','');row.className='word-row';
+  const word=make('strong',hu,'hu');
+  const controls=make('div','');controls.className='controls study-buttons';
+  for(const [caption,rate] of [['▶ Послушать',1],['🐢 Медленно · 75%',.75]]){
+   const b=button(caption,()=>play(path,rate,false));b.setAttribute('aria-label',caption+' — '+hu);controls.append(b);
+  }
+  const translation=make('details','');
+  translation.append(make('summary','Показать перевод'),make('p',ru,'ru'));
+  row.append(word,controls,translation);list.append(row);
+ }
+}
+let wasResult=false;
+function setMode(on,focus){
+ if(on===studyMode)return;
+ cancel();
+ if(on)wasResult=!el('result').hidden;
+ studyMode=on;
+ show('study',on);show('quizGuide',!on);show('round',!on&&!wasResult);show('result',!on&&wasResult);
+ txt('pageTitle',on?'Два похожих слова':'Какое слово вы слышите?');
+ txt('mode',on?'Проверить себя на слух':'Сначала сравнить слова без оценки');
+ if(on){studyCard();if(focus)el('studyTitle').focus();}
+ else {
+  if(!wasResult)txt('audioStatus',resolved?'':heard?'Выберите слово.':'Сначала прослушайте запись до конца.');
+  if(focus)(wasResult?el('resultTitle'):resolved?el('next'):heard?el('choices').firstElementChild:el('play')).focus();
+ }
+}
+el('studyPair').addEventListener('change',studyCard);
+el('studyStop').addEventListener('click',()=>{cancel();txt('studyStatus','Воспроизведение остановлено.');el('studyPair').focus();});
+el('mode').addEventListener('click',()=>setMode(!studyMode,true));
+if(params.get('mode')==='study')setMode(true,false);
+el('mode').disabled=false;
