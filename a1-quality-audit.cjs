@@ -219,10 +219,38 @@ if(!localVoice.includes('navigator.mediaDevices.getUserMedia({audio:true})')||
 if(!home.includes('data-pronounce="kor"')||!home.includes('data-pronounce="kór"')||
  !home.includes('data-pronounce="tör"')||!home.includes('data-pronounce="tőr"'))
  errors.push('A1: beginner vowel pair exercises missing');
-if(!localBackup.includes('const missing=entries.filter(([k])=>localStorage.getItem(k)===null)')||
- !localBackup.includes('version:2,exportedAt:')||
- !localBackup.includes('![1,2].includes(payload.version)'))
- errors.push('A1: file restore may overwrite existing learner progress or reject old exports');
+// Run the actual restore handler against old snapshots; protect the existing
+// A1 result rather than asserting the release code uses a particular variable.
+try{
+ const progressKey='magyarorosz.lesson-route.v1',guestKey='tm:habit:1:guest';
+ const scoreKey='hu-ru-b1-dialogues-v1',loginKey='sb-audit-auth-token';
+ const locked='{"A1":{"lessonIndex":9}}';
+ const storage=new Map([[progressKey,locked],[scoreKey,'{"0":{"score":5},"1":{"score":1}}']]);
+ const text={value:''}, status={textContent:''}, handlers={};
+ const el={
+  progressBackupText:text,progressBackupStatus:status,
+  progressBackupUseText:{addEventListener(_,fn){handlers.restore=fn;}},
+  progressBackupDownload:{addEventListener(){}},progressBackupFile:{addEventListener(){}}
+ };
+ vm.runInNewContext(localBackup,{
+  document:{getElementById(id){return el[id]||null;}},
+  Blob,confirm:()=>true,
+  localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
+ },{filename:'progress-backup.js',timeout:3000});
+ const restore=(version,data)=>{
+  text.value=JSON.stringify({format:'tanmuhely-progress-backup',version,exportedAt:'2026-01-01T10:00:00Z',data});
+  handlers.restore();
+ };
+ restore(1,{[progressKey]:'{"A1":{"lessonIndex":0}}','magyarorosz.coach.v1':'{}',[loginKey]:'"untrusted"'});
+ restore(2,{[progressKey]:'{"A1":{"lessonIndex":3}}','magyarorosz.lesson-writing.v1':'{}'});
+ restore(3,{[scoreKey]:'{"0":{"score":2},"1":{"score":5}}',[guestKey]:'{"goal":10}'});
+ if(storage.get(progressKey)!==locked||storage.get('magyarorosz.coach.v1')!=='{}'||
+  storage.get('magyarorosz.lesson-writing.v1')!=='{}'||storage.has(loginKey)||
+  JSON.parse(storage.get(scoreKey))[0].score!==5||JSON.parse(storage.get(scoreKey))[1].score!==5||
+  storage.get(guestKey)!=='{"goal":10}'){
+  errors.push('A1: progress transfer changed an existing route, lost an older format, or failed to keep the higher dialogue score');
+ }
+}catch(e){errors.push('A1: could not exercise progress restore: '+e.message);}
 
 // A1 writing self-review remains an optional, per-lesson checklist. It
 // must not be counted as an automatically certified grammar assessment.

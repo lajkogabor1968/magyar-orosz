@@ -6,6 +6,14 @@ const file=document.getElementById('progressBackupFile');
 const download=document.getElementById('progressBackupDownload');
 if(!status||!file||!download)return;
 const show=msg=>{status.textContent=msg;};
+const preview=document.getElementById('progressBackupPreview');
+const previewText=document.getElementById('progressBackupPreviewText');
+const approve=document.getElementById('progressBackupApprove');
+const cancel=document.getElementById('progressBackupCancel');
+let pending=null;
+function closePreview(){pending=null;if(preview)preview.hidden=true;}
+approve?.addEventListener('click',()=>{const apply=pending;closePreview();apply?.();});
+cancel?.addEventListener('click',()=>{closePreview();show('Восстановление отменено. Данные не изменились.');});
 const MAX=2*1024*1024,LIMIT=150;
 const studyKeys=new Set([
  'magyarorosz.v1','magyarorosz.zero-start.v1','magyarorosz.coach.v1',
@@ -74,6 +82,7 @@ download.addEventListener('click',()=>{
  }catch{show('Не удалось создать резервную копию.');}
 });
 function restore(raw){
+ closePreview();
  try{
   if(typeof raw!=='string'||new Blob([raw]).size>MAX)throw Error('size');
   const payload=JSON.parse(raw);
@@ -103,20 +112,28 @@ function restore(raw){
   }
   const suffix=ignored?' Неподдерживаемых записей пропущено: '+ignored+'.':'';
   if(!changes.length){show('Нет новых данных для добавления. Существующие результаты не изменились.'+suffix);return;}
-  if(!confirm('Перенести данные из файла от '+new Date(date).toISOString().slice(0,10)+'?\nНовых записей: '+added+'. Новых или улучшенных результатов диалогов B1–B2: '+improved+'. Другие существующие записи и более высокие баллы останутся без изменений.'+suffix)){
-   show('Восстановление отменено. Данные не изменились.');return;
-  }
-  const written=[];
-  try{
-   for(const change of changes){localStorage.setItem(change.k,change.v);written.push(change);}
-  }catch{
-   for(const {k,old} of written.reverse())if(old===null)localStorage.removeItem(k);else localStorage.setItem(k,old);
-   throw Error('storage');
-  }
-  show('Готово. Добавлено записей: '+added+'. Новых или улучшенных результатов диалогов B1–B2: '+improved+'.'+suffix+' Чтобы увидеть результаты, вернитесь к курсу.');
+  const message='Перенести данные из копии от '+new Date(date).toISOString().slice(0,10)+'? Новых записей: '+added+'. Новых или улучшенных результатов диалогов B1–B2: '+improved+'. Другие существующие записи и более высокие баллы останутся без изменений.'+suffix;
+  const apply=()=>{
+   const written=[];
+   try{
+    if(changes.some(({k,old})=>localStorage.getItem(k)!==old)){
+     show('Данные на этом устройстве изменились. Откройте копию заново для проверки.');return;
+    }
+    for(const change of changes){localStorage.setItem(change.k,change.v);written.push(change);}
+    show('Готово. Добавлено записей: '+added+'. Новых или улучшенных результатов диалогов B1–B2: '+improved+'.'+suffix+' Чтобы увидеть результаты, вернитесь к курсу.');
+   }catch{
+    for(const {k,old} of written.reverse())if(old===null)localStorage.removeItem(k);else localStorage.setItem(k,old);
+    show('Не удалось сохранить данные. Данные не импортированы.');
+   }
+  };
+  if(preview&&previewText&&approve&&cancel){
+   show('');previewText.textContent=message;pending=apply;preview.hidden=false;
+  }else if(confirm(message))apply();
+  else show('Восстановление отменено. Данные не изменились.');
  }catch{show('Неверный файл или недостаточно места. Данные не импортированы.');}
 }
 file.addEventListener('change',async()=>{
+ closePreview();
  const chosen=file.files?.[0];if(!chosen)return;
  try{
   if(chosen.size>MAX){show('Файл слишком большой. Данные не импортированы.');return;}
@@ -128,11 +145,12 @@ const text=document.getElementById('progressBackupText');
 document.getElementById('progressBackupShowText')?.addEventListener('click',()=>{
  try{
   const result=prepare();if(!result||!text)return;
-  text.value=result.raw;text.focus();text.select();
-  show('Текст готов. Скопируйте его с помощью меню выделения.');
+  text.value=result.raw;
+  show('Текст готов. Выделите весь текст в поле и скопируйте его.');
  }catch{show('Не удалось создать резервную копию.');}
 });
 document.getElementById('progressBackupUseText')?.addEventListener('click',()=>{
+ closePreview();
  if(!text?.value.trim()){show('Сначала вставьте текст резервной копии.');return;}
  restore(text.value);
 });
