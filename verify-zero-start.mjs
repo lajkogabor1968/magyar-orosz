@@ -36,6 +36,15 @@ try {
     }
     await page.locator('.phrase[lang=hu]').waitFor();
     assert.match(await at(),/Фраза 1 из 5/);
+    assert.equal(await page.locator('#anna-plan li').count(),3);
+    assert.match(await page.locator('#anna-plan [aria-current=step]').textContent(),/Шаг 1/);
+    assert.equal(await page.locator('#anna-next').isVisible(),false);
+    await page.locator('#anna-ask > summary').press('Enter');
+    assert.match(await page.locator('#anna-position').textContent(),/фраза 1 из 5/);
+    assert.match(await page.locator('#anna-next').textContent(),/Послушать/);
+    await page.getByText('Magyarul',{exact:true}).click();
+    assert.match(await page.locator('#anna-next-hu').textContent(),/Lejátszás/);
+    await page.locator('#anna-ask > summary').click();
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'No horizontal scrolling');
     for(let i=0;i<phrases.length;i++){
       assert.equal(await page.locator('.phrase[lang=hu]').textContent(),phrases[i]);
@@ -48,18 +57,23 @@ try {
       assert((await page.locator('#clip').getAttribute('src'))===knownPath(phrases[i]), 'Player uses the exact female clip');
       if(i===1)assert.equal(await page.locator('#clip').evaluate(el=>el.playbackRate),.8);
       await btn(i===4?'Попробовать в ситуации':'Следующая фраза').click();
-      if(i===0){await page.reload();assert.match(await at(),/Фраза 2 из 5/);}
+      if(i===0){await page.reload();assert.match(await at(),/Фраза 2 из 5/);assert.match(await page.locator('#anna-position').textContent(),/фраза 2 из 5/);}
     }
     assert.equal(await page.locator('.translation').count(),0);
+    assert.match(await page.locator('#anna-plan [aria-current=step]').textContent(),/Шаг 2/);
     await btn('Szia!').click();
     assert.match(await page.locator('#feedback').textContent(),/Попробуйте снова/);
+    assert.match(await page.locator('#anna-next').textContent(),/Добрый день/);
     await btn('Jó napot kívánok!').click();
     await page.reload();
+    assert.match(await page.locator('#anna-next').textContent(),/Следующая ситуация/);
     await btn('Следующая ситуация').click();
     await btn('A nevem Anna.').click();
     await btn('Следующая ситуация').click();
     await btn('Nem, köszönöm.').click();
     await btn('Завершить тренировку').click();
+    assert.match(await page.locator('#anna-plan [aria-current=step]').textContent(),/Шаг 3/);
+    assert.match(await page.locator('#anna-next').textContent(),/Перейти к уроку 1/);
     assert.equal(await page.evaluate(()=>localStorage.getItem('magyarorosz.lesson-route.v1')),null);
     await btn('Jó napot kívánok!').click();
     assert.equal(await page.locator('.phrase').textContent(),'Jó napot kívánok!');
@@ -67,6 +81,11 @@ try {
     await page.getByRole('link',{name:'Перейти к уроку 1 · A1',exact:true}).click();
     await page.locator('#integratedLessonHeading').waitFor();
     assert.match(page.url(),/a1lesson=1/);
+    await page.locator('#annaLesson > summary').press('Enter');
+    await page.locator('#annaLessonPlan [aria-current=step]').waitFor();
+    assert.equal(await page.locator('#annaLessonPlan li').count(),3);
+    assert.match(await page.locator('#annaLessonPosition').textContent(),/урок 1 · «Слова»/);
+    assert.match(await page.locator('#annaLessonNext').textContent(),/слова/);
     await course();
     await page.locator('#zeroStartLink').waitFor();
     assert.equal(await page.locator('#zeroStartLink').textContent(),'Повторить первые фразы');

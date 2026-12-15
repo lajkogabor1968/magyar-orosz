@@ -68,9 +68,8 @@
   function phraseCard(i) {
     const [hu,ru,advice]=phrases[i];
     activePhrase=i;
-    $('advice').textContent=advice;
     const details=make('details','');details.className='translation';
-    details.append(make('summary','Показать перевод'),make('p',ru,'ru'));
+    details.append(make('summary','Показать перевод'),make('p',ru,'ru'),make('small',advice,'ru'));
     details.ontoggle=()=>{details.firstChild.textContent=details.open?'Скрыть перевод':'Показать перевод';};
     $('work').append(make('p',hu,'hu'),details);
     $('work').firstChild.className='phrase';
@@ -78,7 +77,7 @@
   }
   function question(i) {
     const task=tasks[i];
-    $('advice').textContent=state.answered?task.explain:'Выберите фразу. Если не уверены, откройте подсказку. Ошибки не снижают баллы: это тренировка.';
+
     $('work').append(make('p',task.prompt));
     const choices=make('div','');choices.className='choices';
     const next=button(i===tasks.length-1?'Завершить тренировку':'Следующая ситуация',()=>go(state.at+1),true);
@@ -89,14 +88,15 @@
           if(!state.review.includes(task.answer)) {state.review.push(task.answer);save();}
           b.classList.add('wrong');b.setAttribute('aria-describedby','feedback');
           $('feedback').textContent='Пока нет. '+task.hint+' Попробуйте снова.';
-          $('advice').textContent=task.hint;
+          $('anna-next').textContent=task.hint;
+          $('anna-next-hu').textContent='Ez még nem a helyes válasz. Nyisd meg Anna súgóját, vagy próbáld újra.';
           return;
         }
         state.answered=true;save();
         choices.querySelectorAll('button').forEach(item=>{item.disabled=true;item.classList.remove('wrong');});
         b.classList.add('right');next.hidden=false;
         $('feedback').textContent='Верно! '+task.explain;
-        $('advice').textContent='Можно переходить дальше.';
+        renderAnna();
         next.focus();
       });b.lang='hu';b.disabled=state.answered;
       if(state.answered&&answer===task.answer)b.classList.add('right');
@@ -107,6 +107,41 @@
       const hint=make('details','');hint.append(make('summary','Подсказка Анны'),make('p',task.hint));$('work').append(hint);
     }
     $('actions').append(next);
+  }
+  function renderAnna() {
+    const {at,answered}=state;
+    const step=at<5?0:at<8?1:2;
+    $('anna-plan').querySelectorAll('li').forEach((item,i)=>{
+      item.classList.toggle('is-done',i<step);
+      if(i===step)item.setAttribute('aria-current','step');
+      else item.removeAttribute('aria-current');
+    });
+    let where,ru,hu;
+    if(reviewIndex>=0) {
+      where='Сейчас вы повторяете фразу перед уроком 1.';
+      ru='Послушайте эту фразу ещё раз и нажмите «Перейти к уроку 1».';
+      hu='Hallgasd meg újra ezt a mondatot, majd lépj tovább az első leckére.';
+    }else if(step===0){
+      where='Сейчас шаг 1: фраза '+(at+1)+' из 5.';
+      ru='Нажмите «Послушать» и повторите фразу. Если нужно, откройте перевод.';
+      hu='Nyomd meg a Lejátszás gombot, és ismételd el a mondatot. Ha kell, nyisd meg a fordítást.';
+    }else if(step===1){
+      where='Сейчас шаг 2: ситуация '+(at-4)+' из 3.';
+      if(answered){
+        ru=at===7?'Нажмите «Завершить тренировку».':'Нажмите «Следующая ситуация».';
+        hu=at===7?'Fejezd be a gyakorlást.':'Lépj a következő helyzetre.';
+      }else{
+        ru='Прочитайте ситуацию и выберите одну фразу. Если трудно, откройте подсказку.';
+        hu='Olvasd el a helyzetet, és válassz egy mondatot. Ha elakadsz, nyisd meg a súgót.';
+      }
+    }else{
+      where='Сейчас шаг 3: подготовка завершена.';
+      ru='Нажмите «Перейти к уроку 1». Повторять трудные фразы можно по желанию.';
+      hu='Nyisd meg az első A1-leckét. A nehéz mondatokat előtte átismételheted, de nem kötelező.';
+    }
+    $('anna-position').textContent=where;
+    $('anna-next').textContent=ru;
+    $('anna-next-hu').textContent=hu;
   }
   function draw(focus=false) {
     stopAudio();activePhrase=-1;
@@ -128,7 +163,7 @@
       question(at-5);
     } else {
       title.textContent='Подготовка завершена';$('position').textContent='Шаг 3 из 3 · Что дальше';
-      $('advice').textContent=state.review.length?'Если есть две минуты, повторите фразы, которые вызвали трудности. Или смело переходите к уроку 1.':'Теперь откройте урок 1. Начните со знакомых слов и посмотрите, как они складываются в фразы.';
+
       $('work').append(make('p','Вы потренировались здороваться, представляться и вежливо отвечать. В первом уроке вас ждут слова, которые легко узнать, например telefon и taxi.'));
       actions.append(onward());
       if(state.review.length) {
@@ -138,6 +173,7 @@
       }
       actions.append(button('Повторить подготовку',()=>{state.review=[];go(0);}));
     }
+    renderAnna();
     if(focus)title.focus();
   }
   draw();

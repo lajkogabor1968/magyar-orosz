@@ -1067,7 +1067,35 @@ function renderErrorSummary(){
  for(const missed of quizMisses){const row=el('div',undefined,'lesson-error-row');const description=el('span',missed.hu+' — '+missed.ru);const speakButton=el('button','🔊 Слушать');speakButton.type='button';speakButton.setAttribute('aria-label','Прослушать '+missed.hu);speakButton.onclick=()=>say(missed.hu);row.append(description,speakButton);box.append(row)}
  box.append(el('p','Прослушайте ошибочные слова ещё раз. При необходимости вернитесь к разделу «Слова».'))
 }
+function renderAnnaLesson(){
+ const panel=$('annaLesson');
+ if(!panel)return;
+ panel.hidden=level!=='A1';
+ if(panel.hidden)return;
+ const phase=step<2?0:step<5?1:2;
+ panel.querySelectorAll('#annaLessonPlan > li').forEach((item,i)=>{
+  if(i===phase){item.setAttribute('aria-current','step');item.style.fontWeight='700';}
+  else {item.removeAttribute('aria-current');item.style.fontWeight='';}
+ });
+ $('annaLessonPosition').textContent='Сейчас: урок '+(lessonIndex+1)+' · «'+stepsRu[step]+'».';
+ const suggestions=[
+  ['Откройте перевод одного слова и послушайте его. После каждых пяти слов ответьте на два вопроса.','Nyisd meg egy szó fordítását, és hallgasd meg. Öt szó után válaszolj két kérdésre.'],
+  ['Прочитайте правило по-русски и ответьте на один вопрос.','Olvasd el az orosz magyarázatot, majd válaszolj egy kérdésre.'],
+  ['Послушайте одну реплику и повторите её вслух.','Hallgass meg egy mondatot a párbeszédből, majd ismételd el hangosan.'],
+  ['Послушайте одно слово и напишите его по памяти.','Hallgass meg egy szót, majd írd le emlékezetből.'],
+  ['Прочитайте короткий текст и ответьте на вопрос по нему.','Olvasd el a rövid szöveget, majd válaszolj a hozzá tartozó kérdésre.'],
+  ['Ответьте на текущий вопрос. Проверку можно проходить не спеша.','Válaszolj az éppen látható kérdésre. Nem kell sietni.']
+ ];
+ const [ru,hu]=canAdvance()
+  ? (step===5?['Нажмите «Завершить урок».','Nyomd meg a Lecke befejezése gombot.']:['Нажмите «Следующий шаг».','Nyomd meg a Következő lépés gombot.'])
+  : suggestions[step];
+ $('annaLessonNext').textContent=ru;
+ $('annaLessonNextHu').textContent=hu;
+}
+const annaLessonPanel=$('annaLesson');
+if(annaLessonPanel)annaLessonPanel.addEventListener('toggle',()=>{if(annaLessonPanel.open)renderAnnaLesson()});
 function stageView(){
+ if($('annaLesson'))$('annaLesson').hidden=level!=='A1';
  const quick=$('integratedQuickSections');
  if(quick){quick.hidden=level!=='A1';quick.querySelectorAll('[data-preview-section]').forEach(b=>{b.setAttribute('aria-pressed','false');});$('integratedQuickReturn').hidden=true;$('integratedQuickHint').textContent='Просмотр не меняет ваш этап и не заменяет проверку знаний.';}
  $('integratedStepNext').hidden=false;
@@ -1090,6 +1118,7 @@ function stageView(){
  $('integratedLessonIntro').textContent=[vocabularyIntro,'Прочитайте правило по-русски и ответьте на один вопрос.','Послушайте реплику и повторите её вслух.',level==='A2'?'Напишите правильно три разных слова.':'Напишите правильно три разных слова; в первом уроке минимум два с долгой гласной.',level==='A1'?'Сначала прочитайте и прослушайте текст, ответьте на вопрос по содержанию. Затем напишите свой текст по образцу.':'Напишите небольшой текст по образцу и проверьте его структуру.','Ответьте на вопросы и узнайте результат сразу.'][step];
  $('integratedStepNext').textContent=step===5?'Завершить урок':'Следующий шаг';
  $('integratedStepNext').disabled=!canAdvance();
+ if($('annaLesson')?.open)renderAnnaLesson();
  document.querySelector('.lesson-end').hidden=true;
  view.scrollIntoView({block:'start',behavior:'instant'});
 }
@@ -1309,6 +1338,7 @@ function open(mode,targetIndex){
  root.classList.remove('study-menu','study-active','study-coach','study-online','study-exam','study-daily');
  root.classList.add('study-book');hub.hidden=true;view.hidden=false;back.hidden=false;
  $('lessonMenu').open=false;
+ if($('annaLesson'))$('annaLesson').open=false;
  render();
  $('integratedLessonHeading').focus({preventScroll:true});
  view.scrollIntoView({block:'start'});
@@ -1316,6 +1346,10 @@ function open(mode,targetIndex){
 window.TanuloWorkbook={overview,openLesson:index=>open('resume',index)};
 let stepButton=$('integratedStepNext');if(!stepButton){stepButton=el('button','Следующий шаг →','lesson-primary');stepButton.type='button';stepButton.id='integratedStepNext';view.insertBefore(stepButton,$('lessonWords'))}
 stepButton.onclick=moveNext;
+if(annaLessonPanel&&typeof MutationObserver==='function'){
+ new MutationObserver(()=>{if(annaLessonPanel.open&&!annaLessonPanel.hidden)renderAnnaLesson()})
+  .observe(stepButton,{attributes:true,attributeFilter:['disabled']});
+}
 $('integratedPreviousStep').onclick=()=>{if(step>0){step--;save();stageView();note('Вы вернулись к предыдущему шагу. Уже проверенные ответы сохранены.') }};
 
 $('integratedQuickSections')?.querySelectorAll('[data-preview-section]').forEach(button=>{

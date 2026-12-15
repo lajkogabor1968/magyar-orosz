@@ -4,17 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Первые слова с Анной · Magyar–orosz Tanulóműhely</title>
-<link rel="stylesheet" href="kezdes.css?v=1">
-<script defer src="kezdes.js?v=2"></script>
+<link rel="stylesheet" href="kezdes.css?v=2">
+<script defer src="kezdes.js?v=3"></script>
 </head>
 <body><main>
 <nav aria-label="Навигация"><a href="./?level=A1">← Назад к курсу</a> <span lang="hu">Magyar–orosz Tanulóműhely</span></nav>
 <header><p class="eyebrow">Перед уроком 1 · около 5 минут</p><h1>Венгерский с нуля</h1>
-<p>Никогда не учили венгерский? Здесь не нужно знать ни слова. Тест, регистрация и микрофон не нужны.</p></header>
+<p>Ни слова по-венгерски? Начните здесь. Тест не нужен.</p></header>
 <section class="teacher" aria-labelledby="teacher">
-<h2 id="teacher">Анна · виртуальный преподаватель</h2>
-<p id="advice" aria-live="polite">Начните с приветствия. Откройте перевод, послушайте и повторите за мной.</p>
-<details><summary>Чем помогает Анна?</summary><p>Анна предлагает следующий шаг по вашим ответам. Это подсказки для самостоятельной практики, а не чат или проверка произношения. Мы не записываем ваш голос.</p></details>
+<h2 id="teacher">Ваш план с Анной</h2>
+<ol id="anna-plan" class="anna-plan" aria-label="Три шага">
+<li aria-current="step"><strong>Шаг 1.</strong> Послушайте и повторите</li>
+<li><strong>Шаг 2.</strong> Выберите фразу в ситуации</li>
+<li><strong>Шаг 3.</strong> Перейдите к уроку 1</li>
+</ol>
+<details id="anna-ask"><summary>Я на этом шаге. Что дальше?</summary>
+<p id="anna-position"></p><p id="anna-next" aria-live="polite"></p>
+<details lang="hu"><summary>Magyarul</summary>
+<ol><li>Hallgasd meg és ismételd el a mondatokat.</li><li>Válassz odaillő mondatot.</li><li>Kezdd el az első A1-leckét.</li></ol><p id="anna-next-hu"></p></details>
+</details>
 </section>
 <p id="position" aria-live="polite"></p>
 <section class="card" id="exercise" hidden aria-labelledby="step-title"><h2 id="step-title" tabindex="-1"></h2><div id="work"></div>

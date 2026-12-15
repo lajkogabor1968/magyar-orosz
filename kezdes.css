@@ -23,3 +23,12 @@ button.primary,.action.primary{background:var(--green);color:white}
 .choices button:disabled{opacity:1;cursor:default}
 #feedback:not(:empty),#audio-status:not(:empty){border-left:3px solid var(--border);padding-left:.6rem;margin:.7rem 0}
 footer{margin-top:1rem}footer p{color:#3a5750}
+
+.anna-plan{list-style:none;padding:0;margin:.45rem 0;display:grid;gap:.22rem}
+.anna-plan li{border:1px solid transparent;border-radius:.45rem;padding:.24rem .45rem}
+.anna-plan li[aria-current="step"]{border-color:var(--green);background:white;font-weight:650}
+.anna-plan li.is-done{color:#31564c}
+.anna-plan li.is-done::after{content:" ✓";font-weight:760}
+#anna-ask{border-top:1px solid var(--border);margin-top:.45rem}
+#anna-position{font-size:.92rem;color:#31564c}
+#anna-next{font-weight:650}
