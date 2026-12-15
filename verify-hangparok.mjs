@@ -13,6 +13,7 @@ try{
   await page.goto(root('tananyag-utvonalak.html#gyakorlas'));
   await page.locator('a[href="hangparok.html"]').click();
   assert.match(page.url(),/hangparok\.html/);
+  await page.locator('#choices button').first().waitFor();
   const choices=page.locator('#choices button');
   const next=page.locator('#next'),feedback=page.locator('#feedback');
   await page.locator('.guide > summary').click();

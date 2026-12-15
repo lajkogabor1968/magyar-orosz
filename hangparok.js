@@ -256,3 +256,4 @@ el('ask').addEventListener('click',()=>{
 });
 window.addEventListener('pagehide',cancel);
 start(ids,false,false);
+el('ask').disabled=false;
