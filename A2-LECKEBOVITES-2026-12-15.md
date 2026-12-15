@@ -1,0 +1,3 @@
+# A2 – 21 irányított lecke
+
+A meglévő 13 után nyolc, saját korábbi A2–B1 mindennapi magyar forrásanyagon alapuló lecke került. Az eredeti forrásoldal teljes hallásértési és további gyakorlóanyaga külön is megmarad. A vezetett változatban a teljes olvasmány és párbeszéd, hat szókártya, három nyelvtani példapár, egy nyelvtani ellenőrzés, egy szövegértési kérdés és írásfeladat szerepel. A beszédszöveg fordításában Anya → Аня javítva. A 13 régi lecke sorrendje és mentési kulcsa változatlan. Szerkezeti ellenőrzés: nyolc egyedi azonosító, mondatpárok egyezése, kártyák és megoldókulcsok. Böngészős és anyanyelvi ellenőrzés még szükséges.

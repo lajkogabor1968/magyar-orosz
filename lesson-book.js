@@ -215,7 +215,7 @@ function grammarQuestion(){
  meanings.replaceChildren();
  meanings.hidden=level!=='A2'||!grammarReviewed;
  if(level==='A2'){
-  for(const [i,answer] of c.a.entries())meanings.append(a2Pair(answer,a2ChoiceTranslations[lessonIndex]?.[i]));
+  for(const [i,answer] of c.a.entries())meanings.append(a2Pair(answer,(window.A2Units?.[lessonIndex-3]?.choiceTranslations||a2ChoiceTranslations[lessonIndex])?.[i]));
  }
  feedback.textContent=grammarReviewed?'✓ Этот вопрос уже решён правильно.':'Выберите ответ. После ошибки перечитайте правило и попробуйте ещё раз.';
  let wrongAttempts=0;
@@ -945,7 +945,7 @@ function composition(){const l=lesson(),key=level+':'+lessonIndex;$('integratedC
  hints.textContent=level==='A2'?'Примеры начала предложений:':'Примеры начала предложений: '+l.composition[2];
  if(level==='A2'){
   const models=el('div');models.id='a2WritingModels';
-  l.composition[2].split(/\s+\/\s+/).forEach((hu,i)=>models.append(a2Pair(hu,a2WritingTranslations[lessonIndex]?.[i])));
+  l.composition[2].split(/\s+\/\s+/).forEach((hu,i)=>models.append(a2Pair(hu,(window.A2Units?.[lessonIndex-3]?.writingTranslations||a2WritingTranslations[lessonIndex])?.[i])));
   hints.after(models);
  }$('integratedCompositionText').value=read('magyarorosz.lesson-writing.v1')[key]||'';$('integratedCompositionFeedback').textContent=level==='A2'?'Самопроверка. Кнопка проверяет количество и оформление предложений, но не оценивает грамматику и смысл. Текст сохраняется только в этом браузере.':'Напишите собственный текст. Он сохранится только в этом браузере.';restoreCompositionChecklist()}
 const compositionChecklistKey='magyarorosz.a1-composition-checklist.v1';
