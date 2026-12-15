@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const { rows, assess } = require('./mondatiras.js');
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:8765/';
 const even = value => String(value).normalize('NFD');
-assert.deepEqual(['A1','A2'].map(level=>rows.filter(r=>r.level===level).length),[5,7]);
+assert.deepEqual(['A1','A2','B1','B2'].map(level=>rows.filter(r=>r.level===level).length),[5,7,2,2]);
 const inventory = {accepted:0, known:0};
 for (const row of rows) {
   for (const answer of row.ok) {
@@ -24,12 +24,12 @@ for (const row of rows) {
 assert.equal(assess(rows[1],'Bemegyek a boltba.').kind,'unknown','a possible valid variant is not marked wrong');
 assert.deepEqual(assess(rows[0],'Kerek egy kavet!!'),{kind:'accent',words:['kérek','kávét']});
 assert.equal(assess(rows[3],'Elolvastam a levél.').category,'object');
-const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE || undefined,args:['--no-sandbox']});
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE || undefined,args:['--no-sandbox'],...(process.env.TEST_PROXY?{proxy:{server:process.env.TEST_PROXY}}:{})});
 const must = (value,msg) => assert.equal(Boolean(value),true,msg);
 const expected = new URL('mondatiras.html',base);
 try {
   for (const width of [390,820]) {
-    const context = await browser.newContext({viewport:{width,height:800}});
+    const context = await browser.newContext({viewport:{width,height:800},ignoreHTTPSErrors:true});
     const page = await context.newPage();
     const errors = [];
     let posting = 0;
@@ -92,16 +92,32 @@ try {
       await submit.click();
       assert.equal(await reply.getAttribute('data-state'),'correct');
     }
+    for(const level of ['B1','B2']){
+      await page.getByRole('button',{name:level,exact:true}).click();
+      for(const [i,row] of rows.filter(r=>r.level===level).entries()){
+        if(i)await next.click();
+        await input.fill(Object.values(row.errors)[0].forms[0]);await submit.click();
+        assert.equal(await reply.getAttribute('data-state'),'known');
+        assert.ok((await reply.textContent()).includes(Object.values(row.errors)[0].fix));
+        await input.fill(row.ok[1]);await submit.click();
+        assert.equal(await reply.getAttribute('data-state'),'correct');
+      }
+    }
     await page.getByRole('button',{name:'A1',exact:true}).click();
     assert.equal(await input.inputValue(),'Egy kávét kérek!');
     await page.getByText('Варианты ответов и критерии проверки',{exact:true}).click();
-    assert.equal(await page.locator('#key > li').count(),12);
+    assert.equal(await page.locator('#key > li').count(),16);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors,[]);
     assert.equal(posting,0);
     assert.equal(await page.evaluate(()=>JSON.stringify(Object.entries(localStorage))),existing);
+    await page.goto(new URL('mondatiras.html?level=B2&task=only-on-friday&from=1',base).href);
+    await page.locator('#goal').filter({hasText:'когда смогу ответить'}).waitFor();
+    assert.match(await page.locator('#position').textContent(),/B2 · Задание 2 из 2/);
+    assert.equal(await page.locator('#lessonBack').isVisible(),false);
+    assert.equal(await page.locator('#model').isVisible(),false);
     await context.close();
-    console.log(`PASS ${width}px: catalog/home entry, optional Anna, accent, specific feedback, valid alternatives, unknown is ungraded, hidden model/translation, no writes.`);
+    console.log(`PASS ${width}px: catalog/home entry, optional Anna, accent, B1–B2 specific feedback, valid alternatives, unknown is ungraded, hidden model/translation, no writes.`);
   }
 } finally { await browser.close(); }
-console.log('PASS '+inventory.accepted+' prepared legitimate variants, '+inventory.known+' exact diagnostic examples, twelve tasks.');
+console.log('PASS '+inventory.accepted+' prepared legitimate variants, '+inventory.known+' exact diagnostic examples, sixteen tasks.');

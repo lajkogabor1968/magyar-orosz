@@ -353,6 +353,102 @@ const rows = [
         "a": "működik"
       }
     }
+  },
+  {
+    "id": "return-item",
+    "level": "B1",
+    "goal": "Могу вежливо попросить заменить товар.",
+    "prompt": "В магазине попросите: «Я хотел(а) бы обменять этот товар». Используйте szeretnék/szeretném, kicserélni и ez a termék.",
+    "hint": "«Этот товар» — определённый объект. Поставьте в винительный падеж и ez, и termék.",
+    "ok": [
+      "Szeretném kicserélni ezt a terméket.",
+      "Ezt a terméket szeretném kicserélni.",
+      "Ki szeretném cserélni ezt a terméket."
+    ],
+    "ru": "Я хотел(а) бы обменять этот товар.",
+    "errors": {
+      "definite": {
+        "forms": [
+          "Szeretnék kicserélni ezt a terméket",
+          "Ezt a terméket szeretnék kicserélni",
+          "Ki szeretnék cserélni ezt a terméket"
+        ],
+        "fix": "С определённым объектом ezt a terméket нужна форма szeretném. Форма szeretnék подходит, например, с egy terméket.",
+        "a": "szeretném"
+      }
+    }
+  },
+  {
+    "id": "finish-shift",
+    "level": "B1",
+    "goal": "Могу объяснить, что не успел(а) закончить работу.",
+    "prompt": "Объясните: «Я не смог(ла) закончить работу к шести». Используйте nem, tud, befejezni, munka и hatra.",
+    "hint": "Hatra означает «к шести», а не «в шесть». В отрицании nem ставится перед спрягаемым глаголом.",
+    "ok": [
+      "Nem tudtam hatra befejezni a munkát.",
+      "Hatra nem tudtam befejezni a munkát.",
+      "A munkát nem tudtam hatra befejezni."
+    ],
+    "ru": "Я не смог(ла) закончить работу к шести.",
+    "errors": {
+      "tense": {
+        "forms": [
+          "Nem tudom hatra befejezni a munkát",
+          "Hatra nem tudom befejezni a munkát",
+          "A munkát nem tudom hatra befejezni"
+        ],
+        "fix": "Tudom — настоящее время («не могу»). Для «не смог(ла)» употребите прошедшую форму nem tudtam.",
+        "a": "nem tudtam"
+      }
+    }
+  },
+  {
+    "id": "leave-suggestion",
+    "level": "B2",
+    "goal": "Могу предложить собеседнику уйти раньше.",
+    "prompt": "Предложите другу: «Тебе стоило бы уйти пораньше». Используйте érdemes lenne, elindulni и korábban.",
+    "hint": "Чтобы указать, кто должен уйти, используйте личное окончание инфинитива. Здесь речь о тебе (te).",
+    "ok": [
+      "Érdemes lenne korábban elindulnod.",
+      "Korábban lenne érdemes elindulnod.",
+      "Neked érdemes lenne korábban elindulnod."
+    ],
+    "ru": "Тебе стоило бы уйти пораньше.",
+    "errors": {
+      "infinitive": {
+        "forms": [
+          "Érdemes lenne korábban elindulnom",
+          "Érdemes lenne korábban elindulnia",
+          "Korábban lenne érdemes elindulnom"
+        ],
+        "fix": "Elindulnom относится к «мне», elindulnia — к «ему/ей». Для «тебе» используйте elindulnod.",
+        "a": "elindulnod"
+      }
+    }
+  },
+  {
+    "id": "only-on-friday",
+    "level": "B2",
+    "goal": "Могу точно сказать, когда смогу ответить.",
+    "prompt": "Скажите: «Я смогу ответить только в пятницу». Используйте csak, péntek, tud и válaszolni.",
+    "hint": "Csak ставится непосредственно перед тем, что ограничивает. Здесь ограничение относится ко времени.",
+    "ok": [
+      "Csak pénteken tudok válaszolni.",
+      "Válaszolni csak pénteken tudok.",
+      "Én csak pénteken tudok válaszolni."
+    ],
+    "ru": "Я смогу ответить только в пятницу.",
+    "errors": {
+      "focus": {
+        "forms": [
+          "Pénteken csak válaszolni tudok",
+          "Pénteken csak válaszolni tudok én",
+          "Én pénteken csak válaszolni tudok"
+        ],
+        "fix": "Csak válaszolni ограничивает действие: «только ответить». Чтобы ограничить день, поставьте csak перед pénteken.",
+        "a": "csak pénteken"
+      }
+    }
   }
 ];
 const normalize = value => String(value).normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ').replace(/[.!?…]+$/u,'').trim();
@@ -381,10 +477,10 @@ const controls = [...document.querySelectorAll('[data-level]')];
 const params = new URLSearchParams(location.search);
 const initial = params.get('level');
 const chosen = rows.find(row=>row.id===params.get('task')&&(!initial||initial===row.level));
-let level = chosen?.level || (initial === 'A2' ? 'A2' : 'A1');
+let level = chosen?.level || (['A1','A2','B1','B2'].includes(initial) ? initial : 'A1');
 let idx = chosen ? rows.filter(row=>row.level===level).indexOf(chosen) : 0;
 const lesson = params.get('from') || '';
-if(chosen&&/^[1-9][0-9]?$/.test(lesson)&&Number(lesson)<=(level==='A1'?46:13)){
+if(chosen&&['A1','A2'].includes(level)&&/^[1-9][0-9]?$/.test(lesson)&&Number(lesson)<=(level==='A1'?46:13)){
  const back=get('lessonBack'), name=level==='A1'?'a1lesson':'lesson';
  back.href='./?level='+level+'&'+name+'='+lesson+(params.get('guided')==='1'?'&guided=1':'');
  back.hidden=false;
