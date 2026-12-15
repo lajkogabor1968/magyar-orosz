@@ -50,10 +50,19 @@ assert.equal(m.diagnose(m.find.get('telefon:2'),'telefona').kind,'j');
 assert.equal(m.diagnose(m.find.get('ház:2'),'házja').kind,'j');
 assert.equal(m.diagnose(m.find.get('ház:0'),'hazam').kind,'accent');
 assert.equal(m.diagnose(m.find.get('ház:0'),'дом').kind,'script');
-for(const topic of Object.keys(m.topics))for(let i=0;i<30;i++){
- const a=m.round(topic), b=m.round(topic,a);
+function seeded(seed){
+ let x=seed>>>0;
+ return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
+}
+const priorSmallGroup=['kéz:1','tükör:2','egér:2','kenyér:0','víz:1','levél:0'];
+const freshSmallGroup=m.round('special',priorSmallGroup,seeded(10017));
+assert.equal(freshSmallGroup.length,6);
+assert.equal(freshSmallGroup.some(id=>priorSmallGroup.includes(id)),false,'do not repeat an item when a fresh word still fits by swapping earlier choices');
+for(const topic of Object.keys(m.topics))for(let i=0;i<128;i++){
+ const a=m.round(topic,[],seeded(i)), b=m.round(topic,a,seeded(i+10000));
  assert.equal(a.length,6);assert.equal(b.length,6);
  assert.equal(new Set(a.map(id=>m.find.get(id).w.lemma)).size,6);
+ assert.equal(new Set(b.map(id=>m.find.get(id).w.lemma)).size,6);
  assert.equal(b.some(id=>a.includes(id)),false,'successive rounds should differ');
  for(let d=0;d<3;d++)assert.equal(a.filter(id=>m.find.get(id).dir===d).length,2);
  if(topic==='mixed')for(const g of Object.keys(m.family))assert.equal(a.filter(id=>m.find.get(id).w.group===g).length,2);

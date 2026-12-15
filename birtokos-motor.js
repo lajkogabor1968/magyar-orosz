@@ -68,16 +68,26 @@ function round(topic,excluded=[],rand=Math.random){
  const avoid=new Set(excluded), chosen=[], words=new Set();
  const pool=questions.filter(q=>topic==='mixed'||q.w.group===topic);
  const shape=topic==='mixed'?shuffle(Object.keys(family),rand):[topic];
+ const slots=[];
  for(let dir=0;dir<3;dir++){
   const groups=topic==='mixed'?[shape[dir],shape[(dir+1)%3]]:[topic,topic];
   for(const g of groups){
-   const all=pool.filter(x=>x.dir===dir&&x.w.group===g&&!words.has(x.w.lemma));
-   const candidates=all.filter(x=>!avoid.has(x.id));
-   const q=shuffle(candidates.length?candidates:all,rand)[0];
-   if(q){chosen.push(q.id);words.add(q.w.lemma);}
+   slots.push(shuffle(pool.filter(q=>q.dir===dir&&q.w.group===g&&!avoid.has(q.id)),rand));
   }
  }
- return shuffle(chosen,rand);
+ // Reconsider earlier choices rather than reusing a previous task
+ // when the final slot in a small group runs out of fresh words.
+ function fill(index){
+  if(index===slots.length)return true;
+  for(const q of slots[index]){
+   if(words.has(q.w.lemma))continue;
+   chosen.push(q.id);words.add(q.w.lemma);
+   if(fill(index+1))return true;
+   chosen.pop();words.delete(q.w.lemma);
+  }
+  return false;
+ }
+ return fill(0)?shuffle(chosen,rand):[];
 }
 function options(q,topic,rand=Math.random){return shuffle(direction.map((_,i)=>model(q.w,i)),rand);}
 function diagnose(q,value){
