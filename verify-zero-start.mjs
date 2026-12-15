@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+
+const { chromium } = process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES
+  ? await import(join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright/index.mjs'))
+  : await import('playwright');
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||'/usr/bin/chromium',args:['--no-sandbox']});
+const base=process.env.ZERO_COURSE_URL || 'http://127.0.0.1:8765/';
+const phrases=['Szia!','Jó napot kívánok!','A nevem Anna.','Igen, kérem.','Nem, köszönöm.'];
+
+try {
+  for(const width of [390,820]){
+    const context=await browser.newContext({viewport:{width,height:820},serviceWorkers:'block'});
+    const page=await context.newPage();
+    const errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    const at=()=>page.locator('#position').textContent();
+    const btn=name=>page.getByRole('button',{name,exact:true});
+    const course=()=>page.goto(new URL('index.html',base).href);
+    if(width===390){
+      await course();
+      await page.locator('#landingLevelMenu label').filter({hasText:'A2'}).click();
+      assert.equal(await page.locator('#zeroStartCard').isVisible(),false);
+      await page.locator('#landingLevelMenu label').filter({hasText:'A1'}).click();
+      await page.locator('#zeroStartLink').click();
+    }else{
+      await page.goto(new URL('gyors-szintfelmero.html',base).href);
+      await page.getByRole('link',{name:'Я начинающий → с нуля, без теста'}).click();
+    }
+    await page.locator('.phrase[lang=hu]').waitFor();
+    assert.match(await at(),/Фраза 1 из 5/);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'No horizontal scrolling');
+    for(let i=0;i<phrases.length;i++){
+      assert.equal(await page.locator('.phrase[lang=hu]').textContent(),phrases[i]);
+      assert.equal(await page.locator('.translation p').isVisible(),false);
+      await page.locator('.translation summary').press('Enter');
+      assert.equal(await page.locator('.translation p').isVisible(),true);
+      await page.locator(i===1?'#slow':'#play').click();
+      await page.waitForFunction(()=>document.querySelector('#clip').ended,{}, {timeout:14000});
+      if(i===1)assert.equal(await page.locator('#clip').evaluate(el=>el.playbackRate),.8);
+      await btn(i===4?'Попробовать в ситуации':'Следующая фраза').click();
+      if(i===0){await page.reload();assert.match(await at(),/Фраза 2 из 5/);}
+    }
+    assert.equal(await page.locator('.translation').count(),0);
+    await btn('Szia!').click();
+    assert.match(await page.locator('#feedback').textContent(),/Попробуйте снова/);
+    await btn('Jó napot kívánok!').click();
+    await page.reload();
+    await btn('Следующая ситуация').click();
+    await btn('A nevem Anna.').click();
+    await btn('Следующая ситуация').click();
+    await btn('Nem, köszönöm.').click();
+    await btn('Завершить тренировку').click();
+    assert.equal(await page.evaluate(()=>localStorage.getItem('magyarorosz.lesson-route.v1')),null);
+    await btn('Jó napot kívánok!').click();
+    assert.equal(await page.locator('.phrase').textContent(),'Jó napot kívánok!');
+    await btn('К итогам').click();
+    await page.getByRole('link',{name:'Перейти к уроку 1 · A1',exact:true}).click();
+    await page.locator('#integratedLessonHeading').waitFor();
+    assert.match(page.url(),/a1lesson=1/);
+    await course();
+    await page.locator('#zeroStartLink').waitFor();
+    assert.equal(await page.locator('#zeroStartLink').textContent(),'Повторить первые фразы');
+    assert(await page.locator('#zeroStartCard').evaluate(el=>el.previousElementSibling.classList.contains('course-deck')));
+    assert.deepEqual(errors,[]);
+    console.log(`PASS ${width}px: entry, five female recordings, hidden translations, saved position, targeted review and handoff to A1 lesson 1`);
+    await context.close();
+  }
+} finally { await browser.close(); }

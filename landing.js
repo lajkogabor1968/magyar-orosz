@@ -92,6 +92,20 @@
     const course = window.TanuloWorkbook.overview(level);
     reviewSummary(level);
     $('openCourseMap').hidden=level==='A1';
+    const zero = $('zeroStartCard');
+    if(zero){
+      zero.hidden=level!=='A1';
+      let prepared=0;
+      try{prepared=JSON.parse(localStorage.getItem('magyarorosz.zero-start.v1'))?.at||0;}catch{}
+      const link=$('zeroStartLink');
+      link.textContent=prepared===8?'Повторить первые фразы':prepared>0?'Продолжить с Анной':'Начать с нуля · 5 минут';
+      const deck=screen.querySelector('.course-deck');
+      if(((course&&(course.started||course.lessons.some(lesson=>lesson.completed)))||prepared===8)){
+        if(deck.nextElementSibling!==zero)deck.after(zero);
+      }else if(zero.nextElementSibling!==$('openCourseSearch').parentElement){
+        $('openCourseSearch').parentElement.before(zero);
+      }
+    }
     $('landingTitle').textContent = level === 'A1' ? 'Венгерский с нуля' : 'Венгерский язык';
     $('homeProgress').hidden = false;
     const recommendation = level === 'A1' && window.TanmuhelyConversation.recommendation(course.index);
