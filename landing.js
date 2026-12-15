@@ -110,9 +110,9 @@
     quickPractice.hidden = true;
     dailyMission.hidden=false;
 
-    dailyLink.href=level==='A1'?'a1-mission.html':'napi-magyar.html?level='+level;
-    dailyLink.textContent='🎯 Задание дня · '+level;
-    dailyHint.textContent='5 заданий · За завершение +5 XP. Ошибки можно повторить.';
+    dailyLink.href=level==='A1'?'a1-mission.html?start=1':'napi-magyar.html?level='+level;
+    dailyLink.textContent=level==='A1'?'Пять минут сегодня · A1':'🎯 Задание дня · '+level;
+    dailyHint.textContent=level==='A1'?'Одна ситуация, пять заданий и объяснение после каждого ответа.':'5 заданий · За завершение +5 XP. Ошибки можно повторить.';
     coursePath.hidden=level!=='A1';
     if(level==='A1'&&course){coursePath.href='a1-lesson-practice.html?lesson='+(course.index+1);coursePath.textContent='Короткая практика · 5 заданий к текущему уроку';}
     if (course) {
