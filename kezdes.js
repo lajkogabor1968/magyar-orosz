@@ -1,12 +1,13 @@
 (() => {
   'use strict';
   const key = 'magyarorosz.zero-start.v1';
+  // Exact female-voice paths copied from the full manifest; keep this starter small.
   const phrases = [
-    ['Szia!', 'Привет!', 'Так здороваются с другом или знакомым. Венгерское sz звучит примерно как «с».'],
-    ['Jó napot kívánok!', 'Добрый день!', 'Так можно вежливо поздороваться с незнакомым взрослым, например в магазине.'],
-    ['A nevem Anna.', 'Меня зовут Анна.', 'A nevem означает «меня зовут». Вместо Anna назовите себя.'],
-    ['Igen, kérem.', 'Да, пожалуйста.', 'Потренируйтесь принять предложение: igen — «да».'],
-    ['Nem, köszönöm.', 'Нет, спасибо.', 'Потренируйтесь вежливо отказаться: nem — «нет», köszönöm — «спасибо».']
+    ['Szia!', 'Привет!', 'Так здороваются с другом или знакомым. Венгерское sz звучит примерно как «с».', 'audio/elevenlabs/12a6a6e884c6325ad0eec9bde9e2d8e1.mp3'],
+    ['Jó napot kívánok!', 'Добрый день!', 'Так можно вежливо поздороваться с незнакомым взрослым, например в магазине.', 'audio/elevenlabs/02ccee04976246b88cd75fa277a03839.mp3'],
+    ['A nevem Anna.', 'Меня зовут Анна.', 'A nevem означает «меня зовут». Вместо Anna назовите себя.', 'audio/elevenlabs/1973f3974f5330eddbe100fe29f7f86d.mp3'],
+    ['Igen, kérem.', 'Да, пожалуйста.', 'Потренируйтесь принять предложение: igen — «да».', 'audio/elevenlabs/6727032b26bc46a5e4f98676295f0e28.mp3'],
+    ['Nem, köszönöm.', 'Нет, спасибо.', 'Потренируйтесь вежливо отказаться: nem — «нет», köszönöm — «спасибо».', 'audio/elevenlabs/75bff52935e2c6ae3026166bf4d326f7.mp3']
   ];
   const tasks = [
     { prompt:'Вы заходите в магазин. Как вежливо поздороваться?', options:[0,1,2], answer:1, hint:'Для незнакомого взрослого выберите вежливое «Добрый день».', explain:'В магазине подходит Jó napot kívánok! Szia! обычно говорят знакомым.' },
@@ -46,7 +47,7 @@
   function play(rate) {
     const phrase=phrases[activePhrase];
     if(!phrase)return;
-    const path=window.TanuloElevenLabsPilot?.clips?.[JSON.stringify(['female',phrase[0]])];
+    const path=phrase[3];
     stopAudio();
     if(!/^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(path||'')) {
       $('audio-status').textContent='Запись не найдена. Можно продолжить по тексту.';return;

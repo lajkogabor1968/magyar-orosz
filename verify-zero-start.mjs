@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 const { chromium } = process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES
   ? await import(join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright/index.mjs'))
@@ -7,6 +9,9 @@ const { chromium } = process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||'/usr/bin/chromium',args:['--no-sandbox']});
 const base=process.env.ZERO_COURSE_URL || 'http://127.0.0.1:8765/';
 const phrases=['Szia!','Jó napot kívánok!','A nevem Anna.','Igen, kérem.','Nem, köszönöm.'];
+const manifest={window:{}};
+runInNewContext(readFileSync(new URL('audio/elevenlabs-pilot.js',import.meta.url),'utf8'),manifest);
+const knownPath=phrase=>manifest.window.TanuloElevenLabsPilot.clips[JSON.stringify(['female',phrase])];
 
 try {
   for(const width of [390,820]){
@@ -37,6 +42,8 @@ try {
       assert.equal(await page.locator('.translation p').isVisible(),true);
       await page.locator(i===1?'#slow':'#play').click();
       await page.waitForFunction(()=>document.querySelector('#clip').ended,{}, {timeout:14000});
+      assert(knownPath(phrases[i]), 'Exact female clip exists in the catalogue');
+      assert((await page.locator('#clip').getAttribute('src'))===knownPath(phrases[i]), 'Player uses the exact female clip');
       if(i===1)assert.equal(await page.locator('#clip').evaluate(el=>el.playbackRate),.8);
       await btn(i===4?'Попробовать в ситуации':'Следующая фраза').click();
       if(i===0){await page.reload();assert.match(await at(),/Фраза 2 из 5/);}
