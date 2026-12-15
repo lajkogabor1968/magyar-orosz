@@ -1,0 +1,3 @@
+# A2 – 46 irányított lecke
+
+A meglévő 34 után 12 eredeti, kétnyelvű lecke: könyvtár, időjárás, költözés, tanfolyam, ajándék, sport, útbaigazítás, telefonos üzenet, szabályok, internetes rendelés, szomszédok, összefoglalás. A korábbi sorrend és mentési kulcsok megmaradtak. 43 kiegészítő + 3 eredeti lecke; 72 szókártya, 72 olvasmányi mondatpár, 48 párbeszédmondatpár, 36 nyelvtani példapár. Szerkezeti ellenőrzés: egyedi azonosítók, kötelező mezők, kártyák, olvasmánypárok, megoldókulcsok. A 46-os leckeszám teljesült, nem azonos a teljes szakmai kiadási készültséggel. Böngészős regresszió, orosz lektorálás, hangosítás és valódi tanulói teszt hátravan.

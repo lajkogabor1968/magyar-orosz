@@ -4181,5 +4181,2012 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
     ]
   }
 ]);
+  // Original A2 lessons 35–46; preserve all existing progress indices.
+  units.push(...[
+  {
+    "id": "library",
+    "hu": "Könyvtár és kölcsönzés",
+    "lesson": {
+      "title": "В библиотеке",
+      "goal": "Узнайте, на какой срок можно взять книгу.",
+      "bridge": "Вспомните знакомые слова и конструкции.",
+      "words": [
+        "könyvtár",
+        "kölcsönöz",
+        "határidő",
+        "olvasójegy",
+        "visszahoz",
+        "hosszabbít"
+      ],
+      "extra": [
+        [
+          "könyvtár",
+          "библиотека",
+          "Könyvtárba járok.",
+          "Я хожу в библиотеку."
+        ],
+        [
+          "kölcsönöz",
+          "брать напрокат",
+          "Könyvet kölcsönzök.",
+          "Я беру книгу в библиотеке."
+        ],
+        [
+          "határidő",
+          "крайний срок",
+          "Közeledik a határidő.",
+          "Приближается крайний срок."
+        ],
+        [
+          "olvasójegy",
+          "читательский билет",
+          "Van olvasójegyem.",
+          "У меня есть читательский билет."
+        ],
+        [
+          "visszahoz",
+          "приносить обратно",
+          "Holnap visszahozom a könyvet.",
+          "Завтра я верну книгу."
+        ],
+        [
+          "hosszabbít",
+          "продлевать",
+          "Meghosszabbítom a határidőt.",
+          "Я продлю срок."
+        ]
+      ],
+      "grammar": [
+        "Вопросы meddig? и mikorra?",
+        "Meddig? — до какого времени; mikorra? — к какому сроку. -ig обозначает конечный срок.",
+        "Péntekig nálam lehet a könyv. — Péntekre visszahozom."
+      ],
+      "grammarTable": [
+        [
+          "Péntekig nálam lehet a könyv.",
+          "Книга может оставаться у меня до пятницы.",
+          "-ig"
+        ],
+        [
+          "Péntekre visszahozom.",
+          "Я верну её к пятнице.",
+          "-re"
+        ],
+        [
+          "Két hétre kölcsönzöm ki.",
+          "Я беру её на две недели.",
+          "-re — срок"
+        ]
+      ],
+      "preparation": [
+        [
+          "Péntekig nálam lehet a könyv.",
+          "Книга может оставаться у меня до пятницы.",
+          "-ig"
+        ],
+        [
+          "Péntekre visszahozom.",
+          "Я верну её к пятнице.",
+          "-re"
+        ],
+        [
+          "Két hétre kölcsönzöm ki.",
+          "Я беру её на две недели.",
+          "-re — срок"
+        ]
+      ],
+      "dialogue": [
+        "Meddig lehet nálam a könyv?",
+        "Két hétig.",
+        "Meghosszabbíthatom a határidőt?",
+        "Igen, érdeklődjön a lejárat előtt!"
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Júlia kedden beiratkozott a könyvtárba.",
+            "Во вторник Юлия записалась в библиотеку."
+          ],
+          [
+            "Két könyvet választott, egy regényt és egy útikönyvet.",
+            "Она выбрала две книги: роман и путеводитель."
+          ],
+          [
+            "A könyvtáros szerint két hétig tarthatja magánál őket.",
+            "По словам библиотекаря, она может держать их у себя две недели."
+          ],
+          [
+            "Júlia az útikönyvet már péntekre visszahozza.",
+            "Путеводитель Юлия вернёт уже к пятнице."
+          ],
+          [
+            "A regényhez több időre van szüksége.",
+            "На роман ей нужно больше времени."
+          ],
+          [
+            "Megkérdezi, hogy meghosszabbíthatja-e a határidőt.",
+            "Она спрашивает, можно ли продлить срок."
+          ]
+        ],
+        "q": "Какую книгу Юлия вернёт к пятнице?",
+        "options": [
+          "Путеводитель.",
+          "Роман.",
+          "Обе книги."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "В библиотеке",
+        "Напишите, какую книгу хотите взять, на какой срок и когда вернёте её.",
+        "Kölcsönzök … / Péntekig … / Szeretném …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "До какого срока книга может быть у меня?",
+      "Две недели.",
+      "Могу я продлить срок?",
+      "Да, уточните это до истечения срока."
+    ],
+    "check": {
+      "q": "Péntek___ nálam lehet a könyv. (до пятницы)",
+      "a": [
+        "ig",
+        "re",
+        "től"
+      ],
+      "ok": 0,
+      "why": "Конечный срок выражается -ig."
+    },
+    "writingTranslations": [
+      "Я беру …",
+      "До пятницы …",
+      "Я хотел(а) бы …"
+    ],
+    "choiceTranslations": [
+      "до",
+      "к",
+      "с"
+    ]
+  },
+  {
+    "id": "weather-change",
+    "hu": "Időjárás és programváltozás",
+    "lesson": {
+      "title": "Погода и изменение планов",
+      "goal": "Объясните изменение планов из-за погоды.",
+      "bridge": "Вспомните знакомые слова и конструкции.",
+      "words": [
+        "előrejelzés",
+        "zápor",
+        "szél",
+        "elmarad",
+        "helyette",
+        "esernyő"
+      ],
+      "extra": [
+        [
+          "előrejelzés",
+          "прогноз",
+          "Megnézem az előrejelzést.",
+          "Я посмотрю прогноз."
+        ],
+        [
+          "zápor",
+          "ливень",
+          "Délután zápor lesz.",
+          "Днём будет ливень."
+        ],
+        [
+          "szél",
+          "ветер",
+          "Erős a szél.",
+          "Ветер сильный."
+        ],
+        [
+          "elmarad",
+          "отменяться",
+          "Elmarad a program.",
+          "Мероприятие отменяется."
+        ],
+        [
+          "helyette",
+          "вместо этого",
+          "Helyette olvasunk.",
+          "Вместо этого мы читаем."
+        ],
+        [
+          "esernyő",
+          "зонт",
+          "Viszek esernyőt.",
+          "Я возьму зонт."
+        ]
+      ],
+      "grammar": [
+        "Miatt и ezért",
+        "Miatt — послелог со значением причины; ezért связывает причину со следствием. A szél miatt — из-за ветра.",
+        "Az eső miatt otthon maradunk. — Esik az eső, ezért otthon maradunk."
+      ],
+      "grammarTable": [
+        [
+          "Az eső miatt otthon maradunk.",
+          "Из-за дождя мы останемся дома.",
+          "существительное + miatt"
+        ],
+        [
+          "Esik az eső, ezért otthon maradunk.",
+          "Идёт дождь, поэтому мы останемся дома.",
+          "ezért"
+        ],
+        [
+          "A szél miatt elmarad a program.",
+          "Из-за ветра мероприятие отменяется.",
+          "причина"
+        ]
+      ],
+      "preparation": [
+        [
+          "Az eső miatt otthon maradunk.",
+          "Из-за дождя мы останемся дома.",
+          "существительное + miatt"
+        ],
+        [
+          "Esik az eső, ezért otthon maradunk.",
+          "Идёт дождь, поэтому мы останемся дома.",
+          "ezért"
+        ],
+        [
+          "A szél miatt elmarad a program.",
+          "Из-за ветра мероприятие отменяется.",
+          "причина"
+        ]
+      ],
+      "dialogue": [
+        "Miért nem megyünk a parkba?",
+        "Az eső miatt.",
+        "Menjünk inkább múzeumba!",
+        "Jó ötlet, nézzük meg a nyitvatartást!"
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Anna és Dima szombatra szabadtéri programot terveztek.",
+            "Анна и Дима запланировали мероприятие на открытом воздухе на субботу."
+          ],
+          [
+            "Reggel megnézték az időjárás-előrejelzést.",
+            "Утром они посмотрели прогноз погоды."
+          ],
+          [
+            "Délutánra erős szelet és záport jeleztek.",
+            "На вторую половину дня прогнозировали сильный ветер и ливень."
+          ],
+          [
+            "A rossz idő miatt nem mennek a parkba.",
+            "Из-за плохой погоды они не пойдут в парк."
+          ],
+          [
+            "Helyette egy múzeumot látogatnak meg.",
+            "Вместо этого они посетят музей."
+          ],
+          [
+            "Este otthon főznek együtt.",
+            "Вечером они вместе приготовят еду дома."
+          ]
+        ],
+        "q": "Куда они пойдут вместо парка?",
+        "options": [
+          "В музей.",
+          "На рынок.",
+          "На стадион."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Погода и изменение планов",
+        "Опишите изменение планов из-за погоды.",
+        "Az időjárás … / A szél miatt … / Helyette …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Почему мы не идём в парк?",
+      "Из-за дождя.",
+      "Давай лучше пойдём в музей!",
+      "Хорошая идея, посмотрим часы работы!"
+    ],
+    "check": {
+      "q": "Az erős szél ___ elmarad a program.",
+      "a": [
+        "miatt",
+        "után",
+        "alatt"
+      ],
+      "ok": 0,
+      "why": "Miatt выражает причину."
+    },
+    "writingTranslations": [
+      "Погода …",
+      "Из-за ветра …",
+      "Вместо этого …"
+    ],
+    "choiceTranslations": [
+      "из-за",
+      "после",
+      "во время"
+    ]
+  },
+  {
+    "id": "moving-home",
+    "hu": "Költözés és helyragok",
+    "lesson": {
+      "title": "Переезд",
+      "goal": "Опишите, куда и откуда переносят вещи.",
+      "bridge": "Вспомните знакомые слова и конструкции.",
+      "words": [
+        "költözik",
+        "doboz",
+        "bútor",
+        "szekrény",
+        "pakol",
+        "szállít"
+      ],
+      "extra": [
+        [
+          "költözik",
+          "переезжать",
+          "Új lakásba költözünk.",
+          "Мы переезжаем в новую квартиру."
+        ],
+        [
+          "doboz",
+          "коробка",
+          "A könyvek dobozban vannak.",
+          "Книги в коробке."
+        ],
+        [
+          "bútor",
+          "мебель",
+          "Nehéz a bútor.",
+          "Мебель тяжёлая."
+        ],
+        [
+          "szekrény",
+          "шкаф",
+          "A szekrény a falnál áll.",
+          "Шкаф стоит у стены."
+        ],
+        [
+          "pakol",
+          "укладывать вещи",
+          "Egész délelőtt pakolunk.",
+          "Мы укладываем вещи всё утро."
+        ],
+        [
+          "szállít",
+          "перевозить",
+          "A furgon bútort szállít.",
+          "Фургон перевозит мебель."
+        ]
+      ],
+      "grammar": [
+        "Helyragok: -hoz, -nál, -tól",
+        "-hoz/-hez/-höz — направление к объекту; -nál/-nél — нахождение у объекта; -tól/-től — движение от объекта.",
+        "Az ablakhoz teszem a széket. — A szék az ablaknál van."
+      ],
+      "grammarTable": [
+        [
+          "Az ablakhoz teszem a széket.",
+          "Я ставлю стул к окну.",
+          "hová?"
+        ],
+        [
+          "A szék az ablaknál van.",
+          "Стул у окна.",
+          "hol?"
+        ],
+        [
+          "Elviszem a széket az ablaktól.",
+          "Я убираю стул от окна.",
+          "honnan?"
+        ]
+      ],
+      "preparation": [
+        [
+          "Az ablakhoz teszem a széket.",
+          "Я ставлю стул к окну.",
+          "hová?"
+        ],
+        [
+          "A szék az ablaknál van.",
+          "Стул у окна.",
+          "hol?"
+        ],
+        [
+          "Elviszem a széket az ablaktól.",
+          "Я убираю стул от окна.",
+          "honnan?"
+        ]
+      ],
+      "dialogue": [
+        "Hová tegyem a fotelt?",
+        "Az ablakhoz, kérlek.",
+        "És a lámpát?",
+        "A fotel mellé."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Olga és Pavel új lakásba költöznek.",
+            "Ольга и Павел переезжают в новую квартиру."
+          ],
+          [
+            "A könyveket dobozokba tették.",
+            "Они сложили книги в коробки."
+          ],
+          [
+            "A nappaliban még nincs minden a helyén.",
+            "В гостиной ещё не всё на своих местах."
+          ],
+          [
+            "Olga az ablakhoz teszi a fotelt.",
+            "Ольга ставит кресло к окну."
+          ],
+          [
+            "Pavel a falhoz tolja a szekrényt.",
+            "Павел придвигает шкаф к стене."
+          ],
+          [
+            "Estére elkészülnek, és teát isznak az új lakásban.",
+            "К вечеру они закончат и выпьют чаю в новой квартире."
+          ]
+        ],
+        "q": "Куда Ольга ставит кресло?",
+        "options": [
+          "К окну.",
+          "К двери.",
+          "На балкон."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Переезд",
+        "Опишите расположение мебели и перемещение трёх предметов.",
+        "A szekrény … / Az ablaknál … / A dobozokat …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Куда поставить кресло?",
+      "К окну, пожалуйста.",
+      "А лампу?",
+      "Рядом с креслом."
+    ],
+    "check": {
+      "q": "A fotel az ablak___ van. (у окна)",
+      "a": [
+        "nál",
+        "hoz",
+        "tól"
+      ],
+      "ok": 0,
+      "why": "Hol? — hely: -nál."
+    },
+    "writingTranslations": [
+      "Шкаф …",
+      "У окна …",
+      "Коробки …"
+    ],
+    "choiceTranslations": [
+      "у",
+      "к",
+      "от"
+    ]
+  },
+  {
+    "id": "course-enrolment",
+    "hu": "Tanfolyamra jelentkezés",
+    "lesson": {
+      "title": "Запись на курсы",
+      "goal": "Уточните расписание и условия курса.",
+      "bridge": "Вспомните знакомые слова и конструкции.",
+      "words": [
+        "tanfolyam",
+        "jelentkezik",
+        "órarend",
+        "csoport",
+        "részvétel",
+        "kezdő"
+      ],
+      "extra": [
+        [
+          "tanfolyam",
+          "курсы",
+          "Magyar tanfolyamra járok.",
+          "Я хожу на курсы венгерского."
+        ],
+        [
+          "jelentkezik",
+          "записываться",
+          "Jelentkezem a tanfolyamra.",
+          "Я записываюсь на курсы."
+        ],
+        [
+          "órarend",
+          "расписание занятий",
+          "Megnézem az órarendet.",
+          "Я посмотрю расписание."
+        ],
+        [
+          "csoport",
+          "группа",
+          "Kis csoportban tanulunk.",
+          "Мы учимся в маленькой группе."
+        ],
+        [
+          "részvétel",
+          "участие",
+          "Fontos a részvétel.",
+          "Участие важно."
+        ],
+        [
+          "kezdő",
+          "начинающий",
+          "Kezdő csoportot keresek.",
+          "Я ищу группу для начинающих."
+        ]
+      ],
+      "grammar": [
+        "Igevonzatok: jelentkezik valamire",
+        "Учите глагол вместе с окончанием: jelentkezik tanfolyamra, részt vesz tanfolyamon, érdeklődik valami iránt.",
+        "Jelentkezem egy tanfolyamra. — Részt veszek a tanfolyamon."
+      ],
+      "grammarTable": [
+        [
+          "Jelentkezem egy tanfolyamra.",
+          "Я записываюсь на курсы.",
+          "-ra/-re"
+        ],
+        [
+          "Részt veszek a tanfolyamon.",
+          "Я участвую в занятиях.",
+          "-on/-en/-ön"
+        ],
+        [
+          "Érdeklődöm a tanfolyam iránt.",
+          "Я интересуюсь курсами.",
+          "iránt"
+        ]
+      ],
+      "preparation": [
+        [
+          "Jelentkezem egy tanfolyamra.",
+          "Я записываюсь на курсы.",
+          "-ra/-re"
+        ],
+        [
+          "Részt veszek a tanfolyamon.",
+          "Я участвую в занятиях.",
+          "-on/-en/-ön"
+        ],
+        [
+          "Érdeklődöm a tanfolyam iránt.",
+          "Я интересуюсь курсами.",
+          "iránt"
+        ]
+      ],
+      "dialogue": [
+        "Szeretnék jelentkezni a magyar tanfolyamra.",
+        "Melyik csoport érdekli?",
+        "Az esti csoport.",
+        "Rendben, elküldöm az órarendet."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Dima szeretne többet beszélni magyarul.",
+            "Дима хочет больше говорить по-венгерски."
+          ],
+          [
+            "Ezért nyelvtanfolyamot keres a közelben.",
+            "Поэтому он ищет языковые курсы поблизости."
+          ],
+          [
+            "Talál egy esti csoportot, amely hétfőn és szerdán találkozik.",
+            "Он находит вечернюю группу, которая занимается по понедельникам и средам."
+          ],
+          [
+            "Munka után mindkét napon ráér.",
+            "После работы он свободен в оба дня."
+          ],
+          [
+            "E-mailben érdeklődik a tanfolyam iránt.",
+            "Он спрашивает о курсах по электронной почте."
+          ],
+          [
+            "A válasz után jelentkezik az esti csoportba.",
+            "Получив ответ, он записывается в вечернюю группу."
+          ]
+        ],
+        "q": "Когда занимается вечерняя группа?",
+        "options": [
+          "В понедельник и среду.",
+          "Во вторник и пятницу.",
+          "Каждое утро."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Запись на курсы",
+        "Напишите короткое письмо с вопросами о языковых курсах.",
+        "Jelentkezem … / Munka után … / Szeretnék …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Я хотел(а) бы записаться на курсы венгерского.",
+      "Какая группа вас интересует?",
+      "Вечерняя группа.",
+      "Хорошо, я отправлю расписание."
+    ],
+    "check": {
+      "q": "Részt veszek a tanfolyam___.",
+      "a": [
+        "on",
+        "ra",
+        "ból"
+      ],
+      "ok": 0,
+      "why": "Részt vesz valamiben: здесь устойчивое tanfolyamon."
+    },
+    "writingTranslations": [
+      "Я записываюсь …",
+      "После работы …",
+      "Я хотел(а) бы …"
+    ],
+    "choiceTranslations": [
+      "на (участие)",
+      "на (направление)",
+      "из"
+    ]
+  },
+  {
+    "id": "gift",
+    "hu": "Ajándékvásárlás",
+    "lesson": {
+      "title": "Покупка подарка",
+      "goal": "Выберите подарок и скажите, кому он предназначен.",
+      "bridge": "Вспомните знакомые слова и конструкции.",
+      "words": [
+        "ajándék",
+        "születésnap",
+        "választ",
+        "csomagol",
+        "meglepetés",
+        "átad"
+      ],
+      "extra": [
+        [
+          "ajándék",
+          "подарок",
+          "Ajándékot választok.",
+          "Я выбираю подарок."
+        ],
+        [
+          "születésnap",
+          "день рождения",
+          "Holnap van a születésnapja.",
+          "Завтра его день рождения."
+        ],
+        [
+          "választ",
+          "выбирать",
+          "Egy könyvet választok.",
+          "Я выбираю книгу."
+        ],
+        [
+          "csomagol",
+          "упаковывать",
+          "Becsomagolom az ajándékot.",
+          "Я упакую подарок."
+        ],
+        [
+          "meglepetés",
+          "сюрприз",
+          "Ez meglepetés lesz.",
+          "Это будет сюрприз."
+        ],
+        [
+          "átad",
+          "вручать",
+          "Este átadom az ajándékot.",
+          "Вечером я вручу подарок."
+        ]
+      ],
+      "grammar": [
+        "Részeshatározó: -nak/-nek",
+        "-nak/-nek обозначает получателя: Annának veszek könyvet. Личные формы: nekem, neked, neki, nekünk, nektek, nekik.",
+        "Annának veszek virágot. — Péternek adok egy könyvet."
+      ],
+      "grammarTable": [
+        [
+          "Annának veszek virágot.",
+          "Я покупаю Анне цветы.",
+          "получатель: -nak"
+        ],
+        [
+          "Péternek adok egy könyvet.",
+          "Я дарю Петеру книгу.",
+          "-nek"
+        ],
+        [
+          "Neki készítem a tortát.",
+          "Я готовлю торт для него/неё.",
+          "neki"
+        ]
+      ],
+      "preparation": [
+        [
+          "Annának veszek virágot.",
+          "Я покупаю Анне цветы.",
+          "получатель: -nak"
+        ],
+        [
+          "Péternek adok egy könyvet.",
+          "Я дарю Петеру книгу.",
+          "-nek"
+        ],
+        [
+          "Neki készítem a tortát.",
+          "Я готовлю торт для него/неё.",
+          "neki"
+        ]
+      ],
+      "dialogue": [
+        "Kinek keres ajándékot?",
+        "A barátomnak.",
+        "Szeretné becsomagoltatni?",
+        "Igen, köszönöm."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Viktor születésnapja közeledik.",
+            "Приближается день рождения Виктора."
+          ],
+          [
+            "Liza ajándékot szeretne venni neki.",
+            "Лиза хочет купить ему подарок."
+          ],
+          [
+            "Viktor szeret főzni, ezért egy szakácskönyvet választ.",
+            "Виктор любит готовить, поэтому она выбирает кулинарную книгу."
+          ],
+          [
+            "A könyvet becsomagoltatja a boltban.",
+            "Она просит упаковать книгу в магазине."
+          ],
+          [
+            "A barátaiknak üzenetet küld a közös vacsoráról.",
+            "Она отправляет друзьям сообщение о совместном ужине."
+          ],
+          [
+            "Este átadja Viktornak a meglepetést.",
+            "Вечером она вручает Виктору сюрприз."
+          ]
+        ],
+        "q": "Что Лиза выбирает Виктору?",
+        "options": [
+          "Кулинарную книгу.",
+          "Рубашку.",
+          "Билет на поезд."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Покупка подарка",
+        "Расскажите, кому и какой подарок вы выберете.",
+        "A barátomnak … / Neki … / Este …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Для кого вы ищете подарок?",
+      "Для моего друга.",
+      "Хотите, чтобы мы упаковали?",
+      "Да, спасибо."
+    ],
+    "check": {
+      "q": "Péter___ veszek könyvet. (Петеру)",
+      "a": [
+        "nek",
+        "től",
+        "hez"
+      ],
+      "ok": 0,
+      "why": "Получатель с -nek: Péternek."
+    },
+    "writingTranslations": [
+      "Моему другу …",
+      "Ему/ей …",
+      "Вечером …"
+    ],
+    "choiceTranslations": [
+      "кому",
+      "от кого",
+      "к кому"
+    ]
+  },
+  {
+    "id": "sports",
+    "hu": "Sport és képességek",
+    "lesson": {
+      "title": "Спорт и способности",
+      "goal": "Расскажите, что умеете и что можете делать.",
+      "bridge": "Вспомните знакомые слова и конструкции.",
+      "words": [
+        "edzés",
+        "úszik",
+        "fut",
+        "pálya",
+        "tagság",
+        "kezd"
+      ],
+      "extra": [
+        [
+          "edzés",
+          "тренировка",
+          "Ma edzésre megyek.",
+          "Сегодня я иду на тренировку."
+        ],
+        [
+          "úszik",
+          "плавать",
+          "Jól úszom.",
+          "Я хорошо плаваю."
+        ],
+        [
+          "fut",
+          "бегать",
+          "Reggel futok.",
+          "Утром я бегаю."
+        ],
+        [
+          "pálya",
+          "площадка",
+          "Szabad a pálya.",
+          "Площадка свободна."
+        ],
+        [
+          "tagság",
+          "членство",
+          "Van tagságom.",
+          "У меня есть членство."
+        ],
+        [
+          "kezd",
+          "начинать",
+          "Most kezdek sportolni.",
+          "Я сейчас начинаю заниматься спортом."
+        ]
+      ],
+      "grammar": [
+        "Tud, lehet, -hat/-het",
+        "Tudok úszni — умею плавать; lehet úszni — можно плавать; úszhatok — могу плавать (возможность или разрешение).",
+        "Tudok úszni. — Itt lehet úszni."
+      ],
+      "grammarTable": [
+        [
+          "Tudok úszni.",
+          "Я умею плавать.",
+          "умение"
+        ],
+        [
+          "Itt lehet úszni.",
+          "Здесь можно плавать.",
+          "общая возможность"
+        ],
+        [
+          "Ma úszhatok.",
+          "Сегодня я могу поплавать.",
+          "личная возможность"
+        ]
+      ],
+      "preparation": [
+        [
+          "Tudok úszni.",
+          "Я умею плавать.",
+          "умение"
+        ],
+        [
+          "Itt lehet úszni.",
+          "Здесь можно плавать.",
+          "общая возможность"
+        ],
+        [
+          "Ma úszhatok.",
+          "Сегодня я могу поплавать.",
+          "личная возможность"
+        ]
+      ],
+      "dialogue": [
+        "Tudsz úszni?",
+        "Igen, de lassan úszom.",
+        "Itt este is lehet úszni?",
+        "Nézzük meg a nyitvatartást!"
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Makszim munka után sportolni szeretne.",
+            "Максим хочет заниматься спортом после работы."
+          ],
+          [
+            "A közelben van egy uszoda és egy futópálya.",
+            "Поблизости есть бассейн и беговая дорожка."
+          ],
+          [
+            "Makszim tud úszni, de ritkán jár uszodába.",
+            "Максим умеет плавать, но редко ходит в бассейн."
+          ],
+          [
+            "Megkérdezi, hogy este is lehet-e úszni.",
+            "Он спрашивает, можно ли плавать вечером."
+          ],
+          [
+            "A pénztárnál megveszi a belépőjegyet.",
+            "В кассе он покупает входной билет."
+          ],
+          [
+            "A következő héten a barátjával is eljön.",
+            "На следующей неделе он придёт и со своим другом."
+          ]
+        ],
+        "q": "Какой вид спорта умеет делать Максим?",
+        "options": [
+          "Плавать.",
+          "Кататься на лыжах.",
+          "Играть в теннис."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Спорт и способности",
+        "Опишите свои спортивные привычки и способности.",
+        "Tudok … / Hetente … / Itt lehet …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Ты умеешь плавать?",
+      "Да, но плаваю медленно.",
+      "Здесь можно плавать и вечером?",
+      "Посмотрим часы работы!"
+    ],
+    "check": {
+      "q": "Tudok ___. (умею плавать)",
+      "a": [
+        "úszni",
+        "úszom",
+        "úsztam"
+      ],
+      "ok": 0,
+      "why": "После tudok в значении умения используется инфинитив."
+    },
+    "writingTranslations": [
+      "Я умею …",
+      "Каждую неделю …",
+      "Здесь можно …"
+    ],
+    "choiceTranslations": [
+      "плавать",
+      "я плаваю",
+      "я плавал(а)"
+    ]
+  },
+  {
+    "id": "directions",
+    "hu": "Útbaigazítás és névutók",
+    "lesson": {
+      "title": "Как пройти",
+      "goal": "Объясните путь с помощью послелогов.",
+      "bridge": "Вспомните знакомые слова и конструкции.",
+      "words": [
+        "kereszteződés",
+        "sarok",
+        "egyenesen",
+        "szemben",
+        "mellett",
+        "átmegy"
+      ],
+      "extra": [
+        [
+          "kereszteződés",
+          "перекрёсток",
+          "A kereszteződésnél fordulj!",
+          "Поверни на перекрёстке!"
+        ],
+        [
+          "sarok",
+          "угол",
+          "A sarkon van egy bolt.",
+          "На углу есть магазин."
+        ],
+        [
+          "egyenesen",
+          "прямо",
+          "Menj egyenesen!",
+          "Иди прямо!"
+        ],
+        [
+          "szemben",
+          "напротив",
+          "A bank a bolttal szemben van.",
+          "Банк напротив магазина."
+        ],
+        [
+          "mellett",
+          "рядом с",
+          "A posta a bank mellett van.",
+          "Почта рядом с банком."
+        ],
+        [
+          "átmegy",
+          "переходить",
+          "Átmegyek az úton.",
+          "Я перехожу дорогу."
+        ]
+      ],
+      "grammar": [
+        "Névutók: előtt, mögött, mellett, között",
+        "Венгерские послелоги стоят после существительного: a ház előtt, a bolt mellett. Для направления используются elé, mögé, mellé, közé.",
+        "A ház előtt állok. — A ház elé megyek."
+      ],
+      "grammarTable": [
+        [
+          "A ház előtt állok.",
+          "Я стою перед домом.",
+          "hol?"
+        ],
+        [
+          "A ház elé megyek.",
+          "Я иду к месту перед домом.",
+          "hová?"
+        ],
+        [
+          "A két bolt között van a posta.",
+          "Почта между двумя магазинами.",
+          "között"
+        ]
+      ],
+      "preparation": [
+        [
+          "A ház előtt állok.",
+          "Я стою перед домом.",
+          "hol?"
+        ],
+        [
+          "A ház elé megyek.",
+          "Я иду к месту перед домом.",
+          "hová?"
+        ],
+        [
+          "A két bolt között van a posta.",
+          "Почта между двумя магазинами.",
+          "között"
+        ]
+      ],
+      "dialogue": [
+        "Elnézést, hol van a könyvesbolt?",
+        "A posta mellett.",
+        "Merre menjek?",
+        "Menjen egyenesen, majd forduljon balra!"
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Irina egy új városrészben keres egy könyvesboltot.",
+            "Ирина ищет книжный магазин в новом районе."
+          ],
+          [
+            "A buszmegállóban megkérdez egy járókelőt.",
+            "На автобусной остановке она спрашивает прохожего."
+          ],
+          [
+            "A járókelő szerint a bolt a posta mellett van.",
+            "По словам прохожего, магазин находится рядом с почтой."
+          ],
+          [
+            "Irina egyenesen megy a kereszteződésig, majd balra fordul.",
+            "Ирина идёт прямо до перекрёстка, затем поворачивает налево."
+          ],
+          [
+            "A posta előtt egy kis tér van.",
+            "Перед почтой есть небольшая площадь."
+          ],
+          [
+            "A téren átmegy, és megtalálja a könyvesboltot.",
+            "Она пересекает площадь и находит книжный магазин."
+          ]
+        ],
+        "q": "Где книжный магазин?",
+        "options": [
+          "Рядом с почтой.",
+          "За вокзалом.",
+          "В торговом центре."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Как пройти",
+        "Объясните дорогу от остановки до магазина.",
+        "Menjen … / A saroknál … / A bolt …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Извините, где книжный магазин?",
+      "Рядом с почтой.",
+      "Куда мне идти?",
+      "Идите прямо, затем поверните налево!"
+    ],
+    "check": {
+      "q": "A posta a két bolt ___ van.",
+      "a": [
+        "között",
+        "közé",
+        "közül"
+      ],
+      "ok": 0,
+      "why": "Hol? — között; hová? — közé."
+    },
+    "writingTranslations": [
+      "Идите …",
+      "У угла …",
+      "Магазин …"
+    ],
+    "choiceTranslations": [
+      "между (где)",
+      "между (куда)",
+      "из числа"
+    ]
+  },
+  {
+    "id": "phone-message",
+    "hu": "Telefonos üzenet",
+    "lesson": {
+      "title": "Телефонное сообщение",
+      "goal": "Передайте простое сообщение другого человека.",
+      "bridge": "Вспомните знакомые слова и конструкции.",
+      "words": [
+        "üzenet",
+        "visszahív",
+        "elér",
+        "foglalt",
+        "átad",
+        "kér"
+      ],
+      "extra": [
+        [
+          "üzenet",
+          "сообщение",
+          "Üzenetet hagyok.",
+          "Я оставлю сообщение."
+        ],
+        [
+          "visszahív",
+          "перезванивать",
+          "Később visszahívlak.",
+          "Я перезвоню тебе позже."
+        ],
+        [
+          "elér",
+          "дозвониться",
+          "Nem érem el Annát.",
+          "Я не могу дозвониться до Анны."
+        ],
+        [
+          "foglalt",
+          "занят",
+          "Foglalt a vonal.",
+          "Линия занята."
+        ],
+        [
+          "átad",
+          "передавать",
+          "Átadom az üzenetet.",
+          "Я передам сообщение."
+        ],
+        [
+          "kér",
+          "просить",
+          "Segítséget kérek.",
+          "Я прошу помощи."
+        ]
+      ],
+      "grammar": [
+        "Függő közlés: hogy",
+        "Azt mondta, hogy … передаёт содержание речи. Лицо глагола меняется в зависимости от того, кто выполняет действие.",
+        "Anna: „Később jövök.” — Anna azt mondta, hogy később jön."
+      ],
+      "grammarTable": [
+        [
+          "Anna: „Később jövök.”",
+          "Анна: «Я приду позже».",
+          "прямая речь"
+        ],
+        [
+          "Anna azt mondta, hogy később jön.",
+          "Анна сказала, что придёт позже.",
+          "передача речи"
+        ],
+        [
+          "Azt kérte, hogy hívjam vissza.",
+          "Она попросила, чтобы я ей перезвонил(а).",
+          "просьба"
+        ]
+      ],
+      "preparation": [
+        [
+          "Anna: „Később jövök.”",
+          "Анна: «Я приду позже».",
+          "прямая речь"
+        ],
+        [
+          "Anna azt mondta, hogy később jön.",
+          "Анна сказала, что придёт позже.",
+          "передача речи"
+        ],
+        [
+          "Azt kérte, hogy hívjam vissza.",
+          "Она попросила, чтобы я ей перезвонил(а).",
+          "просьба"
+        ]
+      ],
+      "dialogue": [
+        "Annával szeretnék beszélni.",
+        "Most nincs itt. Átadhatok üzenetet?",
+        "Igen, kérem. Háromkor érkezem.",
+        "Rendben, szólok neki."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Péter reggel felhívja az irodát.",
+            "Утром Петер звонит в офис."
+          ],
+          [
+            "Annával szeretne beszélni, de Anna még nincs ott.",
+            "Он хочет поговорить с Анной, но её ещё нет."
+          ],
+          [
+            "Péter megkéri a kollégát, hogy adjon át egy üzenetet.",
+            "Петер просит коллегу передать сообщение."
+          ],
+          [
+            "Azt mondja, hogy délután háromkor érkezik.",
+            "Он говорит, что придёт в три часа дня."
+          ],
+          [
+            "A kolléga felírja a telefonszámát.",
+            "Коллега записывает его номер телефона."
+          ],
+          [
+            "Amikor Anna megérkezik, megkapja az üzenetet.",
+            "Когда Анна приходит, она получает сообщение."
+          ]
+        ],
+        "q": "Во сколько придёт Петер?",
+        "options": [
+          "В три часа дня.",
+          "В восемь утра.",
+          "В пять вечера."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Телефонное сообщение",
+        "Напишите сообщение для отсутствующего коллеги.",
+        "Üzenetet hagyok … / Azt mondta, hogy … / Később …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Я хотел(а) бы поговорить с Анной.",
+      "Её сейчас нет. Могу передать сообщение?",
+      "Да, пожалуйста. Я приду в три.",
+      "Хорошо, я ей скажу."
+    ],
+    "check": {
+      "q": "Péter azt mondta, ___ háromkor érkezik.",
+      "a": [
+        "hogy",
+        "mert",
+        "ha"
+      ],
+      "ok": 0,
+      "why": "Hogy вводит содержание сообщения."
+    },
+    "writingTranslations": [
+      "Я оставляю сообщение …",
+      "Он/она сказал(а), что …",
+      "Позже …"
+    ],
+    "choiceTranslations": [
+      "что",
+      "потому что",
+      "если"
+    ]
+  },
+  {
+    "id": "rules",
+    "hu": "Szabályok és tiltások",
+    "lesson": {
+      "title": "Правила и запреты",
+      "goal": "Поймите простые правила и запреты.",
+      "bridge": "Вспомните знакомые слова и конструкции.",
+      "words": [
+        "szabály",
+        "tilos",
+        "szabad",
+        "csend",
+        "belépés",
+        "megenged"
+      ],
+      "extra": [
+        [
+          "szabály",
+          "правило",
+          "Ismerem a szabályt.",
+          "Я знаю правило."
+        ],
+        [
+          "tilos",
+          "запрещено",
+          "Itt tilos dohányozni.",
+          "Здесь запрещено курить."
+        ],
+        [
+          "szabad",
+          "разрешено",
+          "Itt szabad fényképezni.",
+          "Здесь можно фотографировать."
+        ],
+        [
+          "csend",
+          "тишина",
+          "Csendet kérünk.",
+          "Просим соблюдать тишину."
+        ],
+        [
+          "belépés",
+          "вход",
+          "A belépés ingyenes.",
+          "Вход бесплатный."
+        ],
+        [
+          "megenged",
+          "разрешать",
+          "A szabály ezt megengedi.",
+          "Правило это разрешает."
+        ]
+      ],
+      "grammar": [
+        "Szabad, tilos, nem kell",
+        "Szabad + инфинитив — разрешено; tilos + инфинитив — запрещено; nem kell — нет необходимости, а не запрет.",
+        "Itt szabad fényképezni. — Itt tilos enni."
+      ],
+      "grammarTable": [
+        [
+          "Itt szabad fényképezni.",
+          "Здесь можно фотографировать.",
+          "разрешение"
+        ],
+        [
+          "Itt tilos enni.",
+          "Здесь запрещено есть.",
+          "запрет"
+        ],
+        [
+          "Nem kell jegyet venni.",
+          "Не нужно покупать билет.",
+          "нет необходимости"
+        ]
+      ],
+      "preparation": [
+        [
+          "Itt szabad fényképezni.",
+          "Здесь можно фотографировать.",
+          "разрешение"
+        ],
+        [
+          "Itt tilos enni.",
+          "Здесь запрещено есть.",
+          "запрет"
+        ],
+        [
+          "Nem kell jegyet venni.",
+          "Не нужно покупать билет.",
+          "нет необходимости"
+        ]
+      ],
+      "dialogue": [
+        "Szabad itt fényképezni?",
+        "Igen, de vaku nélkül.",
+        "Le kell adnom a táskámat?",
+        "Nem, nem kell."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Liza egy kiállításra érkezik.",
+            "Лиза приходит на выставку."
+          ],
+          [
+            "A bejáratnál elolvassa a szabályokat.",
+            "У входа она читает правила."
+          ],
+          [
+            "A teremben szabad fényképezni, de vaku nélkül.",
+            "В зале можно фотографировать, но без вспышки."
+          ],
+          [
+            "Enni és inni csak az előtérben lehet.",
+            "Есть и пить можно только в вестибюле."
+          ],
+          [
+            "A táskáját nem kell a ruhatárban hagynia.",
+            "Ей не нужно оставлять сумку в гардеробе."
+          ],
+          [
+            "Liza betartja a szabályokat, és megnézi a képeket.",
+            "Лиза соблюдает правила и рассматривает картины."
+          ]
+        ],
+        "q": "Можно ли фотографировать в зале?",
+        "options": [
+          "Да, без вспышки.",
+          "Нет, нельзя.",
+          "Только со вспышкой."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Правила и запреты",
+        "Напишите пять правил для вымышленного учебного помещения.",
+        "Itt szabad … / Tilos … / Nem kell …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Здесь можно фотографировать?",
+      "Да, но без вспышки.",
+      "Мне нужно сдать сумку?",
+      "Нет, не нужно."
+    ],
+    "check": {
+      "q": "___ jegyet venni. (Не нужно покупать билет.)",
+      "a": [
+        "Nem kell",
+        "Tilos",
+        "Kell"
+      ],
+      "ok": 0,
+      "why": "Nem kell означает отсутствие необходимости."
+    },
+    "writingTranslations": [
+      "Здесь разрешено …",
+      "Запрещено …",
+      "Не нужно …"
+    ],
+    "choiceTranslations": [
+      "не нужно",
+      "запрещено",
+      "нужно"
+    ]
+  },
+  {
+    "id": "shopping-online",
+    "hu": "Internetes rendelés",
+    "lesson": {
+      "title": "Заказ через интернет",
+      "goal": "Уточните состояние заказа и доставки.",
+      "bridge": "Вспомните знакомые слова и конструкции.",
+      "words": [
+        "rendelés",
+        "szállítás",
+        "csomagszám",
+        "értesítés",
+        "késik",
+        "átvétel"
+      ],
+      "extra": [
+        [
+          "rendelés",
+          "заказ",
+          "Megnézem a rendelést.",
+          "Я проверю заказ."
+        ],
+        [
+          "szállítás",
+          "доставка",
+          "Mikor lesz a szállítás?",
+          "Когда будет доставка?"
+        ],
+        [
+          "csomagszám",
+          "номер посылки",
+          "Megvan a csomagszám.",
+          "У меня есть номер посылки."
+        ],
+        [
+          "értesítés",
+          "уведомление",
+          "Értesítést kaptam.",
+          "Я получил(а) уведомление."
+        ],
+        [
+          "késik",
+          "опаздывать",
+          "Késik a csomag.",
+          "Посылка задерживается."
+        ],
+        [
+          "átvétel",
+          "получение",
+          "Hol lesz az átvétel?",
+          "Где будет получение?"
+        ]
+      ],
+      "grammar": [
+        "Már, még nem, -on/-en/-ön",
+        "Már megérkezett — уже прибыл; még nem érkezett meg — ещё не прибыл. При отрицании приставка обычно отделяется.",
+        "Már megérkezett a csomag. — Még nem érkezett meg."
+      ],
+      "grammarTable": [
+        [
+          "Már megérkezett a csomag.",
+          "Посылка уже пришла.",
+          "már"
+        ],
+        [
+          "Még nem érkezett meg.",
+          "Она ещё не пришла.",
+          "még nem + глагол + приставка"
+        ],
+        [
+          "Holnap átveszem.",
+          "Завтра я её заберу.",
+          "настоящее со значением будущего"
+        ]
+      ],
+      "preparation": [
+        [
+          "Már megérkezett a csomag.",
+          "Посылка уже пришла.",
+          "már"
+        ],
+        [
+          "Még nem érkezett meg.",
+          "Она ещё не пришла.",
+          "még nem + глагол + приставка"
+        ],
+        [
+          "Holnap átveszem.",
+          "Завтра я её заберу.",
+          "настоящее со значением будущего"
+        ]
+      ],
+      "dialogue": [
+        "Megérkezett már a rendelésem?",
+        "Még nem, holnap várható.",
+        "Kapok róla értesítést?",
+        "Igen, e-mailben."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Marina az interneten rendelt egy magyar nyelvkönyvet.",
+            "Марина заказала учебник венгерского в интернете."
+          ],
+          [
+            "A rendelésről e-mailt kapott.",
+            "Она получила письмо о заказе."
+          ],
+          [
+            "A könyv még nem érkezett meg.",
+            "Книга ещё не пришла."
+          ],
+          [
+            "Marina ellenőrzi a csomagszámot.",
+            "Марина проверяет номер посылки."
+          ],
+          [
+            "Az értesítés szerint másnap lesz az átvétel.",
+            "Согласно уведомлению, получение будет на следующий день."
+          ],
+          [
+            "Marina örül, mert hétvégén már tanulhat a könyvből.",
+            "Марина рада, потому что на выходных уже сможет заниматься по книге."
+          ]
+        ],
+        "q": "Что заказала Марина?",
+        "options": [
+          "Учебник венгерского.",
+          "Телефон.",
+          "Куртку."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Заказ через интернет",
+        "Напишите вежливый запрос о задержавшемся заказе.",
+        "Rendeltem … / Még nem … / Holnap …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Мой заказ уже пришёл?",
+      "Ещё нет, ожидается завтра.",
+      "Я получу уведомление?",
+      "Да, по электронной почте."
+    ],
+    "check": {
+      "q": "Még nem ___ meg a csomag.",
+      "a": [
+        "érkezett",
+        "érkezik el",
+        "megérkezett"
+      ],
+      "ok": 0,
+      "why": "При отрицании meg отделяется: nem érkezett meg."
+    },
+    "writingTranslations": [
+      "Я заказал(а) …",
+      "Ещё не …",
+      "Завтра …"
+    ],
+    "choiceTranslations": [
+      "прибыл",
+      "отправляется",
+      "прибыл (с приставкой)"
+    ]
+  },
+  {
+    "id": "help-neighbour",
+    "hu": "Szomszédok és kölcsönös segítség",
+    "lesson": {
+      "title": "Соседи и взаимопомощь",
+      "goal": "Попросите о помощи и предложите помощь другому.",
+      "bridge": "Вспомните знакомые слова и конструкции.",
+      "words": [
+        "szomszéd",
+        "segítség",
+        "kölcsönad",
+        "létra",
+        "egymás",
+        "visszaad"
+      ],
+      "extra": [
+        [
+          "szomszéd",
+          "сосед",
+          "Ismerem a szomszédomat.",
+          "Я знаю своего соседа."
+        ],
+        [
+          "segítség",
+          "помощь",
+          "Köszönöm a segítséget.",
+          "Спасибо за помощь."
+        ],
+        [
+          "kölcsönad",
+          "одалживать",
+          "Kölcsönadom a létrát.",
+          "Я одолжу лестницу."
+        ],
+        [
+          "létra",
+          "лестница",
+          "Kell egy létra.",
+          "Нужна лестница."
+        ],
+        [
+          "egymás",
+          "друг друга",
+          "Segítünk egymásnak.",
+          "Мы помогаем друг другу."
+        ],
+        [
+          "visszaad",
+          "возвращать",
+          "Este visszaadom.",
+          "Вечером я верну."
+        ]
+      ],
+      "grammar": [
+        "Egymás és -val/-vel",
+        "Egymásnak — друг другу; egymással — друг с другом. -val/-vel обычно уподобляется конечной согласной: szomszéd → szomszéddal.",
+        "A szomszédommal beszélgetek. — Segítünk egymásnak."
+      ],
+      "grammarTable": [
+        [
+          "A szomszédommal beszélgetek.",
+          "Я разговариваю с соседом.",
+          "-val/-vel"
+        ],
+        [
+          "Segítünk egymásnak.",
+          "Мы помогаем друг другу.",
+          "получатель"
+        ],
+        [
+          "Megbeszéljük egymással.",
+          "Мы обсуждаем это друг с другом.",
+          "совместность"
+        ]
+      ],
+      "preparation": [
+        [
+          "A szomszédommal beszélgetek.",
+          "Я разговариваю с соседом.",
+          "-val/-vel"
+        ],
+        [
+          "Segítünk egymásnak.",
+          "Мы помогаем друг другу.",
+          "получатель"
+        ],
+        [
+          "Megbeszéljük egymással.",
+          "Мы обсуждаем это друг с другом.",
+          "совместность"
+        ]
+      ],
+      "dialogue": [
+        "Kölcsönadnád a létrádat?",
+        "Persze, tessék!",
+        "Este visszaadom.",
+        "Rendben, nincs sürgős dolgom vele."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Pavel a lakásában szeretne egy képet a falra tenni.",
+            "Павел хочет повесить картину на стену в квартире."
+          ],
+          [
+            "Nincs otthon létrája, ezért bekopog a szomszédjához.",
+            "У него дома нет лестницы, поэтому он стучится к соседу."
+          ],
+          [
+            "A szomszéd szívesen kölcsönadja a létrát.",
+            "Сосед охотно одалживает лестницу."
+          ],
+          [
+            "Pavel megígéri, hogy este visszaadja.",
+            "Павел обещает вернуть её вечером."
+          ],
+          [
+            "Másnap a szomszéd segítséget kér egy nehéz dobozhoz.",
+            "На следующий день сосед просит помочь с тяжёлой коробкой."
+          ],
+          [
+            "Pavel segít neki, mert jó, ha a szomszédok segítenek egymásnak.",
+            "Павел помогает ему, потому что хорошо, когда соседи помогают друг другу."
+          ]
+        ],
+        "q": "Что Павел просит одолжить?",
+        "options": [
+          "Лестницу.",
+          "Книгу.",
+          "Велосипед."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Соседи и взаимопомощь",
+        "Составьте диалог с соседом о взаимной помощи.",
+        "A szomszédommal … / Kölcsönkértem … / Segítünk …"
+      ],
+      "min": 5
+    },
+    "translations": [
+      "Не одолжишь мне свою лестницу?",
+      "Конечно, пожалуйста!",
+      "Вечером я верну её.",
+      "Хорошо, она мне срочно не нужна."
+    ],
+    "check": {
+      "q": "Segítünk ___. (друг другу)",
+      "a": [
+        "egymásnak",
+        "egymástól",
+        "egymáshoz"
+      ],
+      "ok": 0,
+      "why": "Segít valakinek: -nak/-nek."
+    },
+    "writingTranslations": [
+      "С соседом …",
+      "Я попросил(а) одолжить …",
+      "Мы помогаем …"
+    ],
+    "choiceTranslations": [
+      "друг другу",
+      "друг от друга",
+      "друг к другу"
+    ]
+  },
+  {
+    "id": "a2-recap",
+    "hu": "A2 összefoglalás – egy hét Magyarországon",
+    "lesson": {
+      "title": "Повторение A2: неделя в Венгрии",
+      "goal": "Объедините рассказ о прошлом, планах, просьбах и опыте.",
+      "bridge": "Вспомните знакомые слова и конструкции.",
+      "words": [
+        "élmény",
+        "szervez",
+        "megold",
+        "önálló",
+        "gyakorol",
+        "cél"
+      ],
+      "extra": [
+        [
+          "élmény",
+          "впечатление",
+          "Jó élmény volt.",
+          "Это было приятное впечатление."
+        ],
+        [
+          "szervez",
+          "организовывать",
+          "Programot szervezünk.",
+          "Мы организуем мероприятие."
+        ],
+        [
+          "megold",
+          "решать",
+          "Megoldottuk a problémát.",
+          "Мы решили проблему."
+        ],
+        [
+          "önálló",
+          "самостоятельный",
+          "Önálló vagyok.",
+          "Я самостоятельный(-ая)."
+        ],
+        [
+          "gyakorol",
+          "практиковать",
+          "Mindennap gyakorlok.",
+          "Я практикуюсь каждый день."
+        ],
+        [
+          "cél",
+          "цель",
+          "Van egy célom.",
+          "У меня есть цель."
+        ]
+      ],
+      "grammar": [
+        "Ismétlés: múlt, jövő, feltételes",
+        "Tegnap dolgoztam — прошлое; holnap dolgozni fogok — будущее; szeretnék pihenni — желание. Выбирайте форму по смыслу и определённости объекта.",
+        "Tegnap megvettem a jegyet. — Holnap utazni fogok."
+      ],
+      "grammarTable": [
+        [
+          "Tegnap megvettem a jegyet.",
+          "Вчера я купил(а) билет.",
+          "прошедшее, определённый объект"
+        ],
+        [
+          "Holnap utazni fogok.",
+          "Завтра я поеду.",
+          "будущее"
+        ],
+        [
+          "Szeretnék többet beszélni.",
+          "Я хотел(а) бы больше говорить.",
+          "желание"
+        ]
+      ],
+      "preparation": [
+        [
+          "Tegnap megvettem a jegyet.",
+          "Вчера я купил(а) билет.",
+          "прошедшее, определённый объект"
+        ],
+        [
+          "Holnap utazni fogok.",
+          "Завтра я поеду.",
+          "будущее"
+        ],
+        [
+          "Szeretnék többet beszélni.",
+          "Я хотел(а) бы больше говорить.",
+          "желание"
+        ]
+      ],
+      "dialogue": [
+        "Mit csináltál ezen a héten?",
+        "Beiratkoztam egy tanfolyamra.",
+        "És mit tervezel hétvégére?",
+        "Ha ráérek, múzeumba megyek."
+      ],
+      "reading": {
+        "lines": [
+          [
+            "Anna egy hete érkezett Magyarországra.",
+            "Анна приехала в Венгрию неделю назад."
+          ],
+          [
+            "Hétfőn beiratkozott egy magyar nyelvtanfolyamra.",
+            "В понедельник она записалась на курсы венгерского."
+          ],
+          [
+            "Kedden a piacon vásárolt, és magyarul kért segítséget.",
+            "Во вторник она делала покупки на рынке и попросила помощи по-венгерски."
+          ],
+          [
+            "Szerdán a kollégájával megbeszélt egy közös programot.",
+            "В среду она договорилась с коллегой о совместном мероприятии."
+          ],
+          [
+            "Hétvégén múzeumba szeretne menni, ha lesz ideje.",
+            "На выходных она хочет пойти в музей, если будет время."
+          ],
+          [
+            "Büszke arra, hogy egyre több helyzetet önállóan old meg.",
+            "Она гордится тем, что всё больше ситуаций решает самостоятельно."
+          ]
+        ],
+        "q": "Что Анна сделала в понедельник?",
+        "options": [
+          "Записалась на языковые курсы.",
+          "Поехала в музей.",
+          "Купила телефон."
+        ],
+        "answer": 0
+      },
+      "composition": [
+        "Повторение A2: неделя в Венгрии",
+        "Напишите 8–10 предложений о своей неделе, планах и достижениях. Это самопроверка, не экзамен.",
+        "Ezen a héten … / Hétvégén … / Szeretnék …"
+      ],
+      "min": 8
+    },
+    "translations": [
+      "Что ты делал(а) на этой неделе?",
+      "Я записался(-ась) на курсы.",
+      "А что планируешь на выходные?",
+      "Если буду свободен(-на), пойду в музей."
+    ],
+    "check": {
+      "q": "Tegnap ___ a jegyet. (én, múlt idő)",
+      "a": [
+        "megvettem",
+        "megveszem",
+        "megvenni"
+      ],
+      "ok": 0,
+      "why": "Tegnap требует прошедшего времени; a jegyet — определённый объект."
+    },
+    "writingTranslations": [
+      "На этой неделе …",
+      "На выходных …",
+      "Я хотел(а) бы …"
+    ],
+    "choiceTranslations": [
+      "я купил(а)",
+      "я куплю",
+      "купить"
+    ]
+  }
+]);
   return units;
 })();
