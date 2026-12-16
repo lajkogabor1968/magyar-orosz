@@ -6,6 +6,7 @@
   const start = $('landingStart');
   const picker = $('landingChooseLesson');
   const catalog = $('courseCatalog');
+  const a1Map = $('a1RouteMap');
   const selected = () => menu.querySelector('input:checked').value;
   const activeLevel = () => document.querySelector('.welcome .level.active')?.dataset.level;
   const summaries = {
@@ -94,7 +95,7 @@
     const regular = window.TanuloWorkbook.overview(level);
     const course = window.TanuloWorkbook.guidedOverview(level) || regular;
     reviewSummary(level);
-    $('openCourseMap').hidden=level==='A1';
+    $('openCourseMap').hidden=false;
     const zero = $('zeroStartCard');
     let prepared=0;
     try{prepared=JSON.parse(localStorage.getItem('magyarorosz.zero-start.v1'))?.at||0;}catch{}
@@ -129,7 +130,7 @@
         $('homeLessonGoal').textContent='Послушайте пять фраз и попробуйте их в простых ситуациях. Тест и регистрация не нужны.';
         $('homeProgress').hidden=true;
       }
-      picker.textContent = 'Карта уроков ' + level;
+      picker.textContent = level==='A1'?'Свободная практика A1':'Карта уроков '+level;
       picker.setAttribute('aria-haspopup', 'dialog');
       $('homeProgressBar').max = lessons.length;
       $('homeProgressBar').value = completed;
@@ -270,6 +271,51 @@
     current?.focus({preventScroll:true});
     current?.scrollIntoView({block:'nearest'});
   }
+  function showA1Map(){
+    const course=window.TanuloWorkbook.guidedOverview('A1');
+    if(!course)return;
+    const total=course.lessons.length,n=course.complete?0:course.index;
+    const currentLesson=course.lessons[n];
+    const guided=index=>'./?level=A1&a1lesson='+(index+1)+'&guided=1';
+    const progress=$('a1RouteMeter'),action=$('a1RouteContinue'),steps=$('a1RouteLessons');
+    const label='Пройдено по маршруту: '+course.frontier+' из '+total+' уроков';
+    $('a1RouteTitle').textContent='Маршрут A1 · '+total+' уроков';
+    $('a1RouteStatus').textContent=label;
+    progress.max=total;progress.value=course.frontier;progress.setAttribute('aria-valuetext',label);
+    $('a1RouteNext').textContent=startWithAnna
+      ? 'Первый шаг: пять фраз с Анной. Тест и регистрация не нужны.'
+      : course.complete?'Маршрут завершён. Можно повторить любой урок.':'Следующий шаг: урок '+(n+1)+' из '+total+' · '+currentLesson.title+'.';
+    action.href=startWithAnna?'kezdes.html':guided(n);
+    action.textContent=startWithAnna?start.textContent:course.complete?'Повторить первый урок':'Продолжить: '+currentLesson.title;
+    steps.replaceChildren();
+    course.lessons.forEach((lesson,i)=>{
+      const row=document.createElement('li'),open=i<=course.frontier,heading=document.createElement(open?'a':'span');
+      row.style.marginBottom='.45rem';heading.textContent=lesson.title;
+      if(open){
+        heading.href=guided(i);
+        heading.style.cssText='display:inline-flex;align-items:center;min-height:44px;font-weight:650';
+        heading.setAttribute('aria-label','Урок '+(i+1)+': '+lesson.title);
+      }
+      if(!course.complete&&i===n)heading.setAttribute('aria-current','step');
+      const status=i<course.frontier?'Пройдено':!open?'Закрыто до проверки предыдущего урока':startWithAnna?'Первый урок после подготовки':'Ваш следующий урок';
+      const badge=document.createElement('small');badge.style.display='block';badge.textContent=status;
+      row.append(heading,badge);steps.append(row);
+    });
+    $('a1RouteAll').open=false;
+    $('a1RouteAll').querySelector('summary').textContent='Показать '+total+' уроков';
+    if(!a1Map.open)a1Map.showModal();
+    $('a1RouteTitle').focus({preventScroll:true});
+  }
+  $('openCourseMap').addEventListener('click',e=>{
+    if(selected()!=='A1'||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!a1Map.showModal)return;
+    e.preventDefault();showA1Map();
+  });
+  a1Map.querySelector('.dialog-close').onclick=()=>a1Map.close();
+  $('a1RouteFree').onclick=()=>{a1Map.close();openCatalog();};
+  a1Map.addEventListener('close',()=>{
+    const url=new URL(location.href);
+    if(url.searchParams.get('map')==='1'){url.searchParams.delete('map');history.replaceState(history.state,'',url);}
+  });
   $('catalogMode').addEventListener('change', renderCatalog);
   $('conversationBrowse').onclick = () => {
     $('conversationDialog').close();
@@ -351,6 +397,7 @@
       break;
     }
     refreshLanding();
+    if(params.get('level')==='A1'&&params.get('map')==='1'&&!screen.hidden)showA1Map();
   });
   window.addEventListener('pageshow', refreshLanding);
   window.addEventListener('storage', () => { if (!screen.hidden) refreshLanding(); });
