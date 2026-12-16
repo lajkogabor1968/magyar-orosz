@@ -30,7 +30,7 @@ window.B2TransferReview={
       [
         "megbízható forrásból",
         "ismeretlen forrásból",
-        "személyes élményekből"
+        "régi feljegyzésekből"
       ],
       0
     ],
@@ -80,12 +80,12 @@ window.B2TransferReview={
     ],
     [
       "fenntart",
-      "A városnak a turisták érdeklődését is _____ kell tartania.",
+      "A városnak a turisták érdeklődését is _____ kell.",
       "Городу необходимо также поддерживать интерес туристов.",
       [
-        "fenn",
-        "vissza",
-        "távol"
+        "fenntartania",
+        "megszüntetnie",
+        "korlátoznia"
       ],
       0
     ],
@@ -108,14 +108,14 @@ window.B2TransferReview={
         [
           "1",
           "figyelembe vesz",
-          "Ha rugalmasabb lenne a szabály, az egyéni igényeket is _____ vennék.",
+          "Ha rugalmasabb lenne a szabály, a vezetők az egyéni igényeket is _____ vennék.",
           [
             "figyelembe",
             "észre",
             "tudomásul"
           ],
           0,
-          "Если бы правило было гибче, учитывали бы и индивидуальные потребности."
+          "Если бы правило было гибче, руководители учитывали бы и индивидуальные потребности."
         ],
         [
           "2",
@@ -132,14 +132,14 @@ window.B2TransferReview={
         [
           "3",
           "állítólag",
-          "A hír _____ igaz, de ezt még ellenőrizni kell.",
+          "A hír _____ igaz, de ezt még nem sikerült bizonyítani.",
           [
             "állítólag",
             "biztosan",
             "kétségtelenül"
           ],
           0,
-          "Новость, как утверждают, правдива, но это ещё нужно проверить."
+          "Новость, как утверждают, правдива, но это пока не удалось доказать."
         ],
         [
           "4",
