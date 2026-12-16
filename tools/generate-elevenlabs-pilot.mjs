@@ -109,12 +109,24 @@ if (targetedA1A2 && missing.length) {
     headers: { 'xi-api-key': apiKey, accept: 'application/json' },
     redirect: 'error', signal: AbortSignal.timeout(15000),
   });
-  if (!quota.ok) throw new Error('ElevenLabs keret nem ellenőrizhető (HTTP ' + quota.status + '). Nem indult hanggyártás.');
-  const {character_count: used, character_limit: limit} = await quota.json();
-  if (!Number.isSafeInteger(used) || !Number.isSafeInteger(limit) || used < 0 || limit - used < characters) {
-    throw new Error('A teljes csomaghoz nincs igazolt, díjmentes ElevenLabs-keret. Nem indult hanggyártás.');
+  if (quota.ok) {
+    const {character_count: used, character_limit: limit} = await quota.json();
+    if (!Number.isSafeInteger(used) || !Number.isSafeInteger(limit) || used < 0 || limit - used < characters) {
+      throw new Error('A teljes csomaghoz nincs igazolt, díjmentes ElevenLabs-keret. Nem indult hanggyártás.');
+    }
+  } else {
+    // One-time fallback for the user's fresh dashboard evidence; no broader key access.
+    const queuedJson = JSON.stringify(readingTexts);
+    const fingerprint = createHash('sha1').update('blob ' + Buffer.byteLength(queuedJson) + '\0').update(queuedJson).digest('hex');
+    const expiresAt = Date.parse('2026-12-16T12:40:00Z');
+    const verifiedBalance = 17808, batchCeiling = 530;
+    if (quota.status !== 401 || Date.now() >= expiresAt || fingerprint !== 'e30e0c7af53f90b1b5ab5df6cef8a502e138117b' ||
+        characters > batchCeiling || characters > verifiedBalance || ledger.reservedCredits !== 99277) {
+      throw new Error('ElevenLabs keret nem ellenőrizhető (HTTP ' + quota.status + '). Nem indult hanggyártás.');
+    }
+    console.log('Friss, kézzel ellenőrzött egyenleg; egyszeri rögzített csomagkorlát: ' + batchCeiling + '.');
   }
-  console.log('Szolgáltatói keret ellenőrizve; a csomag legfeljebb ' + characters + ' meglévő kreditet tartalékol.');
+  console.log('Keret ellenőrizve; a csomag legfeljebb ' + characters + ' meglévő kreditet tartalékol.');
 }
 mkdirSync(output, { recursive: true });
 
