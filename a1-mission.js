@@ -196,7 +196,29 @@ function drawQuestion(q,chosen,respond,go,nextText,day){
   }
   root.append(options);
  }
- if(locked){const report=feedback(q,chosen);root.append(report,btn(nextText,go,'primary'));return report;}
+ if(locked){
+  const report=feedback(q,chosen);root.append(report);
+  if(chosen!==q.correct&&!textAlternative(q,chosen)){
+   const retry=btn('Попробовать ещё раз (без изменения первого результата)',()=>{
+    const area=el('div',null,'sample');area.append(el('p','Вспомните объяснение и ответьте ещё раз. Первый результат сохранён.'));
+    retry.replaceWith(area);
+    const result=el('p');result.setAttribute('role','status');
+    function verify(value){
+     if(value===q.correct){result.textContent='✓ Верно! '+q.options[q.correct];for(const b of area.querySelectorAll('button,input'))b.disabled=true;}
+     else result.textContent='Пока неверно. Прочитайте объяснение и попробуйте ещё раз.';
+    }
+    if(q.type==='write'){
+     const form=el('form'),input=el('input');input.lang='hu';input.setAttribute('aria-label','Ответ по-венгерски');
+     const submit=btn('Проверить',()=>{});submit.type='submit';form.append(input,submit);form.onsubmit=e=>{e.preventDefault();const n=typedAnswer(q,input.value);if(n!==null)verify(n)};area.append(form);
+    }else{
+     if(q.type==='listen'&&q.source)area.append(el('p',q.source));
+     for(const i of ordered(q,day+1)){const b=btn(q.options[i],()=>verify(i));b.lang=optionLang(q.options[i]);area.append(b);}
+    }
+    area.append(result);
+   });root.append(retry);
+  }
+  root.append(btn(nextText,go,'primary'));return report;
+ }
  return null;
 }
 function nextReviewNote(data,ids,day){
