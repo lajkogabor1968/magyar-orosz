@@ -1252,6 +1252,31 @@ function renderAnnaLesson(){
  $('annaLessonNext').textContent=ru;
  $('annaLessonNextHu').textContent=hu;
 }
+// Always-visible action guidance: the learner should not have to open Anna's
+// optional panel to understand why the next step is locked.
+function renderNextStepHint(){
+ const button=$('integratedStepNext'), hint=$('integratedNextStepHint');
+ if(!button||!hint)return;
+ hint.hidden=button.hidden;
+ if(button.hidden)return;
+ let message;
+ if(!button.disabled){
+  message=step===5?'Готово! Нажмите «Завершить урок».':'Готово! Нажмите «Следующий шаг».';
+ }else if(guided&&step===5&&testCompleted&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length))){
+  message='Повторите слова с ошибками и нажмите «Повторить проверку слов».';
+ }else{
+  const count=requiredCardCount(), writingCount=Math.min(3,rows().length);
+  message=[
+   level==='A1'?'Откройте переводы первых '+count+' карточек и выполните короткие проверки после каждого блока.':'Откройте переводы '+count+' разных карточек.',
+   'Прочитайте правило и выберите правильный ответ.',
+   level==='A1'&&canAssessDialogueSequence()?'Повторите реплику вслух, отметьте повторение и выберите правильный перевод.':'Повторите реплику вслух и отметьте повторение.',
+   'Правильно напишите '+writingCount+' разных слова.'+(level==='A1'&&lessonIndex===0?' В том числе два с особыми венгерскими буквами, например á, é, ö.':''),
+   'Напишите текст по образцу и нажмите «Проверить структуру».',
+   'Ответьте на все вопросы проверки.'
+  ][step];
+ }
+ if(hint.textContent!==message)hint.textContent=message;
+}
 const annaLessonPanel=$('annaLesson');
 if(annaLessonPanel)annaLessonPanel.addEventListener('toggle',()=>{if(annaLessonPanel.open)renderAnnaLesson()});
 function stageView(){
@@ -1280,6 +1305,7 @@ function stageView(){
  $('integratedStepNext').disabled=!canAdvance()||(guided&&step===5&&testCompleted&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length)));
  guidedUI();
  if($('annaLesson')?.open)renderAnnaLesson();
+ renderNextStepHint();
  document.querySelector('.lesson-end').hidden=true;
  view.scrollIntoView({block:'start',behavior:'instant'});
 }
@@ -1569,6 +1595,13 @@ function open(mode,targetIndex){
 }
 window.TanuloWorkbook={overview,guidedOverview,openLesson:index=>open('resume',index),openGuided:index=>open('guided',index)};
 let stepButton=$('integratedStepNext');if(!stepButton){stepButton=el('button','Следующий шаг →','lesson-primary');stepButton.type='button';stepButton.id='integratedStepNext';view.insertBefore(stepButton,$('lessonWords'))}
+const nextHint=el('p','','lesson-step-status');
+nextHint.id='integratedNextStepHint';
+nextHint.style.cssText='margin:.15rem 0 .65rem;font-size:.95rem;line-height:1.45;color:#294c3c';
+nextHint.setAttribute('role','status');
+nextHint.setAttribute('aria-live','polite');
+stepButton.before(nextHint);
+stepButton.setAttribute('aria-describedby',nextHint.id);
 stepButton.onclick=moveNext;
 const retryGate=$('guidedRetry');
 if(retryGate)retryGate.onclick=()=>{
@@ -1580,8 +1613,10 @@ if(retryGate)retryGate.onclick=()=>{
 };
 
 if(annaLessonPanel&&typeof MutationObserver==='function'){
- new MutationObserver(()=>{if(annaLessonPanel.open&&!annaLessonPanel.hidden)renderAnnaLesson()})
-  .observe(stepButton,{attributes:true,attributeFilter:['disabled']});
+ new MutationObserver(()=>{
+  renderNextStepHint();
+  if(annaLessonPanel.open&&!annaLessonPanel.hidden)renderAnnaLesson();
+ }).observe(stepButton,{attributes:true,attributeFilter:['disabled','hidden']});
 }
 $('integratedPreviousStep').onclick=()=>{if(step>0){step--;save();stageView();note('Вы вернулись к предыдущему шагу. Уже проверенные ответы сохранены.') }};
 
@@ -1592,6 +1627,7 @@ $('integratedQuickSections')?.querySelectorAll('[data-preview-section]').forEach
   if(!['lessonWords','lessonGrammar','lessonDialogue','lessonComposition'].includes(target))return;
   steps.forEach(id=>$(id).hidden=id!==target);
   $('integratedStepNext').hidden=true;
+  renderNextStepHint();
   $('integratedPreviousStep').hidden=true;
   document.querySelectorAll('.lesson-sections a').forEach(a=>a.hidden=true);
   $('integratedQuickSections').querySelectorAll('[data-preview-section]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
