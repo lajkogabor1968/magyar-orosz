@@ -17,13 +17,13 @@ label{display:flex;align-items:center;gap:.6rem;min-height:44px;padding:.45rem;b
 <div class="links"><button type="button" id="start">Начать тест</button><a class="action" href="kezdes.html">Я начинающий → с нуля, без теста</a></div>
 <p><a href="./szintfelmero.html">Открыть подробный тест</a></p></section>
 <section id="test" hidden><h2 id="step" tabindex="-1"></h2><progress id="progress" max="10" value="0" aria-label="Отвечено вопросов"></progress>
-<form id="answer"><fieldset id="choices"></fieldset><p><button id="next" type="submit" disabled>Далее</button></p></form></section>
-<section id="result" hidden><h2 tabindex="-1" id="resultHeading"></h2><p id="score"></p><p id="why"></p><p>Это рекомендация, а не официальная оценка уровня. Здесь не проверяются понимание речи на слух, устная речь и письмо.</p><div class="links"><a id="course" class="action" href="./?level=A1">Открыть курс</a><a href="./szintfelmero.html">Пройти подробный тест</a><button type="button" id="restart">Начать заново</button></div></section>
+<form id="answer"><fieldset id="choices" aria-describedby="unknownHint"></fieldset><p id="unknownHint">Если не знаете ответ, выберите «Не знаю». Угадывать не нужно.</p><p><button id="next" type="submit" disabled>Далее</button></p></form><p><a href="kezdes.html">Выйти из теста и начать с Анной</a></p></section>
+<section id="result" hidden><h2 tabindex="-1" id="resultHeading"></h2><p id="why"></p><div class="links"><a id="course" class="action" href="kezdes.html">Начать с Анной</a></div><details><summary>Анна: что делать дальше?</summary><ol id="annaPlan"></ol><p>Это совет, а не обязательный маршрут. Можно выбрать другой урок.</p></details><details><summary>Результат теста и другие варианты</summary><p id="score"></p><p>Это рекомендация, а не официальная оценка уровня. Здесь не проверяются понимание речи на слух, устная речь и письмо.</p><div class="links"><a href="./szintfelmero.html">Пройти подробный тест</a><a href="./">Выбрать другой урок</a><button type="button" id="restart">Начать заново</button></div></details></section>
 </main><script>
 'use strict';
 const data=[
  ['Как вежливо поздороваться утром?', ['Jó reggelt!','Jó éjszakát!','Viszontlátásra!'],0],
- ['Egészítsd ki: Én holnap otthon ___.', ['van','vagyok','lesztek'],1],
+ ['Egészítsd ki: Ma otthon ___, nem a munkahelyen.', ['van','vagyok','lesztek'],1],
  ['Melyik mondat illik, ha kenyeret kérsz a boltban?', ['Hol van a busz?','Mikor zár a bolt?','Egy kenyeret kérek.'],2],
  ['A busz nyolckor indul, de Kata fél kilencre ért a megállóba. Mi történt?', ['Kata korábban érkezett.','Kata lekéste a buszt.','A busz fél kilenckor indult.'],1],
  ['Melyik a helyes mondat?', ['Péter a könyvtárban megy.','Péter a könyvtárat megy.','Péter a könyvtárba megy.'],2],
@@ -45,7 +45,7 @@ function draw(){
  [...options,'Не знаю'].forEach((value,n)=>{
   const label=document.createElement('label'),input=document.createElement('input'),span=document.createElement('span');
   input.type='radio';input.name='option';input.value=String(n);input.required=true;
-  input.onchange=()=>{el('next').disabled=false;};
+  input.onchange=()=>{el('next').disabled=false;if(i===2&&answers.every(a=>a===null))el('next').textContent=n===options.length?'Получить совет Анны':'Далее';};
   span.textContent=value;span.lang=n===options.length?'ru':'hu';label.append(input,span);el('choices').append(label);
  });
  el('step').focus();
@@ -54,13 +54,25 @@ function result(){
  const hits=(start,end)=>answers.slice(start,end).filter(Boolean).length;
  const foundation=hits(0,3), everyday=hits(3,6), advanced=hits(6,10), score=hits(0,10);
  const level=foundation<3||everyday<2?'A1':everyday<3||advanced<2?'A2':advanced<4?'B1':'B2';
- const why={A1:'Начни с основных слов и коротких фраз.',A2:'Попробуй упражнения на повседневные ситуации.',B1:'Попробуй более длинные тексты и задания на смысл.',B2:'Попробуй тексты с аргументацией и оттенками смысла.'};
+ const early=answers.length===3;
+ const zero=level==='A1'&&foundation===0;
+ const why={A1:'Начните с основных слов и коротких фраз.',A2:'Попробуйте рассказать о своих планах.',B1:'Попробуйте понять диалог на собеседовании.',B2:'Попробуйте различить аргументы в разговоре о работе.'};
+ const plan={
+  zero:['Послушайте первую фразу.','Откройте перевод и повторите фразу вслух.','Попробуйте выбрать фразу для первой ситуации.'],
+  A1:['Послушайте первые знакомые слова.','Проверьте, понимаете ли вы их без перевода.','Попробуйте короткую проверку по словам этого урока.'],
+  A2:['Познакомьтесь со словами для разговора о планах.','Прочитайте диалог и ответьте на вопрос по нему.','Попробуйте сказать одну фразу о своих планах.'],
+  B1:['Послушайте разговор на собеседовании.','Ответьте на вопросы по диалогу.','Сформулируйте один ответ о своём опыте.'],
+  B2:['Послушайте разговор об удалённой работе.','Определите, какие аргументы приводит каждый участник.','Предложите свой вариант и обоснуйте его.']
+ };
  el('test').hidden=true;el('result').hidden=false;
- el('resultHeading').textContent='Рекомендуемый раздел: '+level;
- el('score').textContent='Правильных ответов: '+score+' из 10. Не знаю: '+answers.filter(a=>a===null).length+'.';
- const routes={A1:['./?level=A1&a1lesson=1&guided=1','Урок 1 · Первые десять знакомых слов'],A2:['./?level=A2&lesson=1&guided=1','Урок 1 · Общение и планы'],B1:['b1.html?lesson=0&route=guided','Урок 1 · Собеседование и опыт работы'],B2:['b2.html?lesson=0&route=guided','Урок 1 · Удалённая работа или офис?']};
- const recommended=level==='A1'&&foundation===0?['kezdes.html','Подготовка с Анной · 5 минут']:routes[level];
- el('why').textContent=why[level]+' Рекомендуемый первый шаг: '+recommended[1]+'.';el('course').href=recommended[0];el('course').textContent='Начать: '+recommended[1];
+ el('resultHeading').textContent=zero?'Начните с Анной':'Рекомендуемый раздел: '+level;
+ el('score').textContent=early?'Вы просмотрели 3 из 10 вопросов и выбрали «Не знаю» в каждом. Остальные вопросы не оценивались.':'Правильных ответов: '+score+' из 10. Не знаю: '+answers.filter(a=>a===null).length+'.';
+ const routes={A1:['./?level=A1&a1lesson=1&guided=1','Урок 1 · Первые десять знакомых слов'],A2:['./?level=A2&lesson=1&guided=1','Урок 1 · Поговорить о планах'],B1:['b1.html?lesson=0&route=guided','Урок 1 · Собеседование и опыт работы'],B2:['b2.html?lesson=0&route=guided','Урок 1 · Удалённая работа или офис?']};
+ const recommended=zero?['kezdes.html','Начать с Анной · 5 минут']:routes[level];
+ el('why').textContent=zero?'Анна поможет понять и произнести первые фразы, даже если вы пока не говорите по-венгерски.':why[level];
+ el('course').href=recommended[0];el('course').textContent=zero?recommended[1]:'Открыть: '+recommended[1];
+ el('annaPlan').replaceChildren(...plan[zero?'zero':level].map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));
+ for(const details of el('result').querySelectorAll('details'))details.open=false;
  el('resultHeading').focus();
 }
 el('start').onclick=start;
@@ -69,6 +81,6 @@ el('answer').onsubmit=e=>{
  e.preventDefault();const choice=new FormData(el('answer')).get('option');
  if(choice===null)return;
  answers.push(Number(choice)===data[i][2]?true:Number(choice)===data[i][1].length?null:false);i++;
- if(i===data.length)result();else draw();
+ if(i===data.length||(i===3&&answers.every(a=>a===null)))result();else draw();
 };
 </script></body></html>
