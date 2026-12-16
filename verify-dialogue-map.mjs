@@ -14,7 +14,7 @@ function url(path){
 
 try{
  for(const width of [320,820]){
-  for(const [level,total] of [['B1',20],['B2',10]]){
+  for(const [level,total] of [['B1',20],['B2',20]]){
    const context=await browser.newContext({viewport:{width,height:820},serviceWorkers:'block',ignoreHTTPSErrors:live});
    const page=await context.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));

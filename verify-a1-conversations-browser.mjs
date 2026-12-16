@@ -149,8 +149,8 @@ try {
 
   for (const level of ['B1','B2']) {
     await chooseLevel(level);
-    const dialogues=level==='B1'?20:10;
-    const count=level==='B1'?23:22;
+    const dialogues=20;
+    const count=level==='B1'?23:32;
     assert.equal(await page.locator('#homeProgressBar').evaluate(bar=>bar.max),count);
     await extras();
     assert.ok(await page.locator('#openCourseMap').isVisible());
