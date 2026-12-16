@@ -95,6 +95,18 @@ try{
    assert.match(await bridge.innerText(),/Повторение завершено/);
    assert.deepEqual(await local(scoreKey),before);
   }
+  if(level==='b2'){
+   const bridge=page.locator('#b2TransferBridge');
+   assert.equal(await bridge.isVisible(),true);
+   await bridge.locator(':scope > summary').click();
+   const before=await local(scoreKey);
+   await bridge.getByRole('button',{name:'észre',exact:true}).click();
+   assert.match(await bridge.getByRole('status').innerText(),/попробуйте/);
+   await bridge.getByRole('button',{name:'figyelembe',exact:true}).click();
+   await bridge.getByRole('button',{name:'Готово',exact:true}).click();
+   assert.match(await bridge.innerText(),/Повторение завершено/);
+   assert.deepEqual(await local(scoreKey),before);
+  }
   const firstScore=(await local(scoreKey))[0];
   await page.evaluate(({key,firstScore})=>localStorage.setItem(key,JSON.stringify({0:firstScore,2:{score:5, date:'2026-12-01'}})),{key:scoreKey,firstScore});
   await open(map);
@@ -126,6 +138,20 @@ try{
    assert.equal(await block.isVisible(),true);
    await block.locator('details > summary').first().click();
    assert.match(await block.innerText(),/Повторение 1 \/ 5/);
+   await page.locator('[data-mode=listen]').click();
+   assert.equal(await block.isVisible(),false);
+  }
+  if(level==='b2'){
+   await page.evaluate(key=>localStorage.setItem(key,JSON.stringify(Object.fromEntries(Array.from({length:5},(_,i)=>[i,{score:5}])))),scoreKey);
+   await open('b2.html?lesson=4&route=guided');
+   const block=page.locator('#b2BlockReview');
+   assert.equal(await block.isVisible(),true);
+   await block.locator('details > summary').first().click();
+   assert.match(await block.innerText(),/Повторение 1 \/ 5/);
+   await block.getByText('Самостоятельная аргументация · без баллов',{exact:true}).click();
+   await block.locator('#b2RecapAnswer').fill('Szerintem fontos a tömegközlekedés.');
+   await block.getByText('Сравните с примером после своего ответа',{exact:true}).click();
+   assert.match(await block.innerText(),/Допустимы и другие обоснованные ответы/);
    await page.locator('[data-mode=listen]').click();
    assert.equal(await block.isVisible(),false);
   }
