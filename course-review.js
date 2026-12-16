@@ -58,6 +58,28 @@ window.CourseReview = (() => {
     }
     return count;
   }
+  // Use only the example actually taught with the card. Do not invent a
+  // missing inflection or silently mark a different plausible form wrong.
+  function variant(id,task,step){
+    if(!/^book:A2:\d+:word:/.test(id)||step<2||!task?.context)return task;
+    const {example,translation,words}=task.context;
+    const target=String(task.prompt||'').trim();
+    if(!target)return task;
+    const alternatives=[...new Set((Array.isArray(words)?words:[]).filter(w=>typeof w==='string'&&w.trim()))];
+    const reverse={...task,prompt:task.answer,answer:target,choices:[...new Set([target,...alternatives])],
+      instruction:'Выберите венгерское слово из изученного урока.',hint:task.hint};
+    if(step<3||typeof example!=='string'||typeof translation!=='string'||!translation.trim()){
+      return reverse.choices.length>1?reverse:task;
+    }
+    const tokens=[...example.matchAll(/\p{L}+/gu)];
+    const matches=tokens.filter(m=>m[0].toLocaleLowerCase('hu-HU')===target.toLocaleLowerCase('hu-HU'));
+    if(matches.length!==1)return reverse.choices.length>1?reverse:task;
+    const match=matches[0];
+    const blank=example.slice(0,match.index)+'_____'+example.slice(match.index+match[0].length);
+    return {...task,prompt:blank.trim(),answer:match[0],choices:[],accept:[match[0]],
+      instruction:'Восстановите слово из знакомого примера (значение: '+task.answer+').',
+      translation,hint:example+' — '+translation,contextExercise:true};
+  }
   function practice(ids,refresh){
     const dialog=node('dialog','');
     dialog.id='courseReview';dialog.setAttribute('aria-label','Повторение');
@@ -66,18 +88,25 @@ window.CourseReview = (() => {
     const total=ids.length;
     let position=0;
     function draw(){
-      const id=ids.shift(),task=StudyHabit.task(id);
-      if(!task){dialog.close();return;}
+      const id=ids.shift(),original=StudyHabit.task(id);
+      if(!original){dialog.close();return;}
+      const task=variant(id,original,StudyHabit.reviewStep?.(id)||0);
       const quit=node('button','← Назад');quit.onclick=()=>dialog.close();
       const form=node('form',''),report=node('p','');
       report.setAttribute('role','status');
       position++;
-      dialog.replaceChildren(quit,node('p','Повторение · '+position+' / '+total),node('h2',task.prompt),form,report);
+      const heading=node('h2',task.prompt);
+      if(task.contextExercise)heading.lang='hu';
+      dialog.replaceChildren(quit,node('p','Повторение · '+position+' / '+total));
+      if(task.instruction)dialog.append(node('p',task.instruction));
+      dialog.append(heading);
+      if(task.translation)dialog.append(node('p',task.translation));
+      dialog.append(form,report);
       const norm=task.normalization==='grammar' ? window.GrammarHabit.normalize : s=>s.trim().normalize('NFC').toLocaleLowerCase('hu-HU');
       function answer(value,btn){
         if(!value.trim())return;
         const ok=(task.accept||[task.answer]).some(a=>norm(value)===norm(a));
-        StudyHabit.answer(id,ok);StudyHabit.practice(id,ok,task);
+        StudyHabit.answer(id,ok);StudyHabit.practice(id,ok,original);
         if(btn){btn.className=ok?'right':'wrong';btn.disabled=true;}
         report.textContent=ok?'✓ Верно! '+task.answer+' · '+(task.hint||''):'Попробуйте ещё раз. '+(task.hint||'');
         if(!ok)return;
@@ -94,9 +123,19 @@ window.CourseReview = (() => {
         const input=node('input','');input.lang='hu';input.required=true;input.setAttribute('aria-label','Ответ по-венгерски');
         form.append(input,node('button','Проверить'));
         form.onsubmit=e=>{e.preventDefault();answer(input.value);};
+        if(task.contextExercise){
+          const reveal=node('button','Показать образец и повторить позже');reveal.type='button';
+          reveal.onclick=()=>{
+            StudyHabit.practice(id,false,original);
+            report.textContent=task.hint+' · Это повторение без баллов.';
+            for(const field of form.elements)field.disabled=true;
+            const next=node('button',ids.length?'Дальше →':'Готово');next.onclick=draw;dialog.append(next);next.focus();
+          };
+          form.append(reveal);
+        }
       }
     }
     dialog.showModal();draw();
   }
-  return {links};
+  return {links,variant};
 })();
