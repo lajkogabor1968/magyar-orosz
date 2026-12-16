@@ -804,10 +804,22 @@ function assess(row, value) {
   }
   return {kind:'unknown'};
 }
-if (typeof module !== 'undefined') {module.exports = {rows,assess}; return;}
+function nextWritingStep(hasText, kind, hasOrigin, hasNext) {
+  if (kind==='correct'&&hasOrigin) return [3,'Вернитесь туда, откуда открыли упражнение.','Térj vissza oda, ahonnan megnyitottad a gyakorlót.',true];
+  if (kind==='correct'&&hasNext) return [3,'Если хотите, откройте следующее задание.','Ha szeretnéd, nyisd meg a következő feladatot.'];
+  if (kind==='correct') return [3,'На этом можно закончить тренировку.','Itt befejezheted a gyakorlást.'];
+  if (kind==='known') return [3,'Исправьте указанную форму по пояснению.','A magyarázat alapján javítsd a jelzett alakot.'];
+  if (kind==='accent') return [3,'Проверьте надстрочные знаки в отмеченных словах.','Nézd meg a jelzett szavak ékezeteit.'];
+  if (kind==='unknown') return [3,'Сравните свою фразу с примером. Ваш вариант не обязательно неверный.','Hasonlítsd össze a mondatodat a mintával. A te változatod sem feltétlenül hibás.'];
+  if (kind==='empty') return [2,'Введите хотя бы одно слово по-венгерски.','Írj be legalább egy magyar szót.'];
+  if (hasText) return [2,'Нажмите «Проверить», чтобы увидеть пояснение.','Kattints az ellenőrzésre a magyarázatért.'];
+  return [1,'Прочитайте, что нужно сказать в этой ситуации.','Olvasd el, mit kell mondanod ebben a helyzetben.'];
+}
+if (typeof module !== 'undefined') {module.exports = {rows,assess,nextWritingStep}; return;}
 const get = id => document.getElementById(id);
 const input = get('answer'), feedback = get('feedback'), model = get('model');
 const controls = [...document.querySelectorAll('[data-level]')];
+const annaSteps = [...get('anna-steps').children], annaReturn = get('anna-return');
 const params = new URLSearchParams(location.search);
 const initial = params.get('level');
 const chosen = rows.find(row=>row.id===params.get('task')&&(!initial||initial===row.level));
@@ -842,7 +854,18 @@ function append(parent, tag, value, lang) {
   parent.append(element);
   return element;
 }
+function updateAnna(result) {
+  const back=get('lessonBack');
+  const [step,ru,hu,showBack]=nextWritingStep(Boolean(normalize(input.value)),result?.kind,!back.hidden,!get('next').disabled);
+  annaSteps.forEach((item,i)=>{if(i+1===step)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');});
+  if(get('anna-next').textContent!==ru)get('anna-next').textContent=ru;
+  if(get('anna-next-hu').textContent!==hu)get('anna-next-hu').textContent=hu;
+  annaReturn.hidden=!showBack;
+  if(showBack){annaReturn.href=back.href;annaReturn.textContent=back.textContent;}
+  else annaReturn.removeAttribute('href');
+}
 function showFinding(result) {
+  updateAnna(result);
   feedback.textContent = '';
   feedback.dataset.state = result ? result.kind : '';
   if (!result) return;
@@ -869,7 +892,7 @@ function draw() {
   get('prompt').textContent = row.prompt;
   get('hint').textContent = row.hint;
   input.value = drafts.get(row.id) || '';
-  get('anna').open = model.open = get('translation').open = false;
+  get('anna').open = get('anna-hungarian').open = model.open = get('translation').open = false;
   model.hidden = !result;
   get('sample').textContent = row.ok[0];
   get('ru').textContent = row.ru;

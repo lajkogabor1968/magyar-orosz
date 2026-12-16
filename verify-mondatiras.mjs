@@ -55,7 +55,7 @@ try {
     assert.match(await reply.textContent(),/Сначала/);
     must(!(await page.locator('#model').isVisible()),'empty answer leaves example hidden');
     await page.getByText('Анна: что делать дальше?',{exact:true}).click();
-    assert.equal(await page.locator('#anna li').count(),3);
+    assert.equal(await page.locator('#anna-steps > li').count(),3);
     await input.pressSequentially('Kerek egy kavet');
     await submit.click();
     assert.match(await reply.textContent(),/надстрочные знаки/);
