@@ -1,4 +1,4 @@
-/* B1: original transfer and consolidation exercises. Stable 1-based source lesson numbers. */
+/* B1: transfer and consolidation exercises. Stable 1-based source lesson numbers. */
 window.B1TransferReview={
   "bridges": [
     [
@@ -40,7 +40,7 @@ window.B1TransferReview={
       "После оформления документов в поликлинике у меня ещё есть время прогуляться.",
       [
         "ügyintézés",
-        "vizsgálat",
+        "ellenőrzés",
         "edzés"
       ],
       0
@@ -168,8 +168,8 @@ window.B1TransferReview={
     ],
     [
       "előrejelzés",
-      "A könyvtári kirándulás előtt megnézzük az időjárási _____.",
-      "Перед поездкой в библиотеку мы посмотрим прогноз погоды.",
+      "A könyvtári program előtt megnézzük az időjárási _____.",
+      "Перед мероприятием в библиотеке мы посмотрим прогноз погоды.",
       [
         "előrejelzést",
         "menetrendet",
@@ -184,13 +184,13 @@ window.B1TransferReview={
       [
         "lerövidítsem",
         "meghosszabbítsam",
-        "elfelejtsem"
+        "ellenőrizzem"
       ],
       1
     ],
     [
       "beosztás",
-      "Heti _____ készítünk a háztartási feladatokról.",
+      "Heti _____ készítünk a háztartási feladatokhoz.",
       "Мы составляем недельный график домашних дел.",
       [
         "beosztást",
@@ -307,7 +307,7 @@ window.B1TransferReview={
         [
           "8",
           "igekötő",
-          "Nem _____ el a levelet.",
+          "Most nem _____ el a levelet.",
           [
             "olvasom",
             "elolvasom",
@@ -348,7 +348,7 @@ window.B1TransferReview={
         [
           "11",
           "ráér",
-          "Tíz óra után bármikor _____.",
+          "Én tíz óra után bármikor _____.",
           [
             "ráérek",
             "ráérni",
@@ -372,7 +372,7 @@ window.B1TransferReview={
         [
           "13",
           "részt vesz",
-          "Hetente kétszer _____ az órákon.",
+          "Én hetente kétszer _____ az órákon.",
           [
             "részt veszek",
             "részt venni",
