@@ -34,10 +34,19 @@ try{
   assert.equal(await page.locator('#dialogRoute').isVisible(),false);
   assert.equal(await page.locator('#next').isDisabled(),true);
   assert.deepEqual(await local(position),savedFree);
+  if(level==='b1'){
+   assert.equal(await page.locator('#b1Preparation').isVisible(),true);
+   assert.equal(await page.locator('#b1Preparation dl').isVisible(),false);
+   await page.locator('#b1Preparation summary').click();
+   assert.equal(await page.locator('#b1Preparation dt').count(),3);
+   assert.equal(await page.locator('#b1Preparation dl').isVisible(),true);
+  }
   await page.locator('[data-mode=listen]').click();
+  if(level==='b1')assert.equal(await page.locator('#b1Preparation').isVisible(),false);
   assert.equal(await page.locator('#dialogueTasks').isVisible(),false);
   assert.equal(await page.locator('#next').isDisabled(),true);
   await page.locator('[data-mode=read]').click();
+  if(level==='b1')assert.equal(await page.locator('#b1Preparation').isVisible(),true);
   const l=data(level)[0];
   const answer=async mistake=>{
    for(let i=0;i<2;i++)await page.locator('#questions .question').nth(i).locator('button').nth(i===0&&mistake?(l.qs[i][2]+1)%l.qs[i][1].length:l.qs[i][2]).click();
