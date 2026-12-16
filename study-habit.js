@@ -120,6 +120,6 @@
     profile: () => profile,
     setProfile(name) { tick(); lastInput = 0; profile = name || 'guest'; },
     track(when) { tick(); practicing = when; lastInput = !document.hidden && when() ? Date.now() : 0; },
-    answer, review, due, practice, task:id=>read().review[id]?.task, mount, redraw
+    answer, review, due, practice, task:id=>read().review[id]?.task, reviewStep:id=>read().review[id]?.step||0, mount, redraw
   };
 })();
