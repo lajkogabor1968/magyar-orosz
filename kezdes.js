@@ -64,6 +64,12 @@
   }
   $('play').onclick=()=>play(1);$('slow').onclick=()=>play(.8);$('stop').onclick=()=>stopAudio('Остановлено.');
   window.addEventListener('pagehide',()=>stopAudio());
+  let trackingPractice;
+  function updatePracticeTime(active) {
+    if (active === trackingPractice) return;
+    window.StudyHabit?.track(() => active);
+    trackingPractice = active;
+  }
   function go(at) {state.at=at;state.answered=false;reviewIndex=-1;save();draw(true);}
   function phraseCard(i) {
     const [hu,ru,advice]=phrases[i];
@@ -80,10 +86,16 @@
 
     $('work').append(make('p',task.prompt));
     const choices=make('div','');choices.className='choices';
-    const next=button(i===tasks.length-1?'Завершить тренировку':'Следующая ситуация',()=>go(state.at+1),true);
+    const next=button(i===tasks.length-1?'Завершить тренировку':'Следующая ситуация',() => {
+      if (!state.answered) return;
+      if (i === tasks.length - 1) window.StudyHabit?.answer('daily:anna-starter:complete', true, 0);
+      go(state.at + 1);
+    },true);
     next.hidden=!state.answered;
     task.options.forEach(answer=>{
       const b=button(phrases[answer][0],()=>{
+        if (state.answered) return;
+        window.StudyHabit?.answer('anna-starter:situation:' + i, answer === task.answer);
         if(answer!==task.answer){
           if(!state.review.includes(task.answer)) {state.review.push(task.answer);save();}
           b.classList.add('wrong');b.setAttribute('aria-describedby','feedback');
@@ -145,6 +157,7 @@
   }
   function draw(focus=false) {
     stopAudio();activePhrase=-1;
+    updatePracticeTime(state.at < 8 || reviewIndex >= 0);
     const {at}=state, title=$('step-title'), actions=$('actions');
     $('feedback').textContent='';
     $('work').replaceChildren();actions.replaceChildren();$('player').hidden=true;
