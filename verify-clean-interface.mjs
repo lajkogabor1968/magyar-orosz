@@ -48,4 +48,7 @@ assert.match(lessons, /stepButton\.before\(nextHint\)/, 'hint is adjacent to the
 assert.match(lessons, /stepButton\.setAttribute\('aria-describedby',nextHint\.id\)/, 'action guidance is associated with its button');
 assert.match(lessons, /hint\.hidden=button\.hidden/, 'free preview does not show misleading route advice');
 assert.match(lessons, /attributeFilter:\['disabled','hidden'\]/, 'guidance follows button state');
+assert.match(lessons, /writing\.prepend\(panel\)/, 'Reading practice follows vocabulary and grammar in the composition stage');
+assert.match(lessons, /extra\.id='lessonOptionalGame'/, 'Optional vocabulary game has a dedicated disclosure');
+assert.match(lessons, /extra\.open=false/, 'Optional game is collapsed on lesson entry');
 console.log('PASS: focused responsive UI; six accessible steps; one next action; reference material and alphabet retained.');
