@@ -218,7 +218,7 @@ window.B2StudyPreparation=[
         "необходимый, незаменимый"
       ],
       [
-        "kiegészíti egymást",
+        "kiegészítik egymást",
         "дополняют друг друга"
       ],
       [
@@ -290,7 +290,7 @@ window.B2StudyPreparation=[
         "справедливый, учитывающий обстоятельства"
       ]
     ],
-    "Mi lenne, ha… и feltételes mód помогают предложить совместное решение. A tudnánk форма 1-го лица мн. числа: мы могли бы. Наречие megalapozottabban показывает, как именно принимается решение.",
+    "Mi lenne, ha… и feltételes mód помогают предложить совместное решение. Форма tudnánk 1-го лица мн. числа: мы могли бы. Наречие megalapozottabban показывает, как именно принимается решение.",
     [
       "Ha több véleményt meghallgatnánk, méltányosabb döntést hozhatnánk.",
       "Если бы мы выслушали больше мнений, то могли бы принять более справедливое решение."
