@@ -12,7 +12,7 @@ const manifestPath = 'audio/elevenlabs-pilot.js';
 const outputFormat = 'mp3_44100_64';
 const trialFormat = 'mp3_44100_128';
 const command = process.argv[2] || 'estimate';
-if (!['estimate', 'generate', 'level', 'culture', 'culture-estimate', 'labs', 'labs-estimate', 'reading', 'reading-estimate', 'grammar7', 'grammar7-estimate', 'mondatmento', 'mondatmento-estimate', 'youngstars', 'youngstars-estimate', 'grade68', 'grade68-estimate', 'thematic', 'thematic-estimate'].includes(command) || process.argv.length > (command.startsWith('thematic') ? 4 : 3)) {
+if (!['estimate', 'generate', 'level', 'culture', 'culture-estimate', 'labs', 'labs-estimate', 'reading', 'reading-estimate', 'grammar7', 'grammar7-estimate', 'mondatmento', 'mondatmento-estimate', 'youngstars', 'youngstars-estimate', 'grade68', 'grade68-estimate', 'thematic', 'thematic-estimate', 'a1a2'].includes(command) || process.argv.length > (command.startsWith('thematic') ? 4 : 3)) {
   throw new Error('Használat: node tools/generate-elevenlabs-pilot.mjs [estimate|generate|level|culture|culture-estimate|labs|labs-estimate|reading|reading-estimate|grammar7|grammar7-estimate|mondatmento|mondatmento-estimate|youngstars|youngstars-estimate|grade68|grade68-estimate]');
 }
 const emptyLedger = { reservedCredits: 0 };
@@ -27,7 +27,8 @@ const clips = new Map();
 const oldManifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath,'utf8').replace(/^window\.TanuloElevenLabsPilot\s*=\s*/, '').trim().replace(/;$/, '')) : { clips: {}, tracks: {} };
 const culture = command.startsWith('culture');
 const labs = command.startsWith('labs');
-const reading = command.startsWith('reading');
+const targetedA1A2 = command === 'a1a2';
+const reading = targetedA1A2 || command.startsWith('reading');
 const mondatmento = command.startsWith('mondatmento');
 const youngstars = command.startsWith('youngstars');
 const grade68 = command.startsWith('grade68');
@@ -46,7 +47,7 @@ const labTexts=labs?JSON.parse(readFileSync('tools/communication-audio-queue.jso
 if(labs&&(!Array.isArray(labTexts)||labTexts.length<1||labTexts.length>85||
   labTexts.some(t=>typeof t!=='string'||!t.trim()||t.length>1500||/[\u0400-\u04ff]/u.test(t))||
   labTexts.reduce((total,t)=>total+t.length,0)>8000))throw new Error('Érvénytelen magyar A2/B1 hanglista.');
-const readingTexts=reading?JSON.parse(readFileSync('tools/long-reading-audio-queue.json','utf8')).texts:null;
+const readingTexts=reading?JSON.parse(readFileSync(targetedA1A2?'tools/a1a2-priority-audio-queue.json':'tools/long-reading-audio-queue.json','utf8')).texts:null;
 if(reading&&(!Array.isArray(readingTexts)||readingTexts.length<1||readingTexts.length>85||
   readingTexts.some(t=>typeof t!=='string'||!t.trim()||t.length>1500||/[\u0400-\u04ff]/u.test(t))||
   readingTexts.reduce((total,t)=>total+t.length,0)>14500))throw new Error('Érvénytelen magyar olvasáskaland-hanglista.');
@@ -101,7 +102,20 @@ if (command === 'estimate' || command === 'culture-estimate' || command === 'lab
 if((thematic||labs||reading||grammar7||mondatmento||youngstars||grade68)&&ledger.reservedCredits+characters>cap)throw new Error('A teljes csomaghoz nincs elég a jóváhagyott keretből.');
 
 const apiKey = process.env.ELEVENLABS_API_KEY;
-if ((command === 'generate' || command === 'culture' || command === 'labs' || command === 'reading' || command === 'grammar7' || command === 'mondatmento' || command === 'youngstars' || command === 'grade68' || command === 'thematic') && missing.length && !apiKey) throw new Error('A GitHub Actions ELEVENLABS_API_KEY titka hiányzik.');
+if ((targetedA1A2 || command === 'generate' || command === 'culture' || command === 'labs' || command === 'reading' || command === 'grammar7' || command === 'mondatmento' || command === 'youngstars' || command === 'grade68' || command === 'thematic') && missing.length && !apiKey) throw new Error('A GitHub Actions ELEVENLABS_API_KEY titka hiányzik.');
+if (targetedA1A2 && missing.length) {
+  // Read only quota counters; never log subscription records or credentials.
+  const quota = await fetch('https://api.elevenlabs.io/v1/user/subscription', {
+    headers: { 'xi-api-key': apiKey, accept: 'application/json' },
+    redirect: 'error', signal: AbortSignal.timeout(15000),
+  });
+  if (!quota.ok) throw new Error('ElevenLabs keret nem ellenőrizhető (HTTP ' + quota.status + '). Nem indult hanggyártás.');
+  const {character_count: used, character_limit: limit} = await quota.json();
+  if (!Number.isSafeInteger(used) || !Number.isSafeInteger(limit) || used < 0 || limit - used < characters) {
+    throw new Error('A teljes csomaghoz nincs igazolt, díjmentes ElevenLabs-keret. Nem indult hanggyártás.');
+  }
+  console.log('Szolgáltatói keret ellenőrizve; a csomag legfeljebb ' + characters + ' meglévő kreditet tartalékol.');
+}
 mkdirSync(output, { recursive: true });
 
 function saveLedger() {

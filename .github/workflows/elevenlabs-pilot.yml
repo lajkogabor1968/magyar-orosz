@@ -3,7 +3,7 @@ name: ElevenLabs – Tanműhely hanganyag
 on:
   push:
     branches: [main]
-    paths: ['tools/communication-audio-queue.json', 'tools/long-reading-audio-queue.json', 'tools/grammar7-audio-queue.json', 'tools/mondatmento-audio-queue.json', 'tools/young-stars-audio-queue.json', 'tools/grade68-audio-queue.json']
+    paths: ['tools/communication-audio-queue.json', 'tools/long-reading-audio-queue.json', 'tools/grammar7-audio-queue.json', 'tools/mondatmento-audio-queue.json', 'tools/young-stars-audio-queue.json', 'tools/grade68-audio-queue.json', 'tools/a1a2-priority-audio-queue.json']
   workflow_dispatch:
     inputs:
       task:
@@ -101,7 +101,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$EVENT_NAME" == push ]]; then
-            changed=$(git diff --name-only "$BEFORE_SHA" "$PUSH_SHA" -- tools/communication-audio-queue.json tools/long-reading-audio-queue.json tools/grammar7-audio-queue.json tools/mondatmento-audio-queue.json tools/young-stars-audio-queue.json tools/grade68-audio-queue.json)
+            changed=$(git diff --name-only "$BEFORE_SHA" "$PUSH_SHA" -- tools/communication-audio-queue.json tools/long-reading-audio-queue.json tools/grammar7-audio-queue.json tools/mondatmento-audio-queue.json tools/young-stars-audio-queue.json tools/grade68-audio-queue.json tools/a1a2-priority-audio-queue.json)
             case "$changed" in
               tools/communication-audio-queue.json) PILOT_TASK=labs ;;
               tools/long-reading-audio-queue.json) PILOT_TASK=reading ;;
@@ -109,6 +109,7 @@ jobs:
               tools/mondatmento-audio-queue.json) PILOT_TASK=mondatmento ;;
               tools/young-stars-audio-queue.json) PILOT_TASK=youngstars ;;
               tools/grade68-audio-queue.json) PILOT_TASK=grade68 ;;
+              tools/a1a2-priority-audio-queue.json) PILOT_TASK=a1a2 ;;
               *) echo "Pontosan egy hanglista változhat futásonként."; exit 1 ;;
             esac
           fi
