@@ -1504,7 +1504,7 @@ function stageView(){
  if(quick){quick.hidden=level!=='A1';quick.querySelectorAll('[data-preview-section]').forEach(b=>{b.setAttribute('aria-pressed','false');});$('integratedQuickReturn').hidden=true;$('integratedQuickHint').textContent='Просмотр не меняет ваш этап и не заменяет проверку знаний.';}
  $('integratedStepNext').hidden=false;
  steps.forEach((id,i)=>$(id).hidden=i!==step);
- if(step!==2)window.TanmuhelyStopClothing?.();
+ if(step!==2)window.TanmuhelyStopA2Roleplay?.();
  $('integratedPreviousStep').hidden=step===0;
  $('integratedRouteProgress').textContent='Этап '+(step+1)+' из 6 · '+stepsRu[step];
  $('integratedRouteBar').value=step+1;
@@ -1727,7 +1727,7 @@ if(prerequisite){
   const translation=el('p',ru);translation.lang='ru';
   disclosure.append(summary,translation);words.append(disclosure);
  }
- row.append(words);dialog.append(row)}window.TanmuhelyRenderClothing?.(dialog,level==='A2'&&window.A2Units?.[lessonIndex-3]?.id==='clothes');cardIndex=0;writeIndex=0;writingMisses=0;correctWriting=new Set();testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;flashcardsOpened=false;grammarReviewed=false;dialoguePractised=false;dialogueUnderstood=false;spokenTargetIndex=0;spokenTargetSentence='';flippedWords=new Set();checkedBatches=new Set();checkBatch=-1;checkStep=0;checkRendered='';quizMisses=[];testOrder=randomOrder(rows().map((_,i)=>i));restoreCheckpoint();cardIndex=resumeWordCard();grammarQuestion();renderDialogueUnderstanding();renderA2Listening();resumeQuiz();sentencePractice(true);$('integratedFlashcard').hidden=false;card();spelling();composition();test();stageView();renderGameRecommendation(testCompleted)}
+ row.append(words);dialog.append(row)}window.TanmuhelyRenderA2Roleplay?.(dialog,level==='A2'?window.A2Units?.[lessonIndex-3]?.id:null);cardIndex=0;writeIndex=0;writingMisses=0;correctWriting=new Set();testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;flashcardsOpened=false;grammarReviewed=false;dialoguePractised=false;dialogueUnderstood=false;spokenTargetIndex=0;spokenTargetSentence='';flippedWords=new Set();checkedBatches=new Set();checkBatch=-1;checkStep=0;checkRendered='';quizMisses=[];testOrder=randomOrder(rows().map((_,i)=>i));restoreCheckpoint();cardIndex=resumeWordCard();grammarQuestion();renderDialogueUnderstanding();renderA2Listening();resumeQuiz();sentencePractice(true);$('integratedFlashcard').hidden=false;card();spelling();composition();test();stageView();renderGameRecommendation(testCompleted)}
 function validStep(value){
  const number=Number(value);
  return Number.isInteger(number)&&number>=0&&number<steps.length?number:0;
