@@ -99,6 +99,116 @@ window.B2TransferReview={
         "előre jelezni"
       ],
       1
+    ],
+    [
+      "megalapozott",
+      "Az engedélyek ellenőrzése után _____ döntést hozhatunk.",
+      "После проверки разрешений мы сможем принять обоснованное решение.",
+      [
+        "megalapozott",
+        "elhamarkodott",
+        "véletlenszerű"
+      ],
+      0
+    ],
+    [
+      "indokolatlanul",
+      "Nem lenne helyes _____ kizárni az idősebbeket a szolgáltatásból.",
+      "Было бы неправильно без достаточных оснований исключать пожилых людей из числа пользователей услуги.",
+      [
+        "indokolatlanul",
+        "átmenetileg",
+        "tudatosan"
+      ],
+      0
+    ],
+    [
+      "önállóság",
+      "Az önkéntes program növelheti a résztvevők _____.",
+      "Волонтёрская программа может повысить самостоятельность участников.",
+      [
+        "önállóságát",
+        "kiadásait",
+        "munkaidejét"
+      ],
+      0
+    ],
+    [
+      "vállalás",
+      "A betartandó egészségügyi célokat ne tekintsük teljesíthetetlen _____.",
+      "Не будем считать поставленные цели, связанные со здоровьем, невыполнимыми обязательствами.",
+      [
+        "vállalásoknak",
+        "kérdéseknek",
+        "magyarázatoknak"
+      ],
+      0
+    ],
+    [
+      "tisztáz",
+      "A tanulás megkezdése előtt érdemes _____ a célokat.",
+      "Перед началом обучения стоит прояснить цели.",
+      [
+        "tisztázni",
+        "elhalasztani",
+        "elfelejteni"
+      ],
+      0
+    ],
+    [
+      "mérhető",
+      "A beruházás sikerét _____ eredmények alapján értékeljük.",
+      "Успех вложений мы оцениваем на основе измеримых результатов.",
+      [
+        "mérhető",
+        "véletlenszerű",
+        "feltételezett"
+      ],
+      0
+    ],
+    [
+      "becslés",
+      "A feladatok időigényéről előzetes _____ készítünk.",
+      "Мы предварительно оцениваем, сколько времени потребуют задания.",
+      [
+        "becslést",
+        "panaszt",
+        "beszámolót"
+      ],
+      0
+    ],
+    [
+      "átlátható",
+      "A közösségi szolgáltatások fejlesztésének folyamata legyen _____.",
+      "Процесс улучшения общественных услуг должен быть прозрачным.",
+      [
+        "átlátható",
+        "titkos",
+        "kiszámíthatatlan"
+      ],
+      0
+    ],
+    [
+      "érintett",
+      "Az értékelési rendszer módosítása előtt kérdezzük meg az _____.",
+      "Перед изменением системы оценивания спросим мнение тех, кого это касается.",
+      [
+        "érintetteket",
+        "járókelőket",
+        "nézőket"
+      ],
+      0
+    ],
+    [
+      "visszajelzés",
+      "A résztvevők _____ alapján döntünk a program folytatásáról.",
+      "Мы примем решение о продолжении программы на основе обратной связи участников.",
+      [
+        "visszajelzései",
+        "lakcímei",
+        "életkorai"
+      ],
+      0
     ]
   ],
   "recaps": [
@@ -231,6 +341,136 @@ window.B2TransferReview={
           "Если бы у нас было больше данных, мы могли бы принять более обоснованное решение."
         ]
       ]
+    ],
+    [
+      15,
+      [
+        [
+          "11",
+          "engedély",
+          "Mielőtt telepíteném az alkalmazást, ellenőrizném az _____.",
+          [
+            "engedélyeket",
+            "engedélyek",
+            "engedélyekkel"
+          ],
+          0,
+          "Перед установкой приложения я проверил(а) бы разрешения."
+        ],
+        [
+          "12",
+          "biztosít",
+          "Nem biztos, hogy mindenkinek ugyanazt a lehetőséget kell _____.",
+          [
+            "biztosítani",
+            "biztosított",
+            "biztosítás"
+          ],
+          0,
+          "Не факт, что всем нужно обеспечивать одну и ту же возможность."
+        ],
+        [
+          "13",
+          "vállalás",
+          "Fontos, hogy teljesítsem a _____.",
+          [
+            "vállalásaimat",
+            "vállalásaim",
+            "vállalásaimmal"
+          ],
+          0,
+          "Важно, чтобы я выполнял(а) свои обязательства."
+        ],
+        [
+          "14",
+          "tisztáz",
+          "Felírom a kérdéseket, hogy később _____ őket.",
+          [
+            "tisztázhassam",
+            "tisztázni",
+            "tisztáztam"
+          ],
+          0,
+          "Я записываю вопросы, чтобы позже иметь возможность их прояснить."
+        ],
+        [
+          "15",
+          "mérhető",
+          "Olyan célokat tűzök ki, amelyek _____.",
+          [
+            "mérhetők",
+            "mérhetőség",
+            "mérhetően"
+          ],
+          0,
+          "Я ставлю цели, которые можно измерить."
+        ]
+      ]
+    ],
+    [
+      20,
+      [
+        [
+          "16",
+          "megtérül",
+          "Ha pontosabb adataink lennének, kiszámíthatnánk, mikor _____ a beruházás.",
+          [
+            "térül meg",
+            "megtérülni",
+            "megtérülés"
+          ],
+          0,
+          "Если бы у нас были более точные данные, мы могли бы рассчитать, когда окупятся вложения."
+        ],
+        [
+          "17",
+          "feladatelosztás",
+          "Nem személyes vitát szeretnék, hanem átláthatóbb _____.",
+          [
+            "feladatelosztást",
+            "feladatelosztás",
+            "feladatelosztásban"
+          ],
+          0,
+          "Я хочу не личного спора, а более прозрачного распределения задач."
+        ],
+        [
+          "18",
+          "hozzáférhető",
+          "Olyan szolgáltatásokat keresünk, amelyek mindenki számára _____.",
+          [
+            "hozzáférhetők",
+            "hozzáférhetően",
+            "hozzáférhetőség"
+          ],
+          0,
+          "Мы ищем услуги, доступные всем."
+        ],
+        [
+          "19",
+          "visszajelzés",
+          "Nem derül ki, hogy a tanuló megértette-e a _____.",
+          [
+            "visszajelzést",
+            "visszajelzés",
+            "visszajelzésből"
+          ],
+          0,
+          "Неясно, понял ли ученик обратную связь."
+        ],
+        [
+          "20",
+          "hatást értékel",
+          "A kísérleti programot támogatnám, feltéve, hogy rendszeresen értékeljük a _____.",
+          [
+            "hatását",
+            "hatása",
+            "hatásával"
+          ],
+          0,
+          "Я поддержал(а) бы пилотную программу при условии, что мы регулярно будем оценивать её эффект."
+        ]
+      ]
     ]
   ],
   "speaking": [
@@ -245,6 +485,18 @@ window.B2TransferReview={
       "Javasoljon megoldást a lakók és a turistalakások tulajdonosai közötti vitára! Vegye figyelembe mindkét fél érdekeit, és indokolja a kompromisszumot!",
       "Elismerem, hogy a lakáskiadás bevételt jelent a tulajdonosoknak, ugyanakkor a lakók nyugalmát sem szabad figyelmen kívül hagyni. A közösség bevonásával olyan szabályokat dolgoznék ki, amelyek korlátozzák az éjszakai zajt.",
       "Признаю, что сдача жилья приносит доход владельцам, однако нельзя игнорировать и покой жителей. С участием местного сообщества я разработал(а) бы правила, ограничивающие ночной шум."
+    ],
+    [
+      "Предложите способ помочь людям, которым трудно пользоваться электронными услугами. Укажите пользу, возможное ограничение и критерий успеха.",
+      "Javasoljon megoldást azoknak, akik nehezen használják a digitális szolgáltatásokat! Nevezzen meg előnyt, korlátot és egy sikerkritériumot!",
+      "Rövid, gyakorlati képzést szerveznék, amely növelhetné az önállóságot. Ugyanakkor a személyes ügyintézést is meg kellene tartani. A képzés sikerét az alapján értékelném, hogy a résztvevők később önállóan el tudnak-e intézni egy ügyet.",
+      "Я организовал(а) бы короткое практическое обучение, которое могло бы повысить самостоятельность. Вместе с тем следует сохранить и личное обслуживание. Успех обучения я оценивал(а) бы по тому, смогут ли участники впоследствии самостоятельно решить административный вопрос."
+    ],
+    [
+      "Предложите два улучшения для общественного учебного центра с ограниченным бюджетом. Обоснуйте приоритет, учтите потребности участников и объясните, как оцените результат.",
+      "Javasoljon két fejlesztést egy korlátozott költségvetésű közösségi tanulóközpontban! Indokolja a sorrendet, vegye figyelembe az érintettek igényeit és nevezzen meg egy értékelési szempontot!",
+      "Elsőként az akadálymentes hozzáférést javítanám, majd rövid nyelvi képzéseket indítanék. A résztvevők igényeit felmérném, hogy a szolgáltatások valódi problémákra reagáljanak. A visszajelzések és a mérhető tanulási eredmények alapján döntenék a folytatásról.",
+      "Сначала я улучшил(а) бы безбарьерную доступность, затем организовал(а) бы короткие языковые курсы. Я выяснил(а) бы потребности участников, чтобы услуги отвечали реальным проблемам. Решение о продолжении принял(а) бы на основе отзывов и измеримых результатов обучения."
     ]
   ]
 };
