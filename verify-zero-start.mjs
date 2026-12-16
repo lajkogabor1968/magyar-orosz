@@ -72,7 +72,19 @@ try {
     await btn('A nevem Anna.').click();
     await btn('Следующая ситуация').click();
     await btn('Nem, köszönöm.').click();
+    const practiceStats=()=>page.evaluate(()=>{
+      const days=Object.values(JSON.parse(localStorage.getItem('tm:habit:1:guest')).days);
+      return {
+        xp:days.reduce((n,day)=>n+Object.values(day.answers).reduce((a,b)=>a+b,0),0),
+        completions:days.filter(day=>Object.hasOwn(day.answers,'daily:anna-starter:complete')).length,
+        active:days.some(day=>day.ms>0),
+        lessons:days.reduce((n,day)=>n+Object.keys(day.lessons||{}).length,0)
+      };
+    });
     await btn('Завершить тренировку').click();
+    assert.deepEqual(await practiceStats(),{xp:15,completions:1,active:true,lessons:0});
+    await page.reload();
+    assert.deepEqual(await practiceStats(),{xp:15,completions:1,active:true,lessons:0});
     assert.match(await page.locator('#anna-plan [aria-current=step]').textContent(),/Шаг 3/);
     assert.match(await page.locator('#anna-next').textContent(),/Перейти к уроку 1/);
     assert.equal(await page.evaluate(()=>localStorage.getItem('magyarorosz.lesson-route.v1')),null);
