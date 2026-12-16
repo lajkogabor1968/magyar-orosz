@@ -361,6 +361,9 @@ return result}
 // Teacher-authored transfer questions: a known word in the next lesson's
 // new communicative setting. Stable unit IDs; no changes to the exam or route.
 const a2TransferBridges={
+ 'core-2':['core-1','telefonál','A tulajdonosnak _____, mert lakást keresek.','Я звоню владельцу, потому что ищу квартиру.',['telefonálok','írok','integetek'],'telefonálok','telefonál → telefonálok: я звоню.'],
+ 'core-3':['core-2','költözik','Tegnap új lakásba _____.','Вчера я переехал(а) в новую квартиру.',['költöztem','mentem','néztem'],'költöztem','költözik → költöztem: прошедшее время.'],
+ 'parcel':['core-3','érkezik','Tegnap _____ a csomag.','Вчера пришла посылка.',['érkezett','eltűnt','késett'],'érkezett','érkezik → érkezett: прибыл, пришёл.'],
  'appointment':['parcel','kód','A találkozón megmutatom a _____.','На встрече я покажу код.',['kódot','telefont','csomagot'],'kódot','kód → kódot: показать что?'],
  'market':['appointment','délután','_____ megyek a piacra.','После обеда я пойду на рынок.',['Délután','Délelőtt','Reggel'],'Délután','délután — после обеда, во второй половине дня.'],
  'train':['market','olcsó','Ez a vonatjegy _____.','Этот билет на поезд дешёвый.',['olcsó','drága','új'],'olcsó','olcsó — дешёвый; теперь говорим о билете, а не о продуктах.'],
@@ -381,14 +384,14 @@ const a2TransferBridges={
  "lost-past":["wishes","kert","A _____ találtam meg a kulcsot.","Я нашёл / нашла ключ в саду.",["kertben","boltban","szobában"],"kertben","kert + -ben: в саду."],
  "market-quantity":["lost-past","pénztárca","A piacon előveszem a _____.","На рынке я достаю кошелёк.",["pénztárcámat","telefonomat","kulcsomat"],"pénztárcámat","pénztárca → pénztárcám → pénztárcámat: мой кошелёк в винительном падеже."],
  "weekend-future":["market-quantity","fél kiló","Szombaton _____ almát fogok venni.","В субботу я куплю полкилограмма яблок.",["fél kiló","egy kiló","két kiló"],"fél kiló","fél kiló — полкилограмма."],
- "travel-personal":["weekend-future","múzeum","A _____ kell eljutnunk.","Нам нужно добраться до музея.",["múzeumba","piacra","állomásra"],"múzeumba","múzeum + -ba: в музей."],
+ "travel-personal":["weekend-future","múzeum","A _____ kell eljutnunk.","Нам нужно добраться до музея.",["múzeumba","piacra","megállóba"],"múzeumba","múzeum + -ba: в музей."],
  "professions-role":["travel-personal","menetrend","A sofőr a _____ szerint dolgozik.","Водитель работает по расписанию.",["menetrend","terv","szabály"],"menetrend","menetrend szerint — по расписанию."],
  "family-possessive":["professions-role","autószerelő","A bátyám _____.","Мой старший брат — автомеханик.",["autószerelő","tanár","orvos"],"autószerelő","autószerelő — автомеханик."],
  "memorable-day":["family-possessive","testvér","Tegnap a _____ kirándultam.","Вчера я ходил(а) на прогулку с братом или сестрой.",["testvéremmel","barátommal","kollégámmal"],"testvéremmel","testvér → testvéremmel: с моим братом или сестрой."],
  "restaurant-order":["memorable-day","végül","_____ desszertet rendeltünk.","В конце мы заказали десерт.",["Végül","Először","Tegnap"],"Végül","végül — в конце; обозначает последний шаг."],
  "city-village":["restaurant-order","étlap","A falusi étteremben rövid az _____.","В деревенском ресторане короткое меню.",["étlap","út","utca"],"étlap","étlap — меню."],
  "clothing-description":["city-village","előny","Ennek a kabátnak az az _____, hogy könnyű.","Преимущество этого пальто в том, что оно лёгкое.",["előnye","hátránya","ára"],"előnye","előny → előnye: его преимущество."],
- "hotel-planning":["clothing-description","csizma","A szállodában a _____ az ajtó mellé tettem.","В гостинице я поставил(а) сапоги рядом с дверью.",["csizmámat","táskámat","bőröndömet"],"csizmámat","csizma → csizmámat: моя обувь в винительном падеже."],
+ "hotel-planning":["clothing-description","csizma","A szállodában a _____ az ajtó mellé tettem.","В гостинице я поставил(а) свои сапоги рядом с дверью.",["csizmáimat","táskámat","bőröndömet"],"csizmáimat","csizma → csizmáim → csizmáimat: мои сапоги в винительном падеже."],
  "unexpected-meeting":["hotel-planning","szállás","A _____ előtt találkoztam egy régi ismerőssel.","Перед местом проживания я встретил(а) старого знакомого.",["szállás","bolt","mozi"],"szállás","szállás előtt — перед местом проживания."],
  "life-experience":["unexpected-meeting","azóta","_____ sokkal jobban beszélek magyarul.","С тех пор я гораздо лучше говорю по-венгерски.",["Azóta","Tegnap","Holnap"],"Azóta","azóta — с тех пор."],
  "library":["life-experience","önállóan","Most már _____ választok könyvet.","Теперь я уже самостоятельно выбираю книгу.",["önállóan","együtt","ritkán"],"önállóan","önállóan — самостоятельно."],
@@ -407,8 +410,9 @@ const a2TransferBridges={
 const a2TransferKey='magyarorosz.a2-transfer-bridges.v1';
 function renderA2TransferBridge(){
  $('a2TransferBridge')?.remove();
- if(level!=='A2'||lessonIndex<4)return;
- const current=window.A2Units?.[lessonIndex-3],previous=window.A2Units?.[lessonIndex-4];
+ if(level!=='A2'||lessonIndex<1)return;
+ const unitAt=i=>i<3?{id:'core-'+(i+1),lesson:courses.A2[i]}:window.A2Units?.[i-3];
+ const current=unitAt(lessonIndex),previous=unitAt(lessonIndex-1);
  const item=a2TransferBridges[current?.id];
  if(!item||item[0]!==previous?.id||!previous.lesson.words.includes(item[1]))return;
  if(!read(KEY).completed?.[level+':'+(lessonIndex-1)])return;
