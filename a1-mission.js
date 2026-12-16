@@ -75,12 +75,11 @@ const root=document.getElementById('screen'),status=document.getElementById('sta
 if(level!=='A1'&&!config){status.textContent='Не удалось загрузить задания '+level+'. Обновите страницу.';return;}
 const back=document.getElementById('missionCourseBack');if(back){back.href='./?level='+level;back.textContent='← К курсу '+level;}
 document.title='Пять минут венгерского · '+level;
-if(!demo)window.StudyHabit?.track(()=>true);
 function credit(q,i){
  // A text fallback is practice, not evidence of listening.
  if(!demo&&!textAlternative(q,i))window.StudyHabit?.answer('mission:'+level+':'+q.key,i===q.correct);
 }
-let local=fresh(),storage=!demo,started=demo||params.get('start')==='1',review=null,reviewRun=0;
+let local=fresh(),storage=!demo,started=demo||params.get('start')==='1',review=null,reviewRun=0,timing=false;
 if(demo)local.next=scenarios.findIndex(s=>s[0]===demoId);
 function warn(){status.textContent='Не получается сохранить результаты на этом устройстве. Пока эта страница открыта, задание можно закончить.';}
 function load(){if(!storage)return local;try{const raw=localStorage.getItem(KEY);return repair(raw&&JSON.parse(raw));}catch(_){storage=false;warn();return local;}}
@@ -234,7 +233,7 @@ function nextReviewNote(data,ids,day){
 function beginReview(only=null){
  const d=current(),keys=reviewQueue(d,days()).filter(id=>!only||only.includes(id)).slice(0,5);
  if(!keys.length){review=null;render(true);return;}
- review={keys,pos:0,answers:[],only,run:++reviewRun};render(true);
+ review={keys,pos:0,answers:[],only,run:++reviewRun};render(true);window.StudyHabit?.interact?.();
 }
 function showReview(jump){
  const {keys,pos,answers,only}=review, day=days();const quit=()=>{review=null;render(true);};
@@ -263,6 +262,8 @@ function showReview(jump){
 function render(jump=false,part=''){
  stopPlayback();stopPlayback=()=>{};
  const d=current(),m=d.mission,day=days(),[,title,goal,questions]=scenarios[m.index],due=reviewQueue(d,day);
+ const active=!demo&&(review?review.pos<review.keys.length:started&&m.cursor<5);
+ if(active!==timing){window.StudyHabit?.track(()=>active);timing=active;}
  root.replaceChildren();
  if(review){showReview(part||jump);return;}
  if(m.cursor===5){
@@ -309,7 +310,7 @@ function render(jump=false,part=''){
    for(const [hu,ru] of prep[scenarios[m.index][0]])list.append(bilingualSentence(hu,ru));
    example.append(list);root.append(example);
   }
-  const a=actionBox(btn(m.answers.length?'Продолжить задание →':'Начать задание →',()=>{started=true;render(true);},'primary'));
+  const a=actionBox(btn(m.answers.length?'Продолжить задание →':'Начать задание →',()=>{started=true;render(true);window.StudyHabit?.interact?.();},'primary'));
   if(due.length)a.append(btn('Повторить сложное',()=>beginReview()));
   root.append(a);
   const more=el('details');more.append(el('summary','Как считается результат?'),el('p','Считается первый ответ. Ошибку можно исправить сразу, а затем повторить задание в другой день. Чем увереннее вы вспоминаете ответ, тем больше промежуток. Если задание снова не получилось, оно возвращается раньше. Прогресс сохраняется в этом браузере.'));

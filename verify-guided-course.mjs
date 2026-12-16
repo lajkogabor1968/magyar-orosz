@@ -10,7 +10,7 @@ try {
   const p=await context.newPage();const errors=[];p.on('pageerror',err=>errors.push(err.message));
   const open=(path='')=>p.goto(new URL(path,base).href);
   await open();const primary=p.locator('#landingStart');
-  assert.equal(await primary.textContent(),'Продолжить');
+  assert.match(await primary.textContent(),/Начать с нуля · 5 минут/);
   assert.equal(await p.locator('#landingExtras').getAttribute('open'),null);
   assert.equal(await p.locator('#landingChooseLesson').isVisible(),true,'Free lesson access stays separate from Continue');
   assert.equal(await p.locator('#openCourseSearch').isVisible(),false);
@@ -73,6 +73,8 @@ try {
   assert.equal(await p.locator('#integratedStepNext').isDisabled(),true);
   assert.equal((await state()).guidedPath.A1.frontier,0);
   assert.equal((await state()).completed?.['A1:0'],undefined);
+  const countedLessons=()=>p.evaluate(()=>{const d=new Date();const day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;return JSON.parse(localStorage.getItem('tm:habit:1:guest'))?.days?.[day]?.lessons||{};});
+  assert.deepEqual(await countedLessons(),{});
   await p.locator('#guidedRetry').click();
   assert.match(await p.locator('#integratedAnswerFeedback').textContent(),/Вопрос 1/);
   await check(true);
@@ -81,6 +83,7 @@ try {
   assert.match(await p.locator('#integratedLessonCounter').textContent(),/Урок 2/);
   assert.equal((await state()).guidedPath.A1.frontier,1);
   assert.equal((await state()).completed['A1:0'].score,10);
+  assert.deepEqual(await countedLessons(),{['A1:0']:true});
   await open('?level=A1&a1lesson=5');
   await p.locator('#integratedLessonHeading').waitFor();
   assert.match(await p.locator('#integratedLessonCounter').textContent(),/Урок 5/);
@@ -88,6 +91,7 @@ try {
   assert.equal((await state()).guidedPath.A1.frontier,1);
   await open('?level=A1');
   assert.match(await p.locator('#homeLessonPosition').textContent(),/Урок 2/);
+  assert.match(await p.locator('#homeHabit').innerText(),/Уроков пройдено сегодня: 1/);
   await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.A2={lessonIndex:2,step:0};localStorage.setItem(k,JSON.stringify(s));},key);
   await open('?level=A2');await primary.click();await p.locator('#guidedGateLabel').waitFor();
   assert.match(await p.locator('#integratedLessonCounter').textContent(),/Урок 3/);

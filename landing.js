@@ -65,7 +65,7 @@
     else window.TanuloWorkbook.openLesson(index);
   }
   StudyHabit.mount($('homeHabit'));
-  StudyHabit.track(() => screen.hidden && !document.hidden);
+  StudyHabit.track(() => screen.hidden);
   function reviewSummary(level) {
     const list = $('reviewLinks');
     list.replaceChildren();

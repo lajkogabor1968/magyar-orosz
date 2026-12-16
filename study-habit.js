@@ -54,7 +54,7 @@
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { tick(Date.now(), true); lastInput = 0; }
-    else { lastTick = Date.now(); if (practicing()) lastInput = lastTick; redraw(); }
+    else { lastTick = Date.now(); lastInput = 0; redraw(); }
   });
   window.addEventListener('pagehide', () => { tick(Date.now(), true); lastInput = 0; });
   setInterval(() => { tick(); redraw(); }, 10000);
@@ -65,6 +65,15 @@
     if (correct) r.answers[id] = points;
     save(state);
     touch();
+    redraw();
+  }
+  function completeLesson(id) {
+    if (!/^(A1|A2|B1|B2):[0-9]+$/.test(id)) return;
+    tick();
+    const state = read(), r = row(state, day());
+    (r.lessons ||= {})[id] = true;
+    r.practiced = true;
+    save(state);
     redraw();
   }
   function review(id, ok) {
@@ -94,6 +103,7 @@
   }
   function redraw() { if (widget?.isConnected && drawWidget) drawWidget(); }
   window.addEventListener('storage', redraw);
+  window.addEventListener('pageshow', redraw);
   function mount(el) {
     widget = el;
     el.classList.add('habit');
@@ -114,14 +124,16 @@
       select.value = String(s.goal);
       meter.max = s.goal; meter.value = Math.min(s.goal, minutes);
       const daily = Object.keys(s.days[d]?.answers || {}).filter(id=>/^(mission|daily):.*:complete$/.test(id)).length;
-      stats.textContent = 'Сегодня: ' + minutes + ' / ' + s.goal + ' мин · Дней подряд: ' + streak + ' · ' + xp + ' XP · Практик сегодня: ' + daily;
+      const lessons = Object.values(s.days[d]?.lessons || {}).filter(value=>value===true).length;
+      const elapsed = minutes || (s.days[d]?.ms > 0 ? '<1' : 0);
+      stats.textContent = 'Сегодня: ' + elapsed + ' / ' + s.goal + ' мин · Дней подряд: ' + streak + ' · ' + xp + ' XP · Практик сегодня: ' + daily + ' · Уроков пройдено сегодня: ' + lessons;
     };
     redraw();
   }
   window.StudyHabit = {
     profile: () => profile,
     setProfile(name) { tick(); lastInput = 0; profile = name || 'guest'; },
-    track(when) { tick(); practicing = when; lastInput = !document.hidden && when() ? Date.now() : 0; },
-    answer, review, due, practice, task:id=>read().review[id]?.task, reviewStep:id=>read().review[id]?.step||0, mount, redraw
+    track(when) { tick(); practicing = when; lastInput = 0; },
+    interact: touch, completeLesson, answer, review, due, practice, task:id=>read().review[id]?.task, reviewStep:id=>read().review[id]?.step||0, mount, redraw
   };
 })();

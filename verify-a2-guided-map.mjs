@@ -75,13 +75,17 @@ for(const width of [390,820]){
  assert.equal((await state()).guidedPath.A2.frontier,3);
  await open(map);assert.match(await p.locator('#progress-text').textContent(),/Урок 4 из 46/);
  await resume.click();await gate.waitFor();
+  const countedLessons=()=>p.evaluate(()=>{const d=new Date();const day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;return JSON.parse(localStorage.getItem('tm:habit:1:guest'))?.days?.[day]?.lessons||{};});
+  assert.deepEqual(await countedLessons(),{});
  await p.locator('#guidedRetry').click();await quiz(6);
  assert.match(await p.locator('#integratedAnswerFeedback').textContent(),/6 \/ 6/);
  await advance.click();
  assert.equal((await state()).guidedPath.A2.frontier,4);
+  assert.deepEqual(await countedLessons(),{['A2:3']:true});
  await open(map);assert.match(await p.locator('#progress-text').textContent(),/Урок 5 из 46/);
  assert.equal(await resume.getAttribute('href'),'./?level=A2&lesson=5&guided=1');
  await open('?level=A2');assert.match(await p.locator('#homeLessonPosition').textContent(),/Урок 5/);
+  assert.match(await p.locator('#homeHabit').innerText(),/Уроков пройдено сегодня: 1/);
  assert.deepEqual(errors,[]);
  console.log(`PASS ${width}px: shared catalog entry, separate free lesson and manual mark, guided deep link lock, 5/6 blocked, 6/6 unlock, A2 map and homepage agree`);
  await ctx.close();

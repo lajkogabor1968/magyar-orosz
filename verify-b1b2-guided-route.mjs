@@ -58,9 +58,12 @@ try{
   await answer(true);
   assert.equal((await local(scoreKey))[0].score,4);
   assert.equal(await page.locator('#next').isDisabled(),true);
+  const countedLessons=()=>page.evaluate(()=>{const d=new Date();const day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;return JSON.parse(localStorage.getItem('tm:habit:1:guest'))?.days?.[day]?.lessons||{};});
+  assert.deepEqual(await countedLessons(),{});
   await page.locator('#retry').click();
   await answer(false);
   assert.equal((await local(scoreKey))[0].score,5);
+  assert.deepEqual(await countedLessons(),{[level.toUpperCase()+':0']:true});
   assert.equal(await page.locator('#next').isEnabled(),true);
   await page.locator('#next').click();
   assert.match(page.url(),/lesson=1&route=guided/);
@@ -89,6 +92,7 @@ try{
   assert.equal((await local(scoreKey))[2].score,5);
   await open('index.html?level='+level.toUpperCase());
   await page.getByText('Диалог 2 из '+total+' · учебный маршрут '+level.toUpperCase(),{exact:true}).waitFor();
+  assert.match(await page.locator('#homeHabit').innerText(),/Уроков пройдено сегодня: 1/);
   await page.locator('#landingStart').click();
   assert.match(page.url(),/lesson=1&route=guided/);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Fits viewport');
