@@ -51,7 +51,7 @@ window.CourseReview = (() => {
         const groups=new Map();
         for(const id of StudyHabit.due('dialogue:'+level+':')){
           const idx=Number(id.split(':')[2]);
-          if(Number.isInteger(idx)&&idx>=0&&idx<(level==='A1'?15:10))groups.set(idx,(groups.get(idx)||0)+1);
+          if(Number.isInteger(idx)&&idx>=0&&idx<(level==='A1'?15:(window.CourseRoutes?.names[level]?.length||10)))groups.set(idx,(groups.get(idx)||0)+1);
         }
         groups.forEach((n,idx)=>link(n,level+' · Диалог '+(idx+1),level.toLowerCase()+'.html?lesson='+idx));
       }
