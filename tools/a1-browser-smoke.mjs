@@ -87,6 +87,7 @@ await test('Premium account route and review without a transaction',viewport,asy
   await r.fulfill({json:response});
  });
  await open(p,'billing-account.html?course=all');
+ await p.locator('#accountAccess > summary').click();
  await p.locator('#email').fill('learner@example.test');await p.locator('#password').fill('practice-only');
  await p.locator('#signin').click();await p.getByRole('button',{name:'Начать со слов'}).click();
  assert.equal(await p.locator('#lessonText h3[lang=hu]').first().innerText(),'igen');
