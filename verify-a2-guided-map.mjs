@@ -15,6 +15,7 @@ for(const width of [390,820]){
  const mapStage=(n)=>p.locator('#guided-stages > li').nth(n-1);
  await open('tananyag-utvonalak.html');
  await p.locator('a[href="'+map+'"]').click();
+ await p.waitForFunction(()=>document.querySelector('#progress-text')?.textContent.length>0);
  assert.match(await p.locator('#progress-text').textContent(),/Урок 1 из 46/);
  assert.equal(await resume.getAttribute('href'),'./?level=A2&lesson=1&guided=1');
  assert.equal(await p.locator('#free-course').getAttribute('open'),null);

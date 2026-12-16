@@ -1344,6 +1344,7 @@ function renderGameRecommendation(current=false){
  link.href='a1-oktatokjatekok.html?lesson='+lessonIndex;link.onclick=()=>{const cards=rows().map(({hu,ru,example,translation})=>({hu,ru,example,translation}));cards.sort((a,b)=>Number(priority.has(b.hu))-Number(priority.has(a.hu)));try{sessionStorage.setItem('magyarorosz.a1-game-context.v1',JSON.stringify({index:lessonIndex,title:lesson().title,mode:recommendation,rows:cards,at:Date.now()}))}catch(_){}};
 }
 function showQuizResult(){
+ resetWordRepair();
  renderGameRecommendation(true);
  renderErrorSummary();
  const n=Math.min(10,rows().length),percent=Math.round(testCorrect/n*100);
@@ -1358,13 +1359,60 @@ function quizDistractorPool(cards,order){
  const legacyA2=level==='A2'&&order.slice(0,n).some(i=>i>=n);
  return legacyA2?cards:cards.slice(0,n);
 }
-function test(){const w=rows(),v=w[testOrder[testIndex]??testIndex%w.length],box=$('integratedQuestion');box.replaceChildren();$('integratedErrorSummary').hidden=true;if(!v)return;const p=el('p',v.hu);p.lang='hu';box.append(p);const seen=new Set([v.ru]);const distractors=quizDistractorPool(w,testOrder);const others=randomOrder(distractors.filter(r=>r.ru!==v.ru)).filter(r=>{if(seen.has(r.ru))return false;seen.add(r.ru);return true}).slice(0,3);const options=randomOrder([v,...others]);for(const candidate of options){const b=el('button',candidate.ru,'integrated-answer');b.type='button';b.onclick=()=>{if(hasAnswered||testCompleted)return;hasAnswered=true;quizAnswers[testIndex]=candidate.ru;persistQuiz();const good=candidate.ru===v.ru;highlightAnswerButtons(box,b,v.ru);
- rememberPractice('word',good,v.hu,v.ru,options.map(item=>item.ru),v.example+' — '+v.translation,v.hu,level==='A2'?{example:v.example,translation:v.translation,words:options.map(item=>item.hu)}:undefined);if(good){testCorrect++;if(level==='A1'){window.TanmuhelyRewards?.record('word',v.hu);window.TanmuhelyAdaptive?.save(v.hu,true,'hu-ru')}}else {quizMisses.push({hu:v.hu,ru:v.ru,example:v.example,translation:v.translation});if(level==='A1')window.TanmuhelyAdaptive?.miss(v.hu)}$('integratedAnswerFeedback').textContent=good?'✓ Верно! '+v.hu+' — '+v.ru:'✗ Вы выбрали: '+candidate.ru+'. Правильный перевод: '+v.ru+'. Пример: '+v.example+' — '+v.translation+'. Прослушайте и повторите слово.';$('integratedNextQuestion').hidden=false;box.querySelectorAll('button').forEach(btn=>btn.disabled=true);$('integratedStepNext').disabled=true};box.append(b)}$('integratedNextQuestion').hidden=true;$('integratedAnswerFeedback').textContent='Вопрос '+(testIndex+1)+' / '+Math.min(10,w.length);
+function resetWordRepair(){
+ const repair=$('integratedWordRepair');
+ if(!repair)return;
+ repair.hidden=true;repair.open=false;
+ $('integratedWordRepairBody').replaceChildren();
+ $('integratedQuestion').hidden=false;
+ $('integratedAnswerFeedback').hidden=false;
+}
+function quizWordFeedback(card,answer){
+ return answer===card.ru?'✓ Верно! '+card.hu+' — '+card.ru
+  :'✗ Вы выбрали: '+answer+'. Правильный перевод: '+card.ru+'. Пример: '+card.example+' — '+card.translation+'.';
+}
+function showWordRepair(card,options){
+ const repair=$('integratedWordRepair'),body=$('integratedWordRepairBody');
+ if(!repair||!body||options.length<2)return;
+ const prompt=el('p','Выберите венгерское слово: «'+card.ru+'».');
+ const note=el('p','Это тренировка. Первый ответ и баллы не изменятся.');
+ const choices=el('div',undefined,'lesson-actions');
+ choices.setAttribute('role','group');choices.setAttribute('aria-label','Варианты по-венгерски');
+ const feedback=el('p');feedback.setAttribute('role','status');
+ const cardChoices=randomOrder(options);
+ let correct=false;
+ for(const candidate of cardChoices){
+  const button=el('button',candidate.hu,'integrated-answer');
+  button.type='button';button.lang='hu';
+  button.onclick=()=>{
+   if(correct)return;
+   correct=candidate===card;
+   if(correct){
+    for(const choice of choices.children)choice.disabled=true;
+    feedback.textContent='✓ Верно: '+card.hu+'. Баллы не изменились.';
+   }else{
+    button.disabled=true;
+    feedback.textContent='Пока неверно. Нужное слово начинается с «'+Array.from(card.hu)[0]+'». Попробуйте ещё раз.';
+   }
+  };
+  choices.append(button);
+ }
+ body.replaceChildren(prompt,note,choices,feedback);
+ repair.hidden=false;
+ repair.ontoggle=()=>{
+  const hiding=repair.open&&!repair.hidden;
+  $('integratedQuestion').hidden=hiding;
+  $('integratedAnswerFeedback').hidden=hiding;
+ };
+}
+function test(){resetWordRepair();const w=rows(),v=w[testOrder[testIndex]??testIndex%w.length],box=$('integratedQuestion');box.replaceChildren();$('integratedErrorSummary').hidden=true;if(!v)return;const p=el('p',v.hu);p.lang='hu';box.append(p);const seen=new Set([v.ru]);const distractors=quizDistractorPool(w,testOrder);const others=randomOrder(distractors.filter(r=>r.ru!==v.ru)).filter(r=>{if(seen.has(r.ru))return false;seen.add(r.ru);return true}).slice(0,3);const options=randomOrder([v,...others]);for(const candidate of options){const b=el('button',candidate.ru,'integrated-answer');b.type='button';b.onclick=()=>{if(hasAnswered||testCompleted)return;hasAnswered=true;quizAnswers[testIndex]=candidate.ru;persistQuiz();const good=candidate.ru===v.ru;highlightAnswerButtons(box,b,v.ru);
+ rememberPractice('word',good,v.hu,v.ru,options.map(item=>item.ru),v.example+' — '+v.translation,v.hu,level==='A2'?{example:v.example,translation:v.translation,words:options.map(item=>item.hu)}:undefined);if(good){testCorrect++;if(level==='A1'){window.TanmuhelyRewards?.record('word',v.hu);window.TanmuhelyAdaptive?.save(v.hu,true,'hu-ru')}}else {quizMisses.push({hu:v.hu,ru:v.ru,example:v.example,translation:v.translation});if(level==='A1')window.TanmuhelyAdaptive?.miss(v.hu)}$('integratedAnswerFeedback').textContent=quizWordFeedback(v,candidate.ru);if(!good)showWordRepair(v,options);$('integratedNextQuestion').hidden=false;box.querySelectorAll('button').forEach(btn=>btn.disabled=true);$('integratedStepNext').disabled=true};box.append(b)}$('integratedNextQuestion').hidden=true;$('integratedAnswerFeedback').textContent='Вопрос '+(testIndex+1)+' / '+Math.min(10,w.length);
  if(hasAnswered){
   box.querySelectorAll('button').forEach(b=>b.disabled=true);
   const a=quizAnswers[testIndex];
   highlightAnswerButtons(box,[...box.querySelectorAll('button')].find(b=>b.textContent===a),v.ru);
-  $('integratedAnswerFeedback').textContent=(a===v.ru?'✓ Верно. ':'✗ Ваш ответ: '+a+'. ')+v.hu+' — '+v.ru;
+  $('integratedAnswerFeedback').textContent=quizWordFeedback(v,a);
+  if(a!==v.ru&&!testCompleted)showWordRepair(v,options);
   $('integratedNextQuestion').hidden=false;
  }
  if(testCompleted)showQuizResult();
