@@ -67,6 +67,19 @@ try{
   await page.reload();
   assert.equal(await page.locator('#lesson').inputValue(),'1');
   assert.equal(await page.locator('#next').isDisabled(),true);
+  if(level==='b1'){
+   const bridge=page.locator('#b1TransferBridge');
+   assert.equal(await bridge.isVisible(),true);
+   assert.equal(await bridge.locator('button').first().isVisible(),false);
+   await bridge.locator(':scope > summary').click();
+   const before=await local(scoreKey);
+   await bridge.getByRole('button',{name:'vitatkozni',exact:true}).click();
+   assert.match(await bridge.getByRole('status').innerText(),/Попробуйте|попробуйте/);
+   await bridge.getByRole('button',{name:'együttműködni',exact:true}).click();
+   await bridge.getByRole('button',{name:'Готово',exact:true}).click();
+   assert.match(await bridge.innerText(),/Повторение завершено/);
+   assert.deepEqual(await local(scoreKey),before);
+  }
   const firstScore=(await local(scoreKey))[0];
   await page.evaluate(({key,firstScore})=>localStorage.setItem(key,JSON.stringify({0:firstScore,2:{score:5, date:'2026-12-01'}})),{key:scoreKey,firstScore});
   await open(map);
@@ -88,6 +101,16 @@ try{
    return {complete:g.complete,last:g.canOpen(total-1),negative:g.canOpen(-1),past:g.canOpen(total)};
   },{l:level.toUpperCase(),total});
   assert.deepEqual(rule,{complete:true,last:true,negative:false,past:false});
+  if(level==='b1'){
+   await page.evaluate(key=>localStorage.setItem(key,JSON.stringify(Object.fromEntries(Array.from({length:5},(_,i)=>[i,{score:5}])))),scoreKey);
+   await open('b1.html?lesson=4&route=guided');
+   const block=page.locator('#b1BlockReview');
+   assert.equal(await block.isVisible(),true);
+   await block.locator('details > summary').first().click();
+   assert.match(await block.innerText(),/Повторение 1 \/ 5/);
+   await page.locator('[data-mode=listen]').click();
+   assert.equal(await block.isVisible(),false);
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS '+width+'px '+level+': focused Continue, deep-link lock, real 4/5 then 5/5, retry, saved old best, free catalogue and listening gate');
   await context.close();
