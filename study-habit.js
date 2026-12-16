@@ -59,6 +59,7 @@
   window.addEventListener('pagehide', () => { tick(Date.now(), true); lastInput = 0; });
   setInterval(() => { tick(); redraw(); }, 10000);
   function answer(id, correct, points = 5) {
+    tick(); // Persist real active time immediately, including short sessions.
     const state = read(), r = row(state, day());
     r.practiced = true;
     if (correct) r.answers[id] = points;
@@ -112,7 +113,8 @@
       const xp = Object.values(s.days).reduce((sum, r) => sum + Object.values(r.answers || {}).reduce((a, b) => a + b, 0), 0);
       select.value = String(s.goal);
       meter.max = s.goal; meter.value = Math.min(s.goal, minutes);
-      stats.textContent = 'Сегодня: ' + minutes + ' / ' + s.goal + ' мин · Дней подряд: ' + streak + ' · ' + xp + ' XP';
+      const daily = Object.keys(s.days[d]?.answers || {}).filter(id=>/^(mission|daily):.*:complete$/.test(id)).length;
+      stats.textContent = 'Сегодня: ' + minutes + ' / ' + s.goal + ' мин · Дней подряд: ' + streak + ' · ' + xp + ' XP · Практик сегодня: ' + daily;
     };
     redraw();
   }
