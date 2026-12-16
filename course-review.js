@@ -41,6 +41,12 @@ window.CourseReview = (() => {
         const btn=node('button','Повторить задания '+level+' · '+ids.length+(level==='A2'?' (по 5)':''));
         btn.onclick=()=>practice(level==='A2'?ids.slice(0,5):[...ids],refresh);list.append(btn);
       }
+      const vocabularyIds=StudyHabit.due('advanced:'+level+':').filter(id=>StudyHabit.task(id));
+      if(vocabularyIds.length){
+        count+=vocabularyIds.length;
+        const btn=node('button','Повторить выражения '+level+' · '+vocabularyIds.length+' (по 5)');
+        btn.onclick=()=>practice(vocabularyIds.slice(0,5),refresh);list.append(btn);
+      }
       const grammarIds=StudyHabit.due('grammar:'+level+':').filter(id=>StudyHabit.task(id));
       if(grammarIds.length){
         count+=grammarIds.length;
@@ -61,6 +67,14 @@ window.CourseReview = (() => {
   // Use only the example actually taught with the card. Do not invent a
   // missing inflection or silently mark a different plausible form wrong.
   function variant(id,task,step){
+    if(/^advanced:B[12]:\d+:\d+$/.test(id)){
+      if(step>=3&&task.advancedContext){
+        const c=task.advancedContext;
+        return {...task,...c,choices:[],accept:[c.answer],instruction:'Дополните знакомое выражение в новом контексте.',hint:c.prompt.replace('_____',c.answer)+' — '+c.translation,contextExercise:true};
+      }
+      if(step>=2&&task.reverseChoices?.length>1)return {...task,prompt:task.answer,answer:task.prompt,choices:task.reverseChoices,instruction:'Вспомните венгерское выражение.'};
+      return task;
+    }
     if(!/^book:A2:\d+:word:/.test(id)||step<2||!task?.context)return task;
     const {example,translation,words}=task.context;
     const target=String(task.prompt||'').trim();
@@ -103,10 +117,14 @@ window.CourseReview = (() => {
       if(task.translation)dialog.append(node('p',task.translation));
       dialog.append(form,report);
       const norm=task.normalization==='grammar' ? window.GrammarHabit.normalize : s=>s.trim().normalize('NFC').toLocaleLowerCase('hu-HU');
+      let hadError=false;
       function answer(value,btn){
         if(!value.trim())return;
         const ok=(task.accept||[task.answer]).some(a=>norm(value)===norm(a));
-        StudyHabit.answer(id,ok);StudyHabit.practice(id,ok,original);
+        const advanced=id.startsWith('advanced:');
+        if(!ok)hadError=true;
+        if(!advanced||!ok||!hadError){StudyHabit.answer(id,ok);StudyHabit.practice(id,ok,original);}
+
         if(btn){btn.className=ok?'right':'wrong';btn.disabled=true;}
         report.textContent=ok?'✓ Верно! '+task.answer+' · '+(task.hint||''):'Попробуйте ещё раз. '+(task.hint||'');
         if(!ok)return;
