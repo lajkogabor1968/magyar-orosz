@@ -38,7 +38,7 @@ try{
   if(level==='b1'){
    assert.equal(await page.locator('#b1Preparation').isVisible(),true);
    assert.equal(await page.locator('#b1Preparation dl').isVisible(),false);
-   await page.locator('#b1Preparation summary').click();
+   await page.locator('#b1Preparation > details > summary').filter({hasText:'3 выражения и грамматика'}).click();
    assert.equal(await page.locator('#b1Preparation dt').count(),3);
    assert.equal(await page.locator('#b1Preparation dl').isVisible(),true);
   }
@@ -59,20 +59,27 @@ try{
   await page.locator('[data-mode=read]').click();
   if(level==='b1')assert.equal(await page.locator('#b1Preparation').isVisible(),true);
   if(level==='b2')assert.equal(await page.locator('#b2Preparation').isVisible(),true);
-  // Active vocabulary is already mounted on B2; B1 follows its feature rollout.
-  if(level==='b2'||await page.evaluate(()=>Boolean(window.AdvancedVocabulary))){
+  // Optional active vocabulary must be present on both levels.
+  {
    const vocab=page.locator('#advancedVocabulary');
    assert.equal(await vocab.isVisible(),true);
    await vocab.locator(':scope > summary').click();
-   const entry=await page.evaluate(l=>{
+   const [entry,missed,unseen]=await page.evaluate(l=>{
     const upper=l.toUpperCase();
-    return AdvancedVocabulary.tasks(upper,0,window[upper+'StudyPreparation'][0][1],window[upper+'TransferReview'].bridges[0])[0];
+    return AdvancedVocabulary.tasks(upper,0,window[upper+'StudyPreparation'][0][1],window[upper+'TransferReview'].bridges[0]);
    },level);
    const oldScores=await local(scoreKey);
    await vocab.getByRole('button',{name:entry.task.answer,exact:true}).click();
    const journal=await local('tm:habit:1:guest');
    assert.equal(journal.review[entry.id].step,1);
    assert.equal(journal.review[entry.id].task.answer,entry.task.answer);
+   await vocab.getByRole('button',{name:'Далее →',exact:true}).click();
+   await vocab.getByRole('button',{name:missed.task.choices.find(x=>x!==missed.task.answer),exact:true}).click();
+   await vocab.getByRole('button',{name:missed.task.answer,exact:true}).click();
+   const after=await local('tm:habit:1:guest');
+   assert.equal(after.review[missed.id].step,0);
+   assert.equal(after.review[unseen.id],undefined);
+   assert.deepEqual(await page.evaluate(()=>StudyHabit.due('advanced:')),[missed.id]);
    assert.deepEqual(await local(scoreKey),oldScores);
   }
   const l=data(level)[0];
