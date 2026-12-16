@@ -76,12 +76,14 @@
     save(state);
   }
   // The workbook stores the original prompt, never a learner's free text.
-  function practice(id,ok,task){
+  function practice(id,ok,task,scheduleNew=false){
     const state=read(), old=state.review[id], d=day();
-    if(ok && (!old || old.due>d)) return;
+    // A selected course can enroll newly learned words too. Other journals
+    // retain their existing mistake-only behavior. Early success never delays review.
+    if(ok && ((!old&&!scheduleNew) || (old&&old.due>d))) return;
     if(ok){
-      const step=Math.min(4,old.step+1);
-      state.review[id]={...old,step,due:d+[0,1,3,7,21][step]};
+      const step=Math.min(4,(old?.step||0)+1);
+      state.review[id]={...old,task:old?.task||task,step,due:d+[0,1,3,7,21][step]};
     } else state.review[id]={step:0,due:d,task};
     save(state);
   }
