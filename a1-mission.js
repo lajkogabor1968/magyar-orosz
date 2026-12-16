@@ -259,6 +259,16 @@ function render(jump=false,part=''){
   if(demo) root.append(el('p','Это пробный урок: он не изменил ваш дневник или XP.'),actionBox(link('Начать задание дня',missionUrl('start','1'))));
   else root.append(el('p','Следующее задание откроется завтра.'));
   root.append(actionBox(link('Продолжить курс '+level,'./?level='+level)));
+  if(!demo&&storage&&level==='B1'){
+   const task=({ 'tap-repair':'tap-still-drips', 'shop-return':'return-item', 'shift-swap':'swap-a-shift' })[scenarios[m.index][0]];
+   if(task){
+    const extra=el('details',null,'sample');
+    extra.append(el('summary','Дополнительно: написать одну фразу'),
+     el('p','По этой же ситуации. Объяснение на русском, без баллов и без влияния на результат урока.'),
+     actionBox(link('Открыть упражнение по письму','mondatiras.html?level=B1&task='+task+'&origin=daily')));
+    root.append(extra);
+   }
+  }
   if(jump)focus(n);return;
  }
  if(!started){

@@ -356,6 +356,7 @@ const rows = [
   },
   {
     "id": "return-item",
+    "daily": true,
     "level": "B1",
     "goal": "Могу вежливо попросить заменить товар.",
     "prompt": "В магазине попросите: «Я хотел(а) бы обменять этот товар». Используйте szeretnék/szeretném, kicserélni и ez a termék.",
@@ -399,6 +400,53 @@ const rows = [
         ],
         "fix": "Tudom — настоящее время («не могу»). Для «не смог(ла)» употребите прошедшую форму nem tudtam.",
         "a": "nem tudtam"
+      }
+    }
+  },
+  {
+    "id": "tap-still-drips",
+    "level": "B1",
+    "daily": true,
+    "goal": "Могу сообщить, что проблема не исчезла.",
+    "prompt": "Напишите хозяину квартиры: «Я уже перекрыл(а) воду, но кран всё ещё капает». Используйте már, de и még mindig.",
+    "hint": "Már — «уже», még mindig — «всё ещё». Для уже сделанного действия нужен глагол в прошедшем времени.",
+    "ok": [
+      "Már elzártam a vizet, de a csap még mindig csöpög.",
+      "Már elzártam a vizet, de még mindig csöpög a csap."
+    ],
+    "ru": "Я уже перекрыл(а) воду, но кран всё ещё капает.",
+    "errors": {
+      "tense": {
+        "forms": [
+          "Már elzárom a vizet, de a csap még mindig csöpög",
+          "Már elzárom a vizet, de még mindig csöpög a csap"
+        ],
+        "fix": "Elzárom означает «перекрываю» или «перекрою». Здесь действие уже выполнено: elzártam.",
+        "a": "elzártam"
+      }
+    }
+  },
+  {
+    "id": "swap-a-shift",
+    "level": "B1",
+    "daily": true,
+    "goal": "Могу вежливо попросить коллегу поменяться сменами.",
+    "prompt": "Спросите коллегу на «ты»: «Можешь поменяться со мной сменами?» Используйте tud, velem и műszakot cserélni.",
+    "hint": "Tudnál…? — вежливая просьба к одному человеку на «ты». Velem — «со мной».",
+    "ok": [
+      "Tudnál velem műszakot cserélni?",
+      "Tudnál műszakot cserélni velem?",
+      "Velem tudnál műszakot cserélni?"
+    ],
+    "ru": "Можешь поменяться со мной сменами?",
+    "errors": {
+      "partner": {
+        "forms": [
+          "Tudnál veled műszakot cserélni",
+          "Tudnál műszakot cserélni veled"
+        ],
+        "fix": "Veled означает «с тобой». Если предлагаете обменяться сменами с вами, используйте velem — «со мной».",
+        "a": "velem"
       }
     }
   },
@@ -483,6 +531,12 @@ const lesson = params.get('from') || '';
 if(chosen&&['A1','A2'].includes(level)&&/^[1-9][0-9]?$/.test(lesson)&&Number(lesson)<=(level==='A1'?46:13)){
  const back=get('lessonBack'), name=level==='A1'?'a1lesson':'lesson';
  back.href='./?level='+level+'&'+name+'='+lesson+(params.get('guided')==='1'?'&guided=1':'');
+ back.hidden=false;
+}
+if(chosen?.level==='B1'&&chosen.daily===true&&params.get('origin')==='daily'){
+ const back=get('lessonBack');
+ back.href='a1-mission.html?level=B1';
+ back.textContent='← К заданию дня';
  back.hidden=false;
 }
 const grammarTopic={ 'leave-suggestion':5, 'only-on-friday':6 };
