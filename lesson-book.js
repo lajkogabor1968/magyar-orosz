@@ -1298,6 +1298,13 @@ function renderNextStepHint(){
 const annaLessonPanel=$('annaLesson');
 if(annaLessonPanel)annaLessonPanel.addEventListener('toggle',()=>{if(annaLessonPanel.open)renderAnnaLesson()});
 function stageView(){
+ // Old A2 learners may have passed the previous five-card gate. Before a
+ // NEW quiz, let them study the remaining assessed words without deleting
+ // checkpoints, writing, completed lessons or an already-started quiz.
+ if(level==='A2'&&step===5&&!quizAnswers.length&&!requiredCardsSeen()){
+  step=0;save();cardIndex=resumeWordCard();card();
+  note('Перед новой проверкой изучите оставшиеся обязательные слова. Ваши предыдущие результаты сохранены.');
+ }
  if($('annaLesson'))$('annaLesson').hidden=!['A1','A2'].includes(level);
  const quick=$('integratedQuickSections');
  if(quick){quick.hidden=level!=='A1';quick.querySelectorAll('[data-preview-section]').forEach(b=>{b.setAttribute('aria-pressed','false');});$('integratedQuickReturn').hidden=true;$('integratedQuickHint').textContent='Просмотр не меняет ваш этап и не заменяет проверку знаний.';}
@@ -1627,6 +1634,7 @@ if(retryGate)retryGate.onclick=()=>{
  testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;quizAnswers=[];quizMisses=[];
  testOrder=initialTestOrder();
  persistQuiz(true);retryGate.hidden=true;stepButton.disabled=true;test();guidedUI();
+ if(level==='A2'&&!requiredCardsSeen()){stageView();return;}
  $('integratedQuestion').querySelector('button')?.focus();note('Новая попытка. Остальные части урока сохранены.');
 };
 
