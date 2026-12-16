@@ -65,7 +65,7 @@
     else window.TanuloWorkbook.openLesson(index);
   }
   StudyHabit.mount($('homeHabit'));
-  StudyHabit.track(() => screen.hidden && document.documentElement.classList.contains('study-book'));
+  StudyHabit.track(() => screen.hidden && !document.hidden);
   function reviewSummary(level) {
     const list = $('reviewLinks');
     list.replaceChildren();
@@ -100,7 +100,7 @@
     try{prepared=JSON.parse(localStorage.getItem('magyarorosz.zero-start.v1'))?.at||0;}catch{}
     startWithAnna=level==='A1'&&prepared<8&&!regular?.started&&!regular?.lessons.some(lesson=>lesson.completed);
     if(zero){
-      zero.hidden=level!=='A1';
+      zero.hidden=level!=='A1'||startWithAnna;
       $('zeroStartLink').textContent=prepared===8?'Повторить первые фразы':prepared>0?'Продолжить с Анной':'Начать с нуля · 5 минут';
     }
     $('landingTitle').textContent = level === 'A1' ? 'Венгерский с нуля' : 'Венгерский язык';
@@ -123,6 +123,7 @@
       $('homeLessonGoal').textContent = level === 'A1' ? window.TanmuhelyA1Conversations[index]?.goal ?? '' : summaries.A2[index] ?? window.A2Units[index-3]?.lesson.goal ?? '';
       start.textContent = course.complete ? 'Повторить' : 'Продолжить';
       if(startWithAnna){
+        start.textContent=prepared>0?'Продолжить с Анной':'Начать с нуля · 5 минут';
         $('homeLessonPosition').textContent='Первый шаг · около 5 минут';
         $('homeLessonTitle').textContent='Первые фразы с Анной';
         $('homeLessonGoal').textContent='Послушайте пять фраз и попробуйте их в простых ситуациях. Тест и регистрация не нужны.';
@@ -147,7 +148,7 @@
       $('homeProgressLabel').textContent='Завершено: '+done+' из '+rows.length+' на маршруте '+level+' · Попытки: '+attempted+' · Без ошибок: '+flawless;
       $('homeProgressPercent').textContent=Math.round(100*done/rows.length)+'%';
       start.textContent=done===rows.length?'Повторить':'Продолжить';
-      picker.textContent='Все занятия '+level;
+      picker.textContent='Карта уроков '+level;
       picker.removeAttribute('aria-haspopup');
     }
     if (recommendation) {
@@ -258,13 +259,7 @@
   function openCatalog(conversations = false) {
     const level = selected();
     if (!window.TanuloWorkbook.overview(level)) {
-      showApp();
-      $('studyBack').click();
-      const heading = document.querySelector('#studyHub .level-directory h2') || $('studyHubTitle');
-      if (heading) {
-        heading.tabIndex = -1;
-        heading.focus();
-      }
+      location.assign('tanulasi-terkep.html?level='+level);
       return;
     }
     $('catalogMode').hidden = level !== 'A1';
@@ -336,6 +331,10 @@
   if (location.hash === '#tanulas' || params.get('open') === 'app' || params.get('review') === '1') showApp();
   document.addEventListener('DOMContentLoaded', () => {
     const known=window.TanuloWorkbook.overview('A1')?.lessons.length||0;
+    const a2Lesson=params.get('level')==='A2'&&/^[1-9]\\d?$/.test(params.get('lesson')||'')?Number(params.get('lesson')):0;
+    if(a2Lesson>=1&&a2Lesson<=(window.TanuloWorkbook.overview('A2')?.lessons.length||0)){
+      menu.querySelector('input[value="A2"]').checked=true;enterLesson(a2Lesson-1,params.get('guided')==='1');refreshLanding();return;
+    }
     if(a1DeepLink>=1&&a1DeepLink<=known){
       const radio=menu.querySelector('input[value="A1"]');
       if(radio){radio.checked=true;enterLesson(a1DeepLink-1,params.get('guided')==='1');refreshLanding();return;}
