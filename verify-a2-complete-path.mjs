@@ -49,6 +49,21 @@ for(const [id,[source,word,prompt,translation,options,answer,why]] of Object.ent
  assert.ok(nonempty(translation)&&nonempty(why)&&pair(options,3)&&new Set(options).size===3&&options.includes(answer),id+' complete exercise');
 }
 console.log('PASS: all 45 A2 transfer questions use vocabulary from the preceding lesson.');
+const a1Context={window:{}};
+for(const name of ['a1-guided-lessons-next.js',...['13-16','17-20','21-24','25-28','29-32','33-36','37-40','41-44','45-46'].map(range=>'a1-guided-lessons-'+range+'.js')]){
+ runInNewContext(read(name),a1Context);
+}
+const a1Route=[...courses.A1,...Object.values(a1Context.window).flatMap(unit=>unit.lessons)];
+runInNewContext(book.match(/const a1TransferBridges=\{[\s\S]*?\n\};/)[0]+';this.bridges=a1TransferBridges;',a1Context);
+assert.equal(a1Route.length,46);
+assert.equal(Object.keys(a1Context.bridges).length,45);
+for(let i=1;i<a1Route.length;i++){
+ const [word,prompt,translation,options,answer]=a1Context.bridges[i];
+ assert.ok(a1Route[i-1].words.includes(word),'A1 bridge '+i+' reviews previous vocabulary');
+ assert.equal(prompt.split('_____').length,2);
+ assert.ok(nonempty(translation)&&pair(options,3)&&new Set(options).size===3&&options.includes(answer));
+}
+console.log('PASS: all 45 A1 bridges connect to actual preceding lesson vocabulary.');
 assert.equal(units.at(-1).id,'a2-recap');
 assert.ok(read('index.html').includes('a2-guided-lessons.js?v=20261215-a2-qa1'));
 assert.ok(read('tanulasi-terkep.html').includes('a2-guided-lessons.js?v=20261215-a2-qa1'));
