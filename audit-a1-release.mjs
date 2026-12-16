@@ -112,8 +112,24 @@ const intro=courses.A1[0].grammar?.[1]||'';
 if(!/в русском языке (нет|отсутствуют) артикл/i.test(intro)||!/a\/az/i.test(intro)||!/a\s*[–-]\s*á/.test(intro)||!/e\s*[–-]\s*é/.test(intro))
  fail('A1:0','RUSSIAN_STARTER_BRIDGE','A magyar névelőket és az a–á, e–é hangkülönbségeket nem tanítjuk kifejezetten orosz kezdőknek.');
 if(!book.includes('placeReadingAfterTeaching()')||!book.includes('writing.prepend(panel)'))fail('A1','READING_ORDER','A szövegértés nem bizonyíthatóan követi a tanítást.');
-if(!book.includes('function requiredCardsSeen()')||!book.includes("if(level==='A1')testOrder=initialTestOrder()")||!book.includes("const distractors=level==='A1'?w.slice(0,requiredCardCount()):w"))
- fail('A1','UNTAUGHT_QUIZ_WORD','A záróteszt olyan A1-es szót vagy válaszlehetőséget is kérdezhet, amelynek jelentését előbb nem kellett megismerni.');
+// Probe the real selection helpers rather than requiring exact source text.
+const countFn=book.match(/function requiredCardCount\(\)\{[^\n]+?\}/)?.[0];
+const orderFn=book.match(/function initialTestOrder\(\)\{[\s\S]*?\n\}/)?.[0];
+const poolFn=book.match(/function quizDistractorPool\(cards,order\)\{[\s\S]*?\n\}/)?.[0];
+if(!countFn||!orderFn||!poolFn||!/function resumeQuiz\(\)\{\s*quizAnswers=\[\];\s*testOrder=initialTestOrder\(\)/.test(book)||
+ !/const distractors=quizDistractorPool\(w,testOrder\)/.test(book)||!rowFn){
+ fail('A1','UNVERIFIED_QUIZ_WORDS','A záróteszt feladatainak és válaszlehetőségeinek forrása nem ellenőrizhető.');
+}else for(const [index,lesson] of courses.A1.entries()){
+ const cards=runInNewContext(`${rowFn};rows()`,{window:context.window,level:'A1',lessonIndex:index,lesson:()=>lesson});
+ const {n,first,choices}=runInNewContext(`${countFn};${orderFn};${poolFn};
+  const order=initialTestOrder(),n=requiredCardCount();
+  ({n,first:order.slice(0,n),choices:quizDistractorPool(cards,order).map(card=>card.hu)})`,
+  {level:'A1',cards,rows:()=>cards,randomOrder:items=>[...items].reverse()});
+ if(n!==Math.min(10,cards.length)||first.length!==n||new Set(first).size!==n||
+    first.some(i=>!Number.isInteger(i)||i<0||i>=n)||choices.length!==n||
+    choices.some((word,i)=>word!==cards[i].hu))
+  fail('A1:'+index,'UNTAUGHT_QUIZ_WORD','Az új záróteszt kérdései és válaszlehetőségei nem a kötelezően tanult szavakból állnak.');
+}
 if(!book.includes('function cardChunks()')||!book.includes('function renderCardCheckpoint()')||!book.includes('a1CheckedBatches'))
  fail('A1','OVERLOADED_CARDS','A kötelező A1-es szókártyák nem tanulhatók két ötszavas egységben, külön visszakérdezéssel.');
 if(!book.includes("const KEY='magyarorosz.lesson-route.v1'")||!book.includes("const checkpointKey='magyarorosz.lesson-checkpoint.v1'"))fail('A1','SAVED_PROGRESS','A korábbi leckék és részfeladatok mentési kulcsa módosult.');

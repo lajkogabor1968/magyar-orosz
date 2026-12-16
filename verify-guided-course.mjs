@@ -12,7 +12,7 @@ try {
   await open();const primary=p.locator('#landingStart');
   assert.equal(await primary.textContent(),'Продолжить');
   assert.equal(await p.locator('#landingExtras').getAttribute('open'),null);
-  assert.equal(await p.locator('#landingChooseLesson').isVisible(),false);
+  assert.equal(await p.locator('#landingChooseLesson').isVisible(),true,'Free lesson access stays separate from Continue');
   assert.equal(await p.locator('#openCourseSearch').isVisible(),false);
   await primary.click();await p.locator('#anna-plan').waitFor();
   assert.match(p.url(),/kezdes.html/);
@@ -21,8 +21,35 @@ try {
   await p.locator('#landingChooseLesson').click();await p.locator('#courseCatalogList button').first().waitFor();
   assert.equal(await p.locator('#courseCatalogList button').count(),46);
   await p.keyboard.press('Escape');
-  // The ten vocabulary prompts are real; only earlier A1 stages are seeded to isolate the gate.
-  await p.evaluate(k=>localStorage.setItem(k,JSON.stringify({A1:{lessonIndex:0,step:5},a1LessonStages:{0:5},migratedFirstUnit20261121:true})),key);
+  // A legacy checkpoint at the quiz with too few words returns to teaching.
+  const checkpoint='magyarorosz.lesson-checkpoint.v1';
+  const seed=async count=>p.evaluate(({key,checkpoint,count})=>{
+   localStorage.setItem(key,JSON.stringify({A1:{lessonIndex:0,step:5},a1LessonStages:{0:5},migratedFirstUnit20261121:true}));
+   localStorage.setItem(checkpoint,JSON.stringify({'A1:0':{flipped:Array.from({length:count},(_,i)=>i),a1CheckedBatches:count===10?[0,1]:[0],written:[0,1,2],grammar:true,dialogue:true}}));
+  },{key,checkpoint,count});
+  await seed(5);
+  await open('?level=A1');
+  await primary.click();await p.locator('#guidedGateLabel').waitFor();
+  assert.equal(await p.locator('#integratedQuestion').isVisible(),false);
+  assert.match(await p.locator('#integratedRouteProgress').textContent(),/Этап 1 из 6/);
+  const carried=await p.evaluate(k=>JSON.parse(localStorage.getItem(k))['A1:0'],checkpoint);
+  assert.deepEqual(carried.written,[0,1,2]);
+  assert.equal(carried.grammar,true);
+  // A genuinely started legacy quiz keeps its question order and saved answer.
+  const quizKey='magyarorosz.lesson-quiz.v1';
+  await p.evaluate(k=>localStorage.setItem(k,JSON.stringify({'A1:0':{
+   order:['telefon','metró','taxi','rádió','internet','bank','pizza','banán','film','park'],
+   index:1,answers:['телефон'],done:false
+  }})),quizKey);
+  await seed(5);
+  await open('?level=A1');
+  await primary.click();await p.locator('#guidedGateLabel').waitFor();
+  assert.equal(await p.locator('#integratedQuestion p').textContent(),'metró');
+  const preserved=await p.evaluate(k=>JSON.parse(localStorage.getItem(k))['A1:0'],quizKey);
+  assert.deepEqual(preserved.answers,['телефон']);
+  await p.evaluate(k=>localStorage.removeItem(k),quizKey);
+  // Only prior teaching stages are seeded. The ten quiz prompts are real.
+  await seed(10);
   await open('?level=A1');
   await primary.click();await p.locator('#guidedGateLabel').waitFor();
   assert.equal(await p.locator('#integratedLessonSelect option').nth(1).evaluate(x=>x.disabled),true);

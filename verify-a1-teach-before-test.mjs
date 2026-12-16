@@ -14,12 +14,13 @@ assert.match(source,/function resumeQuiz\(\)\{\s*quizAnswers=\[\];\s*testOrder=i
  'New guided quizzes at both levels start with the taught word subset');
 assert.match(source,/testOrder=order;testIndex=saved\.index;quizAnswers=saved\.answers/,
  'Previously saved active quizzes must retain their exact original ordering');
-assert.match(source,/const distractors=level==='A2'&&testOrder\.slice\(0,requiredCardCount\(\)\)\.some\(i=>i>=requiredCardCount\(\)\)\?w:w\.slice\(0,requiredCardCount\(\)\)/,
- 'New quiz distractors come from taught cards; legacy A2 quizzes retain their original scope');
+const pool=source.match(/function quizDistractorPool\(cards,order\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(pool);
+assert.match(source,/const distractors=quizDistractorPool\(w,testOrder\)/);
 assert.match(source,/if\(step===0\)return requiredCardsSeen\(\)/,
  'Both levels require the taught set, not just arbitrary cards');
 
-const functions=[required,chunks,seen,order,canAdvance,nextCard].join('\n');
+const functions=[required,chunks,seen,order,pool,canAdvance,nextCard].join('\n');
 const words=Array.from({length:20},(_,i)=>({hu:`word-${i}`}));
 const make=(level,flippedWords,checked=[],step=0,cardIndex=0,wordCount=20)=>runInNewContext(`${functions}\n({count:requiredCardCount(),passed:canAdvance(),order:initialTestOrder(),next:nextCardIndex()})`,{
  level,flippedWords:new Set(flippedWords),checkedBatches:new Set(checked),cardIndex,step,rows:()=>words.slice(0,wordCount),randomOrder:a=>[...a].reverse(),
@@ -27,6 +28,14 @@ const make=(level,flippedWords,checked=[],step=0,cardIndex=0,wordCount=20)=>runI
  compositionChecked:false,testCompleted:false
 });
 const allCore=Array.from({length:10},(_,i)=>i);
+const extraOrder=[19,...allCore];
+for(const level of ['A1','A2']){
+ const result=runInNewContext(`${required};${pool};
+   ({clean:quizDistractorPool(cards,normal),legacy:quizDistractorPool(cards,extra)})`,
+   {level,rows:()=>words,cards:words,normal:allCore,extra:extraOrder});
+ assert.deepEqual([...result.clean],words.slice(0,10));
+ assert.deepEqual([...result.legacy],level==='A2'?words:words.slice(0,10));
+}
 const afterFive=make('A1',allCore.slice(0,5));
 assert.equal(afterFive.count,10);
 assert.equal(afterFive.passed,false,'Five cards must never unlock a 10-question A1 test');
@@ -52,7 +61,7 @@ assert.equal(make('A2',allCore,[],0,9).next,10,'Optional cards remain available 
 assert.equal(make('A2',[0,1,2,3,4],[],0,4,6).passed,false,'Six-word lessons require all six cards');
 assert.equal(make('A2',[0,1,2,3,4,5],[],0,5,6).passed,true,'Six-word lessons do not invent four extra words');
 assert.equal(make('A2',[],[],0,0,6).count,6);
-assert.match(source,/level==='A2'&&step===5&&!quizAnswers\.length&&!requiredCardsSeen\(\)/,'Unstarted legacy quizzes direct learners to remaining core words');
+assert.match(source,/\(level==='A2'\|\|\(level==='A1'&&guided\)\)&&step===5&&!quizAnswers\.length&&!requiredCardsSeen\(\)/,'Unstarted legacy quizzes direct learners to remaining core words in both guided courses');
 
 assert.match(source,/a1CheckedBatches:\[\.\.\.checkedBatches\]/,'Two-part checkpoints are saved with the old per-lesson keys');
 assert.match(source,/!Array\.isArray\(c\.a1CheckedBatches\)/,'Old saved card progress still works after the change');

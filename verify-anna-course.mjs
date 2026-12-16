@@ -25,7 +25,7 @@ try{
    await p.locator('#annaLesson > summary').press('Enter');
    await p.locator('#annaLessonPlan [aria-current=step]').waitFor();
    assert.equal(await p.locator('#annaLessonPlan li').count(),3);
-   assert.match(await p.locator('#annaLessonNext').textContent(),level==='A2'?/пяти разных карточек/:/слова/);
+   assert.match(await p.locator('#annaLessonNext').textContent(),level==='A2'?/первых 10 обязательных карточек/:/слова/);
    assert.equal(await local(),before);
   }
   await open('a1-lesson-practice.html?lesson=1');

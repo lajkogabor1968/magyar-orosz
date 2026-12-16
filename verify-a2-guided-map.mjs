@@ -34,8 +34,22 @@ for(const width of [390,820]){
  await open('?level=A2&lesson=10&guided=1');
  await gate.waitFor();
  assert.match(await p.locator('#integratedLessonCounter').textContent(),/Урок 1 из 46/);
- // Seed only earlier route stages; answer the actual lesson 4 quiz.
- await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.guidedPath.A2.frontier=3;s.A2={lessonIndex:3,step:5};s.a2LessonStages={3:5};localStorage.setItem(k,JSON.stringify(s));},key);
+ // Keep the earlier route stages but provide only five of six required cards.
+ const checkpoint='magyarorosz.lesson-checkpoint.v1';
+ await p.evaluate(({key,checkpoint})=>{
+  const s=JSON.parse(localStorage.getItem(key));s.guidedPath.A2.frontier=3;s.A2={lessonIndex:3,step:5};s.a2LessonStages={3:5};localStorage.setItem(key,JSON.stringify(s));
+  localStorage.setItem(checkpoint,JSON.stringify({'A2:3':{flipped:[0,1,2,3,4],grammar:true,dialogue:true}}));
+ },{key,checkpoint});
+ await open('?level=A2&lesson=4&guided=1');await gate.waitFor();
+ assert.equal(await p.locator('#integratedQuestion').isVisible(),false,'A new quiz cannot start with a missing required word');
+ assert.match(await p.locator('#integratedRouteProgress').textContent(),/Этап 1 из 6/);
+ assert.equal((await state()).guidedPath.A2.frontier,3);
+ // Seed the completed earlier stages and six seen words, then answer the real quiz.
+ await p.evaluate(({key,checkpoint})=>{
+  const s=JSON.parse(localStorage.getItem(key));s.A2={lessonIndex:3,step:5};s.a2LessonStages={3:5};localStorage.setItem(key,JSON.stringify(s));
+  const records=JSON.parse(localStorage.getItem(checkpoint));
+  records['A2:3'].flipped.push(5);localStorage.setItem(checkpoint,JSON.stringify(records));
+ },{key,checkpoint});
  await open(map);
  assert.equal(await resume.getAttribute('href'),'./?level=A2&lesson=4&guided=1');
  await resume.click();await gate.waitFor();

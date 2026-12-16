@@ -81,7 +81,7 @@ assert.match(book,/courses\.A1\.push\(\.\.\.actionUnits\.lessons\)/);
 assert.match(book,/Object\.assign\(checks,actionUnits\.checks\)/);
 assert.match(book,/chapterVisuals\.A1\.push\(\.\.\.actionUnits\.visuals\)/);
 assert.match(book,/lessonIndex===0\?'Слушайте слова, изучайте венгерские буквы/, 'Alphabet instructions must be limited to lesson 1');
-assert.match(book,/Изучите слова и откройте перевод пяти разных карточек\./, 'Later lessons must have appropriate instructions');
+assert.match(book,/Послушайте слово и откройте перевод\.[^\n]*После каждых пяти слов ответьте на два вопроса\./, 'Later lessons explain the five-word packs and their two retrieval questions');
 assert.ok(lessons[0].grammar[1].includes('olvasol'),'Second-person sibilant verbs must be explicit');
 assert.ok(lessons[0].grammar[1].includes('dolgozom'),'Ik conjugation exception must be explicit');
 assert.ok(lessons[2].grammar[1].includes('Hány óra van?'),'Time and action time must be distinguished');

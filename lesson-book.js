@@ -1218,7 +1218,12 @@ function showQuizResult(){
  $('integratedAnswerFeedback').textContent='Результат: '+testCorrect+' / '+n+' ('+percent+'%). '+(passed?'✓ Проверка слов пройдена.':guided?'Для следующего урока нужно 90%. Повторите слова и попробуйте ещё раз.':'◔ Пока не достигнуто 90%. Повторите слова по желанию.');
  $('integratedNextQuestion').hidden=true;stepButton.disabled=guided&&!passed;
 }
-function test(){const w=rows(),v=w[testOrder[testIndex]??testIndex%w.length],box=$('integratedQuestion');box.replaceChildren();$('integratedErrorSummary').hidden=true;if(!v)return;const p=el('p',v.hu);p.lang='hu';box.append(p);const seen=new Set([v.ru]);const distractors=level==='A2'&&testOrder.slice(0,requiredCardCount()).some(i=>i>=requiredCardCount())?w:w.slice(0,requiredCardCount());const others=randomOrder(distractors.filter(r=>r.ru!==v.ru)).filter(r=>{if(seen.has(r.ru))return false;seen.add(r.ru);return true}).slice(0,3);const options=randomOrder([v,...others]);for(const candidate of options){const b=el('button',candidate.ru,'integrated-answer');b.type='button';b.onclick=()=>{if(hasAnswered||testCompleted)return;hasAnswered=true;quizAnswers[testIndex]=candidate.ru;persistQuiz();const good=candidate.ru===v.ru;highlightAnswerButtons(box,b,v.ru);
+function quizDistractorPool(cards,order){
+ const n=requiredCardCount();
+ const legacyA2=level==='A2'&&order.slice(0,n).some(i=>i>=n);
+ return legacyA2?cards:cards.slice(0,n);
+}
+function test(){const w=rows(),v=w[testOrder[testIndex]??testIndex%w.length],box=$('integratedQuestion');box.replaceChildren();$('integratedErrorSummary').hidden=true;if(!v)return;const p=el('p',v.hu);p.lang='hu';box.append(p);const seen=new Set([v.ru]);const distractors=quizDistractorPool(w,testOrder);const others=randomOrder(distractors.filter(r=>r.ru!==v.ru)).filter(r=>{if(seen.has(r.ru))return false;seen.add(r.ru);return true}).slice(0,3);const options=randomOrder([v,...others]);for(const candidate of options){const b=el('button',candidate.ru,'integrated-answer');b.type='button';b.onclick=()=>{if(hasAnswered||testCompleted)return;hasAnswered=true;quizAnswers[testIndex]=candidate.ru;persistQuiz();const good=candidate.ru===v.ru;highlightAnswerButtons(box,b,v.ru);
  rememberPractice('word',good,v.hu,v.ru,options.map(item=>item.ru),v.example+' — '+v.translation,v.hu,level==='A2'?{example:v.example,translation:v.translation,words:options.map(item=>item.hu)}:undefined);if(good){testCorrect++;if(level==='A1'){window.TanmuhelyRewards?.record('word',v.hu);window.TanmuhelyAdaptive?.save(v.hu,true,'hu-ru')}}else {quizMisses.push({hu:v.hu,ru:v.ru,example:v.example,translation:v.translation});if(level==='A1')window.TanmuhelyAdaptive?.miss(v.hu)}$('integratedAnswerFeedback').textContent=good?'✓ Верно! '+v.hu+' — '+v.ru:'✗ Вы выбрали: '+candidate.ru+'. Правильный перевод: '+v.ru+'. Пример: '+v.example+' — '+v.translation+'. Прослушайте и повторите слово.';$('integratedNextQuestion').hidden=false;box.querySelectorAll('button').forEach(btn=>btn.disabled=true);$('integratedStepNext').disabled=true};box.append(b)}$('integratedNextQuestion').hidden=true;$('integratedAnswerFeedback').textContent='Вопрос '+(testIndex+1)+' / '+Math.min(10,w.length);
  if(hasAnswered){
   box.querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -1299,10 +1304,9 @@ function renderNextStepHint(){
 const annaLessonPanel=$('annaLesson');
 if(annaLessonPanel)annaLessonPanel.addEventListener('toggle',()=>{if(annaLessonPanel.open)renderAnnaLesson()});
 function stageView(){
- // Old A2 learners may have passed the previous five-card gate. Before a
- // NEW quiz, let them study the remaining assessed words without deleting
- // checkpoints, writing, completed lessons or an already-started quiz.
- if(level==='A2'&&step===5&&!quizAnswers.length&&!requiredCardsSeen()){
+ // A saved stage may predate the current vocabulary gate. Before a new
+ // quiz, review the assessed words; do not touch an already-started quiz.
+ if((level==='A2'||(level==='A1'&&guided))&&step===5&&!quizAnswers.length&&!requiredCardsSeen()){
   step=0;save();cardIndex=resumeWordCard();card();
   note('Перед новой проверкой изучите оставшиеся обязательные слова. Ваши предыдущие результаты сохранены.');
  }
