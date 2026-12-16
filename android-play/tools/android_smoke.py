@@ -121,14 +121,16 @@ def launch():
             continue
         intro = match(nodes, "Первое упражнение · Első feladat")
         if intro is not None:
-            hit(intro)
+            tap("Начать с Анной")
+            visible("Не удалось открыть урок с Анной", timeout=55)
+            tap("Первое приветствие без интернета", scroll=True)
             visible("Jó napot kívánok!")
             tap("Добрый день!", scroll=True)
             visible("✓ Верно! Jó napot kívánok! — Добрый день!")
             tap("Продолжить · Tovább")
             tap("A1 · Начинаю с нуля")
             visible("Мой уровень · A1")
-            log("PASS first-use sample exercise and local level selection")
+            log("PASS Android Anna offers a first greeting offline and preserves local level selection")
             return
         if any(match(nodes, text) is not None for text in (
             "Magyar nyelv · Венгерский язык A1–B2",
@@ -549,9 +551,12 @@ try:
         data = shell("run-as", PKG, "cat", "shared_prefs/tanmuhely.xml")
         return next((node.text or "" for node in ET.fromstring(data)
                      if node.tag == "string" and node.get("name") == "last"), "")
+    def native_anna():
+        native_home()
+        tap("Начать с Анной", scroll=True)
     smoke_online(adb, shell, PKG, log, native_open, native_home,
                  lambda: tap("Продолжить обучение · Folytatás", scroll=True),
-                 read_last, counted_study_ms)
+                 read_last, counted_study_ms, native_anna)
     (ROOT / "success").write_text("PASS\n")
 finally:
     for name, command in (("screen.png", ("exec-out", "screencap", "-p")), ("logcat.txt", ("logcat","-d","-t","450"))):

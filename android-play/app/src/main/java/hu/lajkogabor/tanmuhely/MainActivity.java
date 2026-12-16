@@ -43,6 +43,8 @@ public class MainActivity extends ComponentActivity {
  static final String CULT="https://"+HOST+"/magyar-kulturalis-ismeretek/";
  static final String SHARED_CATALOG_PATH="tananyag-utvonalak.html";
  static final String COURSE_MAP_PATH="tanulasi-terkep.html";
+ static final String STARTER_PATH="kezdes.html";
+ static final String START_WITH_ANNA="Начать с Анной";
  static final String SHARED_CATALOG_LABEL="Онлайн-каталог · Közös tananyagútvonalak";
  static final int GREEN=Color.rgb(23,110,97);
  LinearLayout root; FrameLayout body; WebView web; SharedPreferences prefs; boolean home=true; String failedUrl=""; String panel="home"; ProgressBar loading; LinearLayout errorPanel;
@@ -142,16 +144,23 @@ public class MainActivity extends ComponentActivity {
  void tool(LinearLayout bar,String t,String d,Runnable r){Button x=new Button(this);x.setText(t);x.setTextSize(22);x.setPadding(0,0,0,0);x.setMinWidth(0);x.setMinimumWidth(0);x.setTextColor(Color.WHITE);x.setBackgroundColor(Color.TRANSPARENT);x.setContentDescription(d);x.setOnClickListener(v->r.run());bar.addView(x,new LinearLayout.LayoutParams(dp(48),dp(56)));}
  TextView label(String t,int size){TextView x=new TextView(this);x.setText(t);x.setTextSize(readable(size));x.setTextColor(ink());x.setPadding(0,dp(8),0,dp(8));return x;}
  Button button(LinearLayout l,String t,Runnable r){Button x=new Button(this);x.setText(t);x.setAllCaps(false);x.setTextSize(readable(17));x.setMinHeight(dp(58));x.setGravity(Gravity.CENTER);x.setTextColor(android.content.res.ColorStateList.valueOf(darkMode()?0xFFE0F4E9:0xFF174E45));x.setPadding(dp(16),dp(12),dp(16),dp(12));GradientDrawable bg=new GradientDrawable();bg.setColor(darkMode()?0xFF24443C:0xFFEBF6F1);bg.setCornerRadius(dp(14));bg.setStroke(dp(1),darkMode()?0xFF527E70:0xFFC5DCD2);x.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(darkMode()?0x44B1E2D0:0x33176e61),bg,null));x.setOnClickListener(v->r.run());LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(10);l.addView(x,lp);return x;}
+ void primaryButton(LinearLayout l,String text,Runnable action){
+  Button b=button(l,text,action);b.setTextColor(Color.WHITE);
+  GradientDrawable bg=new GradientDrawable();bg.setColor(0xFF176E61);bg.setCornerRadius(dp(14));
+  b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x40FFFFFF),bg,null));
+ }
  LinearLayout screen(){cancelListeningAudio();if(tts!=null)tts.stop();root.setBackgroundColor(pageColor());body.removeAllViews();ScrollView s=new ScrollView(this);s.setBackgroundColor(pageColor());s.setFillViewport(true);LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(20),dp(18),dp(20),dp(24));s.addView(l);body.addView(s);return l;}
  void finishIntro(String level){
   SharedPreferences.Editor edit=prefs.edit().putBoolean("intro-seen",true);
   if(!level.isEmpty())edit.putString("preferred-level",level);edit.apply();home();
  }
+ void startWithAnna(){finishIntro("A1");open(LANG+STARTER_PATH);}
  void welcome(){
   stopStudy();stopAudio();home=true;panel="welcome";LinearLayout l=screen();
   l.addView(label("Magyarul tanulok",30));l.addView(label("Добро пожаловать! · Üdvözlünk!",23));
   l.addView(label("Учите венгерский для жизни, работы и общения в Венгрии. Русский перевод поможет, когда он нужен.",18));
-  l.addView(label("Начните с короткого упражнения или выберите свой уровень. Регистрация не нужна.",16));
+  l.addView(label("Никогда не учили венгерский? Анна проведёт вас от первых фраз до урока A1. Регистрация и тест не нужны.",16));
+  primaryButton(l,START_WITH_ANNA,()->startWithAnna());
   button(l,"Первое упражнение · Első feladat",()->introExercise());
   button(l,"Выбрать уровень · Szintválasztás",()->introLevels());
   button(l,"Пропустить · Kihagyás",()->finishIntro(""));
@@ -183,10 +192,12 @@ public class MainActivity extends ComponentActivity {
  void home(){
   stopStudy();stopAudio();failedUrl="";if(web!=null){web.stopLoading();web.onPause();} home=true;panel="home";loading.setVisibility(View.GONE);
   LinearLayout l=screen();l.addView(label("Magyarul tanulok",30));l.addView(label("Венгерский язык и культура",20));
+  String selected=prefs.getString("preferred-level",""),last=prefs.getString("last","");
+  if(isResumeLesson(Uri.parse(last)))primaryButton(l,"Продолжить обучение · Folytatás",()->open(last));
+  else if(!validLevel(selected)||"A1".equals(selected))primaryButton(l,START_WITH_ANNA,()->startWithAnna());
   l.addView(label("Сегодня: "+studySeconds(today())/60+" / "+goal()+" мин.",17));ProgressBar daily=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);daily.setMax(goal()*60);daily.setProgress((int)Math.min(goal()*60,studySeconds(today())));l.addView(daily);
   button(l,"Что учить сегодня? · Mai ajánlás",()->dailyPlan());
-  String selected=prefs.getString("preferred-level","");if(validLevel(selected))button(l,"Мой уровень · "+selected,()->open(LANG+"?level="+selected));
-  String last=prefs.getString("last","");if(isResumeLesson(Uri.parse(last)))button(l,"Продолжить обучение · Folytatás",()->open(last));
+  if(validLevel(selected))button(l,"Мой уровень · "+selected,()->open(LANG+"?level="+selected));
   l.addView(label("Учебные материалы · Tananyag",19));
   button(l,"Magyar nyelv · Венгерский язык A1–B2",()->languageMenu());
   button(l,"Kulturális ismeretek · Культура Венгрии",()->cultureMenu());
@@ -985,13 +996,16 @@ public class MainActivity extends ComponentActivity {
   if(web!=null)web.stopLoading();
   ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);
   errorPanel=new LinearLayout(this);errorPanel.setOrientation(LinearLayout.VERTICAL);errorPanel.setGravity(Gravity.CENTER_VERTICAL);errorPanel.setPadding(dp(24),dp(24),dp(24),dp(24));errorPanel.setBackgroundColor(pageColor());
-  String failureTitle=isSharedCatalog(Uri.parse(target))
+  Uri retryUri=Uri.parse(target);
+  boolean starter=("/magyar-orosz/"+STARTER_PATH).equals(retryUri.getPath());
+  String failureTitle=starter?"Не удалось открыть урок с Анной":isSharedCatalog(retryUri)
    ? "Онлайн-каталог недоступен · A közös katalógus nem érhető el"
    : isCourseMap(Uri.parse(target))?"Карта курса недоступна · A lecketérkép nem érhető el"
    : webRestart?"Урок прервался · A lecke megszakadt":"Урок не загрузился · A lecke nem töltődött be";
   errorPanel.addView(label(failureTitle,22));
-  errorPanel.addView(label("Попробуйте снова. Можно продолжить без интернета: открыть мини-урок или свой словарь.",16));
+  errorPanel.addView(label(starter?"Попробуйте снова или выучите первое приветствие без интернета.":"Попробуйте снова. Можно продолжить без интернета: открыть мини-урок или свой словарь.",16));
   button(errorPanel,"↻ Повторить · Újrapróbálás",()->open(target));
+  if(starter)primaryButton(errorPanel,"Первое приветствие без интернета",()->introExercise());
   button(errorPanel,"Без интернета · Offline leckék",()->offlineMenu(target));
   button(errorPanel,"Мой словарь · Saját szótár",()->{home();vocabMenu();});
   button(errorPanel,"Главная · Kezdőlap",()->home());

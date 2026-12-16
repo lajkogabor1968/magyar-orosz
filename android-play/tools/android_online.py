@@ -105,8 +105,8 @@ def until(fn, description, timeout=50):
         time.sleep(.5)
     raise AssertionError(f'Android online check timed out: {description}; last result: {last!r}')
 
-def smoke_online(adb, shell, pkg, log, native_open, native_home, native_resume, read_last, counted_study_ms):
-    native_open()
+def smoke_online(adb, shell, pkg, log, native_open, native_home, native_resume, read_last, counted_study_ms, native_anna):
+    native_anna()
     pid = shell('pidof', pkg).decode().split()[0]
     port = int(adb('forward','tcp:0',f'localabstract:webview_devtools_remote_{pid}').decode().strip())
     def page_target():
@@ -116,6 +116,28 @@ def smoke_online(adb, shell, pkg, log, native_open, native_home, native_resume, 
     target=until(page_target,'canonical WebView (no external browser)',timeout=65)
     cdp = DevTools(port,urlparse(target['webSocketDebuggerUrl']).path)
     try:
+        until(lambda: cdp.js("""location.pathname==='/magyar-orosz/kezdes.html' &&
+             document.querySelector('.phrase[lang=hu]')?.textContent==='Szia!' &&
+             document.querySelectorAll('#anna-plan li').length===3
+        """),'native Anna opens the shared zero-start route',timeout=65)
+        until(lambda: '/kezdes.html' in read_last(),'beginner lesson saved for native Continue')
+        assert cdp.js("getComputedStyle(document.querySelector('.translation p')).display==='none' || !document.querySelector('.translation p').getClientRects().length")
+        cdp.click('.translation summary')
+        until(lambda: cdp.js("""document.querySelector('.translation').open &&
+             document.querySelector('.translation p').textContent==='Привет!'"""),'Russian translation is revealed independently')
+        cdp.click('#play')
+        until(lambda: cdp.js("""document.querySelector('#clip').ended &&
+             document.querySelector('#clip').currentSrc.includes('/audio/elevenlabs/')"""),
+             'first Hungarian recording completes in the Android WebView',timeout=35)
+        cdp.click('#actions button')
+        until(lambda: cdp.js("document.querySelector('.phrase')?.textContent==='Jó napot kívánok!'"),'second phrase reached')
+        native_home()
+        native_resume()
+        until(lambda: cdp.js("""location.pathname==='/magyar-orosz/kezdes.html' &&
+             document.querySelector('.phrase')?.textContent==='Jó napot kívánok!'"""),
+             'native Continue resumes the second starter phrase',timeout=60)
+        log('PASS Android Anna entry uses the shared zero-start route, Russian translation, Hungarian recording and saved second phrase')
+        native_open()
         until(lambda: cdp.js('location.pathname')==CATALOG and cdp.js("!!document.querySelector('a[href^=\"tanulasi-terkep.html?level=A2\"]')"),'shared catalogue')
         assert 'lesson=4' not in read_last(), 'Fresh emulator unexpectedly has that lesson saved before opening it'
         cdp.click('a[href^="tanulasi-terkep.html?level=A2"]')
