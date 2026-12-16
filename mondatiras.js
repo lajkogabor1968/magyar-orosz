@@ -497,6 +497,76 @@ const rows = [
         "a": "csak pénteken"
       }
     }
+  },
+  {
+    "id": "hybrid-trial",
+    "level": "B2",
+    "daily": true,
+    "goal": "Могу предложить испытательный срок и последующее обсуждение.",
+    "prompt": "Предложите команде: «Давайте попробуем гибридный график в течение месяца, а потом оценим результат». Используйте próbáljuk ki, egy hónapig, hibrid munkarend и aztán értékeljük.",
+    "hint": "Окончание -ig обозначает длительность: «в течение месяца». Múlva указывает, через сколько времени действие начнётся.",
+    "ok": [
+      "Próbáljuk ki egy hónapig a hibrid munkarendet, aztán értékeljük az eredményt.",
+      "Próbáljuk ki a hibrid munkarendet egy hónapig, aztán értékeljük az eredményt."
+    ],
+    "ru": "Давайте попробуем гибридный график в течение месяца, а потом оценим результат.",
+    "errors": {
+      "duration": {
+        "forms": [
+          "Próbáljuk ki egy hónap múlva a hibrid munkarendet, aztán értékeljük az eredményt",
+          "Próbáljuk ki a hibrid munkarendet egy hónap múlva, aztán értékeljük az eredményt"
+        ],
+        "fix": "Egy hónap múlva значит «через месяц»: вы предлагаете начать позже. Для длительности пробного периода нужно egy hónapig.",
+        "a": "egy hónapig"
+      }
+    }
+  },
+  {
+    "id": "verify-before-sharing",
+    "level": "B2",
+    "daily": true,
+    "goal": "Могу назвать условие, при котором перешлю новость.",
+    "prompt": "Напишите: «Я не перешлю новость, пока не найду независимое подтверждение». Используйте addig… amíg, továbbküld и független megerősítés.",
+    "hint": "Addig nem …, amíg nem … связывает два события: первое не произойдёт до наступления второго.",
+    "ok": [
+      "Addig nem küldöm tovább a hírt, amíg nem találok független megerősítést.",
+      "Amíg nem találok független megerősítést, addig nem küldöm tovább a hírt.",
+      "Nem küldöm tovább a hírt, amíg nem találok független megerősítést."
+    ],
+    "ru": "Я не перешлю новость, пока не найду независимое подтверждение.",
+    "errors": {
+      "connector": {
+        "forms": [
+          "Addig nem küldöm tovább a hírt, amikor nem találok független megerősítést"
+        ],
+        "fix": "Amikor обозначает «когда», но не передаёт границу ожидания. Здесь нужно «пока не найду»: amíg nem találok.",
+        "a": "amíg nem találok"
+      }
+    }
+  },
+  {
+    "id": "rainy-day-transport",
+    "level": "B2",
+    "daily": true,
+    "goal": "Могу предложить другой транспорт на случай дождя.",
+    "prompt": "Объясните от лица группы: «Если бы пошёл дождь, мы бы поехали на автобусе, а не на велосипеде». Используйте ha, eleredne az eső, inkább и mennénk.",
+    "hint": "Речь о возможной ситуации: eleredne — «пошёл бы», mennénk — «мы бы поехали».",
+    "ok": [
+      "Ha eleredne az eső, inkább busszal mennénk, nem biciklivel.",
+      "Inkább busszal mennénk, nem biciklivel, ha eleredne az eső.",
+      "Ha eleredne az eső, inkább busszal mennénk, nem kerékpárral."
+    ],
+    "ru": "Если бы пошёл дождь, мы бы поехали на автобусе, а не на велосипеде.",
+    "errors": {
+      "person": {
+        "forms": [
+          "Ha eleredne az eső, inkább busszal mennék, nem biciklivel",
+          "Ha eleredne az eső, inkább busszal mennék, nem kerékpárral"
+        ],
+        "fix": "Mennék — «я бы поехал(а)». От лица группы («мы бы поехали») нужна форма mennénk.",
+        "a": "mennénk"
+      }
+    }
   }
 ];
 const normalize = value => String(value).normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ').replace(/[.!?…]+$/u,'').trim();
@@ -533,9 +603,9 @@ if(chosen&&['A1','A2'].includes(level)&&/^[1-9][0-9]?$/.test(lesson)&&Number(les
  back.href='./?level='+level+'&'+name+'='+lesson+(params.get('guided')==='1'?'&guided=1':'');
  back.hidden=false;
 }
-if(chosen?.level==='B1'&&chosen.daily===true&&params.get('origin')==='daily'){
+if(chosen?.daily===true&&params.get('origin')==='daily'){
  const back=get('lessonBack');
- back.href='a1-mission.html?level=B1';
+ back.href='a1-mission.html?level='+chosen.level;
  back.textContent='← К заданию дня';
  back.hidden=false;
 }

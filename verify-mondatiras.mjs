@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const { rows, assess } = require('./mondatiras.js');
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:8765/';
 const even = value => String(value).normalize('NFD');
-assert.deepEqual(['A1','A2','B1','B2'].map(level=>rows.filter(r=>r.level===level).length),[5,7,4,2]);
+assert.deepEqual(['A1','A2','B1','B2'].map(level=>rows.filter(r=>r.level===level).length),[5,7,4,5]);
 const inventory = {accepted:0, known:0};
 for (const row of rows) {
   for (const answer of row.ok) {
@@ -106,18 +106,18 @@ try {
     await page.getByRole('button',{name:'A1',exact:true}).click();
     assert.equal(await input.inputValue(),'Egy kávét kérek!');
     await page.getByText('Варианты ответов и критерии проверки',{exact:true}).click();
-    assert.equal(await page.locator('#key > li').count(),18);
+    assert.equal(await page.locator('#key > li').count(),21);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors,[]);
     assert.equal(posting,0);
     assert.equal(await page.evaluate(()=>JSON.stringify(Object.entries(localStorage))),existing);
     await page.goto(new URL('mondatiras.html?level=B2&task=only-on-friday&from=1',base).href);
     await page.locator('#goal').filter({hasText:'когда смогу ответить'}).waitFor();
-    assert.match(await page.locator('#position').textContent(),/B2 · Задание 2 из 2/);
+    assert.match(await page.locator('#position').textContent(),/B2 · Задание 2 из 5/);
     assert.equal(await page.locator('#lessonBack').isVisible(),false);
     assert.equal(await page.locator('#model').isVisible(),false);
     await context.close();
     console.log(`PASS ${width}px: catalog/home entry, optional Anna, accent, B1–B2 specific feedback, valid alternatives, unknown is ungraded, hidden model/translation, no writes.`);
   }
 } finally { await browser.close(); }
-console.log('PASS '+inventory.accepted+' prepared legitimate variants, '+inventory.known+' exact diagnostic examples, eighteen tasks.');
+console.log('PASS '+inventory.accepted+' prepared legitimate variants, '+inventory.known+' exact diagnostic examples, twenty-one tasks.');
