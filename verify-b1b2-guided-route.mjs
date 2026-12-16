@@ -7,6 +7,7 @@ const base=process.env.CASE_COURSE_URL || 'http://127.0.0.1:8765/';
 const data=level=>JSON.parse(readFileSync(new URL('./'+level+'.html',import.meta.url),'utf8').split('const LESSONS=')[1].split(';</script>')[0]);
 try{
  for(const [width,level] of [[390,'b1'],[390,'b2'],[820,'b1'],[820,'b2']]){
+  const total=data(level).length;
   const context=await browser.newContext({viewport:{width,height:820}});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -18,7 +19,7 @@ try{
   assert.match(await current.getAttribute('href'),/lesson=0&route=guided/);
   assert.equal(await page.locator('#lessons').isVisible(),false);
   await page.locator('#guided-course summary').click();
-  assert.equal(await page.locator('#guided-stages li').count(),10);
+  assert.equal(await page.locator('#guided-stages li').count(),total);
   assert.match(await page.locator('#guided-stages li').nth(1).innerText(),/Закрыто/);
   await page.locator('#free-course summary').click();
   assert.match(await page.locator('#lessons li').nth(1).getByRole('link').getAttribute('href'),/lesson=1$/);
@@ -65,7 +66,7 @@ try{
   assert.match(await page.locator('#guided-stages li').nth(2).innerText(),/Закрыто/);
   assert.equal((await local(scoreKey))[2].score,5);
   await open('index.html?level='+level.toUpperCase());
-  await page.getByText('Диалог 2 из 10 · учебный маршрут '+level.toUpperCase(),{exact:true}).waitFor();
+  await page.getByText('Диалог 2 из '+total+' · учебный маршрут '+level.toUpperCase(),{exact:true}).waitFor();
   await page.locator('#landingStart').click();
   assert.match(page.url(),/lesson=1&route=guided/);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Fits viewport');
@@ -73,10 +74,10 @@ try{
   assert.equal(await page.locator('#lesson').isVisible(),true);
   await page.locator('#lesson').selectOption('9');
   assert.equal(await page.locator('#lesson').inputValue(),'9');
-  const rule=await page.evaluate(l=>{
-   const g=CourseRoutes.guidedDialogues(l,Object.fromEntries(Array.from({length:10},(_,i)=>[i,{score:5}])));
-   return {complete:g.complete,last:g.canOpen(9),negative:g.canOpen(-1),past:g.canOpen(10)};
-  },level.toUpperCase());
+  const rule=await page.evaluate(({l,total})=>{
+   const g=CourseRoutes.guidedDialogues(l,Object.fromEntries(Array.from({length:total},(_,i)=>[i,{score:5}])));
+   return {complete:g.complete,last:g.canOpen(total-1),negative:g.canOpen(-1),past:g.canOpen(total)};
+  },{l:level.toUpperCase(),total});
   assert.deepEqual(rule,{complete:true,last:true,negative:false,past:false});
   assert.deepEqual(errors,[]);
   console.log('PASS '+width+'px '+level+': focused Continue, deep-link lock, real 4/5 then 5/5, retry, saved old best, free catalogue and listening gate');
