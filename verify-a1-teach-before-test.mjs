@@ -10,19 +10,19 @@ const order=source.match(/function initialTestOrder\(\)\{[\s\S]*?\n\}/)?.[0];
 const canAdvance=source.match(/function canAdvance\(\)\{[\s\S]*?\n\}/)?.[0];
 const nextCard=source.match(/function nextCardIndex\(\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(required&&chunks&&seen&&order&&canAdvance&&nextCard,'A1 two-part teaching and test-order gates must exist');
-assert.match(source,/if\(level==='A1'\)testOrder=initialTestOrder\(\)/,
- 'The guided A1 quiz must start with the taught word subset');
+assert.match(source,/function resumeQuiz\(\)\{\s*quizAnswers=\[\];\s*testOrder=initialTestOrder\(\)/,
+ 'New guided quizzes at both levels start with the taught word subset');
 assert.match(source,/testOrder=order;testIndex=saved\.index;quizAnswers=saved\.answers/,
  'Previously saved active quizzes must retain their exact original ordering');
-assert.match(source,/const distractors=level==='A1'\?w\.slice\(0,requiredCardCount\(\)\):w/,
- 'A1 multiple-choice distractors must also come from taught cards');
-assert.match(source,/requiredCardsSeen\(\):flippedWords\.size>=requiredCardCount\(\)/,
- 'A1 stage 1 must not unlock after only five arbitrary cards');
+assert.match(source,/const distractors=level==='A2'&&testOrder\.slice\(0,requiredCardCount\(\)\)\.some\(i=>i>=requiredCardCount\(\)\)\?w:w\.slice\(0,requiredCardCount\(\)\)/,
+ 'New quiz distractors come from taught cards; legacy A2 quizzes retain their original scope');
+assert.match(source,/if\(step===0\)return requiredCardsSeen\(\)/,
+ 'Both levels require the taught set, not just arbitrary cards');
 
 const functions=[required,chunks,seen,order,canAdvance,nextCard].join('\n');
 const words=Array.from({length:20},(_,i)=>({hu:`word-${i}`}));
-const make=(level,flippedWords,checked=[],step=0,cardIndex=0)=>runInNewContext(`${functions}\n({count:requiredCardCount(),passed:canAdvance(),order:initialTestOrder(),next:nextCardIndex()})`,{
- level,flippedWords:new Set(flippedWords),checkedBatches:new Set(checked),cardIndex,step,rows:()=>words,randomOrder:a=>[...a].reverse(),
+const make=(level,flippedWords,checked=[],step=0,cardIndex=0,wordCount=20)=>runInNewContext(`${functions}\n({count:requiredCardCount(),passed:canAdvance(),order:initialTestOrder(),next:nextCardIndex()})`,{
+ level,flippedWords:new Set(flippedWords),checkedBatches:new Set(checked),cardIndex,step,rows:()=>words.slice(0,wordCount),randomOrder:a=>[...a].reverse(),
  grammarReviewed:false,dialoguePractised:false,correctWriting:new Set(),lessonIndex:1,
  compositionChecked:false,testCompleted:false
 });
@@ -42,13 +42,21 @@ assert.equal(make('A1',[...allCore.slice(0,9),19]).passed,false,
 assert.equal(make('A1',allCore,[0]).passed,false,'The second five-card retrieval check cannot be skipped');
 assert.equal(make('A1',allCore,[0,1]).passed,true);
 const a2=make('A2',[1,4,7,15,19]);
-assert.equal(a2.count,5,'A2 keeps its previous five-card rule');
-assert.equal(a2.passed,true,'A2 can still advance with any five known cards');
-assert.deepEqual([...a2.order],[...Array(20).keys()].reverse(),'A2 random ordering stays unchanged');
+assert.equal(a2.count,10,'A2 core matches the final quiz length');
+assert.equal(a2.passed,false,'Five arbitrary words cannot unlock the next stage');
+assert.deepEqual([...a2.order.slice(0,10)].sort((a,b)=>a-b),allCore,'New A2 quizzes use only the taught words');
+assert.equal(make('A2',allCore).passed,true,'Ten assessed cards unlock A2 grammar');
+assert.equal(make('A2',[...allCore.slice(0,9),19]).passed,false,'Optional cards cannot replace assessed cards');
+assert.equal(make('A2',allCore.slice(0,5),[],0,9).next,0,'Optional words wait until core study is complete');
+assert.equal(make('A2',allCore,[],0,9).next,10,'Optional cards remain available after the required set');
+assert.equal(make('A2',[0,1,2,3,4],[],0,4,6).passed,false,'Six-word lessons require all six cards');
+assert.equal(make('A2',[0,1,2,3,4,5],[],0,5,6).passed,true,'Six-word lessons do not invent four extra words');
+assert.equal(make('A2',[],[],0,0,6).count,6);
+assert.match(source,/level==='A2'&&step===5&&!quizAnswers\.length&&!requiredCardsSeen\(\)/,'Unstarted legacy quizzes direct learners to remaining core words');
 
 assert.match(source,/a1CheckedBatches:\[\.\.\.checkedBatches\]/,'Two-part checkpoints are saved with the old per-lesson keys');
 assert.match(source,/!Array\.isArray\(c\.a1CheckedBatches\)/,'Old saved card progress still works after the change');
 assert.match(source,/Вопрос '\+\(checkStep\+1\)\+' из 2/,'Both packs contain two Russian-to-Hungarian retrieval questions');
 console.log('PASS: A1 words unlock in two five-card packs; each pack requires a two-question self-check before advancement.');
 console.log('PASS: A1 quiz asks only 10 previously shown cards; optional cards are not required.');
-console.log('PASS: all old quiz IDs/orders remain resumable; A2 study gates are unchanged.');
+console.log('PASS: all old quiz IDs/orders remain resumable; A2 study and assessment sets are aligned.');
