@@ -844,6 +844,15 @@ if(chosen?.level==='B2'&&grammarTopic[chosen.id]&&params.get('origin')==='gramma
  back.textContent='← Вернуться к правилу';
  back.hidden=false;
 }
+const focusedEntry = !get('lessonBack').hidden;
+if(focusedEntry){
+ const extra=get('writing-extra');
+ get('writing-extra-nav').append(get('writingCatalog'),get('writingHome'));
+ extra.insertBefore(get('writingLevels'),get('writing-extra-buttons'));
+ get('writing-extra-buttons').append(get('prev'),get('next'));
+ extra.append(get('writing-criteria'));
+ extra.hidden=false;
+}
 const drafts = new Map(), findings = new Map();
 const collection = () => rows.filter(row => row.level === level);
 const current = () => collection()[idx];
@@ -887,7 +896,9 @@ function draw() {
   const row = current(), result = findings.get(row.id);
   document.title = 'Пишем по-венгерски · ' + level;
   controls.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.level === level)));
-  get('position').textContent = level + ' · Задание ' + (idx + 1) + ' из ' + collection().length;
+  get('position').textContent = focusedEntry && row.id===chosen.id
+    ? level + ' · Дополнительное упражнение'
+    : level + ' · Задание ' + (idx + 1) + ' из ' + collection().length;
   get('goal').textContent = row.goal;
   get('prompt').textContent = row.prompt;
   get('hint').textContent = row.hint;
