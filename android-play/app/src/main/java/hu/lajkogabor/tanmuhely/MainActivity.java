@@ -291,7 +291,11 @@ public class MainActivity extends ComponentActivity {
  boolean isCourseMap(Uri uri){return safe(uri)&&("/magyar-orosz/"+COURSE_MAP_PATH).equals(uri.getPath());}
  // The catalogue and route map are navigation, not a lesson or study time.
  boolean isStudyPage(Uri uri){return safe(uri)&&!isSharedCatalog(uri)&&!isCourseMap(uri);}
- boolean isResumeLesson(Uri uri){return isStudyPage(uri)&&!"/magyar-orosz/hangparok.html".equals(uri.getPath());}
+ boolean isResumeLesson(Uri uri){
+  if(!isStudyPage(uri))return false;
+  String path=uri.getPath();
+  return !"/magyar-orosz/hangparok.html".equals(path)&&!"/magyar-orosz/mondatiras.html".equals(path);
+ }
 
  void help(){
   panel="help";LinearLayout l=screen();l.addView(label("Помощь · Súgó",26));
@@ -1012,7 +1016,7 @@ public class MainActivity extends ComponentActivity {
      Uri uri=Uri.parse(u);
      if(w==web&&w.getParent()==body&&!home&&isStudyPage(uri)&&failedUrl.isEmpty()){
       startStudy();
-      // Supplemental sound comparison counts as practice but must not replace the ongoing course lesson.
+      // Supplemental sound and writing practice count as study but do not replace the course lesson.
       if(isResumeLesson(uri)){
        SharedPreferences.Editor e=prefs.edit().putString("last",u);if(u.startsWith(LANG))e.putString("last-language",u);else if(u.startsWith(CULT))e.putString("last-culture",u);e.apply();
       }

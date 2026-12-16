@@ -191,6 +191,64 @@ def smoke_online(adb, shell, pkg, log, native_open, native_home, native_resume, 
         until(lesson_ready,'native Continue still returns to Csomagátvétel after sound pairs')
         assert cdp.js("""JSON.parse(localStorage.getItem('magyarorosz.lesson-checkpoint.v1')||'{}')['A2:3']?.flipped?.includes(0)"""),'translation checkpoint was lost after sound-pair practice'
         log('PASS Android sound-pair comparison plays a recording and Continue preserves the original A2 lesson and checkpoint')
+        # Follow the public B2 daily entry as a learner. Seed only this emulator's
+        # completed news lesson so the test focuses on the native handoff, not scoring.
+        native_open()
+        daily = 'a[href="a1-mission.html?level=B2&start=1"]'
+        until(lambda: cdp.js('location.pathname')==CATALOG and cdp.js(
+            f'!!document.querySelector({json.dumps(daily)})'), 'shared catalogue links to B2 daily practice')
+        cdp.click(daily)
+        mission_key = 'magyarorosz.b2-daily-mission.v1'
+        def daily_ready():
+            current = urlparse(cdp.js('location.href') or '')
+            return (current.path=='/magyar-orosz/a1-mission.html' and
+                    parse_qs(current.query).get('level')==['B2'] and
+                    cdp.js("!!document.querySelector('#screen h2')"))
+        until(daily_ready,'B2 daily lesson inside the WebView',timeout=65)
+        until(lambda: '/a1-mission.html?level=B2' in read_last(),'B2 daily lesson saved',timeout=25)
+        b2_lesson=read_last()
+        cdp.js("""(()=>{
+          const d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+          localStorage.setItem('magyarorosz.b2-daily-mission.v1',JSON.stringify({
+            version:1,next:2,doneDays:1,mistakes:{},mission:{day,index:1,cursor:5,answers:[0,0,0,0,0],variant:2}
+          }));
+          return true;
+        })()""")
+        cdp.call('Page.reload')
+        writing='a[href*="task=verify-before-sharing"][href*="origin=daily"]'
+        until(lambda: daily_ready() and cdp.js(f'!!document.querySelector({json.dumps(writing)})'),
+              'completed news lesson provides a matching writing exercise',timeout=65)
+        result=cdp.js(f'localStorage.getItem({json.dumps(mission_key)})')
+        cdp.click('#screen details.sample > summary')
+        cdp.click(writing)
+        submit='#writing button[type="submit"]:enabled'
+        until(lambda: cdp.js("location.pathname==='/magyar-orosz/mondatiras.html'") and
+              cdp.js(f'!!document.querySelector({json.dumps(submit)})'),
+              'B2 writing opened inside the WebView',timeout=65)
+        assert read_last()==b2_lesson,'Optional writing replaced the native last lesson'
+        assert cdp.js("document.querySelector('#model').hidden"),'Writing answer leaked before submission'
+        def answer(text, outcome):
+            cdp.js("""(()=>{
+              const a=document.querySelector('#answer');a.focus();a.select();
+              return document.activeElement===a;
+            })()""")
+            cdp.call('Input.insertText',text=text)
+            until(lambda: cdp.js("document.querySelector('#answer').value") == text,'writing input entered')
+            cdp.click(submit)
+            until(lambda: cdp.js("document.querySelector('#feedback').dataset.state") == outcome,'writing feedback '+outcome)
+        answer('Addig nem küldöm tovább a hírt, amikor nem találok független megerősítést.','known')
+        assert cdp.js("document.querySelector('#feedback').textContent.includes('границу ожидания')")
+        answer('Addig nem küldöm tovább a hírt, amíg nem találok független megerősítést.','correct')
+        assert cdp.js(f'localStorage.getItem({json.dumps(mission_key)})')==result,'Writing altered the daily result'
+        assert read_last()==b2_lesson,'Finishing writing replaced the native last lesson'
+        # Dismiss the emulator keyboard before tapping the native toolbar.
+        cdp.js("document.activeElement?.blur()")
+        native_home()
+        native_resume()
+        until(lambda: daily_ready() and cdp.js(f'!!document.querySelector({json.dumps(writing)})'),
+              'native Continue returns to the completed B2 daily lesson',timeout=65)
+        assert cdp.js(f'localStorage.getItem({json.dumps(mission_key)})')==result
+        log('PASS Android B2 optional writing gives Russian feedback; native Continue preserves the daily result')
     finally:
         cdp.close()
         adb('forward','--remove',f'tcp:{port}')
