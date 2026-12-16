@@ -3,17 +3,18 @@ window.WordQuestGame=(()=>{
  'use strict';
  const themes={
  A1:{name:'Первый день в Венгрии',goal:'Соберите всё необходимое для первого дня.',icon:'🧳',stops:[['🏠','Дом','🔑','Ключ'],['🚏','Остановка','🎫','Билет'],['☕','Кафе','☕','Чашка'],['🛍️','Магазин','🛍️','Покупки'],['🏁','Встреча','⭐','Звезда']]},
- A2:{name:'Дела в городе',goal:'Пройдите маршрут по городу и соберите пять отметок.',icon:'🗺️',stops:[['📮','Почта','✉️','Письмо'],['🏪','Рынок','🧺','Корзина'],['🚉','Вокзал','🎫','Билет'],['🏢','Учреждение','📄','Документ'],['🏁','Дом','⭐','Звезда']]},
+ A2:{name:'Дела в городе',goal:'Пройдите маршрут по городу и соберите отметки на маршруте.',icon:'🗺️',stops:[['📮','Почта','✉️','Письмо'],['🏪','Рынок','🧺','Корзина'],['🚉','Вокзал','🎫','Билет'],['🏢','Учреждение','📄','Документ'],['🏁','Дом','⭐','Звезда']]},
  B1:{name:'Встреча и договорённость',goal:'Подготовьте встречу, восстановив изученные выражения.',icon:'🤝',stops:[['📞','Связь','📱','Контакт'],['📋','Подготовка','📝','План'],['🤝','Переговоры','✅','Договорённость'],['📅','Согласование','📅','Дата'],['🏁','Итог','⭐','Звезда']]},
  B2:{name:'Городской проект',goal:'Соберите ресурсы для обоснованного решения.',icon:'🏛️',stops:[['📚','Информация','📚','Источник'],['🔎','Анализ','🔎','Данные'],['💬','Обсуждение','💬','Аргумент'],['⚖️','Решение','⚖️','Компромисс'],['🏁','Презентация','⭐','Звезда']]}
  };
  const shuffle=items=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a};
  const norm=s=>String(s||'').trim().normalize('NFC').toLocaleLowerCase('hu-HU');
  function tasks(rows,level){
+  const theme=themes[level];if(!theme)return [];
   const words=window.WordMemoryGame?.pairs(rows,5)||[];
   return words.map((w,i)=>{
    const reverse=i%2===1, key=reverse?'hu':'ru',prompt=reverse?w.ru:w.hu;
-   return {word:w,prompt,answer:w[key],lang:reverse?'ru':'hu',answerLang:key,choices:shuffle(words.map(x=>x[key])),stop:themes[level].stops[i]};
+   return {word:w,prompt,answer:w[key],lang:reverse?'ru':'hu',answerLang:key,choices:shuffle(words.map(x=>x[key])),stop:i===words.length-1?theme.stops[4]:theme.stops[i]};
   });
  }
  function mount(rows,{level='A1',speak}={}){
