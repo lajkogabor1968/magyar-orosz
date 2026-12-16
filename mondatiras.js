@@ -3,6 +3,7 @@
 const rows = [
   {
     "id": "coffee",
+    "daily": true,
     "level": "A1",
     "goal": "Могу вежливо заказать кофе.",
     "prompt": "В кафе закажите один кофе. Напишите короткую вежливую фразу, используя kérek.",
@@ -69,6 +70,7 @@ const rows = [
   },
   {
     "id": "poss",
+    "daily": true,
     "level": "A1",
     "goal": "Могу сказать, что у меня есть.",
     "prompt": "Скажите: «У меня есть билет». Используйте jegy, egy и van.",
@@ -212,6 +214,7 @@ const rows = [
   },
   {
     "id": "intro",
+    "daily": true,
     "level": "A1",
     "goal": "Могу представиться.",
     "prompt": "Представьтесь: «Я Анна». Используйте имя Anna и форму глагола «быть».",
@@ -254,6 +257,160 @@ const rows = [
         ],
         "fix": "На вопрос «где?» отвечает -ban: boltban. Форма boltba отвечает на «куда?».",
         "a": "boltban"
+      }
+    }
+  },
+  {
+    "id": "my-phone",
+    "level": "A1",
+    "daily": true,
+    "goal": "Могу сказать, что телефон мой.",
+    "prompt": "В бюро находок скажите: «Это мой телефон». Используйте ez и telefon.",
+    "hint": "«Мой телефон» — telefonom. Окончание -om уже показывает, кому он принадлежит.",
+    "ok": [
+      "Ez a telefonom.",
+      "Ez az én telefonom."
+    ],
+    "ru": "Это мой телефон.",
+    "errors": {
+      "owner": {
+        "forms": [
+          "Ez a telefonod",
+          "Ez az én telefonod"
+        ],
+        "fix": "Telefonod значит «твой телефон». Чтобы сказать «мой телефон», используйте telefonom.",
+        "a": "telefonom"
+      }
+    }
+  },
+  {
+    "id": "buy-roll",
+    "level": "A1",
+    "daily": true,
+    "goal": "Могу попросить булочку в пекарне.",
+    "prompt": "Попросите: «Одну булочку, пожалуйста». Используйте kérek и egy zsemle.",
+    "hint": "Для предмета, который просите, нужно окончание -t: zsemlét.",
+    "ok": [
+      "Egy zsemlét kérek.",
+      "Kérek egy zsemlét.",
+      "Egy zsemlét szeretnék."
+    ],
+    "ru": "Одну булочку, пожалуйста.",
+    "errors": {
+      "object": {
+        "forms": [
+          "Egy zsemle kérek",
+          "Kérek egy zsemle"
+        ],
+        "fix": "Zsemle — «булочка». После kérek нужна форма прямого дополнения: zsemlét.",
+        "a": "zsemlét"
+      }
+    }
+  },
+  {
+    "id": "buy-apples",
+    "level": "A1",
+    "daily": true,
+    "goal": "Могу попросить два килограмма яблок.",
+    "prompt": "На рынке скажите: «Два килограмма яблок, пожалуйста». Используйте kérek, két, kiló и alma.",
+    "hint": "После числа két слово kiló не ставится во множественное число. Для того, что просите, используйте almát.",
+    "ok": [
+      "Két kiló almát kérek.",
+      "Kérek két kiló almát.",
+      "Két kiló almát szeretnék."
+    ],
+    "ru": "Два килограмма яблок, пожалуйста.",
+    "errors": {
+      "quantity": {
+        "forms": [
+          "Két kilók almát kérek",
+          "Kérek két kilók almát"
+        ],
+        "fix": "После két слово kiló остаётся в единственном числе: két kiló.",
+        "a": "két kiló"
+      },
+      "object": {
+        "forms": [
+          "Két kiló alma kérek",
+          "Kérek két kiló alma"
+        ],
+        "fix": "В этой просьбе «яблоки» — прямое дополнение. Нужно almát, а не alma.",
+        "a": "almát"
+      }
+    }
+  },
+  {
+    "id": "book-visit",
+    "level": "A1",
+    "daily": true,
+    "goal": "Могу попросить записать меня на приём.",
+    "prompt": "Скажите в регистратуре: «Я хотел(а) бы записаться на приём». Используйте szeretnék, időpont и kérni.",
+    "hint": "Вы просите назначить время, но ещё не знаете, какое. Используйте неопределённую форму szeretnék.",
+    "ok": [
+      "Szeretnék időpontot kérni.",
+      "Időpontot szeretnék kérni.",
+      "Szeretnék kérni egy időpontot."
+    ],
+    "ru": "Я хотел(а) бы записаться на приём.",
+    "errors": {
+      "definite": {
+        "forms": [
+          "Szeretném időpontot kérni",
+          "Időpontot szeretném kérni",
+          "Szeretném kérni egy időpontot"
+        ],
+        "fix": "Время ещё не назначено: нужен неопределённый вариант szeretnék. Szeretném употребляют, говоря о конкретной записи.",
+        "a": "szeretnék"
+      }
+    }
+  },
+  {
+    "id": "work-here",
+    "level": "A1",
+    "daily": true,
+    "goal": "Могу сказать, что работаю здесь.",
+    "prompt": "Скажите коллеге: «Я здесь работаю». Используйте itt и dolgozni.",
+    "hint": "Для «я работаю» используйте форму dolgozom; itt означает «здесь».",
+    "ok": [
+      "Itt dolgozom.",
+      "Én itt dolgozom.",
+      "Itt dolgozok."
+    ],
+    "ru": "Я здесь работаю.",
+    "errors": {
+      "person": {
+        "forms": [
+          "Itt dolgozik",
+          "Itt dolgozol",
+          "Én itt dolgozik"
+        ],
+        "fix": "Dolgozik — «он/она работает», dolgozol — «ты работаешь». Для «я» подойдёт dolgozom.",
+        "a": "dolgozom"
+      }
+    }
+  },
+  {
+    "id": "ask-price",
+    "level": "A1",
+    "daily": true,
+    "goal": "Могу спросить цену товара.",
+    "prompt": "Покажите на товар и спросите: «Сколько это стоит?» Используйте mennyibe, kerül и при желании ez.",
+    "hint": "Выражение «сколько стоит» по-венгерски: mennyibe kerül.",
+    "ok": [
+      "Mennyibe kerül ez?",
+      "Mennyibe kerül?",
+      "Ez mennyibe kerül?"
+    ],
+    "ru": "Сколько это стоит?",
+    "errors": {
+      "question": {
+        "forms": [
+          "Mennyi kerül ez",
+          "Mennyi kerül",
+          "Ez mennyi kerül"
+        ],
+        "fix": "С глаголом kerül в вопросе о цене говорим mennyibe: Mennyibe kerül?",
+        "a": "mennyibe"
       }
     }
   },

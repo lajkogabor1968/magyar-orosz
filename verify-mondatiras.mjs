@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const { rows, assess } = require('./mondatiras.js');
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:8765/';
 const even = value => String(value).normalize('NFD');
-assert.deepEqual(['A1','A2','B1','B2'].map(level=>rows.filter(r=>r.level===level).length),[5,9,4,5]);
+assert.deepEqual(['A1','A2','B1','B2'].map(level=>rows.filter(r=>r.level===level).length),[11,9,4,5]);
 const inventory = {accepted:0, known:0};
 for (const row of rows) {
   for (const answer of row.ok) {
@@ -79,7 +79,7 @@ try {
     await submit.click();
     assert.match(await reply.textContent(),/не обязательно неверный/);
     await next.click();
-    assert.match(await page.locator('#position').textContent(),/A1 · Задание 3 из 5/);
+    assert.match(await page.locator('#position').textContent(),/A1 · Задание 3 из 11/);
     await page.getByRole('button',{name:'A2',exact:true}).click();
     for (const [i,row] of rows.filter(r=>r.level==='A2').slice(0,3).entries()) {
       if(i) await next.click();
@@ -106,7 +106,7 @@ try {
     await page.getByRole('button',{name:'A1',exact:true}).click();
     assert.equal(await input.inputValue(),'Egy kávét kérek!');
     await page.getByText('Варианты ответов и критерии проверки',{exact:true}).click();
-    assert.equal(await page.locator('#key > li').count(),23);
+    assert.equal(await page.locator('#key > li').count(),29);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors,[]);
     assert.equal(posting,0);
@@ -120,4 +120,4 @@ try {
     console.log(`PASS ${width}px: catalog/home entry, optional Anna, accent, B1–B2 specific feedback, valid alternatives, unknown is ungraded, hidden model/translation, no writes.`);
   }
 } finally { await browser.close(); }
-console.log('PASS '+inventory.accepted+' prepared legitimate variants, '+inventory.known+' exact diagnostic examples, twenty-three tasks.');
+console.log('PASS '+inventory.accepted+' prepared legitimate variants, '+inventory.known+' exact diagnostic examples, twenty-nine tasks.');
