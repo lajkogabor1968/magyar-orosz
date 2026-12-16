@@ -361,7 +361,7 @@ return result}
 // Teacher-authored transfer questions: a known word in the next lesson's
 // new communicative setting. Stable unit IDs; no changes to the exam or route.
 const a2TransferBridges={
- 'appointment':['parcel','kód','A találkozón megmutatom a _____.','На встрече я покажу код.',['kódot','igazolványt','csomagot'],'kódot','kód → kódot: показать что?'],
+ 'appointment':['parcel','kód','A találkozón megmutatom a _____.','На встрече я покажу код.',['kódot','telefont','csomagot'],'kódot','kód → kódot: показать что?'],
  'market':['appointment','délután','_____ megyek a piacra.','После обеда я пойду на рынок.',['Délután','Délelőtt','Reggel'],'Délután','délután — после обеда, во второй половине дня.'],
  'train':['market','olcsó','Ez a vonatjegy _____.','Этот билет на поезд дешёвый.',['olcsó','drága','új'],'olcsó','olcsó — дешёвый; теперь говорим о билете, а не о продуктах.'],
  'repair':['train','késik','A szerelő _____.','Мастер опаздывает.',['késik','vár','telefonál'],'késik','késik — опаздывает; не только поезд, но и человек.'],
