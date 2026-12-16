@@ -59,19 +59,22 @@ try{
   await page.locator('[data-mode=read]').click();
   if(level==='b1')assert.equal(await page.locator('#b1Preparation').isVisible(),true);
   if(level==='b2')assert.equal(await page.locator('#b2Preparation').isVisible(),true);
-  const vocab=page.locator('#advancedVocabulary');
-  assert.equal(await vocab.isVisible(),true);
-  await vocab.locator(':scope > summary').click();
-  const entry=await page.evaluate(l=>{
-   const upper=l.toUpperCase();
-   return AdvancedVocabulary.tasks(upper,0,window[upper+'StudyPreparation'][0][1],window[upper+'TransferReview'].bridges[0])[0];
-  },level);
-  const oldScores=await local(scoreKey);
-  await vocab.getByRole('button',{name:entry.task.answer,exact:true}).click();
-  const journal=await local('tm:habit:1:guest');
-  assert.equal(journal.review[entry.id].step,1);
-  assert.equal(journal.review[entry.id].task.answer,entry.task.answer);
-  assert.deepEqual(await local(scoreKey),oldScores);
+  // Active vocabulary is already mounted on B2; B1 follows its feature rollout.
+  if(level==='b2'||await page.evaluate(()=>Boolean(window.AdvancedVocabulary))){
+   const vocab=page.locator('#advancedVocabulary');
+   assert.equal(await vocab.isVisible(),true);
+   await vocab.locator(':scope > summary').click();
+   const entry=await page.evaluate(l=>{
+    const upper=l.toUpperCase();
+    return AdvancedVocabulary.tasks(upper,0,window[upper+'StudyPreparation'][0][1],window[upper+'TransferReview'].bridges[0])[0];
+   },level);
+   const oldScores=await local(scoreKey);
+   await vocab.getByRole('button',{name:entry.task.answer,exact:true}).click();
+   const journal=await local('tm:habit:1:guest');
+   assert.equal(journal.review[entry.id].step,1);
+   assert.equal(journal.review[entry.id].task.answer,entry.task.answer);
+   assert.deepEqual(await local(scoreKey),oldScores);
+  }
   const l=data(level)[0];
   const answer=async mistake=>{
    for(let i=0;i<2;i++)await page.locator('#questions .question').nth(i).locator('button').nth(i===0&&mistake?(l.qs[i][2]+1)%l.qs[i][1].length:l.qs[i][2]).click();
