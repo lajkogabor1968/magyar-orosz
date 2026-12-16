@@ -24,8 +24,12 @@ try {
     await p.getByRole('button',{name:'Начать задание →',exact:true}).click();
     await p.clock.fastForward(35000);
     assert((await day()).ms>=35000);
+    // Rendering, focus, history restoration and scrollIntoView can all
+    // scroll the page without a learner doing anything.
+    await p.evaluate(()=>{window.scrollTo(0,0);document.dispatchEvent(new Event('scroll'));});
     await p.clock.fastForward(80000);
-    assert((await day()).ms>=60000&&(await day()).ms<62000,'Active time stops after one minute without interaction');
+    const idle=(await day()).ms;
+    assert(idle>=60000&&idle<62000,'Active time stops after one minute without interaction; got '+idle);
     const before=(await day()).ms;
     await p.getByRole('button',{name:'Отложить задание',exact:true}).click();
     await p.clock.fastForward(90000);

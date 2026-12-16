@@ -49,8 +49,9 @@
     if (!lastInput || now - lastInput >= 60000) tick(now);
     lastInput = document.hidden || !practicing() ? 0 : now;
   }
-  for (const event of ['pointerdown', 'keydown', 'input', 'scroll']) {
-    document.addEventListener(event, touch, { capture: true, passive: true });
+  // Programmatic scrolling (e.g. moving focus to feedback) is not study.
+  for (const event of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) {
+    document.addEventListener(event, e => { if (e.isTrusted) touch(); }, { capture: true, passive: true });
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { tick(Date.now(), true); lastInput = 0; }

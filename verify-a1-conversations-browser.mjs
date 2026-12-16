@@ -149,23 +149,25 @@ try {
 
   for (const level of ['B1','B2']) {
     await chooseLevel(level);
-    const count=level==='B1'?13:22;
+    const dialogues=level==='B1'?20:10;
+    const count=level==='B1'?23:22;
     assert.equal(await page.locator('#homeProgressBar').evaluate(bar=>bar.max),count);
     await extras();
     assert.ok(await page.locator('#openCourseMap').isVisible());
-    assert.equal(await text('homeLessonPosition'),'Диалог 1 из 10 · учебный маршрут '+level);
+    assert.equal(await text('homeLessonPosition'),'Диалог 1 из '+dialogues+' · учебный маршрут '+level);
     const daily=page.locator('.a1-daily-mission-entry a').first();
     assert.ok(await daily.isVisible());
     assert.equal(await daily.getAttribute('href'),'a1-mission.html?level='+level+'&start=1');
     await click('landingChooseLesson');
-    assert.equal(await page.locator('#studyHub').isVisible(),true);
-    const directory = page.locator('#studyHub .level-directory');
-    assert.equal(await directory.locator('h2').evaluate(h => h === document.activeElement), true);
-    const lessons = directory.locator('details').filter({ has: page.getByText('Уроки курса', { exact:true }) });
-    await lessons.locator('summary').click();
-    const dialogueRoute = lessons.getByRole('link', { name:/Диалоги по темам/ });
-    assert.equal(await dialogueRoute.getAttribute('href'), level.toLowerCase()+'.html');
+    await page.waitForURL('**/tanulasi-terkep.html?level='+level);
+    const free = page.locator('#free-course');
+    await free.locator('summary').click();
+    const dialogueRoute = free.locator('#lessons li').first().getByRole('link');
+    const href = new URL(await dialogueRoute.getAttribute('href'),page.url());
+    assert.equal(href.pathname.split('/').at(-1),level.toLowerCase()+'.html');
+    assert.equal(href.searchParams.get('lesson'),'0');
     await dialogueRoute.click();
+    assert.equal(new URL(page.url()).searchParams.has('route'),false,'Free study does not enter the guided route');
     assert.equal(new URL(page.url()).pathname.split('/').at(-1), level.toLowerCase()+'.html');
     await page.goto(home);
     assert.equal(await page.locator('#landingLevelMenu input:checked').inputValue(),level);
