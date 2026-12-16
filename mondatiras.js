@@ -259,6 +259,7 @@ const rows = [
   },
   {
     "id": "parcel",
+    "daily": true,
     "level": "A2",
     "goal": "Могу попросить выдать посылку.",
     "prompt": "В пункте выдачи скажите: «Я хотел(а) бы забрать посылку». Используйте átvenni и egy csomag.",
@@ -351,6 +352,64 @@ const rows = [
         ],
         "fix": "С единственным числом a csap употребляем működik. Отрицание ставится перед ним: nem működik.",
         "a": "működik"
+      }
+    }
+  },
+  {
+    "id": "move-appointment",
+    "level": "A2",
+    "daily": true,
+    "goal": "Могу вежливо перенести запись на другой день.",
+    "prompt": "Спросите: «Мы могли бы перенести запись на пятницу?» Используйте áttenni, időpont и péntek.",
+    "hint": "Для нового дня встречи: péntekre («на пятницу»). Pénteken значит «в пятницу» и может описывать день, когда вы будете менять запись.",
+    "ok": [
+      "Áttehetnénk az időpontot péntekre?",
+      "Át tudnánk tenni az időpontot péntekre?",
+      "Péntekre tehetnénk át az időpontot?"
+    ],
+    "ru": "Мы могли бы перенести запись на пятницу?",
+    "errors": {
+      "time": {
+        "forms": [
+          "Áttehetnénk az időpontot pénteken",
+          "Át tudnánk tenni az időpontot pénteken"
+        ],
+        "fix": "Pénteken — «в пятницу»: когда вы меняете запись. Здесь спрашивают, на какой день её перенести. Нужна форма péntekre.",
+        "a": "péntekre"
+      }
+    }
+  },
+  {
+    "id": "move-into-flat",
+    "level": "A2",
+    "daily": true,
+    "goal": "Могу сказать, куда переезжаю.",
+    "prompt": "Скажите: «Я переезжаю в квартиру поменьше». Используйте költözöm, kisebb и lakás.",
+    "hint": "Спросите себя: куда? Для движения внутрь квартиры используется -ba: lakásba.",
+    "ok": [
+      "Egy kisebb lakásba költözöm.",
+      "Kisebb lakásba költözöm.",
+      "Költözöm egy kisebb lakásba."
+    ],
+    "ru": "Я переезжаю в квартиру поменьше.",
+    "errors": {
+      "direction": {
+        "forms": [
+          "Egy kisebb lakásban költözöm",
+          "Kisebb lakásban költözöm",
+          "Költözöm egy kisebb lakásban"
+        ],
+        "fix": "Lakásban отвечает на вопрос «где?». Здесь нужен ответ на «куда?» — lakásba.",
+        "a": "lakásba"
+      },
+      "source": {
+        "forms": [
+          "Egy kisebb lakásból költözöm",
+          "Kisebb lakásból költözöm",
+          "Költözöm egy kisebb lakásból"
+        ],
+        "fix": "Lakásból отвечает на вопрос «откуда?»: вы выезжаете из квартиры. Здесь речь о месте назначения: lakásba.",
+        "a": "lakásba"
       }
     }
   },

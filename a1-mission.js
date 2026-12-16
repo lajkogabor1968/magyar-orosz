@@ -261,6 +261,7 @@ function render(jump=false,part=''){
   root.append(actionBox(link('Продолжить курс '+level,'./?level='+level)));
   if(!demo&&storage){
    const writing={
+    A2:{'parcel':'parcel','move-visit':'move-appointment','new-home':'move-into-flat'},
     B1:{'tap-repair':'tap-still-drips','shop-return':'return-item','shift-swap':'swap-a-shift'},
     B2:{'hybrid':'hybrid-trial','source-check':'verify-before-sharing','travel-compromise':'rainy-day-transport'}
    };
