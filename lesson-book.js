@@ -662,20 +662,15 @@ function renderReading(){
   answers.append(button);
  });
 }
-// A1: word cards and explanations must come before the reading-comprehension
-// question. Keep the original A2 layout and every existing progress key intact.
+// A1 and A2: teach words and grammar before reading comprehension.
+// Move existing DOM nodes rather than rebuilding activities or changing saved progress.
 function placeReadingAfterTeaching(){
  const original=$('lessonWords')?.querySelector('.lesson-reading');
  const writing=$('lessonComposition');
  if(!original||!writing)return;
  const compositionHeading=writing.querySelector(':scope > h3');
- if(compositionHeading)compositionHeading.textContent=level==='A1'?'Теперь напишите свой текст':'Мини-сочинение';
+ if(compositionHeading)compositionHeading.textContent='Теперь напишите свой текст';
  const moved=$('a1ReadingPractice');
- if(level!=='A1'){
-  $('lessonWords').prepend(original);
-  if(moved){original.append(...Array.from(moved.childNodes));moved.remove()}
-  return;
- }
  const heading=original.querySelector(':scope > h3');
  const actions=$('lessonReadingPlay')?.closest('.lesson-actions');
  const lines=$('lessonReadingLines'),check=original.querySelector('.lesson-reading-check');
@@ -685,6 +680,18 @@ function placeReadingAfterTeaching(){
  if(!moved)panel.append(heading,actions,lines,check);
  writing.prepend(panel);
  $('integratedFlashcardOpen').after(original);
+ // Supplementary vocabulary games are available on request, not another
+ // mandatory-looking start button next to the primary learning cards.
+ const game=$('lessonWords').querySelector('.lesson-minigame');
+ if(game){
+  let extra=$('lessonOptionalGame');
+  if(!extra){
+   extra=el('details',undefined,'lesson-reference');extra.id='lessonOptionalGame';
+   extra.append(el('summary','Дополнительная игра со словами (по желанию)'));
+   game.before(extra);extra.append(game);
+  }
+  extra.open=false;
+ }
 }
 function renderGrammarExamples(){
  const target=$('integratedGrammarExamples');
@@ -1238,7 +1245,7 @@ function renderAnnaLesson(){
  ];
  if(level==='A2'){
   suggestions[0]=['Откройте переводы пяти разных карточек, чтобы продолжить. Начните с одной.','A továbblépéshez nyisd meg öt különböző kártya fordítását. Kezdj eggyel.'];
-  suggestions[4]=['Напишите короткий текст по образцу и проверьте его структуру.','Írj rövid szöveget a minta alapján, majd nézd át a szerkezetét.'];
+  suggestions[4]=['Прочитайте текст и ответьте на вопрос. Затем напишите свой текст по образцу и проверьте его структуру.','Olvasd el a szöveget, válaszolj a kérdésre, majd írj saját szöveget a minta alapján, és ellenőrizd a szerkezetét.'];
  }
  const failedGate=guided&&step===5&&testCompleted&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length));
  if(failedGate){
@@ -1300,7 +1307,7 @@ function stageView(){
  const cardHint=$('lessonCardHint');
  if(cardHint)cardHint.hidden=level==='A1';
  if(cardHint)cardHint.textContent=level==='A1'?'Послушайте и откройте перевод первых '+requiredCardCount()+' слов: именно они войдут в итоговую проверку. Остальные карточки доступны для дополнительного изучения.':'Послушайте слово, вспомните значение и откройте перевод пяти разных карточек.';
- $('integratedLessonIntro').textContent=[vocabularyIntro,'Прочитайте правило по-русски и ответьте на один вопрос.','Послушайте реплику и повторите её вслух.',level==='A2'?'Напишите правильно три разных слова.':'Напишите правильно три разных слова; в первом уроке минимум два с долгой гласной.',level==='A1'?'Сначала прочитайте и прослушайте текст, ответьте на вопрос по содержанию. Затем напишите свой текст по образцу.':'Напишите небольшой текст по образцу и проверьте его структуру.','Ответьте на вопросы и узнайте результат сразу.'][step];
+ $('integratedLessonIntro').textContent=[vocabularyIntro,'Прочитайте правило по-русски и ответьте на один вопрос.','Послушайте реплику и повторите её вслух.',level==='A2'?'Напишите правильно три разных слова.':'Напишите правильно три разных слова; в первом уроке минимум два с долгой гласной.','Прочитайте и прослушайте текст, ответьте на вопрос по содержанию. Затем напишите свой текст по образцу и проверьте его структуру.','Ответьте на вопросы и узнайте результат сразу.'][step];
  $('integratedStepNext').textContent=step===5?'Завершить урок':'Следующий шаг';
  $('integratedStepNext').disabled=!canAdvance()||(guided&&step===5&&testCompleted&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length)));
  guidedUI();
