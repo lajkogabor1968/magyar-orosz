@@ -42,12 +42,23 @@ try{
    assert.equal(await page.locator('#b1Preparation dt').count(),3);
    assert.equal(await page.locator('#b1Preparation dl').isVisible(),true);
   }
+  if(level==='b2'){
+   const prep=page.locator('#b2Preparation');
+   assert.equal(await prep.isVisible(),true);
+   assert.equal(await prep.locator('dl').isVisible(),false);
+   await prep.locator('summary').click();
+   assert.equal(await prep.locator('dt').count(),4);
+   assert.equal(await prep.locator('dl').isVisible(),true);
+   assert.equal(await prep.getByRole('heading',{name:'Как обосновать мнение?'}).isVisible(),true);
+  }
   await page.locator('[data-mode=listen]').click();
   if(level==='b1')assert.equal(await page.locator('#b1Preparation').isVisible(),false);
+  if(level==='b2')assert.equal(await page.locator('#b2Preparation').isVisible(),false);
   assert.equal(await page.locator('#dialogueTasks').isVisible(),false);
   assert.equal(await page.locator('#next').isDisabled(),true);
   await page.locator('[data-mode=read]').click();
   if(level==='b1')assert.equal(await page.locator('#b1Preparation').isVisible(),true);
+  if(level==='b2')assert.equal(await page.locator('#b2Preparation').isVisible(),true);
   const l=data(level)[0];
   const answer=async mistake=>{
    for(let i=0;i<2;i++)await page.locator('#questions .question').nth(i).locator('button').nth(i===0&&mistake?(l.qs[i][2]+1)%l.qs[i][1].length:l.qs[i][2]).click();
