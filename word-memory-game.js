@@ -31,22 +31,23 @@ window.WordMemoryGame=(()=>{
    .tm-memory-tile[data-state=wrong]{background:#fff0d9!important;color:#783e12!important;border-color:#ba7c34!important}
    .tm-memory-tile:focus-visible,.tm-memory-panel button:focus-visible{outline:3px solid #e29b32!important;outline-offset:2px}
    .tm-memory-panel button{min-height:44px}
+   .tm-memory-panel [hidden]{display:none!important}
    .tm-memory-panel progress{width:100%;accent-color:#27855b}
    .tm-memory-panel [role=status]{min-height:2em}
    .tm-memory-preview{display:grid;gap:.3rem}
    @media(min-width:660px){.tm-memory-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
    @media(prefers-reduced-motion:no-preference){.tm-memory-tile[data-state=matched]{animation:tm-memory-win .24s ease-out}@keyframes tm-memory-win{50%{transform:scale(.97)}}}
   `);details.append(css);
-  let generation=0,timer=null;
-  function start(){
-   generation++;clearTimeout(timer);panel.replaceChildren();
+  function start(focusBoard=false){
+   panel.replaceChildren();
    const cards=deck(words),matched=new Set();let first=null,second=null,moves=0,errors=0,streak=0,bestStreak=0,locked=false,done=false;
    const buttons=[],stats=node('div',undefined,'tm-memory-stats'),progress=node('progress'),status=node('p','Откройте две карточки: венгерское слово и его перевод.');
    status.setAttribute('role','status');progress.max=words.length;progress.value=0;progress.setAttribute('aria-label','Найденные пары');
    const board=node('div',undefined,'tm-memory-grid'),preview=node('details'),previewList=node('div',undefined,'tm-memory-preview');
    preview.append(node('summary','Нужна помощь? Посмотреть слова'));
-   for(const p of words){const line=node('p',p.hu+' — '+p.ru);previewList.append(line);}preview.append(previewList);
-   const reset=node('button','Перемешать и начать заново');reset.type='button';reset.onclick=start;
+   for(const p of words){const line=node('p'),hu=node('span',p.hu),ru=node('span',p.ru);hu.lang='hu';ru.lang='ru';line.append(hu,' — ',ru);previewList.append(line);}preview.append(previewList);
+   const resume=node('button','Закрыть карточки и продолжить');resume.type='button';resume.hidden=true;
+   const reset=node('button','Перемешать и начать заново');reset.type='button';reset.onclick=()=>start(true);
    const checkStats=()=>{stats.textContent='Пары '+matched.size+'/'+words.length+' · Ходы '+moves+' · Ошибки '+errors+' · Серия '+streak;progress.value=matched.size;};
    function paint(i,state){
     const button=buttons[i],card=cards[i];button.dataset.state=state;
@@ -55,6 +56,10 @@ window.WordMemoryGame=(()=>{
     button.setAttribute('aria-label',visible?card.text+(state==='matched'?' · пара найдена':''):'Карточка '+(i+1)+' · закрыта');
     button.setAttribute('aria-pressed',String(visible));button.disabled=state==='matched';
    }
+   resume.onclick=()=>{
+    const next=second;paint(first,'closed');paint(second,'closed');first=second=null;locked=false;resume.hidden=true;
+    status.textContent='Выберите следующую пару.';buttons[next].focus();
+   };
    function pick(i){
     if(locked||done||matched.has(cards[i].pair)||i===first)return;
     paint(i,'open');if(cards[i].lang==='hu'&&typeof speak==='function')speak(cards[i].text);
@@ -67,12 +72,13 @@ window.WordMemoryGame=(()=>{
      else{status.textContent='✓ Отлично! Пара найдена.';buttons.find(b=>!b.disabled&&b.dataset.state==='closed')?.focus();}
     }else{
      errors++;streak=0;paint(first,'wrong');paint(second,'wrong');checkStats();
-     status.textContent='Эти карточки не образуют пару. Запомните их и попробуйте снова.';
-     const current=generation;timer=setTimeout(()=>{if(current!==generation)return;paint(first,'closed');paint(second,'closed');first=second=null;locked=false;},1800);
+     status.textContent='Это не пара. Можно прочитать обе карточки, а когда будете готовы — продолжить.';
+     resume.hidden=false;resume.focus();
     }
    }
    cards.forEach((card,i)=>{const b=node('button',undefined,'tm-memory-tile');b.type='button';buttons.push(b);paint(i,'closed');b.onclick=()=>pick(i);board.append(b);});
-   checkStats();panel.append(node('p','Запомните карточки и найдите все пары. Без ограничения времени.'),stats,progress,board,status,preview,reset);
+   checkStats();panel.append(node('p','Запомните карточки и найдите все пары. Без ограничения времени.'),stats,progress,board,status,resume,preview,reset);
+   if(focusBoard)buttons[0]?.focus();
   }
   details.addEventListener('toggle',()=>{if(details.open&&!panel.childElementCount)start();});
   return details;
