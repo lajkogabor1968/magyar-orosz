@@ -358,6 +358,54 @@ if(level==='A1'){
  }
 }
 return result}
+// Teacher-authored transfer questions: a known word in the next lesson's
+// new communicative setting. Stable unit IDs; no changes to the exam or route.
+const a2TransferBridges={
+ 'appointment':['parcel','kód','A találkozón megmutatom a _____.','На встрече я покажу код.',['kódot','igazolványt','csomagot'],'kódot','kód → kódot: показать что?'],
+ 'market':['appointment','délután','_____ megyek a piacra.','После обеда я пойду на рынок.',['Délután','Délelőtt','Reggel'],'Délután','délután — после обеда, во второй половине дня.'],
+ 'train':['market','olcsó','Ez a vonatjegy _____.','Этот билет на поезд дешёвый.',['olcsó','drága','új'],'olcsó','olcsó — дешёвый; теперь говорим о билете, а не о продуктах.'],
+ 'repair':['train','késik','A szerelő _____.','Мастер опаздывает.',['késik','vár','telefonál'],'késik','késik — опаздывает; не только поезд, но и человек.'],
+ 'invitation':['repair','csap','A konyhában elromlott a _____.','На кухне сломался кран.',['csap','telefon','rádió'],'csap','csap — кран; объясняем гостю бытовую проблему.'],
+ 'lost':['invitation','vendég','A _____ itt hagyta a táskáját.','Гость оставил здесь свою сумку.',['vendég','barát','szomszéd'],'vendég','vendég — гость; теперь ищем потерянную вещь.'],
+ 'pharmacy':['lost','kulcs','A táskában van a _____.','Ключ находится в сумке.',['kulcs','telefon','pénz'],'kulcs','kulcs — ключ; проверяем, где находится знакомая вещь.'],
+ 'clothes':['pharmacy','gyógyszer','A _____ a táskámban van.','Лекарство у меня в сумке.',['gyógyszer','kulcs','telefon'],'gyógyszer','gyógyszer — лекарство; переносим слово в другую бытовую ситуацию.'],
+ 'workhelp':['clothes','szűk','A munkaruhám túl _____.','Моя рабочая одежда слишком тесная.',['szűk','drága','nagy'],'szűk','szűk — тесный; munkaruha — рабочая одежда.'],
+ 'new-colleague':['workhelp','kolléga','A _____ segít nekem.','Коллега помогает мне.',['kolléga','vendég','szerelő'],'kolléga','kolléga — коллега; используем слово при знакомстве на работе.']
+};
+const a2TransferKey='magyarorosz.a2-transfer-bridges.v1';
+function renderA2TransferBridge(){
+ $('a2TransferBridge')?.remove();
+ if(level!=='A2'||lessonIndex<4)return;
+ const current=window.A2Units?.[lessonIndex-3],previous=window.A2Units?.[lessonIndex-4];
+ const item=a2TransferBridges[current?.id];
+ if(!item||item[0]!==previous?.id||!previous.lesson.words.includes(item[1]))return;
+ if(!read(KEY).completed?.[level+':'+(lessonIndex-1)])return;
+ const [source,word,prompt,translation,choices,answer,explanation]=item;
+ const done=!!read(a2TransferKey)[current.id];
+ const panel=el('details',undefined,'lesson-reference');panel.id='a2TransferBridge';
+ panel.open=step===0&&!done;
+ const heading=el('summary',done?'✓ Связь с прошлым уроком · повторить':'Вспомните прошлый урок · 1 вопрос');
+ const question=el('p',prompt);question.lang='hu';
+ const options=el('div',undefined,'lesson-answer-options');
+ const report=el('p');report.setAttribute('role','status');report.setAttribute('aria-live','polite');
+ panel.append(heading,el('p','Вы уже знаете это слово. Используйте его в новой ситуации. Можно пропустить.'),question,el('p',translation),options,report);
+ for(const choice of randomOrder(choices)){
+  const button=el('button',choice,'integrated-answer');button.type='button';button.lang='hu';
+  button.onclick=()=>{
+   if(choice!==answer){
+    button.classList.add('wrong');button.disabled=true;
+    report.textContent='Попробуйте ещё раз. Прочитайте русский перевод.';return;
+   }
+   highlightAnswerButtons(options,button,answer);
+   options.querySelectorAll('button').forEach(b=>b.disabled=true);
+   report.textContent='✓ Верно! '+prompt.replace('_____',answer)+' '+explanation;
+   heading.textContent='✓ Связь с прошлым уроком';
+   const state=read(a2TransferKey);state[current.id]=true;
+   try{localStorage.setItem(a2TransferKey,JSON.stringify(state))}catch(_){}
+  };options.append(button);
+ }
+ $('integratedFlashcard').before(panel);
+}
 function reviewPreviousErrors(){
  const pane=$('lessonPreviousErrors');
  pane.hidden=true;reviewItems=[];reviewPosition=0;
@@ -1499,7 +1547,7 @@ function renderFirstPhrases(){
  }
  starter.append(list);
 }
-function render(){window.TanuloVoiceCompareReset?.();$('integratedAdvanceAdvice').hidden=true;note('');const l=lesson();reviewPreviousErrors();
+function render(){window.TanuloVoiceCompareReset?.();$('integratedAdvanceAdvice').hidden=true;note('');const l=lesson();reviewPreviousErrors();renderA2TransferBridge();
  renderLinkedTopics();
  renderFirstPhrases();
  const shortPractice=$('integratedShortPractice');
