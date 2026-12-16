@@ -9,20 +9,24 @@ const read = (name) => readFileSync(new URL(name, base), 'utf8');
 const context = { window: {} };
 
 runInNewContext(read('ecl-data.js'), context);
-const originals = JSON.stringify(context.window.ECL_DIALOGUES);
-assert.equal(context.window.ECL_DIALOGUES.length, 17, 'A meglévő ECL-tananyag 17 témakörös.');
+const existing = context.window.ECL_DIALOGUES;
+const originals = JSON.stringify(existing);
+assert.deepEqual(Array.from(existing, (lesson) => lesson.id), [...Array.from({ length: 17 }, (_, i) => i + 1), 27], 'A 17 eredeti téma és a karácsonyi párbeszéd megmaradt.');
+assert.ok(['A2', 'A2–B1'].includes(existing.find((lesson) => lesson.id === 27)?.level), 'A karácsonyi párbeszéd elérhető az A2-es tanulóknak.');
 
 runInNewContext(read('ugyintezes-data.js'), context);
 const all = context.window.ECL_DIALOGUES;
-assert.equal(all.length, 26, 'Az ügyintézési leckék száma kilenc.');
-assert.equal(JSON.stringify(all.slice(0, 17)), originals, 'A régi leckék változatlanok.');
-assert.deepEqual(Array.from(all.slice(17), (lesson) => lesson.id), [18, 19, 20, 21, 22, 23, 24, 25, 26]);
-const earlierLessonsHash = createHash('sha256').update(JSON.stringify(all.slice(17, 23).map((lesson) => ({ ...lesson, level: 'A2' })))).digest('hex');
+const isAdmin = (lesson) => lesson.id >= 18 && lesson.id <= 26;
+const admin = all.filter(isAdmin);
+assert.equal(all.length, 27, 'Kilenc ügyintézési leckével együtt 27 téma van.');
+assert.equal(JSON.stringify(all.filter((lesson) => !isAdmin(lesson))), originals, 'A már meglévő leckék változatlanok.');
+assert.deepEqual(Array.from(admin, (lesson) => lesson.id), [18, 19, 20, 21, 22, 23, 24, 25, 26]);
+const earlierLessonsHash = createHash('sha256').update(JSON.stringify(admin.slice(0, 6).map((lesson) => ({ ...lesson, level: 'A2' })))).digest('hex');
 assert.equal(earlierLessonsHash, '7dd34a452d6e03d4e31ad5cc976a205e01ed5d3a48373230567d883927d72d12', 'A korábbi hat ügyintézési lecke tartalma változatlan, csak a szintje módosult.');
 assert.equal(new Set(all.map((lesson) => lesson.id)).size, all.length, 'Nincs ismétlődő leckeazonosító.');
-assert.ok(!all.filter((lesson) => lesson.level === 'A2' || lesson.level === 'A2–B1').some((lesson) => lesson.id >= 18), 'A részletes ügyintézés nem kerülhet az A2-választékba.');
+assert.ok(!all.filter((lesson) => lesson.level === 'A2' || lesson.level === 'A2–B1').some(isAdmin), 'A részletes ügyintézés nem kerülhet az A2-választékba.');
 
-for (const lesson of all.slice(17)) {
+for (const lesson of admin) {
   assert.equal(lesson.level, 'B1');
   assert.ok(lesson.lines.length >= 10, `${lesson.id}: életszerű párbeszéd`);
   assert.equal(lesson.translations.length, lesson.lines.length, `${lesson.id}: minden megszólaláshoz fordítás`);
@@ -57,11 +61,11 @@ for (const lesson of all.slice(17)) {
 }
 
 runInNewContext(read('ugyintezes-data.js'), context);
-assert.equal(all.length, 26, 'A tananyag kétszeri betöltése nem hoz létre duplikátumot.');
+assert.equal(all.length, 27, 'A tananyag kétszeri betöltése nem hoz létre duplikátumot.');
 
 const page = read('ecl.html');
 assert.match(page, /<script src="ecl-data\.js"><\/script><script src="ugyintezes-data\.js"><\/script><script src="ecl-reading-pairs\.js(?:\?[^"]+)?"><\/script><script src="ecl\.js(?:\?[^"]+)?"><\/script>/);
-assert.match(page, /26 témakör/);
+assert.match(page, /27 témakör/);
 assert.match(read('index.html'), /href="ecl\.html\?lesson=18"/);
 assert.match(read('index.html'), /href="ecl\.html\?lesson=21"/);
 assert.match(read('index.html'), /href="ecl\.html\?lesson=24"/);
@@ -71,7 +75,6 @@ assert.match(read('ecl.js'), /createElement\('details'\);details\.className='sen
 assert.match(read('ecl.js'), /if\(!lesson\|\|mode!=='listen'\|\|!checked\)return;renderLines/, 'A hallásértési átirat csak ellenőrzés után nyitható meg.');
 assert.match(read('ecl.js'), /changeLevel\(targetLevel\)/, 'A mélylink a B1 szintet is kiválasztja.');
 
-const admin = all.slice(17);
 const count = (key) => admin.reduce((total, item) => total + item[key].length, 0);
 console.log(`✓ Ügyintézési leckék: ${admin.length} B1-es párbeszéd, ${count('lines')} megszólalás, ${count('glossary')} szószedetelem, ${count('questions') + admin.length} feladat.`);
 console.log('✓ Az A2-választék nem tartalmaz részletes ügyintézést; a régi 17 lecke, az előző 6 lecke tartalma és az eredménykulcs megmaradt.');
