@@ -44,30 +44,38 @@ window.WordQuestGame=(()=>{
    @media(max-width:390px){.tm-quest-choices{grid-template-columns:1fr}}
   `));
   let pos=0,errors=0,firstTry=0,bag=[],mistake=false,solved=false;
-  const start=()=>{deck=tasks(rows,level);pos=0;errors=0;firstTry=0;bag=[];draw()};
-  function draw(){
+  const start=(moveFocus=false)=>{deck=tasks(rows,level);pos=0;errors=0;firstTry=0;bag=[];draw(moveFocus)};
+  function draw(moveFocus=false){
    body.replaceChildren();mistake=false;solved=false;
    const route=n('div',undefined,'tm-quest-route');
    deck.forEach((t,i)=>{const box=n('div',undefined,'tm-quest-stop');box.dataset.state=i<pos?'done':i===pos?'current':'locked';box.append(n('strong',i<pos?'✓ '+t.stop[0]:i===pos?t.stop[0]:'🔒'),n('span',t.stop[1]));if(i===pos)box.setAttribute('aria-current','step');route.append(box);});
    const progress=n('progress');progress.max=deck.length;progress.value=pos;progress.setAttribute('aria-label','Пройденные этапы');
    const inventory=n('div','🎒 '+(bag.length?bag.map(x=>x[2]+' '+x[3]).join(' · '):'Рюкзак пока пуст'),'tm-quest-inventory');inventory.setAttribute('aria-live','polite');
    body.append(n('p',theme.goal),route,progress,inventory);
-   if(pos===deck.length){body.append(n('h3','🏆 Квест завершён!'),n('p','Этапы: '+pos+'/'+deck.length+' · С первого раза: '+firstTry+' · Ошибки: '+errors));const again=n('button','Новый маршрут');again.type='button';again.onclick=start;body.append(again);again.focus();return;}
+   if(pos===deck.length){const title=n('h3','🏆 Квест завершён!');title.tabIndex=-1;body.append(title,n('p','Этапы: '+pos+'/'+deck.length+' · С первого раза: '+firstTry+' · Ошибки: '+errors));const again=n('button','Новый маршрут');again.type='button';again.onclick=()=>start(true);body.append(again);title.focus();return;}
    const t=deck[pos],scene=n('div',undefined,'tm-quest-scene');
    scene.append(n('p',t.stop[0]+' '+t.stop[1]+' · '+(pos+1)+'/'+deck.length),n('p',t.lang==='hu'?'Вспомните русский перевод, чтобы открыть этап.':'Вспомните венгерское выражение, чтобы открыть этап.'));
-   const prompt=n('h3',t.prompt);prompt.lang=t.lang;scene.append(prompt);body.append(scene);
+   const prompt=n('h3',t.prompt);prompt.lang=t.lang;prompt.tabIndex=-1;scene.append(prompt);body.append(scene);
    if(t.lang==='hu'&&typeof speak==='function'){const audio=n('button','🔊 Слушать');audio.type='button';audio.onclick=()=>speak(t.word.hu);body.append(audio);}
    const group=n('div',undefined,'tm-quest-choices'),report=n('p','');report.setAttribute('role','status');
    const hint=n('details'),label=n('summary','Нужна подсказка?');hint.append(label,n('p',t.word.hu+' — '+t.word.ru));hint.addEventListener('toggle',()=>{if(hint.open&&!solved)mistake=true;});
    for(const choice of t.choices){const b=n('button',choice);b.type='button';b.lang=t.answerLang;group.append(b);b.onclick=()=>{
     if(solved)return;
-    if(norm(choice)!==norm(t.answer)){errors++;mistake=true;b.disabled=true;report.textContent='Не совсем. Попробуйте ещё раз или откройте подсказку.';return;}
+    if(norm(choice)!==norm(t.answer)){
+     const buttons=[...group.querySelectorAll('button')], index=buttons.indexOf(b);
+     errors++;mistake=true;b.disabled=true;
+     report.textContent='Не совсем. Попробуйте ещё раз или откройте подсказку.';
+     const following=buttons.slice(index+1).concat(buttons.slice(0,index)).find(button=>!button.disabled);
+     (following||label).focus();
+     return;
+    }
     solved=true;if(!mistake)firstTry++;bag.push(t.stop);inventory.textContent='🎒 '+bag.map(x=>x[2]+' '+x[3]).join(' · ');
     group.querySelectorAll('button').forEach(x=>x.disabled=true);b.dataset.state='correct';
     report.textContent='✓ '+t.word.hu+' — '+t.word.ru+' · '+t.stop[2]+' '+t.stop[3]+' получено!';
-    const next=n('button',pos===deck.length-1?'Завершить квест':'Открыть следующий этап →');next.type='button';next.onclick=()=>{pos++;draw();if(pos<deck.length)body.querySelector('.tm-quest-choices button')?.focus();};body.append(next);next.focus();
+    const next=n('button',pos===deck.length-1?'Завершить квест':'Открыть следующий этап →');next.type='button';next.onclick=()=>{pos++;draw(true);};body.append(next);next.focus();
    };}
    body.append(group,report,hint);
+   if(moveFocus)prompt.focus();
   }
   details.addEventListener('toggle',()=>{if(details.open&&!body.childElementCount)start();});
   return details;
