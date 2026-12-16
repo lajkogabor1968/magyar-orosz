@@ -38,8 +38,8 @@ window.CourseReview = (() => {
       const ids=StudyHabit.due('book:'+level+':').filter(id=>StudyHabit.task(id));
       if(ids.length){
         count+=ids.length;
-        const btn=node('button','Повторить задания '+level+' · '+ids.length);
-        btn.onclick=()=>practice(ids,refresh);list.append(btn);
+        const btn=node('button','Повторить задания '+level+' · '+ids.length+(level==='A2'?' (по 5)':''));
+        btn.onclick=()=>practice(level==='A2'?ids.slice(0,5):[...ids],refresh);list.append(btn);
       }
       const grammarIds=StudyHabit.due('grammar:'+level+':').filter(id=>StudyHabit.task(id));
       if(grammarIds.length){
@@ -63,13 +63,16 @@ window.CourseReview = (() => {
     dialog.id='courseReview';dialog.setAttribute('aria-label','Повторение');
     document.body.append(dialog);
     dialog.onclose=()=>{dialog.remove();refresh();};
+    const total=ids.length;
+    let position=0;
     function draw(){
       const id=ids.shift(),task=StudyHabit.task(id);
       if(!task){dialog.close();return;}
       const quit=node('button','← Назад');quit.onclick=()=>dialog.close();
       const form=node('form',''),report=node('p','');
       report.setAttribute('role','status');
-      dialog.replaceChildren(quit,node('h2',task.prompt),form,report);
+      position++;
+      dialog.replaceChildren(quit,node('p','Повторение · '+position+' / '+total),node('h2',task.prompt),form,report);
       const norm=task.normalization==='grammar' ? window.GrammarHabit.normalize : s=>s.trim().normalize('NFC').toLocaleLowerCase('hu-HU');
       function answer(value,btn){
         if(!value.trim())return;
