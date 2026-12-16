@@ -165,7 +165,10 @@ try {
     }
     const sixth=await el('integratedCardHungarian').innerText();
     assert.match(await el('integratedCardPosition').innerText(),/Блок 2 · Слово 1/);
-    await click('a1PackPause'); await page.reload();
+    await click('a1PackPause');
+    assert.equal(new URL(page.url()).searchParams.has('a1lesson'),false,'Pausing a deep-linked A1 lesson returns to a reloadable home');
+    await page.reload();
+    await el('landingExtras').waitFor({state:'visible'});
     if(index===0){
       assert.match(await el('homeLessonPosition').innerText(),/блок 2 из 2/);
       await click('landingChooseLesson');

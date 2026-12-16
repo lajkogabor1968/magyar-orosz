@@ -366,6 +366,12 @@
   home.textContent = '⌂ Главная';
   home.setAttribute('aria-label', 'Вернуться на главную страницу');
   home.onclick = () => {
+    const url = new URL(location.href);
+    if (url.searchParams.get('level') === 'A1' && url.searchParams.has('a1lesson')) {
+      url.searchParams.delete('a1lesson');
+      url.searchParams.delete('guided');
+      history.replaceState(history.state, '', url);
+    }
     const radio = menu.querySelector('input[value="' + activeLevel() + '"]');
     if (radio) radio.checked = true;
     refreshLanding();
