@@ -410,7 +410,7 @@ const a2TransferBridges={
 const a1TransferBridges={
  "1":["telefon","Ez egy _____.","Это телефон.",["telefon","taxi","rádió"],"telefon"],
  "2":["magyar","Én _____ vagyok.","Я венгр / венгерка.",["magyar","angol","német"],"magyar"],
- "3":["anya","Ő _____.","Она — мама.",["anya","apa","tanár"],"anya"],
+ "3":["anya","Ez az _____.","Это мама.",["anya","apa","autó"],"anya"],
  "4":["asztal","Ez egy _____.","Это стол.",["asztal","szék","ágy"],"asztal"],
  "5":["tea","Kérek egy _____.","Чашку чая, пожалуйста.",["teát","kávét","vizet"],"teát"],
  "6":["ma","_____ tanulok.","Сегодня я учусь.",["Ma","Holnap","Reggel"],"Ma"],
