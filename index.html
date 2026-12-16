@@ -43,13 +43,17 @@
       </fieldset>
       </div>
     </header>
-    <a class="course-portal-back" href="../abece-kaland/digitalis-tanulomuhely/#hu">← Назад к каталогу</a>
     <h1 id="landingTitle" tabindex="-1">Венгерский с нуля</h1>
 <style>
 #landingScreen{padding-top:clamp(16px,3vw,32px)}
 #landingScreen .course-header{flex-wrap:wrap}
 #landingScreen .course-home{min-width:0}
 #landingScreen #landingStart{width:100%;min-height:54px;font-size:1.13rem} #landingExtras{margin-top:1rem}
+#landingScreen .home-essential{margin:.75rem 0;display:grid;grid-template-columns:minmax(0,1fr)}
+#landingScreen .home-essential button{width:100%;min-height:44px;padding:.65rem .85rem;border:1px solid #90bca8;border-radius:.65rem;background:#fff;color:#165246;font:inherit;font-weight:650;text-align:left;cursor:pointer}
+#landingScreen .home-essential button:focus-visible{outline:3px solid #aa5a00;outline-offset:3px}
+#landingScreen #homeReview{margin:.75rem 0}
+#landingScreen .teacher-credit{font-size:.86rem;line-height:1.45;text-align:center;margin:1.25rem 0 .4rem;color:inherit;opacity:.9}
 #dailyHU{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#124e44;color:white;padding:clamp(16px,3vw,24px);border-radius:20px;text-decoration:none;margin:0 0 16px}
 #dailyHU strong,#dailyHU small{display:block;color:white;text-align:left}
 #dailyHU strong{font-size:1.28rem}
@@ -72,10 +76,14 @@
         </div>
       </section>
     </div>
+    <nav class="home-essential" aria-label="Учебный маршрут">
+      <button id="landingChooseLesson" type="button" aria-haspopup="dialog">Все уроки A1</button>
+    </nav>
+    <details class="study-tools" id="homeReview"><summary id="reviewLabel">Повторить сегодня</summary><div id="reviewLinks"></div></details>
     <details id="landingExtras" class="study-tools" lang="ru">
-      <summary>Дополнительно</summary>
+      <summary>Другие материалы и настройки</summary>
+    <a class="course-portal-back" href="../abece-kaland/digitalis-tanulomuhely/#hu">← Назад к каталогу</a>
       <p>Материалы для свободной практики. Они не меняют доступ к следующему уроку маршрута.</p>
-          <button id="landingChooseLesson" type="button" aria-haspopup="dialog">Все уроки A1</button>
     <section id="zeroStartCard" lang="ru" aria-labelledby="zeroStartTitle" style="border:1px solid #b8d5c9;border-radius:16px;background:#edf7f1;color:#18322c;text-align:left;padding:clamp(12px,3vw,20px);margin:0 0 14px">
       <h2 id="zeroStartTitle" style="font-size:1.22rem;margin:0 0 .35rem">Ещё не говорите по-венгерски?</h2>
       <p style="margin:.2rem 0 .6rem">Анна, виртуальный преподаватель, поможет сказать первые фразы и подскажет следующий шаг. Без теста и регистрации.</p>
@@ -90,7 +98,6 @@
     </div>
     <div class="tanmuhely-install"><button type="button" id="tanmuhelyInstall" aria-controls="tanmuhelyInstallHelp">Установить</button><div id="tanmuhelyInstallHelp" hidden><p>Android/Chrome: меню ⋮ → Установить приложение или На главный экран. iPhone/Safari: Поделиться → На экран «Домой». Windows: меню браузера → Установить страницу как приложение.</p><p lang="hu">Chrome/Edge: böngészőmenü → Telepítés. iPhone/Safari: Megosztás → Főképernyőhöz adás.</p></div></div>
     <div id="homeHabit"></div>
-    <details class="study-tools" id="homeReview"><summary id="reviewLabel">Повторить сегодня</summary><div id="reviewLinks"></div></details>
     <details class="study-tools" id="homeExtras"><summary>Практика с пояснениями преподавателя</summary>
       <a id="clinicLink" href="kontrasztiv-nyelvtan.html">Грамматика для русскоязычных</a>
       <a href="helyrag-edzo.html">A1–A2 · Тренажёр окончаний: куда, где, откуда?</a>
@@ -141,6 +148,7 @@
       <p><strong>Планируемая цена:</strong> 3&nbsp;390&nbsp;Ft в месяц или 24&nbsp;990&nbsp;Ft в год без НДС. Продажи пока не открыты.</p>
     </details>
     </details>
+    <p class="teacher-credit">Курс венгерского языка под методическим руководством опытного педагога (Mesterpedagógus, Венгрия).</p>
   </div>
 </section>
 <dialog id="courseCatalog" class="course-dialog" aria-labelledby="courseCatalogTitle">
