@@ -121,7 +121,9 @@ def smoke_online(adb, shell, pkg, log, native_open, native_home, native_resume, 
              document.querySelectorAll('#anna-plan li').length===3
         """),'native Anna opens the shared zero-start route',timeout=65)
         until(lambda: '/kezdes.html' in read_last(),'beginner lesson saved for native Continue')
-        assert cdp.js("getComputedStyle(document.querySelector('.translation p')).display==='none' || !document.querySelector('.translation p').getClientRects().length")
+        # A closed native <details> can retain layout boxes for its content in
+        # Android WebView. Test the disclosure state before and after the learner tap.
+        assert cdp.js("document.querySelector('.translation').open === false"), 'Translation disclosure starts open'
         cdp.click('.translation summary')
         until(lambda: cdp.js("""document.querySelector('.translation').open &&
              document.querySelector('.translation p').textContent==='Привет!'"""),'Russian translation is revealed independently')
