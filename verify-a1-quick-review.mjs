@@ -54,7 +54,7 @@ assert.match(lessons, /answerText=c\.a\[c\.ok\],ending=\/\[\.!\?…\]\$\/\.test\
   'grammar feedback avoids doubling terminal punctuation');
 assert.match(lessons, /highlightAnswerButtons\(answers,button,answer\)/, 'reading reveals the correct answer');
 assert.match(lessons, /function placeReadingAfterTeaching\(\)/, 'A1 reading order is managed separately');
-assert.match(lessons, /if\(level!=='A1'\)\{\s*\$\('lessonWords'\)\.prepend\(original\);\s*if\(moved\)\{original\.append/, 'A2 retains its previous reading position');
+assert.doesNotMatch(lessons, /if\(level!=='A1'\)\{\s*\$\('lessonWords'\)\.prepend\(original\)/, 'A2 also teaches vocabulary before reading');
 assert.match(lessons, /writing\.prepend\(panel\)/, 'A1 comprehension comes after taught vocabulary and grammar');
 assert.match(lessons, /placeReadingAfterTeaching\(\);renderVisual\(\)/, 'every rendered lesson uses the correct reading order');
 assert.match(css, /\.lesson-answer-options \.integrated-answer\.right/);
