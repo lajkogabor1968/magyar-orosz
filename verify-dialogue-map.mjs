@@ -32,7 +32,9 @@ try{
     assert.equal(await link.getAttribute('href'),map);
     if(version) await link.evaluate((a,href)=>a.href=href,url(map));
     await link.click();
+    await page.locator('#route-next').waitFor();
    };
+   const openMap=async()=>{await page.goto(url(map));await page.locator('#route-next').waitFor();};
    await fromCatalogue();
    assert.match(await main.innerText(),/^Начать: /);
    assert.match(await page.locator('#route-next').innerText(),new RegExp('диалог 1 из '+total));
@@ -47,7 +49,7 @@ try{
 
    const saved={0:{score:5},1:{score:4},2:{score:5}};
    await save(saved);
-   await page.goto(url(map));
+   await openMap();
    assert.deepEqual(await ratio(),[1,total],'The bar counts consecutive guided progress, not the later free-study score');
    assert.match(await page.locator('#route-next').innerText(),new RegExp('диалог 2 из '+total+'.*4/5'));
    assert.equal(await main.getAttribute('href'),'./'+level.toLowerCase()+'.html?lesson=1&route=guided');
@@ -62,7 +64,7 @@ try{
    const before=await read();
    await page.goto(url('index.html?level='+level));
    assert.match(await page.locator('#homeLessonPosition').innerText(),new RegExp('Диалог 2 из '+total));
-   await page.goto(url(map));
+   await openMap();
    await page.locator('#guided-course summary').click();
    await stage(1).locator('a').click();
    assert.equal(new URL(page.url()).searchParams.get('lesson'),'1');
@@ -70,7 +72,7 @@ try{
    assert.equal(await read(),before);
 
    await save(Object.fromEntries(Array.from({length:total},(_,i)=>[i,{score:5}])));
-   await page.goto(url(map));
+   await openMap();
    assert.deepEqual(await ratio(),[total,total]);
    assert.match(await page.locator('#route-next').innerText(),/Маршрут завершён/);
    assert.equal(await main.innerText(),'Повторить первый диалог');
