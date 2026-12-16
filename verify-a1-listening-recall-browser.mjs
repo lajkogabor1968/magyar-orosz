@@ -166,9 +166,19 @@ try {
     const sixth=await el('integratedCardHungarian').innerText();
     assert.match(await el('integratedCardPosition').innerText(),/Блок 2 · Слово 1/);
     await click('a1PackPause'); await page.reload();
-    assert.match(await el('homeLessonPosition').innerText(),/блок 2 из 2/);
-    await click('landingChooseLesson');
-    await page.locator('#courseCatalogList button').nth(index).click();
+    if(index===0){
+      assert.match(await el('homeLessonPosition').innerText(),/блок 2 из 2/);
+      await click('landingChooseLesson');
+      await page.locator('#courseCatalogList button').nth(index).click();
+    }else{
+      assert.match(await el('homeLessonPosition').innerText(),/Урок 1 из 46/);
+      if(await el('landingExtras').getAttribute('open')===null)await el('landingExtras').locator('summary').first().click();
+      const last=el('recentOpenedA1');
+      assert.match(await last.innerText(),/блок 2 из 2/);
+      assert.equal(new URL(await last.getAttribute('href'),page.url()).searchParams.get('a1lesson'),String(index+1));
+      await last.click();
+      await el('integratedLessonHeading').waitFor();
+    }
     assert.equal(await el('integratedLessonSelect').inputValue(),String(index));
     assert.equal(await el('integratedCardHungarian').innerText(),sixth);
     await page.locator('.landing-back').click();

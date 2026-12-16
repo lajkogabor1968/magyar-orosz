@@ -49,6 +49,14 @@ try{
   assert.match(await current.getAttribute('href'),/a1lesson=1&guided=1/);
   await close();
   await p.waitForFunction(()=>!new URLSearchParams(location.search).has('map'));
+  await p.locator('#landingExtras > summary').click();
+  const recent=p.locator('#recentOpenedA1');
+  assert.match(await recent.innerText(),/Последний открытый урок: 8/);
+  assert.match(await recent.getAttribute('href'),/a1lesson=8$/);
+  await recent.click();
+  await p.locator('#integratedLessonHeading').waitFor();
+  assert.match(await p.locator('#integratedLessonCounter').innerText(),/Урок 8/);
+  assert.equal((await read()).guidedPath.A1.frontier,0);
 
   const saved={A1:{lessonIndex:2,step:1},a1LessonStages:{2:1},guidedPath:{A1:{frontier:2}},completed:{'A1:0':{score:10,max:10},'A1:1':{score:10,max:10}},migratedFirstUnit20261121:true};
   await p.evaluate(({key,saved})=>localStorage.setItem(key,JSON.stringify(saved)),{key,saved});

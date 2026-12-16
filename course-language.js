@@ -118,6 +118,14 @@
 Другие занятия, тест уровня и культура|További foglalkozások, szintfelmérő és kultúra
 Каталог материалов|Tananyagok
 Что бесплатно и что входит в Премиум|Ingyenes és prémiumtartalmak
+Основной курс A1–B2 открыт без регистрации.|Az A1–B2 alaptanfolyam regisztráció nélkül elérhető.
+В бесплатном курсе прогресс хранится в этом браузере.|Az ingyenes tanfolyam haladását ez a böngésző menti.
+Послушайте пять фраз и попробуйте их в простых ситуациях. Входной тест не нужен.|Hallgass meg öt kifejezést, és próbáld ki egyszerű helyzetekben. Nem kell belépőteszt.
+Учебный аккаунт (по желанию)|Tanulói fiók (választható)
+Учебный аккаунт и Премиум|Tanulói fiók és Prémium
+Для основного курса аккаунт не нужен.|Az alaptanfolyamhoz nem szükséges fiók.
+Продолжить без аккаунта →|Folytatás fiók nélkül →
+Войти или зарегистрироваться (по желанию)|Belépés vagy regisztráció (választható)
 На сегодня всё повторено.|Mára minden ismétléssel elkészültél.
 Премиум · A1–B2|Prémium · A1–B2
 Мой курс венгерского|Magyartanfolyamom
@@ -226,6 +234,7 @@
  for(const [level,names] of Object.entries(window.CourseRoutes?.names||{}))names.forEach((v,i)=>dict.set(v,huDialogues[level][i]));
  const actions={'Начать':'Kezdés','Продолжить':'Folytatás','Повторить':'Ismétlés'};
  const patterns=[
+  [/^Последний открытый урок: (\d+) · ([^·]+)(?: · блок (\d+) из (\d+))?$/,(_,n,stage,i,total)=>'Utoljára megnyitott lecke: '+n+' · '+(dict.get(stage.trim())||stage.trim())+(i?' · '+i+'/'+total+'. blokk':'')],
   [/^Карта диалогов · (\d+) из (\d+)/,'Párbeszédek · $1 / $2'],
   [/^Задание (\d+) \/ (\d+)/,'Feladat · $1 / $2'],
   [/^Уроки ([AB][12])$/,'$1 leckék'],

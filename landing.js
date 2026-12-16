@@ -96,6 +96,13 @@
     const course = window.TanuloWorkbook.guidedOverview(level) || regular;
     reviewSummary(level);
     $('openCourseMap').hidden=false;
+    $('homeOptionalAccount').href='billing-account.html?level='+level;
+    const lastOpened=$('recentOpenedA1');
+    lastOpened.hidden=!(level==='A1'&&regular?.started&&course&&regular.index!==course.index);
+    if(!lastOpened.hidden){
+      lastOpened.href='index.html?level=A1&a1lesson='+(regular.index+1);
+      lastOpened.textContent='Последний открытый урок: '+(regular.index+1)+' · '+regular.stageName;
+    }
     const zero = $('zeroStartCard');
     let prepared=0;
     try{prepared=JSON.parse(localStorage.getItem('magyarorosz.zero-start.v1'))?.at||0;}catch{}
@@ -127,7 +134,7 @@
         start.textContent=prepared>0?'Продолжить с Анной':'Начать с нуля · 5 минут';
         $('homeLessonPosition').textContent='Первый шаг · около 5 минут';
         $('homeLessonTitle').textContent='Первые фразы с Анной';
-        $('homeLessonGoal').textContent='Послушайте пять фраз и попробуйте их в простых ситуациях. Тест и регистрация не нужны.';
+        $('homeLessonGoal').textContent='Послушайте пять фраз и попробуйте их в простых ситуациях. Входной тест не нужен.';
         $('homeProgress').hidden=true;
       }
       picker.textContent = level==='A1'?'Свободная практика A1':'Карта уроков '+level;
