@@ -159,7 +159,8 @@ function rememberPractice(kind, ok, prompt, answer, choices, hint, suffix=''){
  // A1's dedicated grammar journal and vocabulary trainer own these schedules.
  if(level==='A1'&&kind==='grammar'&&window.TanmuhelyA1GrammarJournal)return;
  if(level==='A1'&&kind==='word'&&window.TanmuhelyAdaptive&&window.MAGYAR_OROSZ_DATA?.A1?.some(row=>row[0]===prompt))return;
- window.StudyHabit?.practice?.(id,ok,{prompt,answer,choices,hint});
+ // A2 final vocabulary checks enroll correct words as well as errors.
+ window.StudyHabit?.practice?.(id,ok,{prompt,answer,choices,hint},level==='A2'&&kind==='word');
 }
 function highlightAnswerButtons(box,selected,correctText){
  for(const button of box.querySelectorAll('button')){
