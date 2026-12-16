@@ -979,6 +979,9 @@ function renderGrammarExamples(){
 function renderWords(){
  const box=$('integratedWords'),phrases=$('integratedPhrases'),expressions=$('integratedExpressions');box.replaceChildren();phrases.replaceChildren();expressions.replaceChildren();
  const w=rows();
+ $('wordMemoryGame')?.remove();
+ const memory=window.WordMemoryGame?.mount(w.slice(0,requiredCardCount()),{level,speak:say});
+ if(memory)$('integratedWords').after(memory);
  $('integratedWordCount').textContent=level==='A1'&&lessonIndex===0?'Теперь посмотрите знакомые слова и их венгерское написание.':'Теперь повторите слова и их переводы.';
  const shown=new Set();
  const core=requiredCardCount();
