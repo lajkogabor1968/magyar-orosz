@@ -46,7 +46,7 @@ try{
    const prep=page.locator('#b2Preparation');
    assert.equal(await prep.isVisible(),true);
    assert.equal(await prep.locator('dl').isVisible(),false);
-   await prep.locator('summary').click();
+   await prep.locator(':scope > summary').click();
    assert.equal(await prep.locator('dt').count(),4);
    assert.equal(await prep.locator('dl').isVisible(),true);
    assert.equal(await prep.getByRole('heading',{name:'Как обосновать мнение?'}).isVisible(),true);
