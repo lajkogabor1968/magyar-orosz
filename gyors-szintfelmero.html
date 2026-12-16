@@ -42,11 +42,11 @@ function draw(){
  el('progress').value=i;el('next').disabled=true;el('next').textContent=i===9?'Показать результат':'Далее';
  const legend=document.createElement('legend');legend.textContent=question;legend.lang=i===0?'ru':'hu';
  el('choices').replaceChildren(legend);
- options.forEach((value,n)=>{
+ [...options,'Не знаю'].forEach((value,n)=>{
   const label=document.createElement('label'),input=document.createElement('input'),span=document.createElement('span');
   input.type='radio';input.name='option';input.value=String(n);input.required=true;
   input.onchange=()=>{el('next').disabled=false;};
-  span.textContent=value;span.lang='hu';label.append(input,span);el('choices').append(label);
+  span.textContent=value;span.lang=n===options.length?'ru':'hu';label.append(input,span);el('choices').append(label);
  });
  el('step').focus();
 }
@@ -57,8 +57,10 @@ function result(){
  const why={A1:'Начни с основных слов и коротких фраз.',A2:'Попробуй упражнения на повседневные ситуации.',B1:'Попробуй более длинные тексты и задания на смысл.',B2:'Попробуй тексты с аргументацией и оттенками смысла.'};
  el('test').hidden=true;el('result').hidden=false;
  el('resultHeading').textContent='Рекомендуемый раздел: '+level;
- el('score').textContent='Правильных ответов: '+score+' из 10.';
- el('why').textContent=why[level];el('course').href='./?level='+level;el('course').textContent='Открыть '+level;
+ el('score').textContent='Правильных ответов: '+score+' из 10. Не знаю: '+answers.filter(a=>a===null).length+'.';
+ const routes={A1:['./?level=A1&a1lesson=1&guided=1','Урок 1 · Первые десять знакомых слов'],A2:['./?level=A2&lesson=1&guided=1','Урок 1 · Общение и планы'],B1:['b1.html?lesson=0&route=guided','Урок 1 · Собеседование и опыт работы'],B2:['b2.html?lesson=0&route=guided','Урок 1 · Удалённая работа или офис?']};
+ const recommended=level==='A1'&&foundation===0?['kezdes.html','Подготовка с Анной · 5 минут']:routes[level];
+ el('why').textContent=why[level]+' Рекомендуемый первый шаг: '+recommended[1]+'.';el('course').href=recommended[0];el('course').textContent='Начать: '+recommended[1];
  el('resultHeading').focus();
 }
 el('start').onclick=start;
@@ -66,7 +68,7 @@ el('restart').onclick=start;
 el('answer').onsubmit=e=>{
  e.preventDefault();const choice=new FormData(el('answer')).get('option');
  if(choice===null)return;
- answers.push(Number(choice)===data[i][2]);i++;
+ answers.push(Number(choice)===data[i][2]?true:Number(choice)===data[i][1].length?null:false);i++;
  if(i===data.length)result();else draw();
 };
 </script></body></html>
