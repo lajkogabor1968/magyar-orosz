@@ -8,7 +8,7 @@ main{width:min(47rem,calc(100% - 2rem));margin:1rem auto 3rem}a{color:#145b4a}h1
 nav,.lesson-actions{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}nav a,.primary,button{display:inline-flex;align-items:center;min-height:44px;padding:.5rem .85rem;font:inherit;font-weight:650;color:#13543f;background:white;border:1px solid #82ab9b;border-radius:.65rem;text-decoration:none;cursor:pointer}
 a[aria-current=page],.primary{background:#145b4a;color:white;border-color:#145b4a}a:focus-visible,button:focus-visible{outline:3px solid #984b0a;outline-offset:3px}
 section,li{background:white;border:1px solid #bfd7ce;border-radius:.9rem;padding:1rem;margin:1rem 0}ol{padding-left:1.65rem}li::marker{font-weight:750;color:#145b4a}li h2{font-size:1.13rem;margin:0}li p{margin:.25rem 0 .75rem}li[data-done=true]{background:#e5f4ed}progress{width:100%;accent-color:#145b4a}.note{font-size:.92rem;color:#355449} [hidden]{display:none!important}
-#free-course summary,#guided-course summary,#b2-grammar-path summary{cursor:pointer;font-weight:750;min-height:44px;padding:.65rem 0}#b2-grammar-path li{padding:.75rem;margin:.5rem 0}#b2-grammar-path a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}#b2-grammar-path small{display:block;color:#355449}#b2-grammar-path{scroll-margin-top:1rem}
+.route-next{margin:.5rem 0;color:#355449} #guided-stages li[data-current=true]{border:2px solid #145b4a} #guided-stages li a{display:inline-flex;align-items:center;min-height:44px;font-weight:650} #guided-stages small{display:block;color:#355449} #free-course summary,#guided-course summary,#b2-grammar-path summary{cursor:pointer;font-weight:750;min-height:44px;padding:.65rem 0}#b2-grammar-path li{padding:.75rem;margin:.5rem 0}#b2-grammar-path a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}#b2-grammar-path small{display:block;color:#355449}#b2-grammar-path{scroll-margin-top:1rem}
 </style><script defer src="course-language.js?v=progress2"></script></head>
 <body><main>
 <a id="back" href="./">← Назад к курсу</a>
@@ -17,7 +17,7 @@ section,li{background:white;border:1px solid #bfd7ce;border-radius:.9rem;padding
 <section aria-label="Мой прогресс">
 <p id="progress-text" role="status"></p><progress id="progress" aria-label="Завершённые уроки"></progress>
 <p id="storage-note" class="note">Результаты диалогов B1–B2 и уроков A2 учитываются автоматически. Остальные занятия отмечайте вручную. Мы сохраняем отметки только в этом браузере. Открытие урока не считается завершением.</p>
-<p id="dialogue-progress" class="note" hidden></p><div class="lesson-actions"><a class="primary" id="resume" href="./">Продолжить</a><a id="repeat-route" hidden>Повторить ошибки</a></div>
+<p id="route-next" class="route-next" hidden></p><div class="lesson-actions"><a class="primary" id="resume" href="./">Продолжить</a><a id="repeat-route" hidden>Повторить ошибки</a><a id="after-route" hidden></a></div><p id="dialogue-progress" class="note" hidden></p>
 </section>
 <section id="b2-grammar-path" aria-label="Грамматика B2" hidden>
  <details id="b2-grammar-list">
@@ -26,7 +26,7 @@ section,li{background:white;border:1px solid #bfd7ce;border-radius:.9rem;padding
   <ol id="b2-grammar-topics"></ol>
  </details>
 </section>
-<section id="guided-section" aria-label="Последовательность диалогов" hidden>
+<section id="guided-section" aria-label="Учебный маршрут" hidden>
  <details id="guided-course"><summary>Этапы учебного маршрута</summary><ol id="guided-stages"></ol></details>
 </section>
 <p id="map-caption">Это рекомендуемый маршрут из уже доступных материалов, а не весь курс.</p>
@@ -74,10 +74,21 @@ if(guided){
  $('guided-section').hidden=false;
  $('map-caption').hidden=true;
  $('free-course').append($('lessons'));
- rows.slice(0,guided.total).forEach(([id,title],i)=>{
+ $('guided-course').querySelector('summary').textContent='Диалоги учебного маршрута · '+guided.total;
+ rows.slice(0,guided.total).forEach(([,title],i)=>{
   const li=document.createElement('li'),status=document.createElement('small');
-  li.append(title+' · ',status);
-  status.textContent=guided.canOpen(i)?(guided.best[i]===5?'Пройдено · 5/5':(guided.best[i]===null?'Ваш следующий этап':'Лучший результат · '+guided.best[i]+'/5')):'Закрыто до прохождения предыдущих этапов';
+  const open=guided.canOpen(i),current=i===guided.first,heading=document.createElement(open?'a':'span');
+  heading.textContent=title;
+  if(open){
+   heading.href=guided.href(i);
+   heading.setAttribute('aria-label','Диалог '+(i+1)+': '+title);
+  }
+  if(current){heading.setAttribute('aria-current','step');li.dataset.current='true';}
+  if(open&&guided.best[i]===5)li.dataset.done='true';
+  status.textContent=!open?'Закрыто до прохождения предыдущих этапов'
+   :current?'Ваш следующий диалог'+(guided.best[i]===null?'':' · Лучший результат: '+guided.best[i]+'/5')
+   :'Пройдено · 5/5';
+  li.append(heading,status);
   $('guided-stages').append(li);
  });
  $('storage-note').textContent='На учебном маршруте следующий диалог открывается после 5/5. Можно читать или слушать. Попытки сохраняются, повторять можно без ограничений. В свободной практике доступны все занятия.';
@@ -125,9 +136,29 @@ function update(){
   resume.href=workbook.href(n);
   return;
  }
- if(guided&&!guided.complete){
-  resume.textContent='Продолжить: '+rows[guided.first][1];
-  resume.href=guided.href(guided.first);resume.onclick=null;
+ if(guided){
+  const done=guided.complete?guided.total:guided.first;
+  const meter=$('progress'),suggestion=$('route-next');
+  const label='Пройдено по маршруту: '+done+' из '+guided.total+' диалогов';
+  $('progress-text').textContent=label;
+  meter.max=guided.total;meter.value=done;meter.setAttribute('aria-label','Диалоги учебного маршрута');
+  meter.setAttribute('aria-valuetext',label);
+  suggestion.hidden=false;
+  if(guided.complete){
+   suggestion.textContent='Маршрут завершён. Можно повторить диалоги или перейти к другой практике.';
+   resume.textContent='Повторить первый диалог';
+   resume.href=guided.href(0);
+   const more=$('after-route');
+   more.hidden=false;
+   more.href=level==='B1'?'tanulasi-terkep.html?level=B2':'b2-beszed-es-erveles.html';
+   more.textContent=level==='B1'?'Попробовать маршрут B2':'Практиковать устную речь и аргументацию';
+  }else{
+   const i=guided.first;
+   suggestion.textContent='Следующий шаг: диалог '+(i+1)+' из '+guided.total+'.'+(guided.best[i]===null?'':' Лучший результат: '+guided.best[i]+'/5.');
+   resume.textContent=(i===0&&guided.best[i]===null?'Начать: ':'Продолжить: ')+rows[i][1];
+   resume.href=guided.href(i);
+  }
+  resume.onclick=null;
   return;
  }
  const next=CourseRoutes.pickNext(rows,state);

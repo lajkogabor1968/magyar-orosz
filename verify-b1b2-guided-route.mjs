@@ -24,6 +24,7 @@ try{
   await page.locator('#free-course summary').click();
   assert.match(await page.locator('#lessons li').nth(1).getByRole('link').getAttribute('href'),/lesson=1$/);
   await page.locator('#lessons li').nth(4).getByRole('link').click();
+  await page.waitForFunction(()=>document.querySelector('#lesson')?.value==='4');
   assert.equal(await page.locator('#lesson').inputValue(),'4');
   const savedFree=await local(position);
   assert.notEqual(savedFree,null);
@@ -87,7 +88,9 @@ try{
   await page.evaluate(({key,firstScore})=>localStorage.setItem(key,JSON.stringify({0:firstScore,2:{score:5, date:'2026-12-01'}})),{key:scoreKey,firstScore});
   await open(map);
   assert.match(await current.getAttribute('href'),/lesson=1&route=guided/);
+  assert.deepEqual(await page.locator('#progress').evaluate(el=>[el.value,el.max]),[1,total]);
   await page.locator('#guided-course summary').click();
+  assert.equal(await page.locator('#guided-stages [aria-current=step]').getAttribute('href'),await current.getAttribute('href'));
   assert.match(await page.locator('#guided-stages li').nth(2).innerText(),/Закрыто/);
   assert.equal((await local(scoreKey))[2].score,5);
   await open('index.html?level='+level.toUpperCase());
