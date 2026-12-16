@@ -407,18 +407,69 @@ const a2TransferBridges={
  "help-neighbour":["shopping-online","átvétel","Segítesz a csomag _____?","Поможешь с получением посылки?",["átvételében","feladásában","keresésében"],"átvételében","átvételében — в её получении; segít valamiben."],
  "a2-recap":["help-neighbour","segítség","Ezen a héten sok _____ kaptam.","На этой неделе я получил(а) много помощи.",["segítséget","levelet","ajándékot"],"segítséget","segítség → segítséget: помощь в винительном падеже."]
 };
+const a1TransferBridges={
+ "1":["telefon","Ez egy _____.","Это телефон.",["telefon","taxi","rádió"],"telefon"],
+ "2":["magyar","Én _____ vagyok.","Я венгр / венгерка.",["magyar","angol","német"],"magyar"],
+ "3":["anya","Ő _____.","Она — мама.",["anya","apa","tanár"],"anya"],
+ "4":["asztal","Ez egy _____.","Это стол.",["asztal","szék","ágy"],"asztal"],
+ "5":["tea","Kérek egy _____.","Чашку чая, пожалуйста.",["teát","kávét","vizet"],"teát"],
+ "6":["ma","_____ tanulok.","Сегодня я учусь.",["Ma","Holnap","Reggel"],"Ma"],
+ "7":["iskola","Hol van az _____?","Где школа?",["iskola","ágy","autó"],"iskola"],
+ "8":["lakás","Ez egy _____.","Это квартира.",["lakás","ház","szoba"],"lakás"],
+ "9":["tanár","_____ vagyok.","Я учитель / учительница.",["Tanár","Diák","Orvos"],"Tanár"],
+ "10":["angol","Ez egy _____ szó.","Это английское слово.",["angol","magyar","német"],"angol"],
+ "11":["három","_____ alma.","Три яблока.",["Három","Két","Öt"],"Három"],
+ "12":["tizennyolc","_____ éves vagyok.","Мне восемнадцать лет.",["Tizennyolc","Tizenhat","Húsz"],"Tizennyolc"],
+ "13":["nagymama","Ő a _____.","Это моя бабушка.",["nagymamám","nagyapám","húgom"],"nagymamám"],
+ "14":["tanár","Péter _____.","Петер — учитель.",["tanár","orvos","pincér"],"tanár"],
+ "15":["nagy","Ez egy _____ táska.","Это большая сумка.",["nagy","kicsi","régi"],"nagy"],
+ "16":["könyv","Van egy _____.","У меня есть книга.",["könyvem","táskám","autóm"],"könyvem"],
+ "17":["konyha","Anna a _____ van.","Анна на кухне.",["konyhában","szobában","kertben"],"konyhában"],
+ "18":["iskola","Hol van az _____?","Где школа?",["iskola","ágy","ablak"],"iskola"],
+ "19":["asztal","A könyv az _____.","Книга на столе.",["asztalon","ágyon","ablakon"],"asztalon"],
+ "20":["diák","Anna _____.","Анна — ученица / студентка.",["diák","tanár","orvos"],"diák"],
+ "21":["olvas","Én _____.","Я читаю.",["olvasok","tanulok","írok"],"olvasok"],
+ "22":["reggel","_____ olvasok.","Утром я читаю.",["Reggel","Este","Ma"],"Reggel"],
+ "23":["hétfő","_____ megyek a boltba.","В понедельник я иду в магазин.",["Hétfőn","Kedden","Pénteken"],"Hétfőn"],
+ "24":["alma","Kérek egy _____.","Одно яблоко, пожалуйста.",["almát","banánt","teát"],"almát"],
+ "25":["tea","Szeretnék egy _____.","Я хотел(а) бы чай.",["teát","kávét","süteményt"],"teát"],
+ "26":["víz","Kérek egy pohár _____.","Стакан воды, пожалуйста.",["vizet","tejet","teát"],"vizet"],
+ "27":["leves","Kérek egy _____.","Суп, пожалуйста.",["levest","salátát","desszertet"],"levest"],
+ "28":["piac","Hol van a _____?","Где рынок?",["piac","posta","bank"],"piac"],
+ "29":["posta","Hol van a _____?","Где почта?",["posta","bank","park"],"posta"],
+ "30":["jobbra","Menjen _____!","Идите направо!",["jobbra","balra","egyenesen"],"jobbra"],
+ "31":["vonat","Hol van a _____?","Где поезд?",["vonat","busz","villamos"],"vonat"],
+ "32":["indul","Mikor _____ a vonat?","Когда отправляется поезд?",["indul","érkezik","késik"],"indul"],
+ "33":["úszni","Szeretek _____.","Я люблю плавать.",["úszni","főzni","olvasni"],"úszni"],
+ "34":["futni","Szeretek _____.","Я люблю бегать.",["futni","lovagolni","teniszezni"],"futni"],
+ "35":["tavasz","_____ van.","Сейчас весна.",["Tavasz","Nyár","Tél"],"Tavasz"],
+ "36":["hétvége","Itt a _____!","Вот и выходные!",["hétvége","program","találkozó"],"hétvége"],
+ "37":["fej","Fáj a _____.","У меня болит голова.",["fejem","hátam","lábam"],"fejem"],
+ "38":["láz","Van _____.","У меня температура.",["lázam","könyvem","autóm"],"lázam"],
+ "39":["recept","Itt a _____.","Вот рецепт.",["recept","jegy","könyv"],"recept"],
+ "40":["gyógyszertár","Hol van a _____?","Где аптека?",["gyógyszertár","posta","iskola"],"gyógyszertár"],
+ "41":["vonat","A _____ késik.","Поезд опаздывает.",["vonat","busz","villamos"],"vonat"],
+ "42":["nyolckor","_____ indul a vonat.","Поезд отправляется в восемь.",["Nyolckor","Hétkor","Tízkor"],"Nyolckor"],
+ "43":["jó reggelt","_____ kívánok!","Доброе утро!",["Jó reggelt","Jó estét","Jó napot"],"Jó reggelt"],
+ "44":["reggelizik","Anna reggel _____.","Анна утром завтракает.",["reggelizik","ebédel","vacsorázik"],"reggelizik"],
+ "45":["magyarul","Egy kicsit beszélek _____.","Я немного говорю по-венгерски.",["magyarul","angolul","németül"],"magyarul"]
+};
+const a1TransferKey='magyarorosz.a1-transfer-bridges.v1';
 const a2TransferKey='magyarorosz.a2-transfer-bridges.v1';
-function renderA2TransferBridge(){
- $('a2TransferBridge')?.remove();
- if(level!=='A2'||lessonIndex<1)return;
+function renderTransferBridge(){
+ $('a2TransferBridge')?.remove();$('a1TransferBridge')?.remove();
+ if(!['A1','A2'].includes(level)||lessonIndex<1)return;
  const unitAt=i=>i<3?{id:'core-'+(i+1),lesson:courses.A2[i]}:window.A2Units?.[i-3];
- const current=unitAt(lessonIndex),previous=unitAt(lessonIndex-1);
- const item=a2TransferBridges[current?.id];
+ const current=level==='A1'?{id:String(lessonIndex),lesson:courses.A1[lessonIndex]}:unitAt(lessonIndex);
+ const previous=level==='A1'?{id:String(lessonIndex-1),lesson:courses.A1[lessonIndex-1]}:unitAt(lessonIndex-1);
+ const a1Item=level==='A1'?a1TransferBridges[current.id]:null;
+ const item=level==='A1'?(a1Item?[previous.id,...a1Item,a1Item[0]+' → '+a1Item[4]]:null):a2TransferBridges[current?.id];
  if(!item||item[0]!==previous?.id||!previous.lesson.words.includes(item[1]))return;
+ const transferKey=level==='A1'?a1TransferKey:a2TransferKey;
  if(!read(KEY).completed?.[level+':'+(lessonIndex-1)])return;
  const [source,word,prompt,translation,choices,answer,explanation]=item;
- const done=!!read(a2TransferKey)[current.id];
- const panel=el('details',undefined,'lesson-reference');panel.id='a2TransferBridge';
+ const done=!!read(transferKey)[current.id];
+ const panel=el('details',undefined,'lesson-reference');panel.id=level==='A1'?'a1TransferBridge':'a2TransferBridge';
  panel.open=step===0&&!done;
  const heading=el('summary',done?'✓ Связь с прошлым уроком · повторить':'Вспомните прошлый урок · 1 вопрос');
  const question=el('p',prompt);question.lang='hu';
@@ -436,8 +487,8 @@ function renderA2TransferBridge(){
    options.querySelectorAll('button').forEach(b=>b.disabled=true);
    report.textContent='✓ Верно! '+prompt.replace('_____',answer)+' '+explanation;
    heading.textContent='✓ Связь с прошлым уроком';
-   const state=read(a2TransferKey);state[current.id]=true;
-   try{localStorage.setItem(a2TransferKey,JSON.stringify(state))}catch(_){}
+   const state=read(transferKey);state[current.id]=true;
+   try{localStorage.setItem(transferKey,JSON.stringify(state))}catch(_){}
   };options.append(button);
  }
  $('integratedFlashcard').before(panel);
@@ -1583,7 +1634,7 @@ function renderFirstPhrases(){
  }
  starter.append(list);
 }
-function render(){window.TanuloVoiceCompareReset?.();$('integratedAdvanceAdvice').hidden=true;note('');const l=lesson();reviewPreviousErrors();renderA2TransferBridge();
+function render(){window.TanuloVoiceCompareReset?.();$('integratedAdvanceAdvice').hidden=true;note('');const l=lesson();reviewPreviousErrors();renderTransferBridge();
  renderLinkedTopics();
  renderFirstPhrases();
  const shortPractice=$('integratedShortPractice');
