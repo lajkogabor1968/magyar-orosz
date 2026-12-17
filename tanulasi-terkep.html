@@ -163,8 +163,7 @@ function update(){
   const meter=$('progress'),suggestion=$('route-next'),more=$('after-route');
   const label=workbook.complete
    ?'Маршрут A2 завершён · '+workbook.total+' из '+workbook.total
-   :workbook.enrolled?'Пройдено на маршруте A2: '+workbook.frontier+' из '+workbook.total
-   :'Маршрут A2 · Урок '+(n+1)+' из '+workbook.total;
+   :'Маршрут A2 · Урок '+(n+1)+' из '+workbook.total+(workbook.enrolled?' · Пройдено: '+workbook.frontier:'');
   $('progress-text').textContent=label;
   meter.value=workbook.enrolled?workbook.frontier:0;
   meter.setAttribute('aria-valuetext',workbook.enrolled?label:'Нет проверенных результатов на маршруте');

@@ -45,6 +45,7 @@ try{
     }else{
      const index=name==='empty'?1:5;
      assert.match(await next.textContent(),new RegExp('Следующий урок: '+index+' из '+total));
+     assert.match(await page.locator('#progress-text').textContent(),new RegExp('Урок '+index+' из '+total));
      assert.match(await resume.getAttribute('href'),new RegExp('level=A2&lesson='+index+'&guided=1'));
      assert.equal(await meter.getAttribute('value'),name==='active'?'4':'0');
      if(name==='legacy')assert.match(await meter.getAttribute('aria-valuetext'),/Нет проверенных результатов/);
