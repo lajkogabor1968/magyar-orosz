@@ -32,20 +32,39 @@
     {title:'Сотрудник ответил на ваш вопрос', lines:[[3,'Вы'],[4,'Сотрудник']], hint:'В этой сцене код можно показать на телефоне. Покажите сообщение.', choices:[[2,1]], next:['Выберите фразу о сообщении.','Válaszd az üzenet megmutatásáról szóló mondatot.']},
     {title:'Посылка получена', lines:[[5,'Вы'],[6,'Вы']], hint:'Вы показали код и расписались. Попробуйте другой путь: показать сообщение сразу или сперва задать вопрос.', next:['Если хотите, сыграйте другой вариант.','Ha szeretnéd, próbáld ki a másik változatot.']}
   ];
+  const appointmentLines = [
+    ['Módosíthatjuk a keddi időpontot?','Можем перенести встречу, назначенную на вторник?','dc082889d86f8daf199bfb3fa501e702'],
+    ['Mikor ér rá szerdán?','Когда вы свободны в среду?','0a2f7bf0f4213e99ca00259e8a027a94'],
+    ['Kettőtől négyig ráérek.','Я свободен (свободна) с двух до четырёх.','7c12bbd856f758bceb066de050880f4c'],
+    ['Délután ráérek.','После обеда я свободен (свободна).','0d9f544fd1e7f0b56883cd0f40ec1fe7'],
+    ['Mikor?','А когда именно?','81d2ff7d4d1fd1f294e089309f2e8c6d'],
+    ['Akkor találkozzunk háromkor!','Тогда встретимся в три!','6dbdd3e04e3af6d14a25253a226d60e3'],
+    ['Rendben.','Хорошо.','57452f34dc80e0c640eee6d6ce204671']
+  ];
+  const appointmentScenes = [
+    {title:'Переносим встречу со вторника на среду',lines:[[0,'Вы'],[1,'Собеседник']],hint:'Назовите точный интервал или скажите, что свободны после обеда.',choices:[[2,1],[3,2]],next:['Выберите, как сообщить, когда вы свободны.','Válaszd ki, hogyan mondanád meg, mikor érsz rá.']},
+    {title:'Предложено точное время встречи',lines:[[2,'Вы'],[5,'Собеседник']],hint:'Три часа входят в ваш интервал с двух до четырёх. Подтвердите время встречи.',choices:[[6,3]],next:['Подтвердите встречу в три часа.','Erősítsd meg a háromórás találkozót.']},
+    {title:'Собеседник просит уточнить время',lines:[[3,'Вы'],[4,'Собеседник']],hint:'«После обеда» — это ещё не точное время. Назовите интервал, когда вы свободны.',choices:[[2,1]],next:['Выберите фразу «с двух до четырёх».','Válaszd a „kettőtől négyig” kifejezést.']},
+    {title:'Договорились: в среду в три',lines:[[6,'Вы']],hint:'Kettőtől négyig — интервал «с двух до четырёх», háromkor — точное время «в три». Это разные ответы на вопросы «когда вы свободны?» и «во сколько встречаемся?».',next:['Если хотите, попробуйте другой путь.','Ha szeretnéd, próbáld ki a másik utat.']}
+  ];
+  const roleplays={
+    clothes:{panelId:'a2ClothingRoleplay',lines,scenes,label:'в магазине одежды',goal:'Примерьте вещь, спросите размер и примите решение.'},
+    parcel:{panelId:'a2ParcelRoleplay',lines:parcelLines,scenes:parcelScenes,label:'получение посылки',goal:'Покажите код или уточните, можно ли показать его на телефоне.'},
+    appointment:{panelId:'a2AppointmentRoleplay',lines:appointmentLines,scenes:appointmentScenes,label:'перенос встречи',goal:'Перенесите встречу на среду и договоритесь о точном времени.'}
+  };
   const make=(tag,text,lang)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(lang)e.lang=lang;return e};
   const action=(text,fn,lang)=>{const b=make('button',text,lang);b.type='button';b.onclick=fn;b.style.cssText='min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere';return b};
   let closeAudio=()=>{};
   window.TanmuhelyStopA2Roleplay=()=>closeAudio();
   window.TanmuhelyRenderA2Roleplay=(dialog,id)=>{
     closeAudio();
-    document.getElementById('a2ClothingRoleplay')?.remove();
-    document.getElementById('a2ParcelRoleplay')?.remove();
-    if(id!=='clothes'&&id!=='parcel')return;
-    const isParcel=id==='parcel', activeLines=isParcel?parcelLines:lines, activeScenes=isParcel?parcelScenes:scenes;
+    for(const {panelId} of Object.values(roleplays))document.getElementById(panelId)?.remove();
+    if(!Object.prototype.hasOwnProperty.call(roleplays,id))return;
+    const {panelId,lines:activeLines,scenes:activeScenes,label,goal}=roleplays[id];
     const panel=make('details');
-    panel.id=isParcel?'a2ParcelRoleplay':'a2ClothingRoleplay';panel.className='lesson-reference';panel.lang='ru';panel.style.minWidth='0';
-    const intro=make('summary',isParcel?'Сыграть сцену: получение посылки':'Сыграть сцену: в магазине одежды');
-    const info=make('p',(isParcel?'Покажите код или уточните, можно ли показать его на телефоне.':'Примерьте вещь, спросите размер и примите решение.')+' Это необязательная тренировка без баллов и микрофона.');
+    panel.id=panelId;panel.className='lesson-reference';panel.lang='ru';panel.style.minWidth='0';
+    const intro=make('summary','Сыграть сцену: '+label);
+    const info=make('p',goal+' Это необязательная тренировка без баллов и микрофона.');
     const body=make('div'), status=make('p'), player=make('audio');
     status.setAttribute('role','status');player.preload='none';
     const help=make('details'), helpHu=make('details',null,'hu');
