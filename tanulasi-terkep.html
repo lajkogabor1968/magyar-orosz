@@ -142,7 +142,7 @@ if(workbook){
   heading.textContent=title;
   if(open)heading.href=workbook.href(i);
   if(!workbook.complete&&i===workbook.index)heading.setAttribute('aria-current','step');
-  status.textContent=i<workbook.frontier?'Предыдущий этап':i===workbook.index?'Ваш следующий урок':'Закрыто до проверки предыдущего урока';
+  status.textContent=i<workbook.frontier?(workbook.enrolled?'Пройдено по маршруту':'Предыдущий этап'):i===workbook.index?'Ваш следующий урок':'Закрыто до проверки предыдущего урока';
   const goal=document.createElement('p');goal.className='note';goal.textContent=sub;
   li.append(heading,' · ',status,goal);
   $('guided-stages').append(li);
@@ -160,8 +160,23 @@ function update(){
  const resume=$('resume');
  if(workbook){
   const n=workbook.complete?0:workbook.index;
-  $('progress').value=workbook.frontier;
-  $('progress-text').textContent=workbook.complete?'Маршрут A2 завершён · '+workbook.total+' из '+workbook.total:'Маршрут A2 · Урок '+(n+1)+' из '+workbook.total;
+  const meter=$('progress'),suggestion=$('route-next'),more=$('after-route');
+  const label=workbook.complete
+   ?'Маршрут A2 завершён · '+workbook.total+' из '+workbook.total
+   :workbook.enrolled?'Пройдено на маршруте A2: '+workbook.frontier+' из '+workbook.total
+   :'Маршрут A2 · Урок '+(n+1)+' из '+workbook.total;
+  $('progress-text').textContent=label;
+  meter.value=workbook.enrolled?workbook.frontier:0;
+  meter.setAttribute('aria-valuetext',workbook.enrolled?label:'Нет проверенных результатов на маршруте');
+  suggestion.hidden=false;
+  more.hidden=!workbook.complete;
+  if(workbook.complete){
+   suggestion.textContent='Можно повторить A2 или попробовать первый диалог маршрута B1.';
+   more.href='tanulasi-terkep.html?level=B1';
+   more.textContent='Посмотреть маршрут B1';
+  }else{
+   suggestion.textContent='Следующий урок: '+(n+1)+' из '+workbook.total+'. '+rows[n][2];
+  }
   resume.textContent=(workbook.complete?'Повторить: ':workbook.frontier||workbook.enrolled?'Продолжить: ':'Начать: ')+rows[n][1];
   resume.href=workbook.href(n);
   return;
