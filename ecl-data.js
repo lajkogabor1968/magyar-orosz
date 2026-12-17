@@ -20,6 +20,22 @@ window.ECL_DIALOGUES.push({
     ],
     [
       "Anna",
+      "Péter, segíts megteríteni az asztalt, kérlek!"
+    ],
+    [
+      "Péter",
+      "Szívesen. Először terítsük le az asztalterítőt, aztán hozzuk a tányérokat és az evőeszközöket."
+    ],
+    [
+      "Anna",
+      "A mélytányérokat a lapostányérokra tegyük, a desszertvillákat pedig a tányérok fölé?"
+    ],
+    [
+      "Éva",
+      "Igen, a leveshez mélytányér kell, a süteményhez elég egy kistányér."
+    ],
+    [
+      "Anna",
       "A villákat a tányérok bal oldalára tegyem?"
     ],
     [
@@ -35,8 +51,40 @@ window.ECL_DIALOGUES.push({
       "A szalvétákat a tányérok mellé, a poharakat a tányérok fölé, jobbra."
     ],
     [
+      "Anna",
+      "A pezsgőspoharakat, a borospoharakat és a vizespoharakat is készítsük ki?"
+    ],
+    [
+      "Éva",
+      "Igen, és ne felejtsd el a kancsót, a kenyérkosarat, a sótartót és a borsszórót sem!"
+    ],
+    [
+      "Anna",
+      "Hol van a fogpiszkálótartó és a szalvétatartó?"
+    ],
+    [
+      "Éva",
+      "A konyhaszekrényben. Kérlek, tedd őket is az asztalra!"
+    ],
+    [
+      "Péter",
+      "Hozok egy levesestálat és egy merőkanalat."
+    ],
+    [
+      "Éva",
+      "Köszönöm! Az asztaldíszt és a gyertyatartókat középre tehetjük."
+    ],
+    [
       "Péter",
       "Gyertek az asztalhoz, kész a vacsora!"
+    ],
+    [
+      "Péter",
+      "Mielőtt enni kezdünk, kér valaki egy aperitifet vagy alkoholmentes üdítőt?"
+    ],
+    [
+      "Anna",
+      "Köszönöm, inkább egy pohár ásványvizet kérek."
     ],
     [
       "Éva",
@@ -61,6 +109,18 @@ window.ECL_DIALOGUES.push({
     [
       "Anna",
       "Tessék, parancsolj!"
+    ],
+    [
+      "Nagypapa",
+      "És a sót is ide tudnád adni, légy szíves?"
+    ],
+    [
+      "Anna",
+      "Természetesen, a borsszórót is ideadjam?"
+    ],
+    [
+      "Nagypapa",
+      "Köszönöm, a só elég."
     ],
     [
       "Nagyi",
@@ -140,6 +200,14 @@ window.ECL_DIALOGUES.push({
     ],
     [
       "Anna",
+      "A kávéscsészéket és a csészealjakat is hozzam?"
+    ],
+    [
+      "Éva",
+      "Igen, és a cukortartót meg a teáskanalakat is, légy szíves."
+    ],
+    [
+      "Anna",
       "Nagyon finom volt minden, köszönöm a vacsorát!"
     ],
     [
@@ -153,23 +221,46 @@ window.ECL_DIALOGUES.push({
     [
       "Éva",
       "Köszönöm, az nagy segítség lenne."
+    ],
+    [
+      "Anna",
+      "Elmosogassak, vagy inkább pakoljam be a mosogatógépbe az edényeket?"
+    ],
+    [
+      "Éva",
+      "Tedd a tányérokat és az evőeszközöket a mosogatógépbe, a poharakat pedig majd kézzel elmosom."
     ]
   ],
   "translations": [
     "Анна, не поможешь накрыть на стол?",
     "Конечно, на сколько человек накрывать?",
     "На шесть человек, потому что бабушка и дедушка тоже будут ужинать с нами.",
+    "Петер, помоги накрыть на стол, пожалуйста!",
+    "С удовольствием. Сначала постелим скатерть, а потом принесём тарелки и столовые приборы.",
+    "Глубокие тарелки поставим на плоские, а десертные вилки положим над тарелками?",
+    "Да, для супа нужна глубокая тарелка, а для выпечки достаточно маленькой тарелки.",
     "Вилки положить слева от тарелок?",
     "Да, а ножи и ложки — справа.",
     "Куда положить салфетки и поставить бокалы?",
     "Салфетки рядом с тарелками, а бокалы справа над тарелками.",
+    "Поставим также бокалы для шампанского, вина и стаканы для воды?",
+    "Да, и не забудь кувшин, корзинку для хлеба, солонку и перечницу!",
+    "Где подставка для зубочисток и салфетница?",
+    "В кухонном шкафу. Поставь их тоже на стол, пожалуйста!",
+    "Принесу супницу и половник.",
+    "Спасибо! Украшение стола и подсвечники можно поставить в центр.",
     "Идите к столу, ужин готов!",
+    "Прежде чем начнём есть, кто-нибудь хочет аперитив или безалкогольный напиток?",
+    "Спасибо, я лучше попрошу стакан минеральной воды.",
     "Всем приятного аппетита!",
     "Большое спасибо!",
     "Анна, хочешь немного рыбного супа халасле?",
     "Да, спасибо, но мне совсем немного.",
     "Передай, пожалуйста, хлеб.",
     "Вот, пожалуйста!",
+    "И соль не могла бы ты передать, пожалуйста?",
+    "Конечно, перечницу тоже передать?",
+    "Спасибо, соли достаточно.",
     "Налить тебе немного яблочного сока?",
     "Да, очень мило с твоей стороны.",
     "Положить тебе ещё немного голубцов?",
@@ -189,10 +280,14 @@ window.ECL_DIALOGUES.push({
     "С удовольствием, мне тоненький кусочек, пожалуйста.",
     "Кто-нибудь хочет ещё чаю или кофе?",
     "Чашку чая, если можно.",
+    "Принести также кофейные чашки и блюдца?",
+    "Да, и сахарницу с чайными ложками тоже, пожалуйста.",
     "Всё было очень вкусно, спасибо за ужин!",
     "На здоровье, мы рады, что ты пришла!",
     "Помочь убрать со стола?",
-    "Спасибо, это было бы большой помощью."
+    "Спасибо, это было бы большой помощью.",
+    "Мне вымыть посуду или лучше загрузить её в посудомоечную машину?",
+    "Поставь тарелки и столовые приборы в посудомоечную машину, а бокалы я вымою вручную."
   ],
   "glossary": [
     [
@@ -290,6 +385,350 @@ window.ECL_DIALOGUES.push({
     [
       "Segítsek?",
       "Помочь?"
+    ],
+    [
+      "fogpiszkáló",
+      "зубочистка"
+    ],
+    [
+      "fogpiszkálótartó",
+      "подставка для зубочисток"
+    ],
+    [
+      "sótartó",
+      "солонка"
+    ],
+    [
+      "borsszóró",
+      "перечница"
+    ],
+    [
+      "cukortartó",
+      "сахарница"
+    ],
+    [
+      "kenyérkosár",
+      "корзинка для хлеба"
+    ],
+    [
+      "asztalterítő",
+      "скатерть"
+    ],
+    [
+      "tányéralátét",
+      "подставка под тарелку; сервировочная салфетка"
+    ],
+    [
+      "szalvétatartó",
+      "салфетница"
+    ],
+    [
+      "szalvétagyűrű",
+      "кольцо для салфетки"
+    ],
+    [
+      "evőkanál",
+      "столовая ложка"
+    ],
+    [
+      "desszertvilla",
+      "десертная вилка"
+    ],
+    [
+      "desszertkanál",
+      "десертная ложка"
+    ],
+    [
+      "vajkés",
+      "нож для масла"
+    ],
+    [
+      "vizespohár",
+      "стакан для воды"
+    ],
+    [
+      "kávéscsésze",
+      "кофейная чашка"
+    ],
+    [
+      "csészealj",
+      "блюдце"
+    ],
+    [
+      "tálalótál",
+      "сервировочное блюдо"
+    ],
+    [
+      "tálalókanál",
+      "сервировочная ложка"
+    ],
+    [
+      "tálca",
+      "поднос"
+    ],
+    [
+      "levesestál",
+      "супница"
+    ],
+    [
+      "gyertyatartó",
+      "подсвечник"
+    ],
+    [
+      "asztaldísz",
+      "украшение стола"
+    ],
+    [
+      "üvegnyitó",
+      "открывалка для бутылок"
+    ],
+    [
+      "dugóhúzó",
+      "штопор"
+    ],
+    [
+      "palack",
+      "бутылка"
+    ],
+    [
+      "só",
+      "соль"
+    ],
+    [
+      "bors",
+      "перец"
+    ],
+    [
+      "cukor",
+      "сахар"
+    ],
+    [
+      "vaj",
+      "сливочное масло"
+    ],
+    [
+      "előétel",
+      "закуска"
+    ],
+    [
+      "főétel",
+      "основное блюдо"
+    ],
+    [
+      "desszert",
+      "десерт"
+    ],
+    [
+      "szódavíz",
+      "газированная вода"
+    ],
+    [
+      "szaloncukor",
+      "рождественская конфета в обёртке"
+    ],
+    [
+      "segíteni",
+      "помогать"
+    ],
+    [
+      "Segíts megteríteni az asztalt, kérlek!",
+      "Помоги накрыть на стол, пожалуйста!"
+    ],
+    [
+      "Segítsek megteríteni az asztalt?",
+      "Помочь накрыть на стол?"
+    ],
+    [
+      "Tedd az asztalra!",
+      "Положи / поставь на стол!"
+    ],
+    [
+      "Hozd ide a fogpiszkálót, kérlek!",
+      "Принеси зубочистку, пожалуйста!"
+    ],
+    [
+      "Ideadod a sót, kérlek?",
+      "Передашь соль, пожалуйста?"
+    ],
+    [
+      "Balra / jobbra",
+      "слева / справа; налево / направо"
+    ],
+    [
+      "a tányér mellett",
+      "рядом с тарелкой"
+    ],
+    [
+      "a tányér fölött",
+      "над тарелкой"
+    ],
+    [
+      "tölteni",
+      "наливать"
+    ],
+    [
+      "kínálni",
+      "угощать; предлагать"
+    ],
+    [
+      "elmosogatni",
+      "вымыть посуду"
+    ],
+    [
+      "Köszönöm, elég.",
+      "Спасибо, достаточно."
+    ],
+    [
+      "Kérek egy fogpiszkálót.",
+      "Мне зубочистку, пожалуйста."
+    ],
+    [
+      "Egy pohár vizet kérek szépen.",
+      "Мне стакан воды, пожалуйста."
+    ],
+    [
+      "terítő",
+      "скатерть"
+    ],
+    [
+      "evőeszköz",
+      "столовый прибор"
+    ],
+    [
+      "mélytányér",
+      "глубокая тарелка"
+    ],
+    [
+      "lapostányér",
+      "плоская тарелка"
+    ],
+    [
+      "kistányér",
+      "маленькая тарелка"
+    ],
+    [
+      "pezsgőspohár",
+      "бокал для шампанского"
+    ],
+    [
+      "borospohár",
+      "винный бокал"
+    ],
+    [
+      "kancsó",
+      "кувшин"
+    ],
+    [
+      "csésze",
+      "чашка"
+    ],
+    [
+      "merőkanál",
+      "половник"
+    ],
+    [
+      "tál",
+      "блюдо; миска"
+    ],
+    [
+      "aperitif",
+      "аперитив (напиток перед едой)"
+    ],
+    [
+      "üdítő",
+      "безалкогольный освежающий напиток"
+    ],
+    [
+      "ásványvíz",
+      "минеральная вода"
+    ],
+    [
+      "almalé",
+      "яблочный сок"
+    ],
+    [
+      "pezsgő",
+      "игристое вино"
+    ],
+    [
+      "köret",
+      "гарнир"
+    ],
+    [
+      "kenyér",
+      "хлеб"
+    ],
+    [
+      "saláta",
+      "салат"
+    ],
+    [
+      "sütemény",
+      "выпечка; пирожное"
+    ],
+    [
+      "diós bejgli",
+      "рулет с орехами"
+    ],
+    [
+      "szelet",
+      "ломтик; кусочек"
+    ],
+    [
+      "tálalni",
+      "подавать на стол"
+    ],
+    [
+      "először leteríteni a terítőt",
+      "сначала постелить скатерть"
+    ],
+    [
+      "kikészíteni a poharakat",
+      "заранее поставить бокалы"
+    ],
+    [
+      "evőeszközöket elhelyezni",
+      "разложить столовые приборы"
+    ],
+    [
+      "mosogatógép",
+      "посудомоечная машина"
+    ],
+    [
+      "edények",
+      "посуда"
+    ],
+    [
+      "kézzel elmosni",
+      "вымыть вручную"
+    ],
+    [
+      "Kérhetnék egy fogpiszkálót?",
+      "Можно мне зубочистку?"
+    ],
+    [
+      "Ide tudnád adni a sót?",
+      "Не мог(ла) бы ты передать соль?"
+    ],
+    [
+      "Hová tegyem a szalvétákat?",
+      "Куда положить салфетки?"
+    ],
+    [
+      "A poharakat a tányér fölé, jobbra.",
+      "Бокалы — над тарелкой, справа."
+    ],
+    [
+      "megterít",
+      "накрывает на стол"
+    ],
+    [
+      "Megterítenél, kérlek?",
+      "Не накроешь на стол, пожалуйста?"
+    ],
+    [
+      "Megterítettem az asztalt.",
+      "Я накрыл(а) на стол."
     ]
   ],
   "questions": [
@@ -384,8 +823,8 @@ window.ECL_DIALOGUES.push({
     "answer": 1,
     "explain": "Az ideadnád feltételes módú alak; a légy szíves udvariasabbá teszi a kérést. / Условное наклонение и слово «пожалуйста» смягчают просьбу."
   },
-  "speaking": "A2: Játsszátok el a terítést és a vacsorát! Kérj három dolgot, kínálj meg valakit, és egyszer utasíts vissza udvariasan egy ételt! B1: Mondj 3–4 mondatos pohárköszöntőt, kérdezz rá a vendég elmúlt évére és terveire, majd mesélj a családod ünnepi szokásairól!",
-  "speakingRu": "A2: Разыграйте подготовку стола и ужин. Вежливо попросите три предмета, предложите кому-нибудь угощение и вежливо откажитесь от одного блюда. B1: Произнесите тост из 3–4 предложений, расспросите гостя о прошедшем годе и планах, расскажите о праздничных традициях своей семьи.",
+  "speaking": "A2: Játsszátok el a terítést és a vacsorát! Kérj három dolgot, kínálj meg valakit, és egyszer utasíts vissza udvariasan egy ételt! B1: Mondj 3–4 mondatos pohárköszöntőt, kérdezz rá a vendég elmúlt évére és terveire, majd mesélj a családod ünnepi szokásairól! A terítésnél nevezz meg legalább öt eszközt, kérd el udvariasan a fogpiszkálót és a sót, majd ajánld fel a mosogatást!",
+  "speakingRu": "A2: Разыграйте подготовку стола и ужин. Вежливо попросите три предмета, предложите кому-нибудь угощение и вежливо откажитесь от одного блюда. B1: Произнесите тост из 3–4 предложений, расспросите гостя о прошедшем годе и планах, расскажите о праздничных традициях своей семьи. При сервировке назовите не менее пяти предметов, вежливо попросите зубочистку и соль, а затем предложите вымыть посуду.",
   "note": "A barátok és családtagok között természetes a tegezés (Ideadnád?); magázódva: Ideadná, kérem? Pohárköszöntőt alkoholmentes itallal is lehet mondani.",
   "noteRu": "С близкими обычно обращаются на «ты» (Ideadnád?); при обращении на «вы»: Ideadná, kérem? Тост можно произнести и с безалкогольным напитком."
 });
