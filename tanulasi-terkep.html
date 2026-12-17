@@ -30,7 +30,13 @@ section,li{background:white;border:1px solid #bfd7ce;border-radius:.9rem;padding
  <details id="guided-course"><summary>Этапы учебного маршрута</summary><ol id="guided-stages"></ol></details>
 </section>
 <p id="map-caption">Это рекомендуемый маршрут из уже доступных материалов, а не весь курс.</p>
-<details id="free-course"><summary>Свободная практика: все занятия уровня</summary><p class="note">Здесь можно открыть любой материал, не проходя этапы по порядку.</p></details>
+<details id="free-course"><summary>Свободная практика: все занятия уровня</summary><p class="note">Здесь можно открыть любой материал, не проходя этапы по порядку.</p>
+<section id="a2-roleplays" aria-labelledby="a2-roleplays-title" hidden>
+ <h2 id="a2-roleplays-title" tabindex="-1">Ролевые диалоги A2</h2>
+ <p class="note">Выберите ситуацию и попробуйте отвечать по-венгерски. Это практика без баллов, она не меняет ваш урок в маршруте.</p>
+ <ul id="a2-roleplay-links"></ul>
+</section>
+</details>
 <ol id="lessons"></ol>
 <p><a href="./tananyag-utvonalak.html">Открыть полный каталог материалов</a></p>
 </main><script src="a2-guided-lessons.js?v=20261215-a2-qa1"></script><script src="study-habit.js?v=20261216-entry-progress-b1"></script><script src="course-linear.js?v=1"></script><script src="course-routes.js?v=20261216-b2-twenty"></script><script src="b2-grammar-path.js?v=1"></script><script>
@@ -43,6 +49,30 @@ const $=id=>document.getElementById(id);
 const buttons=new Map(),guided=level==='A2'?null:CourseRoutes.guidedDialogues(level);
 const workbook=level==='A2'?CourseRoutes.a2Workbook():null;
 if(!guided&&!workbook)$('free-course').hidden=true;
+if(level==='A2'&&workbook){
+ const menu=$('a2-roleplay-links'), labels={
+   parcel:'Получить посылку', appointment:'Перенести встречу', clothes:'Выбрать одежду'
+ };
+ for(const [id,title] of Object.entries(labels)){
+   const index=window.A2Units.findIndex(unit=>unit.id===id);
+   if(index<0)continue;
+   const li=document.createElement('li'), a=document.createElement('a');
+   const params=new URLSearchParams({review:'1',level:'A2',lesson:String(index+3),section:'dialogue',scene:id});
+   a.href='index.html?'+params; a.textContent=title;
+   a.style.cssText='display:inline-flex;align-items:center;min-height:44px';
+   li.append(a); menu.append(li);
+ }
+ if(menu.childElementCount){
+   $('a2-roleplays').hidden=false;
+   if(location.hash==='#a2-roleplays-title'){
+     $('free-course').open=true;
+     requestAnimationFrame(()=>{
+       const title=$('a2-roleplays-title');
+       title.scrollIntoView({block:'start'});title.focus({preventScroll:true});
+     });
+   }
+ }
+}
 function renderGrammar(){
  const path=window.B2GrammarPath;
  if(level!=='B2'||!path)return;

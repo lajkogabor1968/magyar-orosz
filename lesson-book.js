@@ -2013,7 +2013,18 @@ if(reviewParams.get('review')==='1'){
     hub.hidden=true;view.hidden=false;back.hidden=false;
     render();
     const part=$(steps[step]);
-    requestAnimationFrame(()=>part?.scrollIntoView({block:'start'}));
+    const selectedScene=reviewParams.get('scene');
+    const scene=level==='A2'&&sectionName==='dialogue'?part?.querySelector('[data-a2-roleplay]'):null;
+    if(scene&&scene.dataset.a2Roleplay===selectedScene){
+      scene.open=true;
+      const backToScenes=el('a','← К списку ситуаций A2');
+      backToScenes.href='tanulasi-terkep.html?level=A2#a2-roleplays-title';
+      const footer=el('p');footer.append(backToScenes);scene.append(footer);
+      requestAnimationFrame(()=>{
+        scene.scrollIntoView({block:'start'});
+        scene.querySelector(':scope > summary')?.focus({preventScroll:true});
+      });
+    }else requestAnimationFrame(()=>part?.scrollIntoView({block:'start'}));
   }
 }
 if(reviewParams.get('workbook')==='1'&&reviewParams.get('review')!=='1'){

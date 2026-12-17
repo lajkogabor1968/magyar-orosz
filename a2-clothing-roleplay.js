@@ -62,7 +62,7 @@
     if(!Object.prototype.hasOwnProperty.call(roleplays,id))return;
     const {panelId,lines:activeLines,scenes:activeScenes,label,goal}=roleplays[id];
     const panel=make('details');
-    panel.id=panelId;panel.className='lesson-reference';panel.lang='ru';panel.style.minWidth='0';
+    panel.id=panelId;panel.dataset.a2Roleplay=id;panel.className='lesson-reference';panel.lang='ru';panel.style.minWidth='0';
     const intro=make('summary','Сыграть сцену: '+label);
     const info=make('p',goal+' Это необязательная тренировка без баллов и микрофона.');
     const body=make('div'), status=make('p'), player=make('audio');
