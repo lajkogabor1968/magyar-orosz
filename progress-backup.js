@@ -30,10 +30,11 @@ const studyKeys=new Set([
  'magyarorosz.conjugation-trainer.v1','magyarorosz.past-tense-trainer.v1',
  'tm:habit:1:guest','hu-ru-a1-daily-speaking-v1','hu-ru-a2-headings-v1','hu-ru-a2-reading-v1','hu-ru-ecl-progress'
 ]);
+const familyKey='tanmuhely-a1-youtube-csalad-v1';
 const scoreKey=k=>/^hu-ru-b[12]-dialogues-v1$/.test(k);
 const positionKey=k=>/^hu-ru-b[12]-practice-position\.v1$/.test(k);
 const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
-const known=k=>studyKeys.has(k)||scoreKey(k)||positionKey(k)||k==='magyarorosz.ui.language'
+const known=k=>k===familyKey||studyKeys.has(k)||scoreKey(k)||positionKey(k)||k==='magyarorosz.ui.language'
  ||/^magyarorosz\.[ab][12]-daily-mission\.v1$/.test(k)||/^magyarorosz\.a1-optional-recall\.v1:(?:[0-9]|[1-3][0-9]|4[0-5])$/.test(k)
  ||/^hu-ru-route-map-v1:(?:A2|B1|B2)$/.test(k)||/^napi-hu-v1-[AB][12]$/.test(k);
 const scoreEntry=(key,v)=>/^[0-9]$/.test(key)&&object(v)&&Number.isInteger(v.score)&&v.score>=0&&v.score<=5;
@@ -43,6 +44,24 @@ const normalizedScores=(record)=>{
   score:v.score,...(typeof v.date==='string'&&v.date.length<=32&&Number.isFinite(Date.parse(v.date))?{date:v.date}:{})
  }]));
 };
+// The Család v1 record has five topics, five questions per topic and five words per batch.
+const familyBatches=[2,3,3,3,3];
+const integerWithin=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
+function familyFlags(record){
+ if(!object(record)||Object.entries(record).some(([k,v])=>!/^[0-4]$/.test(k)||typeof v!=='boolean'))throw Error('family flags');
+ return record;
+}
+function normalizedFamily(record){
+ if(!object(record)||!integerWithin(record.unit,familyBatches.length)||
+    !Array.isArray(record.states)||record.states.length!==familyBatches.length)throw Error('family topics');
+ return {unit:record.unit,states:record.states.map((t,i)=>{
+  if(!object(t)||!integerWithin(t.stage,6)||!integerWithin(t.chunk,familyBatches[i])||
+     !integerWithin(t.question,5)||typeof t.writing!=='boolean'||typeof t.complete!=='boolean'||
+     !Array.isArray(t.mistakes)||t.mistakes.length>5||!t.mistakes.every(n=>integerWithin(n,5)))throw Error('family topic');
+  return {stage:t.stage,chunk:t.chunk,question:t.question,first:familyFlags(t.first),done:familyFlags(t.done),
+   writing:t.writing,complete:t.complete,mistakes:[...new Set(t.mistakes)]};
+ })};
+}
 function normalized(k,value){
  if(typeof value!=='string'||value.length>MAX)throw Error('value');
  if(k==='magyarorosz.ui.language'){
@@ -55,6 +74,7 @@ function normalized(k,value){
  }
  const data=JSON.parse(value);
  if(!data||typeof data!=='object')throw Error('json');
+ if(k===familyKey)return JSON.stringify(normalizedFamily(data));
  return scoreKey(k)?JSON.stringify(normalizedScores(data)):value;
 }
 function prepare(){
