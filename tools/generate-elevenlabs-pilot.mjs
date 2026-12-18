@@ -7,7 +7,9 @@ import { clean, model, narration, spokenAliases, tracks, voices, voiceSettings, 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 // The 2026-12-18 Család request explicitly authorizes this small additional batch only.
 const youtubeQueuePath = 'tools/a1a2-priority-audio-queue.json';
-const youtubeBatch = process.argv[2] === 'a1a2' && JSON.parse(readFileSync(youtubeQueuePath, 'utf8')).batchId === 'a1-youtube-csalad-20261218';
+const youtubeBatchId = process.argv[2] === 'a1a2' ? JSON.parse(readFileSync(youtubeQueuePath, 'utf8')).batchId : '';
+const youtubeRetake = youtubeBatchId === 'a1-youtube-clear-retake-20261218';
+const youtubeBatch = youtubeBatchId === 'a1-youtube-csalad-20261218' || youtubeRetake;
 const cap = youtubeBatch ? 101000 : 100000;
 const output = 'audio/elevenlabs';
 const ledgerPath = 'audio/elevenlabs-pilot-usage.json';
@@ -78,15 +80,16 @@ const phrases = thematic ? thematicTexts.map(t=>['female',t]) : grade68 ? grade6
 for (const [role, text] of phrases) {
   const phrase = clean(text);
   const format = outputFormat;
-  const original = { text: phrase, model_id: model, language_code: 'hu', voice_settings: voiceSettings };
+  const original = youtubeRetake ? { text: phrase, model_id: 'eleven_multilingual_v2', voice_settings: {...voiceSettings, stability: 0.75, style: 0, use_speaker_boost: true}, previous_text: 'Figyelj, és ismételd meg a szót!', next_text: 'Most következik a következő szó.' } : { text: phrase, model_id: model, language_code: 'hu', voice_settings: voiceSettings };
   const request = phrase === 'hóember' ? { ...original, text: 'hó-ember' } : { ...original, text: spokenAliases.get(phrase) ?? phrase };
   const path = pathFor([voices.female, format, request]);
-  const previous = phrase === 'hóember' ? null : [oldManifest.clips?.[key('female', phrase)], request.text === phrase ? null : pathFor([voices.female, format, original])].filter(p => typeof p === 'string' && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(p)).find(existsSync) ?? null;
+  const previous = youtubeRetake || phrase === 'hóember' ? null : [oldManifest.clips?.[key('female', phrase)], request.text === phrase ? null : pathFor([voices.female, format, original])].filter(p => typeof p === 'string' && /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(p)).find(existsSync) ?? null;
   clips.set(key(role, phrase), { role: 'female', request, path, previous, format, cost: request.text.length });
 }
 // Replace previously published male clips before producing unrelated new material.
 const missing = [...new Map([...clips.values()].filter(({ path, previous }) => !existsSync(path) && !previous).map(c => [c.path,c])).values()];
 const characters = missing.reduce((sum, { cost }) => sum + cost, 0);
+if (youtubeRetake && (characters > 60 || readingTexts.length > 6)) throw new Error('Újrafelvétel: legfeljebb 60 karakter és 6 hang.');
 if (youtubeBatch && characters > 1000) throw new Error('A Család videóhoz engedélyezett legfeljebb 1000 kredit túllépése.');
 const lowerEstimate = missing.reduce((sum, { cost }) => sum + Math.ceil(cost / 2), 0);
 const estimate = [
@@ -216,7 +219,16 @@ async function generate(clip) {
   const temp = path + '.tmp.mp3';
   writeFileSync(temp, Buffer.from(await response.arrayBuffer()));
   const leveled = path + '.level.tmp.mp3';
-  normalizeVolume(temp, leveled, format === trialFormat ? '128k' : '64k');
+  if (youtubeRetake) {
+    const raw = mediaCommand('ffmpeg', ['-hide_banner','-nostats','-i',temp,'-af','loudnorm=print_format=json','-f','null','-'],'stderr');
+    const report = JSON.parse(raw.match(/\{\s*"input_i"[^{}]+\}/u)[0]);
+    console.log('Új felvétel nyers hangerő:', request.text, report.input_i, 'LUFS; peak', report.input_tp);
+    // Preserve the new articulation; only bring the level into the normal vocabulary range.
+    if (!Number.isFinite(Number(report.input_i))) throw new Error('Nem hallható új felvétel: '+request.text);
+    const gain = Math.max(0, -16 - Number(report.input_i));
+    mediaCommand('ffmpeg',['-v','error','-y','-i',temp,'-af','volume='+gain.toFixed(2)+'dB,alimiter=limit=0.76:attack=5:release=40:level=false:latency=true','-ar','44100','-c:a','libmp3lame','-b:a','64k',leveled]);
+    checkMp3(leveled);
+  } else normalizeVolume(temp, leveled, format === trialFormat ? '128k' : '64k');
   renameSync(leveled, path);
   rmSync(temp);
   if (ledger.reservedCredits > cap) throw new Error('A szolgáltató a vártnál több kreditet jelzett.');
