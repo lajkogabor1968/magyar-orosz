@@ -90,25 +90,28 @@
    next.hidden=true;
    body.append(question,choices,report,next);
    const reportText=(ru,hu)=>report.replaceChildren(label(ru,hu));
+   const focusChoice=(root,fallback)=> (root.querySelector('button:not(:disabled)')||fallback)?.focus();
    function correct(){
     for(const b of choices.querySelectorAll('button'))b.disabled=true;
     reportText('✓ Верно. Первый результат не изменился.','✓ Helyes. Az első eredmény nem változott.');
     next.hidden=false;
+    next.focus();
    }
    if(task.key==='order'){
     const selected=[], assembled=node('p');assembled.lang='hu';assembled.setAttribute('aria-live','polite');
     const words=node('div');words.className='options';
-    const undo=button('Убрать последнее слово','Utolsó szó visszavonása',()=>{const last=selected.pop();if(last)last.disabled=false;refresh();});
+    const undo=button('Убрать последнее слово','Utolsó szó visszavonása',()=>{const last=selected.pop();if(last)last.disabled=false;refresh();last?.focus();});
     const check=button('Проверить порядок','Szórend ellenőrzése',()=>{
      if(selected.length!==task.expected.length)return;
      if(selected.map(b=>b.textContent).join(' ')===task.expected.join(' ')){correct();return;}
      for(const b of selected.splice(0))b.disabled=false;refresh();
      reportText('Пока неверно. Соберите предложение ещё раз.','Még nem helyes. Állítsd össze újra a mondatot.');
+     focusChoice(words);
     });
     function refresh(){assembled.textContent=selected.map(b=>b.textContent).join(' ');undo.disabled=!selected.length;check.disabled=selected.length!==task.expected.length;}
     for(const word of shuffle(task.choices)){
      const pick=node('button',word);pick.type='button';pick.lang='hu';
-     pick.onclick=()=>{pick.disabled=true;selected.push(pick);refresh();};words.append(pick);
+     pick.onclick=()=>{pick.disabled=true;selected.push(pick);refresh();if(!check.disabled)check.focus();else focusChoice(words,undo);};words.append(pick);
     }
     words.dataset.words='';
     choices.append(assembled,words,undo,check);refresh();
@@ -120,6 +123,7 @@
      pick.onclick=()=>{
       if(i===task.expected){correct();return;}
       pick.disabled=true;reportText('Пока неверно. Попробуйте ещё раз.','Még nem helyes. Próbáld újra.');
+      focusChoice(choices);
      };
      choices.append(pick);
     }
