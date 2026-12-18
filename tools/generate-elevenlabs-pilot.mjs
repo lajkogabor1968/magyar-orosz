@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { clean, model, narration, spokenAliases, tracks, voices, voiceSettings, words } from './elevenlabs-pilot-catalog.mjs';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
-const cap = 100000;
+// The 2026-12-18 Család request explicitly authorizes this small additional batch only.
+const youtubeQueuePath = 'tools/a1a2-priority-audio-queue.json';
+const youtubeBatch = process.argv[2] === 'a1a2' && JSON.parse(readFileSync(youtubeQueuePath, 'utf8')).batchId === 'a1-youtube-csalad-20261218';
+const cap = youtubeBatch ? 101000 : 100000;
 const output = 'audio/elevenlabs';
 const ledgerPath = 'audio/elevenlabs-pilot-usage.json';
 const manifestPath = 'audio/elevenlabs-pilot.js';
@@ -48,7 +51,7 @@ if(labs&&(!Array.isArray(labTexts)||labTexts.length<1||labTexts.length>85||
   labTexts.some(t=>typeof t!=='string'||!t.trim()||t.length>1500||/[\u0400-\u04ff]/u.test(t))||
   labTexts.reduce((total,t)=>total+t.length,0)>8000))throw new Error('Érvénytelen magyar A2/B1 hanglista.');
 const readingTexts=reading?JSON.parse(readFileSync(targetedA1A2?'tools/a1a2-priority-audio-queue.json':'tools/long-reading-audio-queue.json','utf8')).texts:null;
-if(reading&&(!Array.isArray(readingTexts)||readingTexts.length<1||readingTexts.length>85||
+if(reading&&(!Array.isArray(readingTexts)||readingTexts.length<1||readingTexts.length>(youtubeBatch?90:85)||
   readingTexts.some(t=>typeof t!=='string'||!t.trim()||t.length>1500||/[\u0400-\u04ff]/u.test(t))||
   readingTexts.reduce((total,t)=>total+t.length,0)>14500))throw new Error('Érvénytelen magyar olvasáskaland-hanglista.');
 const grammar7Texts=grammar7?JSON.parse(readFileSync('tools/grammar7-audio-queue.json','utf8')).texts:null;
@@ -84,6 +87,7 @@ for (const [role, text] of phrases) {
 // Replace previously published male clips before producing unrelated new material.
 const missing = [...new Map([...clips.values()].filter(({ path, previous }) => !existsSync(path) && !previous).map(c => [c.path,c])).values()];
 const characters = missing.reduce((sum, { cost }) => sum + cost, 0);
+if (youtubeBatch && characters > 1000) throw new Error('A Család videóhoz engedélyezett legfeljebb 1000 kredit túllépése.');
 const lowerEstimate = missing.reduce((sum, { cost }) => sum + Math.ceil(cost / 2), 0);
 const estimate = [
   culture ? '### ElevenLabs – Magyar kulturális ismeretek' : '### ElevenLabs – Tanműhely hanganyag',
