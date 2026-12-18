@@ -197,13 +197,14 @@ function drawQuestion(q,chosen,respond,go,nextText,day){
  }
  if(locked){
   const report=feedback(q,chosen);root.append(report);
+  const next=btn(nextText,go,'primary');
   if(chosen!==q.correct&&!textAlternative(q,chosen)){
-   const retry=btn('Попробовать ещё раз (без изменения первого результата)',()=>{
+  const retry=btn('Попробовать ещё раз (без изменения первого результата)',()=>{
     const area=el('div',null,'sample');area.append(el('p','Вспомните объяснение и ответьте ещё раз. Первый результат сохранён.'));
     retry.replaceWith(area);
     const result=el('p');result.setAttribute('role','status');
     function verify(value){
-     if(value===q.correct){result.textContent='✓ Верно! '+q.options[q.correct];for(const b of area.querySelectorAll('button,input'))b.disabled=true;}
+     if(value===q.correct){result.textContent='✓ Верно! '+q.options[q.correct];for(const b of area.querySelectorAll('button,input'))b.disabled=true;focus(next);}
      else result.textContent='Пока неверно. Прочитайте объяснение и попробуйте ещё раз.';
     }
     if(q.type==='write'){
@@ -214,9 +215,10 @@ function drawQuestion(q,chosen,respond,go,nextText,day){
      for(const i of ordered(q,day+1)){const b=btn(q.options[i],()=>verify(i));b.lang=optionLang(q.options[i]);area.append(b);}
     }
     area.append(result);
+    focus(area.querySelector('input,button'));
    });root.append(retry);
   }
-  root.append(btn(nextText,go,'primary'));return report;
+  root.append(next);return report;
  }
  return null;
 }
