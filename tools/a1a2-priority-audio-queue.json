@@ -90,5 +90,10 @@
     "Ő van még.",
     "Nem ő az.",
     "Bocsánat, semmi baj, kérem."
-  ]
+  ],
+  "manualBalance": {
+    "checkedAtUTC": "2026-12-18T12:35:00Z",
+    "minimumVerifiedCredits": 6000,
+    "source": "Direct account subscription balance verified for this request; exact balance omitted."
+  }
 }

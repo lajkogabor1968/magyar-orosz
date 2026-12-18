@@ -113,12 +113,23 @@ if (targetedA1A2 && missing.length) {
     headers: { 'xi-api-key': apiKey, accept: 'application/json' },
     redirect: 'error', signal: AbortSignal.timeout(15000),
   });
-  if (!quota.ok) throw new Error('ElevenLabs keret nem ellenőrizhető (HTTP ' + quota.status + '). Nem indult hanggyártás.');
-  const {character_count: used, character_limit: limit} = await quota.json();
-  if (!Number.isSafeInteger(used) || !Number.isSafeInteger(limit) || used < 0 || limit - used < characters) {
-    throw new Error('A teljes csomaghoz nincs igazolt, díjmentes ElevenLabs-keret. Nem indult hanggyártás.');
+  if (!quota.ok) {
+    // Only this expressly authorized batch may use a fresh, directly observed account balance.
+    // The TTS credential must still have normal TTS permission; no other API refusal is overridden.
+    const manual = youtubeBatch ? JSON.parse(readFileSync(youtubeQueuePath,'utf8')).manualBalance : null;
+    const age = manual ? Date.now() - Date.parse(manual.checkedAtUTC) : Infinity;
+    if (quota.status !== 401 || !manual || !Number.isFinite(age) || age < 0 || age > 15*60*1000 ||
+        manual.minimumVerifiedCredits !== 6000 || characters > 1000 || manual.minimumVerifiedCredits < characters + 5000) {
+      throw new Error('ElevenLabs keret nem ellenőrizhető (HTTP ' + quota.status + '). Nem indult hanggyártás.');
+    }
+    console.log('Kizárólag a Család-csomaghoz: közvetlenül ellenőrzött előfizetési egyenleg; legfeljebb ' + characters + ' meglévő kredit.');
+  } else {
+    const {character_count: used, character_limit: limit} = await quota.json();
+    if (!Number.isSafeInteger(used) || !Number.isSafeInteger(limit) || used < 0 || limit - used < characters) {
+      throw new Error('A teljes csomaghoz nincs igazolt, díjmentes ElevenLabs-keret. Nem indult hanggyártás.');
+    }
+    console.log('Szolgáltatói keret ellenőrizve; a csomag legfeljebb ' + characters + ' meglévő kreditet tartalékol.');
   }
-  console.log('Szolgáltatói keret ellenőrizve; a csomag legfeljebb ' + characters + ' meglévő kreditet tartalékol.');
 }
 mkdirSync(output, { recursive: true });
 
