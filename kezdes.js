@@ -83,6 +83,7 @@
   }
   function question(i) {
     const task=tasks[i];
+    const showCorrect=()=>{$('feedback').textContent='Верно! '+task.explain;};
 
     $('work').append(make('p',task.prompt));
     const choices=make('div','');choices.className='choices';
@@ -107,7 +108,7 @@
         state.answered=true;save();
         choices.querySelectorAll('button').forEach(item=>{item.disabled=true;item.classList.remove('wrong');});
         b.classList.add('right');next.hidden=false;
-        $('feedback').textContent='Верно! '+task.explain;
+        showCorrect();
         renderAnna();
         next.focus();
       });b.lang='hu';b.disabled=state.answered;
@@ -119,6 +120,7 @@
       const hint=make('details','');hint.append(make('summary','Подсказка Анны'),make('p',task.hint));$('work').append(hint);
     }
     $('actions').append(next);
+    if(state.answered)showCorrect();
   }
   function renderAnna() {
     const {at,answered}=state;
