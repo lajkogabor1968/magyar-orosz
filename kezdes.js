@@ -35,25 +35,32 @@
   function onward() {
     const l=make('a','Перейти к уроку 1 · A1');l.href=a1;l.className='action primary';return l;
   }
-  function stopAudio(message='') {
+  let lastPlayButton;
+  function hideStop(restoreFocus) {
+    const stop=$('stop');
+    if(restoreFocus&&document.activeElement===stop)lastPlayButton?.focus();
+    stop.hidden=true;
+  }
+  function stopAudio(message='',restoreFocus=false) {
     audioVersion++;
     clip.pause();
     clip.onended=null;
     clip.onerror=null;
     if(clip.hasAttribute('src')){clip.removeAttribute('src');clip.load();}
     $('audio-status').textContent=message;
-    $('stop').hidden=true;
+    hideStop(restoreFocus);
   }
-  function play(rate) {
+  function play(rate,control) {
     const phrase=phrases[activePhrase];
     if(!phrase)return;
     const path=phrase[3];
     stopAudio();
+    lastPlayButton=control;
     if(!/^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(path||'')) {
       $('audio-status').textContent='Запись не найдена. Можно продолжить по тексту.';return;
     }
     const token=audioVersion;
-    const finish=text=>{if(token!==audioVersion)return;$('audio-status').textContent=text;$('stop').hidden=true;};
+    const finish=text=>{if(token!==audioVersion)return;$('audio-status').textContent=text;hideStop(true);};
     const fail=()=>finish('Запись не загрузилась. Попробуйте ещё раз или продолжайте по тексту.');
     clip.src=path;clip.playbackRate=rate;
     clip.onended=()=>finish('Прослушано. Попробуйте повторить вслух.');
@@ -62,7 +69,7 @@
     $('audio-status').textContent='Воспроизводится венгерская запись…';
     clip.play().catch(fail);
   }
-  $('play').onclick=()=>play(1);$('slow').onclick=()=>play(.8);$('stop').onclick=()=>stopAudio('Остановлено.');
+  $('play').onclick=()=>play(1,$('play'));$('slow').onclick=()=>play(.8,$('slow'));$('stop').onclick=()=>stopAudio('Остановлено.',true);
   window.addEventListener('pagehide',()=>stopAudio());
   let trackingPractice;
   function updatePracticeTime(active) {
