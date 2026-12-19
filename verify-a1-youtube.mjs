@@ -14,6 +14,11 @@ class Node {
  replaceChildren(...nodes){this.children=nodes}
  setAttribute(){}
  addEventListener(){}
+ setRangeText(text,start,end,mode){
+  assert.equal(mode,'end');
+  this.value=this.value.slice(0,start)+text+this.value.slice(end);
+  this.selectionStart=this.selectionEnd=start+text.length;
+ }
  focus(){}
 }
 const nodes=new Map(),storage=new Map();
@@ -38,4 +43,19 @@ assert.equal(run('s().complete'),true);assert.equal(run('s().stage'),5);
 assert.equal(run('read().states[0].complete'),true);
 assert.equal(run('read().states[0].first[0]'),false);
 run('$("forward").onclick()');assert.equal(run('state.unit'),1);
+const savedFirstTopic = run('JSON.stringify(state.states[0])');
+run('state.unit=3;s().stage=4;render()');
+const field='content.children.find(n=>n.autocomplete==="off")';
+const check='content.children.find(n=>n.type==="button"&&n.textContent==="Проверить").onclick()';
+run(field+'.value="no";'+check);
+assert.equal(run('s().writing'),false);
+assert.equal(run('$("forward").disabled'),true);
+assert.match(run('content.children.find(n=>n.className==="feedback bad").textContent'),/здесь нужна ő/);
+run(field+'.selectionStart=1;'+field+'.selectionEnd=2');
+run('content.children.find(n=>n.id==="writingLetters").children.find(b=>b.textContent==="ő").onclick()');
+assert.equal(run(field+'.value'),'nő');
+run(check);
+assert.equal(run('s().writing'),true);
+assert.equal(run('$("forward").disabled'),false);
+assert.equal(run('JSON.stringify(state.states[0])'),savedFirstTopic);
 console.log('PASS: A1 menu entry, 5 units, 58 words, 25 unique-option tasks, progression, correction, writing and local progress persistence (DOM simulation; not real browser).');
