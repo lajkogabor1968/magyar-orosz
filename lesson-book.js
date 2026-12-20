@@ -925,8 +925,7 @@ function renderGrammarExamples(){
    details.append(el('summary',model.title));
    const scroll=el('div');scroll.style.overflowX='auto';scroll.tabIndex=0;
    scroll.setAttribute('aria-label',model.title);
-   function tableFor(rows){
- const table=el('table',undefined,'lesson-grammar-table');
+   const table=el('table',undefined,'lesson-grammar-table');
    const head=el('thead'),header=el('tr');
    for(const label of model.heads){const th=el('th',label);th.scope='col';header.append(th);}
    head.append(header);table.append(head);
@@ -1043,6 +1042,7 @@ function renderGrammarExamples(){
   }
   return;
  }
+ function tableFor(rows){
  const table=el('table',undefined,'lesson-grammar-table');
  const head=el('thead'),header=el('tr');
  for(const title of ['Magyarul · По-венгерски','Перевод · Oroszul','Объяснение · Magyarázat'])header.append(el('th',title));

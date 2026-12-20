@@ -596,7 +596,7 @@ await test('Dashboard skill map displays verified results and separates self-che
  assert.match(await p.locator('.map-story').first().innerText(),/Чтение: 2 из 2/);assert.match(await p.locator('.map-story').nth(1).innerText(),/Диалог без подсказок: 1 из 3/);
 });
 await test('A1 grammar essentials and bounded optional vocabulary',viewport,async p=>{
- await open(p,'index.html');
+ await open(p,'index.html');await p.evaluate(()=>localStorage.setItem('magyarorosz.zero-start.v1','{"at":8}'));await p.reload();
  await p.locator('#landingStart').click();
  await p.evaluate(()=>window.TanuloWorkbook.openLesson(6));
  assert.match(await p.locator('#integratedLessonCounter').textContent(),/Урок 7 из 46/);
