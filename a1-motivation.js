@@ -26,7 +26,7 @@ function badges({senseRows=[],senses={},skills={},route={},roles={},stories={}})
  const keys=new Set(senseRows.filter(r=>Array.isArray(r)&&r.length===4&&r.every(x=>typeof x==='string'&&x.trim())).map(r=>JSON.stringify([r[0].normalize('NFC').trim().toLocaleLowerCase('hu-HU'),r[1].normalize('NFC').trim()])));
  const verified=[...keys].filter(k=>senses[k]?.typedVerified===true).length;
  const rows=Object.values(skills),firstCorrect=kinds=>rows.filter(r=>r&&kinds.includes(r.kind)&&count(r.correct)>0).length;
- const completed=Array.from({length:46},(_,i)=>route.completed?.['A1:'+i]).filter(r=>r&&Number(r.max)>0&&Number(r.score)>=.9*Number(r.max)&&Number(r.score)<=Number(r.max)).length;
+ const completed=Array.from({length:46},(_,i)=>route.completed?.['A1:'+i]).filter(r=>{const best=Number.isFinite(r?.bestScore)&&Number.isFinite(r?.bestMax)&&r.bestMax>0;const score=best?r.bestScore:r?.score,max=best?r.bestMax:r?.max;return Number.isFinite(score)&&Number.isFinite(max)&&max>0&&score>=.9*max&&score<=max}).length;
  const successfulRoles=['bakery','cafe'].filter(id=>roles[id]===3).length;
  const successfulStories=['bakery','cafe'].filter(id=>stories[id]===2).length;
  return [

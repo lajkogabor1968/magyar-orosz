@@ -11,6 +11,24 @@ async function navigateHome(p,page){
  await button.click();
 }
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
+await test('Weekly report: dated evidence, previous period and no invented history',viewport,async p=>{
+ await open(p,'index.html');
+ await p.evaluate(()=>{
+  const S=window.TanmuhelySkillReview,A=window.TanmuhelyAdaptive,now=Date.now(),date=days=>{const d=new Date(now);d.setDate(d.getDate()-days);return d.getTime()},key=t=>{const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+  localStorage.setItem('magyarorosz.a1-skill-review.v1',JSON.stringify({'listening:legacy':{kind:'listening',id:'legacy',correct:12,wrong:0,streak:3,last:now,due:now+86400000,weak:false}}));
+  for(let i=0;i<5;i++){S.record('reading','q'+(i%3),i<3,date(8));S.record('reading','q'+(i%3),true,now);S.record('lessonGrammar','g'+(i%3),i<2,now);A.save(['telefon','metró','taxi'][i%3],i<4,'hu-ru',now)}
+  localStorage.setItem('magyarorosz.a1-achievements.v1',JSON.stringify({items:{},days:{[key(now)]:{count:7,xp:25},[key(date(1))]:{count:4,xp:12},[key(date(8))]:{count:3,xp:7}}}));
+ });
+ await navigateHome(p,'progress');await p.locator('#workshopWeeklyReport').click();await p.waitForURL(/a1-fejlodes.html#week/);
+ await p.locator('[data-weekly-skill="reading"]').waitFor();assert.match(await p.locator('[data-metric="days"]').innerText(),/2 \/ 7/);assert.match(await p.locator('[data-metric="correct"]').innerText(),/11/);
+ assert.equal(await p.locator('.weekly-day').count(),7);assert.match(await p.locator('#weeklyComparison').innerText(),/3 верных заданий/);
+ assert.match(await p.locator('[data-weekly-skill="reading"]').innerText(),/100%/);assert.match(await p.locator('[data-weekly-skill="reading"]').innerText(),/\+40 п\. п\./);
+ assert.match(await p.locator('[data-weekly-skill="grammar"]').innerText(),/40%/);assert.match(await p.locator('[data-weekly-skill="vocabulary"]').innerText(),/80%/);
+ assert.match(await p.locator('[data-weekly-skill="listening"]').innerText(),/Нет данных/);assert.match(await p.locator('.weekly-advice').innerText(),/Понимание прочитанного \(100%\)/);
+ assert.match(await p.locator('.weekly-advice').innerText(),/Грамматика и исправление фраз \(40%\)/);
+ const model=await p.evaluate(()=>{const W=window.TanmuhelyWeeklyReport;return {empty:W.summarize({skills:{x:{kind:'reading',correct:100,wrong:0,last:Date.now()}}}).rows.find(r=>r.id==='reading'),focus:window.TanmuhelyPersonalReview.current()[0]?.href}});
+ assert.equal(model.empty.attempts,0);assert.equal(model.empty.accuracy,null);assert.equal(await p.locator('#weeklyFocusLink').getAttribute('href'),model.focus);
+});
 await test('Anna daily recommendation: aligned error priorities, real review and next lesson',viewport,async p=>{
  await open(p,'index.html');assert.ok(await p.locator('#a1HomeDaily').isHidden());assert.ok(await p.locator('#a1HomeDailyNote').isVisible());
  await p.evaluate(()=>{
