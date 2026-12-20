@@ -1520,33 +1520,34 @@ function addMissedWordPractice(box,misses){
   const question=el('strong',context?context.prompt:card.ru);question.lang=context?'hu':'ru';
   const meaning=el('p',context?'Перевод: '+context.translation:'');
   meaning.hidden=!context;
-  const form=el('form'),input=el('input');input.type='text';input.lang='hu';input.autocomplete='off';input.spellcheck=false;input.required=true;
-  const label=el('label','Ответ по-венгерски');label.append(input);
-  const check=el('button','Проверить','lesson-primary');check.type='button';
+  const choices=el('div',undefined,'lesson-answer-options');
   const reveal=el('button','Показать образец');reveal.type='button';
-  const feedback=el('p');feedback.setAttribute('role','status');
-  form.append(label,check,reveal);
-  area.append(prompt,question,meaning,form,feedback);
+  const feedback=el('p');feedback.id='integratedTargetedFeedback';feedback.setAttribute('role','status');
+  area.append(prompt,question,meaning,choices,reveal,feedback);
   let done=false;
   function complete(verified){
    if(done)return;done=true;
    if(verified)solved++;
-   input.disabled=check.disabled=reveal.disabled=true;
+   for(const button of choices.children)button.disabled=true;
+   reveal.disabled=true;
    feedback.textContent=(verified?'✓ Верно! ':'Образец: ')+card.hu+' — '+card.ru+'. '+(card.example||'')+' — '+(card.translation||'');
    const next=el('button',position+1<tasks.length?'Следующее слово →':'Готово');next.type='button';next.onclick=()=>{position++;draw()};area.append(next);next.focus();
   }
-  function checkAnswer(){
-   if(done)return;
-   const value=norm(input.value);
-   if(!value){feedback.textContent='Введите венгерское слово.';return;}
-   if(value===norm(answer))complete(true);
-   else feedback.textContent=hungarianAccentFeedback(value,norm(answer))||'Попробуйте ещё раз. Первая буква: «'+Array.from(answer)[0]+'». Можно открыть образец.';
+  // Other learned words from the same lesson, not invented grammatical forms.
+  const distractors=[...new Set(rows().filter(v=>v.hu!==card.hu&&v.ru!==card.ru).map(v=>v.hu))].filter(v=>norm(v)!==norm(answer));
+  for(const value of randomOrder([answer,...randomOrder(distractors).slice(0,3)])){
+   const button=el('button',value,'integrated-answer');button.lang='hu';button.type='button';
+   button.onclick=()=>{
+    if(done)return;
+    if(norm(value)===norm(answer)){button.classList.add('right');complete(true);}
+    else{
+     button.classList.add('wrong');button.disabled=true;
+     feedback.textContent='Попробуйте ещё раз. Первая буква: «'+Array.from(answer)[0]+'». Можно открыть образец.';
+    }
+   };choices.append(button);
   }
-  check.onclick=checkAnswer;
-  form.onsubmit=event=>{event.preventDefault();checkAnswer();};
-  input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();checkAnswer();}});
   reveal.onclick=()=>complete(false);
-  input.focus({preventScroll:true});
+  choices.querySelector('button')?.focus({preventScroll:true});
  }
  const start=el('button','Повторить только эти слова','lesson-primary');start.type='button';start.onclick=begin;area.append(start);
 }
