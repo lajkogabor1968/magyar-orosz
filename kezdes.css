@@ -32,3 +32,10 @@ footer{margin-top:1rem}footer p{color:#3a5750}
 #anna-ask{border-top:1px solid var(--border);margin-top:.45rem}
 #anna-position{font-size:.92rem;color:#31564c}
 #anna-next{font-weight:650}
+
+/* Anna's original full-length illustration on the getting-started screen. */
+.anna-start-header{display:grid;grid-template-columns:clamp(80px,19vw,142px) minmax(0,1fr);align-items:center;gap:clamp(.65rem,3vw,1.4rem);margin:1rem 0 1.15rem}
+.anna-start-portrait{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;background:#edf3fd;border:1px solid #d5e0f2;border-radius:1rem}
+.anna-start-header .eyebrow{margin:.25rem 0;color:#3159a0}
+.anna-start-header h1{color:#202f49;overflow-wrap:anywhere}
+@media(max-width:420px){.anna-start-header h1{font-size:clamp(1.45rem,6.3vw,1.95rem)}.anna-start-header p{margin-block:.35rem}}

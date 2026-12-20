@@ -27,7 +27,7 @@
  #landingScreen .level-primary-tools :is(a,button){font-size:.9rem}
  #landingScreen .course-next h2{font-size:1.48rem}
 }
-</style><style>.a2-learning-pair{padding:.5rem .65rem;margin:.5rem 0;border:1px solid #a9c5b9;border-radius:.6rem;min-width:0;overflow-wrap:anywhere}.a2-learning-pair p,.a2-support p{margin:.25rem 0}.a2-support{margin:.25rem 0}.a2-support summary{padding:.4rem 0;cursor:pointer}.a2-support summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}</style><link rel="stylesheet" href="workshop-focus.css?v=20261220"><style id="workshop-lesson-focus">
+</style><style>.a2-learning-pair{padding:.5rem .65rem;margin:.5rem 0;border:1px solid #a9c5b9;border-radius:.6rem;min-width:0;overflow-wrap:anywhere}.a2-learning-pair p,.a2-support p{margin:.25rem 0}.a2-support{margin:.25rem 0}.a2-support summary{padding:.4rem 0;cursor:pointer}.a2-support summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}</style><link rel="stylesheet" href="workshop-focus.css?v=20261220-anna"><style id="workshop-lesson-focus">
 /* The active lesson: one meaningful task, a visible six-stage route and
    readable feedback. All controls retain their original IDs and behavior. */
 #integratedLessonView .workshop-lesson-progress {
@@ -160,6 +160,7 @@
     <div class="workshop-dashboard"><div class="workshop-main">
     <div class="course-deck">
       <section class="course-next" aria-labelledby="homeLessonTitle">
+        <div class="workshop-anna-hero"><img class="workshop-anna-portrait" src="anna-character.webp" width="480" height="720" alt="Анна в венгерском народном костюме"><div><strong>Анна</strong><small>Ваш виртуальный преподаватель</small></div></div>
         <p class="course-meta" id="homeLessonPosition"></p>
         <h2 id="homeLessonTitle">Первые десять знакомых слов</h2>
         <p id="homeLessonGoal"></p><div class="course-actions">
@@ -394,7 +395,7 @@
   <progress id="integratedRouteBar" max="6" value="1" aria-label="Этапы урока"></progress>
     <ol id="integratedStageTrack" class="lesson-stage-track" aria-label="Шесть этапов урока"><li>Слова</li><li>Правило</li><li>Разговор</li><li>Письмо</li><li>Текст</li><li>Проверка</li></ol>
   </div>
-  <details id="annaLesson" class="course-menu" hidden><summary>Анна, что дальше?</summary>
+  <details id="annaLesson" class="course-menu" hidden><summary><img class="workshop-anna-avatar" src="anna-character.webp" width="480" height="720" alt="" loading="lazy"> Анна, что дальше?</summary>
     <p id="annaLessonPosition"></p><ol id="annaLessonPlan" style="list-style:none;padding-inline-start:0"><li>Шаг 1. Познакомьтесь с материалом</li><li>Шаг 2. Потренируйтесь</li><li>Шаг 3. Проверьте себя</li></ol>
     <p id="annaLessonNext" aria-live="polite"></p><p>Это подсказка. Можно продолжить в своём порядке.</p>
     <details lang="hu"><summary>Magyarul</summary><ol><li>Ismerd meg a tananyagot.</li><li>Gyakorolj.</li><li>Ellenőrizd, mit tudsz.</li></ol><p id="annaLessonNextHu"></p><p>Ez csak javaslat, nem kötelező követni.</p></details>
