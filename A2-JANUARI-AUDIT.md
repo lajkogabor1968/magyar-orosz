@@ -1,0 +1,82 @@
+# A2 januári kiadás – pedagógiai és nyelvi audit
+
+2026. december 20. • Bázis: `a426d0a13a22292fe085deae471566acb3926bbf` • A2 javítás: `abaa702350af8b2587fa0c8f2df76034495bfe61` • A 46 lecke első auditköre; nem kiadási jóváhagyás.
+
+## Módszer és lefedettség
+
+A [közös kiadási terv](A1-A2-JANUARI-KIADAS.md) szerint a három korai A2 leckét és a 43 bővítést a tényleges sorrendben vettem számba. A [Headway Pre-Intermediate](https://india.oup.com/product/headway-5e-pre-intermediate-sb-with-online-practice-9780194527699/) módszertani mintaként szolgál: való élethelyzet → vezetett minta → nyelvi fókusz → készségmunka → saját megnyilvánulás → visszacsatolás és visszahívás. A magyar–orosz anyag és példák sajátok; nem vettünk át tankönyvi leckéket vagy szövegeket.
+
+Forráslefedettség: 46 olvasási feladat és írási felhívás, 46 külön hallásértési tétel, és 45 ténylegesen az előző lecke szókincséhez kötött átvezető kérdés. Az első három lecke adataiban nincs a bővítésekkel azonos explicit `goal` mező; a táblázat ott javasolt célt mutat. A 4–13. leckében a korai párbeszéd olvasott szövegként is megjelenik; a külön hallásértési tétel ettől független. Három azonosított elágazó szerepjáték a postán, az időpontnál és a ruhaboltban; a többi lecke dialógusmintája nem bizonyít önálló beszédprodukciót vagy kiejtésértékelést. Az egy kérdéses olvasás/hallás belső gyakorlási jelzés, nem teljes A2 készségmérés.
+
+**K / H / O / Í / B**: lexikai kártyák / önálló hallásértési tétel / egy olvasott szöveg és kérdés / egy írási felhívás / beszédminta (**M**) vagy külön elágazó szerepjáték (**SZ**); a tételszám nem igazolja a hang elérhetőségét. † javítva ebben a körben.
+
+| Lecke és stabil ID | Célhelyzet | Nyelvtani fókusz | K / H / O / Í / B | Szókincsprioritás, nem automatikusan hozzáadandó |
+|---|---|---|---|---|
+| 1 `core-1` | Időpontot és helyet egyeztet. | -ról/-ről; szeretnék + főnévi igenév | 7 / 1 / 1 / 1 / M | Mikor/Hol találkozzunk? · a könyvtár előtt |
+| 2 `core-2` † | Megmondja, hol lakik és hova költözik. | -ba/-ban/-ból és -be/-ben/-ből | 8 / 1 / 1 / 1 / M | a földszinten / a másodikon · felmegyek |
+| 3 `core-3` | Elmondja, mit csinált tegnap. | múlt idő, én/te | 10 / 1 / 1 / 1 / M | tegnap este · előbb/aztán |
+| 4 `parcel` † | Уточните, чем подтвердить получение посылки. | szeretnék/szeretném | 6 / 1 / 1 / 1 / SZ | átveszem a csomagot · átadom a kódot |
+| 5 `appointment` † | Предложите другое время и объясните причину. | -tól/-től…-ig, -kor | 6 / 1 / 1 / 1 / SZ | új időpontot kér · délelőtt/délután |
+| 6 `market` | Сравните цены и выберите товар. | középfok, mint, -nál/-nél | 6 / 1 / 1 / 1 / M | kilónként · ennyivel olcsóbb |
+| 7 `train` † | Узнайте, где нужно пересесть и сколько времени есть. | kell + igenév; igekötő | 6 / 1 / 1 / 1 / M | melyik vágányról · van-e csatlakozás? |
+| 8 `repair` | Сообщите о неисправности и договоритесь о визите. | mert/ezért | 6 / 1 / 1 / 1 / M | elromlott · mikorra tud kijönni? |
+| 9 `invitation` | Примите приглашение и предложите помощь. | ha – valós feltétel | 6 / 1 / 1 / 1 / M | vigyek valamit? · köszönöm a meghívást |
+| 10 `lost` † | Опишите потерянную вещь и отличите её от похожей. | enyém/öné | 6 / 1 / 1 / 1 / M | rajta van · hol láttam utoljára |
+| 11 `pharmacy` † | Узнайте, где найти инструкцию, и попросите фармацевта объяснить её. | udvarias felszólítás | 6 / 1 / 1 / 1 / M | nem értem az útmutatót · meg tudná magyarázni? |
+| 12 `clothes` | Уточните размер и решите, какую вещь купить. | határozott/határozatlan | 6 / 1 / 1 / 1 / SZ | egy számmal nagyobb · jól áll |
+| 13 `workhelp` † | Вежливо попросите коллегу о помощи. | tudnál/tudna; határozottság | 6 / 1 / 1 / 1 / M | tudnál / tudna segíteni? · elakadtam |
+| 14 `new-colleague` | Представьтесь коллеге, расскажите о прошлом и планах. | jelen–múlt–jövő | 6 / 1 / 1 / 1 / M | bemutatkozás · mivel foglalkozik? |
+| 15 `weekday` † | Расскажите о распорядке дня и привычках. | szoktam + igenév | 6 / 1 / 1 / 1 / M | hétköznap · általában · milyen gyakran? |
+| 16 `neighbourhood` † | Опишите район и объясните дорогу. | helyragok és névutók | 6 / 1 / 1 / 1 / M | egyenesen · forduljon jobbra |
+| 17 `culture-leisure` | Расскажите о музыке и кино, пригласите друга. | szeret/tetszik | 6 / 1 / 1 / 1 / M | van kedved…? · nekem megfelel |
+| 18 `doctor` | Опишите симптомы и запишитесь на приём. | fáj; személyragos igenév | 6 / 1 / 1 / 1 / M | … óta · tudna időpontot adni? |
+| 19 `emotions` | Опишите эмоции и их причины. | örül -nak, fél -től, büszke -re | 6 / 1 / 1 / 1 / M | örülök neki · büszke vagyok rá |
+| 20 `technology` | Дайте простые инструкции по работе с телефоном. | felszólítás, igekötő | 6 / 1 / 1 / 1 / M | nem működik · beírom a jelszót |
+| 21 `wishes` | Расскажите о желаниях и воображаемых условиях. | feltételes mód: kívánság | 6 / 1 / 1 / 1 / M | jó lenne · szívesen megtanulnék |
+| 22 `lost-past` | Расскажите о происшествии в прошлом. | rendhagyó múlt; tagadás | 6 / 1 / 1 / 1 / M | lekéstem · nem találtam meg |
+| 23 `market-quantity` | Закажите продукты с указанием количества и способа оплаты. | számnév + egyes szám; -val/-vel | 6 / 1 / 1 / 1 / M | egy fél kiló · darabot kérek |
+| 24 `weekend-future` | Согласуйте планы и предложите запасной вариант. | jövő; valós ha | 6 / 1 / 1 / 1 / M | ha ráérünk · helyette |
+| 25 `travel-personal` † | Расскажите о необходимых действиях в поездке. | személyragos igenév | 6 / 1 / 1 / 1 / M | át kell szállnunk · melyik vágányról? |
+| 26 `professions-role` | Расскажите о профессии, навыках и опыте работы. | -ként | 6 / 1 / 1 / 1 / M | jelentkezem az állásra |
+| 27 `family-possessive` † | Расскажите о близких и нескольких принадлежащих вам предметах. | birtok többese (-i) | 6 / 1 / 1 / 1 / M | könyveim · gyerekeim |
+| 28 `memorable-day` | Расскажите о прошедшей поездке по порядку. | időrendi kötőszók, mert/ezért | 6 / 1 / 1 / 1 / M | először / aztán / végül · ennek ellenére |
+| 29 `restaurant-order` † | Закажите еду и попросите отдельный счёт. | kérek/kérem | 6 / 1 / 1 / 1 / M | külön számlát kér · külön fizet |
+| 30 `city-village` | Сравните два места и обоснуйте мнение. | összehasonlítás, indoklás | 6 / 1 / 1 / 1 / M | előny/hátrány · ritkábban jár |
+| 31 `clothing-description` | Опишите одежду и скажите, подходит ли она. | többes egyeztetés | 6 / 1 / 1 / 1 / M | kék kabátok / a kabátok kékek |
+| 32 `hotel-planning` | Уточните условия проживания и длительность поездки. | terv; időtartam | 6 / 1 / 1 / 1 / M | két éjszakára · benne van az árban |
+| 33 `unexpected-meeting` | Расскажите, когда произошло событие и сколько времени оно продолжается. | időhatározók, múlt | 6 / 1 / 1 / 1 / M | két éve / két évvel ezelőtt / azóta |
+| 34 `life-experience` | Расскажите о том, что уже сделали и чего ещё не пробовали. | már/még nem/még soha | 6 / 1 / 1 / 1 / M | már / még nem / még soha nem |
+| 35 `library` | Узнайте, на какой срок можно взять книгу. | határidő: -ig/-ra | 6 / 1 / 1 / 1 / M | péntekig / péntekre · határidő |
+| 36 `weather-change` | Объясните изменение планов из-за погоды. | miatt/ezért; változás | 6 / 1 / 1 / 1 / M | a szél miatt · elmarad · helyette |
+| 37 `moving-home` † | Скажите, где стоят вещи, куда их ставят и откуда их убирают. | hol/hová/honnan | 6 / 1 / 1 / 1 / M | ablakhoz / ablaknál / ablaktól |
+| 38 `course-enrolment` | Уточните расписание и условия курса. | jelentkezés, vonzatok | 6 / 1 / 1 / 1 / M | tanfolyamra jelentkezik · részt vesz rajta |
+| 39 `gift` | Выберите подарок и скажите, кому он предназначен. | részes eset, nekem/neki | 6 / 1 / 1 / 1 / M | nekem/neked/neki · be lehet csomagolni? |
+| 40 `sports` † | Расскажите, что умеете и что можете делать. | tud/lehet | 6 / 1 / 1 / 1 / M | tudok úszni / lehet úszni |
+| 41 `directions` | Объясните путь с помощью послелогов. | irány és névutók | 6 / 1 / 1 / 1 / M | mellett / mellé · a kereszteződésig |
+| 42 `phone-message` | Передайте простое сообщение другого человека. | közvetett közlés | 6 / 1 / 1 / 1 / M | azt üzente, hogy · visszahív |
+| 43 `rules` † | Поймите простые правила и запреты. | szabad/tilos/nem kell | 6 / 1 / 1 / 1 / M | szabad/tilos/nem kell · vaku nélkül |
+| 44 `shopping-online` † | Уточните состояние заказа и доставки. | már/még nem, igekötő | 6 / 1 / 1 / 1 / M | csomagszám · értesítés · még nem érkezett meg |
+| 45 `help-neighbour` † | Попросите о помощи и предложите помощь другому. | egymás; szívesség | 6 / 1 / 1 / 1 / M | kölcsönad/kölcsönkér/visszaad |
+| 46 `a2-recap` | Объедините рассказ о прошлом, планах, просьбах и опыте. | összefoglalás | 6 / 1 / 1 / 1 / M | nincs új szókincs: múlt, terv, kérés, tapasztalat |
+
+## Javított eltérések
+
+- **2., 16.** Az emeleteknél a kérdés és fordítás tisztázza, melyik ország számozását használjuk. **4., 7.** A szeretnék/szeretném esetében a határozott tárgy a fogódzó; a vonatos példában különválik az igekötő helye a főnévi igenév és a személyragos alak mellett.
+- **5.** Az elmozdítandó időpont volt kedden, nem a keddi napra tesszük át. **10., 11., 13., 15., 27., 40.** Természetesebb vagy pontosabb orosz magyarázat és fordítás; „a következő hónapban” nem „egy hónap múlva”.
+- **25., 43., 45.** A halláskérdések nem feltételeznek ki nem mondott vonatot, a fotózásra kérdeznek rá, illetve világossá teszik a kölcsönadás irányát. A hallott magyar szövegek és kulcsok változatlanok.
+- **29.** Az olvasási kérdés a lecke célját ellenőrzi: hogyan fizettek az étteremben. **37., 44.** A cél már tartalmazza a hol? kérdést is; a 44. lecke címkéje az igekötőről szól, nem egy mellékesen előforduló helyragról.
+- Nem módosult a magyar hanghoz használt szöveg, leckeazonosító, sorrend, mentés, pontozási logika, fizetés vagy az A1-es forrás.
+
+## Tesztek
+
+- `node verify-a2-january-content.mjs`: 46 stabil ID, 46 önálló halláskérdés, az érintett fordítások és kulcsok szemantikai regressziója. Helyben a bázishoz viszonyítva a magyar dialógusok, olvasási sorok, szó-példamondatok, hallásszövegek és halláskulcsok változatlanságát is ellenőriztem.
+- `node verify-a2-complete-path.mjs`: 46 vezetett A2 lecke, 45 A2 átvezető kérdés előismeret-ellenőrzése, 45 A1 híd változatlan. A 43 bővítésben 258 kártya, 330 olvasási sor, 250 párbeszédsor, 140 nyelvtani példa. Ez szerkezeti teszt.
+- Chromium, **320 és 820 px**, valódi kurzusfelület + jelölt A2 adatfájlok: 5. lecke magyar első és külön megnyitható orosz fordítás; 29. lecke új olvasási kérdése és helyes válasza; 25. lecke javított halláskérdése és lezárt válaszlehetőségek. A 25. lecke lejátszásakor mindkét méreten a „Звук недоступен” jelzés jelent meg; választ nem engedett. Ez **nem** sikeres hangteszt. A hiba forrását (asset vagy lejátszás) a hang/technikai munkaszál vizsgálja. Nem használtam kreditet.
+- A változás külön ágon van, nem a kiadott oldalon. A közös fájlok cache-verzióinak emelését és az egyesített teljes kiadási futást az integrációval együtt kell elvégezni. Nincs fizikai Android-, lektori vagy próbatanulói teszt.
+
+## Következő kiadási tételek
+
+1. **A2 átmenetek tartalmi finomítása a meglévő hidak megőrzésével.** A késői leckék általános hídszövegeit konkrét előismereti fogódzóra cserélni; a 21. és 24. leckénél az elképzelt kívánságot és a valós ha-feltételt egymás mellett visszahívni. Azonosítókat nem átrendezni.
+2. **Cél és feladat egyezése.** 35.: péntekig (időhatár) és péntekre (határidő) minta után rövid helyzetfeladat; 46.: múlt, terv, tapasztalat és udvarias kérés külön megfigyelhető teljesítményként, új szókincsterhelés nélkül. 24.: az Anna és Szása mellett a meghívott többes számú csoport referense nincs megnevezve; a magyar alapszöveg pontosítása csak a hangkulcsok egyeztetése után.
+3. **Készségkiegyensúlyozás és szókincs.** A táblázat kifejezéseiből prioritás szerint leckénként kevés, már ismert elemekkel újrahasznosítható fordulat. Egyszerű, külön beszédkimenet például időpont-átütemezés, javításkérés és szabály elmagyarázása; önellenőrzési szemponttal, automatikus kiejtésminősítés nélkül. Önálló orosz lektor és valódi tanulói próba szükséges.
+4. **Hallás kapu.** A 25. lecke konkrét hanghibája és az összes kötelező tétel tényleges lejátszása a hangért felelős munkaszál ellenőrzésére vár. Sikeres teszt és tulajdonosi jóváhagyás nélkül a fizetős bevezetést nem tekintjük lezártnak.
