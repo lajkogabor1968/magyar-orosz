@@ -213,9 +213,45 @@ function a2Pair(hu,ru,help){
  if(ru||help)section.append(a2Disclosure(ru,help));
  return section;
 }
+// Use a checked teacher-authored rule for the actual selected error.
+function showGrammarRepair(check,wrongIndex){
+ const panel=$('integratedGrammarRepair'),body=$('integratedGrammarRepairBody');
+ if(!panel||!body)return;
+ const bank=window.TanmuhelyA1GrammarBank;
+ const topic=level==='A1'?bank?.topics?.[bank?.map?.[lessonKey()]?.[wrongIndex]]:null;
+ body.replaceChildren(el('strong',topic?.title||'Разбор ответа'),el('p',check.why));
+ if(topic?.rule&&topic.rule!==check.why)body.append(el('p',topic.rule));
+ let practice;
+ if(topic?.items?.length){
+  const [q,answer,...wrong]=topic.items[0];
+  practice={q,answer,options:[answer,...wrong],why:topic.rule};
+ }else if(level==='A1'){
+  const item=window.TanmuhelyGrammarReviewBank?.find(x=>x.id?.startsWith(lessonKey()+':v')&&x.q!==check.q&&Array.isArray(x.a)&&Number.isInteger(x.ok));
+  if(item)practice={q:item.q,answer:item.a[item.ok],options:item.a,why:item.why};
+ }
+ if(practice?.answer&&practice.options.length>1){
+  body.append(el('h4','Попробуйте похожее задание'),el('p',practice.q),el('p','Дополнительная тренировка без баллов.'));
+  const choices=el('div',undefined,'lesson-answer-options'),report=el('p');report.setAttribute('role','status');
+  for(const answer of randomOrder([...new Set(practice.options)])){
+   const button=el('button',answer,'integrated-answer');button.type='button';
+   button.onclick=()=>{
+    if(answer===practice.answer){
+     button.classList.add('right');for(const b of choices.children)b.disabled=true;
+     report.textContent='✓ Верно! '+practice.why;
+    }else{
+     button.classList.add('wrong');button.disabled=true;
+     report.textContent='Ещё одна попытка. '+practice.why;
+    }
+   };choices.append(button);
+  }
+  body.append(choices,report);
+ }
+ panel.hidden=false;panel.open=true;
+}
 function grammarQuestion(){
  const c=checks[lessonKey()],box=$('integratedGrammarOptions');
  box.replaceChildren();$('integratedGrammarQuestion').textContent=c.q;
+ const repair=$('integratedGrammarRepair');if(repair){repair.hidden=true;repair.open=false;$('integratedGrammarRepairBody').replaceChildren();}
  const feedback=$('integratedGrammarFeedback');
  let meanings=$('a2GrammarMeanings');
  if(!meanings){meanings=el('div');meanings.id='a2GrammarMeanings';feedback.after(meanings);}
@@ -247,6 +283,7 @@ function grammarQuestion(){
     btn.disabled=true;
     btn.classList.add('wrong');
     btn.setAttribute('aria-pressed','true');
+    showGrammarRepair(c,i);
     feedback.textContent=wrongAttempts===1
      ?'✗ Пока неверно. Ещё раз прочитайте правило и выберите другой ответ.'
      :'✗ Правильный ответ: '+answerText+ending+' '+c.why+' Для закрепления перечитайте правило и нажмите правильный вариант.';
@@ -1401,8 +1438,10 @@ function resetWordRepair(){
  $('integratedAnswerFeedback').hidden=false;
 }
 function quizWordFeedback(card,answer){
- return answer===card.ru?'✓ Верно! '+card.hu+' — '+card.ru
-  :'✗ Вы выбрали: '+answer+'. Правильный перевод: '+card.ru+'. Пример: '+card.example+' — '+card.translation+'.';
+ if(answer===card.ru)return '✓ Верно! '+card.hu+' — '+card.ru;
+ const alternatives=rows().filter(r=>r.ru===answer&&r.hu!==card.hu);
+ const distinction=alternatives.length===1?' В этом уроке «'+answer+'» — это '+alternatives[0].hu+'.':'';
+ return '✗ Вы выбрали: '+answer+'. Правильный перевод: '+card.ru+'.'+distinction+' Пример: '+card.example+' — '+card.translation+'.';
 }
 function showWordRepair(card,options){
  const repair=$('integratedWordRepair'),body=$('integratedWordRepairBody');
@@ -1450,12 +1489,75 @@ function test(){delete $('integratedAnswerFeedback').dataset.result;resetWordRep
  }
  if(testCompleted)showQuizResult();
 }
+// The last quiz retains its first-attempt score. This optional drill never
+// calls rememberPractice, increments XP, changes the schedule or writes quiz data.
+function wordContext(card){
+ const example=String(card.example||''),target=String(card.hu||'');
+ if(!example||!target||!card.translation)return null;
+ const matches=[...example.matchAll(/\p{L}+/gu)].filter(m=>norm(m[0])===norm(target));
+ if(matches.length!==1)return null;
+ const m=matches[0];
+ return {prompt:example.slice(0,m.index)+'_____'+example.slice(m.index+m[0].length),answer:m[0],translation:card.translation};
+}
+function addMissedWordPractice(box,misses){
+ if(!misses.length)return;
+ const panel=el('section',undefined,'workshop-repair workshop-targeted-review');panel.id='integratedTargetedReview';
+ const title=el('h4','Анна: повторим трудные слова');
+ const area=el('div'),status=el('p');status.setAttribute('role','status');status.id='integratedTargetedStatus';
+ panel.append(title,el('p','Только слова с ошибками. Первый результат останется прежним.'),status,area);box.append(panel);
+ const tasks=[...misses];let position=0,solved=0;
+ function finish(){
+  area.replaceChildren();status.textContent='Повторение завершено: '+solved+' / '+tasks.length+' слов восстановлено без показа ответа.';
+  const restart=el('button','Повторить трудные слова ещё раз');restart.type='button';restart.onclick=begin;area.append(restart);
+ }
+ function begin(){position=0;solved=0;draw()}
+ function draw(){
+  area.replaceChildren();
+  if(position>=tasks.length){finish();return}
+  const card=tasks[position],context=wordContext(card),answer=context?.answer||card.hu;
+  status.textContent='Слово '+(position+1)+' из '+tasks.length;
+  const prompt=el('p',context?'Восстановите слово в знакомом предложении.':'Вспомните именно венгерское слово из этого урока.');
+  const question=el('strong',context?context.prompt:card.ru);question.lang=context?'hu':'ru';
+  const meaning=el('p',context?'Перевод: '+context.translation:'');
+  meaning.hidden=!context;
+  const choices=el('div',undefined,'lesson-answer-options');
+  const reveal=el('button','Показать образец');reveal.type='button';
+  const feedback=el('p');feedback.id='integratedTargetedFeedback';feedback.setAttribute('role','status');
+  area.append(prompt,question,meaning,choices,reveal,feedback);
+  let done=false;
+  function complete(verified){
+   if(done)return;done=true;
+   if(verified)solved++;
+   for(const button of choices.children)button.disabled=true;
+   reveal.disabled=true;
+   feedback.textContent=(verified?'✓ Верно! ':'Образец: ')+card.hu+' — '+card.ru+'. '+(card.example||'')+' — '+(card.translation||'');
+   const next=el('button',position+1<tasks.length?'Следующее слово →':'Готово');next.type='button';next.onclick=()=>{position++;draw()};area.append(next);next.focus();
+  }
+  // Other learned words from the same lesson, not invented grammatical forms.
+  const distractors=[...new Set(rows().filter(v=>v.hu!==card.hu&&v.ru!==card.ru).map(v=>v.hu))].filter(v=>norm(v)!==norm(answer));
+  for(const value of randomOrder([answer,...randomOrder(distractors).slice(0,3)])){
+   const button=el('button',value,'integrated-answer');button.lang='hu';button.type='button';
+   button.onclick=()=>{
+    if(done)return;
+    if(norm(value)===norm(answer)){button.classList.add('right');complete(true);}
+    else{
+     button.classList.add('wrong');button.disabled=true;
+     feedback.textContent='Попробуйте ещё раз. Первая буква: «'+Array.from(answer)[0]+'». Можно открыть образец.';
+    }
+   };choices.append(button);
+  }
+  reveal.onclick=()=>complete(false);
+  choices.querySelector('button')?.focus({preventScroll:true});
+ }
+ const start=el('button','Повторить только эти слова','lesson-primary');start.type='button';start.onclick=begin;area.append(start);
+}
 function renderErrorSummary(){
  const box=$('integratedErrorSummary');box.replaceChildren();box.hidden=false;
  if(!quizMisses.length){box.append(el('p','✓ Все слова в проверке переведены правильно.'));return}
  box.append(el('strong','Повторите слова, в которых была ошибка ('+quizMisses.length+'):'));
  for(const missed of quizMisses){const row=el('div',undefined,'lesson-error-row');const description=el('span',missed.hu+' — '+missed.ru);const speakButton=el('button','🔊 Слушать');speakButton.type='button';speakButton.setAttribute('aria-label','Прослушать '+missed.hu);speakButton.onclick=()=>say(missed.hu);row.append(description,speakButton);box.append(row)}
- box.append(el('p','Прослушайте ошибочные слова ещё раз. При необходимости вернитесь к разделу «Слова».'))
+ box.append(el('p','Прослушайте ошибочные слова ещё раз. При необходимости вернитесь к разделу «Слова».'));
+ addMissedWordPractice(box,quizMisses);
 }
 function renderAnnaLesson(){
  const panel=$('annaLesson');
