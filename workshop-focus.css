@@ -162,3 +162,18 @@ html.study-book .masthead { border-color:var(--tm-line); }
 #integratedLessonView .workshop-targeted-review input{display:block;width:100%;margin:8px 0;min-height:44px}
 #integratedLessonView .workshop-targeted-review form{display:grid;gap:8px}
 #integratedLessonView .workshop-targeted-review button{min-height:44px;white-space:normal}
+
+/* A1 review recommendation: one prioritized action, other queues on demand. */
+#workshopPersonalReview{background:#fff;border:1px solid var(--tm-line);border-radius:16px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
+#workshopPersonalReview .personal-review-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+#workshopPersonalReview .personal-review-head img{width:64px;height:80px;object-fit:cover;object-position:top;border-radius:12px;background:var(--tm-pale)}
+#workshopPersonalReview h3{margin:0 0 4px;color:var(--tm-accent-dark)}
+#workshopPersonalReview p{margin:4px 0;line-height:1.45}
+#workshopPersonalReview .personal-review-item{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--tm-line)}
+#workshopPersonalReview .personal-review-item>div{flex:1 1 200px;min-width:0}
+#workshopPersonalReview .personal-review-count{font-size:.88rem;color:#425875}
+#workshopPersonalReview .personal-review-main,#workshopPersonalReview .personal-review-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;border-radius:10px;padding:10px 14px;white-space:normal;text-align:center;font-weight:700}
+#workshopPersonalReview .personal-review-main{background:var(--tm-accent);color:#fff;border:1px solid var(--tm-accent-dark)}
+#workshopPersonalReview .personal-review-link{background:#fff;color:var(--tm-accent-dark);border:1px solid #b9c9e2}
+#workshopPersonalReview summary{padding:10px 0;cursor:pointer;font-weight:700;color:var(--tm-accent-dark)}
+@media(max-width:540px){#workshopPersonalReview .personal-review-item>a{width:100%}}
