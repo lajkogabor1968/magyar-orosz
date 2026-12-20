@@ -1,0 +1,79 @@
+/* Magyar–orosz Tanműhely — original, calm, high-contrast visual identity.
+   Presentation only; existing lesson, progress, review and payment logic is unchanged. */
+:root { --tm-ink:#202f49; --tm-accent:#3159a0; --tm-accent-dark:#233f78; --tm-line:#d8e1ef; --tm-pale:#edf3fd; --tm-paper:#fff; --tm-gold:#e9b55b; }
+#landingScreen { background:#f7f9fc; color:var(--tm-ink); padding:22px clamp(14px,4vw,48px) 36px; }
+#landingScreen .course-home { width:min(100%,1080px); }
+#landingScreen .course-header { border-color:var(--tm-line); padding-bottom:14px; align-items:center; }
+#landingScreen .course-wordmark { color:var(--tm-ink); font-family:system-ui,sans-serif; font-weight:800; letter-spacing:-.02em; }
+#landingScreen .course-wordmark::before { background:var(--tm-accent); box-shadow:.22rem -.22rem 0 var(--tm-gold); border-radius:4px 8px 8px 4px; }
+#landingScreen .course-levels > div { background:#e9eef7; }
+#landingScreen .course-levels input:checked + span { background:var(--tm-accent); color:#fff; box-shadow:none; }
+#landingScreen #landingTitle { color:var(--tm-ink); font-size:clamp(1.75rem,4vw,2.7rem); margin:26px 0 20px; letter-spacing:-.035em; }
+.workshop-dashboard { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:22px; align-items:start; }
+.workshop-main,.workshop-side { min-width:0; }
+#landingScreen .course-deck { display:block; }
+#landingScreen .course-next { position:relative; background:var(--tm-paper); color:var(--tm-ink); border:1px solid var(--tm-line); border-top:5px solid var(--tm-accent); border-radius:20px; padding:24px; box-shadow:0 6px 20px #243a6a0a; }
+#landingScreen .course-next::before { content:'Aa'; display:grid; place-items:center; width:64px; height:64px; font-size:29px; font-weight:800; letter-spacing:-.1em; background:var(--tm-pale); color:var(--tm-accent); border:1px solid #d6e2fc; border-radius:18px 18px 18px 5px; margin-bottom:16px; }
+#landingScreen .course-next h2 { color:var(--tm-ink); font-size:clamp(1.5rem,3vw,2.15rem); line-height:1.22; margin:9px 0; }
+#landingScreen .course-next .course-meta,#landingScreen #homeLessonGoal,#landingScreen #homeProgressLabel { color:#435571; }
+#landingScreen .course-actions { width:100%; margin-top:20px; }
+#landingScreen #landingStart { background:var(--tm-accent); color:white; border:0; border-radius:12px; box-shadow:0 3px 0 var(--tm-accent-dark); min-height:54px; }
+#landingScreen #landingStart:hover { background:#274b91; }
+#landingScreen #homeProgress { padding-top:18px; }
+#landingScreen #homeProgressBar { height:10px; accent-color:var(--tm-accent); background:#e3eaf5; }
+#landingScreen #homeProgressBar::-webkit-progress-bar { background:#e3eaf5; }
+#landingScreen #homeProgressBar::-webkit-progress-value { background:var(--tm-accent); }
+#landingScreen #homeProgressBar::-moz-progress-bar { background:var(--tm-accent); }
+#landingScreen .workshop-dashboard .home-essential { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0 0; }
+#landingScreen .workshop-dashboard .home-essential :is(button,a) { display:flex; align-items:center; gap:9px; justify-content:flex-start; min-width:0; min-height:56px; padding:12px 14px; border:1px solid var(--tm-line); border-radius:12px; color:var(--tm-ink); background:#fff; text-align:left; font-weight:700; text-decoration:none; overflow-wrap:anywhere; }
+#landingScreen .workshop-dashboard .home-essential :is(button,a):hover { background:var(--tm-pale); border-color:#9bb3dc; }
+#landingScreen #openCourseMap::before { content:'↗'; color:var(--tm-accent); font-weight:900; }
+#landingScreen #landingChooseLesson::before { content:'▤'; color:var(--tm-accent); font-weight:900; }
+#landingScreen #openCourseSearch { grid-column:1/-1; }
+#landingScreen .workshop-side > * { margin-top:0; margin-bottom:12px; }
+#landingScreen .workshop-side .home-essential { grid-template-columns:1fr; }
+#landingScreen #homeReview, #landingScreen #landingExtras, #landingScreen #homeDirectory { background:#fff; border:1px solid var(--tm-line); border-radius:14px; padding:0 15px; color:var(--tm-ink); }
+#landingScreen :is(#homeReview,#landingExtras,#homeDirectory)>summary { min-height:52px; padding:14px 0; color:var(--tm-ink); font-weight:750; cursor:pointer; }
+#landingScreen #reviewLinks { padding:0 0 14px; }
+#landingScreen #zeroStartCard,#landingScreen .habit { background:#fff!important; color:var(--tm-ink)!important; border:1px solid var(--tm-line)!important; border-radius:14px!important; }
+#landingScreen #zeroStartLink { background:var(--tm-accent)!important; }
+#landingScreen .habit select { border-color:#a9bad5; color:var(--tm-ink); }
+#landingScreen .habit progress { accent-color:var(--tm-accent); }
+/* Keep the collapsed catalog summary visible and keyboard-accessible. */
+#landingScreen #landingExtras { margin-top:18px; }
+#landingScreen #landingExtras .level-primary-tools > :is(a,button) { color:var(--tm-ink); background:var(--tm-pale); }
+#landingScreen .teacher-credit { color:#435571; }
+/* Existing guided lesson navigation and question states, with a different visual system. */
+html.study-book body { background:#f7f9fc; color:var(--tm-ink); }
+html.study-book .masthead { border-color:var(--tm-line); }
+#integratedLessonView { border-color:var(--tm-line); box-shadow:none; border-radius:20px; max-width:860px; color:var(--tm-ink); }
+#integratedLessonHeading { color:var(--tm-ink); }
+#integratedLessonLevel { background:var(--tm-accent); }
+#integratedLessonCounter,#integratedLessonIntro,.lesson-topline,.lesson-route-progress { color:#435571; }
+#integratedRouteBar { accent-color:var(--tm-accent); height:11px; }
+#integratedRouteBar::-webkit-progress-bar { background:#e3eaf5; }
+#integratedRouteBar::-webkit-progress-value { background:var(--tm-accent); }
+#integratedRouteBar::-moz-progress-bar { background:var(--tm-accent); }
+#integratedLessonView .lesson-stage-track li::before { border-radius:8px; }
+#integratedLessonView .lesson-stage-track li.is-current::before { background:var(--tm-pale); border-color:var(--tm-accent); color:var(--tm-accent); }
+#integratedLessonView .lesson-stage-track li.is-current { color:var(--tm-accent-dark); }
+#integratedLessonView .lesson-part > h3,#integratedLessonView .lesson-part > h4 { color:var(--tm-ink); }
+#integratedLessonView .lesson-continue-bar { border-color:var(--tm-line); border-radius:14px; box-shadow:0 4px 14px #253c650e; }
+#integratedLessonView .lesson-continue-bar .lesson-primary:not(:disabled) { background:var(--tm-accent)!important; border-color:var(--tm-accent-dark)!important; border-radius:10px; }
+#integratedLessonView .lesson-answer-options .integrated-answer:not(.right):not(.wrong),
+#integratedLessonView #integratedQuestion .integrated-answer:not(.right):not(.wrong) { border:1px solid #b9c9e2!important; border-left:4px solid #b9c9e2!important; border-radius:10px!important; background:white!important; color:var(--tm-ink)!important; margin-bottom:5px; }
+#integratedLessonView .lesson-answer-options .integrated-answer:not(.right):not(.wrong):not(:disabled):hover,
+#integratedLessonView #integratedQuestion .integrated-answer:not(.right):not(.wrong):not(:disabled):hover { background:var(--tm-pale)!important; border-color:var(--tm-accent)!important; }
+#integratedLessonView .lesson-visual,#integratedLessonView .lesson-flashcard { background:var(--tm-pale); border-color:var(--tm-line); }
+#integratedLessonView .lesson-flashcard strong,#integratedLessonView .chapter-visual-header strong { color:var(--tm-ink); }
+#integratedLessonView .lesson-flashcard #integratedCardFlip:not([aria-expanded=true]) { background:var(--tm-accent)!important; border-color:var(--tm-accent)!important; }
+/* Catalog/map: a straight, labeled itinerary rather than a winding game path. */
+#courseCatalog,#a1RouteMap { background:#fff; border-color:var(--tm-line); color:var(--tm-ink); border-radius:18px; }
+#courseCatalog .dialog-heading { background:#fff; box-shadow:0 -.9rem #fff; }
+#courseCatalogList button { border-radius:10px; padding:8px; }
+#courseCatalogList button[aria-current=step] { background:var(--tm-pale); box-shadow:inset 4px 0 var(--tm-accent); }
+#courseCatalogList .course-list-number { display:grid; place-items:center; min-height:35px; border-radius:8px; background:#edf1f8; color:var(--tm-accent-dark); }
+#a1RouteLessons li { padding:10px 12px; margin-bottom:8px; border:1px solid var(--tm-line); border-radius:10px; background:#fff; }
+#a1RouteLessons li:has([aria-current=step]) { border-color:var(--tm-accent); background:var(--tm-pale); }
+@media(max-width:720px) { .workshop-dashboard { grid-template-columns:1fr; gap:14px; } #landingScreen .course-next { padding:18px; } #landingScreen .course-next::before { width:48px;height:48px;font-size:23px;margin-bottom:10px; } #landingScreen #landingTitle { margin:15px 0; } }
+@media(max-width:380px) { #landingScreen .workshop-dashboard .home-essential { grid-template-columns:1fr; } #landingScreen #openCourseSearch { grid-column:auto; } }
