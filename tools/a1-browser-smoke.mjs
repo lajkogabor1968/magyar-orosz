@@ -217,6 +217,23 @@ await test('Personal A1 review ranks mistakes and opens only due written words',
  await p.locator('#workshopPersonalReviewStart').click();await p.waitForURL(/mode=due/);await p.waitForLoadState('load');await p.getByRole('heading',{name:seed.b,exact:true}).waitFor({state:'visible',timeout:10000}).catch(async e=>{throw new Error('Expected '+seed.b+'; trainer: '+await p.locator('#trainer').innerText()+'; '+e.message)});assert.match(await p.locator('#trainer').innerText(),/1 \/ 1/);
  await p.evaluate(()=>localStorage.removeItem('magyarorosz.a1-coverage-trainer-senses.v1'));await p.reload();await p.getByRole('heading',{name:'На сегодня всё!',exact:true}).waitFor({state:'visible'});
 });
+await test('Anna progressive roleplay: guided, independent, listening and honest fallback',viewport,async p=>{
+ await p.addInitScript(()=>{window.TanuloTTS={sourceFor:()=> 'elevenlabs',cancel(){},speak(o){if(window.failRoleAudio){o.onerror?.();return true}o.onend?.();return true}}});
+ await open(p,'a1-anna-dialogus.html');
+ assert.equal(await p.locator('#rpCards button').count(),5);
+ assert.ok(await p.evaluate(()=>['Hogy vagy?','Beszélsz magyarul?','Köszönöm.','Hol vagy?','Hol van a könyv?','Kérsz teát?','Mit szeretne?','Még valamit?','Tessék!'].every(q=>Boolean(window.TanuloElevenLabsPilot.clips[JSON.stringify(['female',q])]))));
+ await p.locator('#rp-shop').click();assert.equal(await p.locator('#rpPlayer').getAttribute('data-mode'),'guided');assert.ok(await p.locator('#rpHints').isVisible());
+ for(let i=0;i<3;i++){await p.locator('#rpChoices button').first().click();await p.locator('#rpForm button[type=submit]').click()}
+ assert.match(await p.locator('#rpScore').innerText(),/0 из 3/);await p.locator('#rpDone').click();await p.locator('#rp-shop').click();assert.equal(await p.locator('#rpPlayer').getAttribute('data-mode'),'standard');
+ for(const answer of ['Egy almát kérek.','Tejet kérek.','Köszönöm szépen.']){await p.locator('#rpInput').fill(answer);await p.locator('#rpForm button[type=submit]').click()}
+ assert.match(await p.locator('#rpScore').innerText(),/3 из 3/);await p.locator('#rpDone').click();await p.locator('#rp-shop').click();assert.equal(await p.locator('#rpPlayer').getAttribute('data-mode'),'listen');
+ assert.ok(await p.locator('#rpForm button[type=submit]').isDisabled());assert.ok(!(await p.locator('#rpChat').innerText()).includes('Mit szeretne?'));
+ await p.locator('#rpListen').click();await p.locator('#rpInput').fill('Egy banánt kérek.');await p.locator('#rpForm button[type=submit]').click();
+ await p.locator('#rpReveal').click();assert.match(await p.locator('#rpChat').innerText(),/Még valamit/);await p.locator('#rpInput').fill('Nem, köszönöm.');await p.locator('#rpForm button[type=submit]').click();
+ await p.evaluate(()=>window.failRoleAudio=true);await p.locator('#rpListen').click();assert.match(await p.locator('#rpAudioStatus').innerText(),/Запись недоступна/);await p.locator('#rpInput').fill('Köszönöm.');await p.locator('#rpForm button[type=submit]').click();
+ assert.match(await p.locator('#rpListeningScore').innerText(),/1 из 3/);
+ await p.locator('#rpDone').click();await p.reload();assert.match(await p.locator('#rp-shop').innerText(),/3 из 3/);
+});
 await test('Anna roleplay branching, typed response, hints and microphone',viewport,async p=>{
  await p.addInitScript(()=>{window.SpeechRecognition=class{start(){this.onresult?.({results:[[{transcript:'Kávét kérek'}]]});this.onend?.()}abort(){}}});
  await open(p,'index.html');await navigateHome(p,'practice');await p.locator('#workshopRoleplayLink').click();
