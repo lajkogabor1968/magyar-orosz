@@ -334,5 +334,26 @@ await test('Mock exam without audio',viewport,async p=>{await open(p,'a1-komplex
 await test('Cancelled writing navigation preserves text',viewport,async p=>{await open(p,'a1-irasgyakorlas.html');await p.locator('textarea').fill('Szia! Megmarad a szöveg.');await p.evaluate(()=>{Storage.prototype.setItem=function(){throw new Error('test storage full')}});p.once('dialog',d=>d.dismiss());await p.locator('#topic').selectOption('W:1');assert.equal(await p.locator('#topic').inputValue(),'W:0');assert.equal(await p.locator('textarea').inputValue(),'Szia! Megmarad a szöveg.')});
 await test('Speaking microphone recording with synthetic device',viewport,async p=>{await p.context().grantPermissions(['microphone']);await open(p,'a1-beszedgyakorlas.html');await p.getByRole('button',{name:'Начать запись',exact:true}).click();await p.getByText('Идёт запись…',{exact:true}).waitFor();await p.waitForTimeout(800);await p.getByRole('button',{name:'Остановить запись',exact:true}).click();await p.locator('audio').waitFor();assert.ok((await p.locator('audio').getAttribute('src')).startsWith('blob:'));await p.locator('#topic').selectOption('S:1');assert.equal(await p.locator('audio').count(),0)});
 await test('Late microphone denial does not stop newer recording',viewport,async p=>{await p.context().grantPermissions(['microphone']);await open(p,'a1-beszedgyakorlas.html');await p.evaluate(()=>{const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);let calls=0;navigator.mediaDevices.getUserMedia=async options=>{if(++calls===1)return new Promise((_,reject)=>{window.rejectOldMic=()=>reject(new Error('late permission denial'))});const s=await original(options);window.testMicTrack=s.getAudioTracks()[0];return s}});await p.getByRole('button',{name:'Начать запись',exact:true}).click();await p.waitForFunction(()=>typeof window.rejectOldMic==='function');await p.locator('#topic').selectOption('S:1');await p.getByRole('button',{name:'Начать запись',exact:true}).click();await p.getByText('Идёт запись…',{exact:true}).waitFor();await p.evaluate(async()=>{window.rejectOldMic();await new Promise(resolve=>setTimeout(resolve,0))});assert.equal(await p.evaluate(()=>window.testMicTrack.readyState),'live');await p.waitForTimeout(800);await p.getByRole('button',{name:'Остановить запись',exact:true}).click();await p.locator('audio').waitFor();assert.equal(await p.evaluate(()=>window.testMicTrack.readyState),'ended')});
-await test('Dashboard',viewport,async p=>{await open(p,'a1-fejlodes.html');assert.ok(await p.getByText('Мои языковые навыки',{exact:true}).isVisible());assert.ok(await p.getByText('Самостоятельная письменная практика',{exact:true}).isVisible())});
+await test('Dashboard skill map displays verified results and separates self-check',viewport,async p=>{
+ await open(p,'index.html');await navigateHome(p,'progress');await p.locator('#workshopSkillMap').click();await p.waitForURL(/a1-fejlodes/);await p.locator('[data-skill="vocabulary"]').waitFor();
+ assert.equal(await p.locator('.map-grid .map-card').count(),6);
+ assert.ok(await p.getByText('Мои языковые навыки',{exact:true}).isVisible());
+ assert.ok(await p.getByText('Самостоятельная письменная практика',{exact:true}).isVisible());
+ await p.evaluate(()=>{const row=window.MAGYAR_OROSZ_DATA.A1.find(r=>r.length===4&&r.every(x=>typeof x==='string'&&x.trim()));const k=JSON.stringify([row[0].normalize('NFC').trim().toLocaleLowerCase('hu-HU'),row[1].normalize('NFC').trim()]);const date=new Date().toISOString();
+ localStorage.setItem('magyarorosz.lesson-route.v1',JSON.stringify({completed:{'A1:44':{score:9,max:10},'A1:45':{score:9,max:10}}}));
+ localStorage.setItem('magyarorosz.a1-coverage-trainer-senses.v1',JSON.stringify({[k]:{typedVerified:true}}));
+ localStorage.setItem('magyarorosz.a1-skill-review.v1',JSON.stringify({'reading:test':{kind:'reading',correct:4,wrong:1,streak:3,weak:false,due:Date.now()+86400000},'listening:test':{kind:'listening',correct:1,wrong:0,streak:1,weak:false,due:Date.now()+86400000}}));
+ localStorage.setItem('magyarorosz.a1-writing-practice.v1',JSON.stringify({'W:0:solo':{completed:true,text:'Szia!',date},'W:1:solo':{completed:false,text:'draft'}}));
+ localStorage.setItem('magyarorosz.a1-speaking-practice.v1',JSON.stringify({'S:0:solo':{checked:2,total:3,date},'S:1:hints':{checked:3,total:3,date}}));
+ localStorage.setItem('magyarorosz.a1-stories.v1',JSON.stringify({bakery:2}));localStorage.setItem('magyarorosz.a1-anna-dialogues.v1',JSON.stringify({cafe:1}));
+ });await p.reload();await p.locator('.map-grid').waitFor();
+ assert.equal(await p.locator('.map-journey .map-number').innerText(),'2 из 46');
+ assert.match(await p.locator('[data-skill="vocabulary"] .map-value').innerText(),/^1 \/ \d+$/);
+ assert.equal(await p.locator('[data-skill="reading"] .map-value').innerText(),'80%');
+ assert.equal(await p.locator('[data-skill="listening"] .map-value').innerText(),'1 попытка');
+ assert.equal(await p.locator('[data-skill="writing"] .map-value').innerText(),'1 / 20');
+ assert.equal(await p.locator('[data-skill="speaking"] .map-value').innerText(),'1 / 20');
+ await p.locator('[data-skill="writing"] summary').click();assert.match(await p.locator('[data-skill="writing"] li').first().innerText(),/самопроверка завершена/);
+ assert.match(await p.locator('.map-story').first().innerText(),/Чтение: 2 из 2/);assert.match(await p.locator('.map-story').nth(1).innerText(),/Диалог без подсказок: 1 из 3/);
+});
 }}finally{await browser.close()}console.log('Passed scenarios:',passed);
