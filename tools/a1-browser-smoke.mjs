@@ -60,6 +60,46 @@ await test('Anna task progress and pause resume',viewport,async p=>{
  assert.match(await p.locator('#integratedMicroLabel').innerText(),/Открыто переводов: 0 \/ /);
  assert.ok(await p.locator('#integratedStepNext').isDisabled());
 });
+await test('Five-word blocks give a clear next action',viewport,async p=>{
+ await open(p,'index.html');
+ await p.evaluate(()=>localStorage.setItem('magyarorosz.zero-start.v1','{"at":8}'));
+ await p.reload();
+ await p.locator('#landingStart').click();
+ for(let i=0;i<5;i++){
+  await p.locator('#integratedCardFlip').click();
+  assert.equal(await p.locator('#workshopWordBlockBar').evaluate(el=>el.value),i+1);
+  if(i<4)await p.locator('#integratedCardNext').click();
+ }
+ assert.ok(await p.locator('#workshopBlockCheckJump').isVisible());
+ await p.locator('#workshopBlockCheckJump').click();
+ assert.ok(await p.locator('#a1CardCheckpoint').isVisible());
+ assert.ok(await p.locator('#a1CardCheckOptions button').first().evaluate(el=>document.activeElement===el));
+ // The first unit is the familiar-international-words lesson; the actual
+ // target is chosen by the lesson from word indexes 1 and 3.
+ const answers=['metró','rádió'];
+ for(let i=0;i<2;i++){
+  await p.locator('#a1CardCheckOptions').getByRole('button',{name:answers[i],exact:true}).click();
+  await p.locator('#a1CardCheckOptions .primary').click();
+ }
+ assert.match(await p.locator('#workshopWordBlockLabel').innerText(),/Блок 2 из 2/);
+ assert.equal(await p.locator('#workshopWordBlockBar').evaluate(el=>el.value),0);
+ await p.locator('#a1PackPause').click();
+ await p.locator('#landingStart').click();
+ assert.match(await p.locator('#workshopWordBlockLabel').innerText(),/Блок 2 из 2/);
+ await p.locator('#integratedCoachPause').click();
+ await p.locator('#landingLevelMenu label:has(input[value=A2])').click();
+ await p.locator('#landingStart').click();
+ for(let i=0;i<5;i++){
+  await p.locator('#integratedCardFlip').click();
+  if(i<4)await p.locator('#integratedCardNext').click();
+ }
+ assert.match(await p.locator('#integratedCardNext').innerText(),/Следующий блок/);
+ assert.ok(await p.locator('#a1PackPause').isVisible());
+ await p.locator('#integratedCardNext').click();
+ assert.match(await p.locator('#workshopWordBlockLabel').innerText(),/Блок 2 из 2/);
+ assert.equal(await p.locator('#workshopWordBlockBar').evaluate(el=>el.value),0);
+ assert.ok(await p.locator('#integratedStepNext').isDisabled());
+});
 await test('Dialogue map remembers the selected B1 and B2 dialogue',viewport,async p=>{
  for(const level of ['b1','b2']){
   await open(p,level+'.html');
