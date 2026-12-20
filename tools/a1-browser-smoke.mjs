@@ -637,4 +637,25 @@ await test('Anna repair: practical phrases and city endings in lessons 45–46',
  assert.match(await p.locator('#annaRepairIndependent [role=status]').innerText(),/✓ Верно!/);
  assert.ok(await p.locator('#integratedStepNext').isDisabled());
 });
+await test('Anna recurring errors take priority without blocking the lesson route',viewport,async p=>{
+ await open(p,'index.html');
+ const seeded=await p.evaluate(()=>{
+  const now=Date.now(),R=window.TanmuhelyPersonalReview,row=window.MAGYAR_OROSZ_DATA.A1.find(r=>r[0]==='telefon'),key=R.senseKey(row);
+  localStorage.setItem('magyarorosz.a1-vocab-mistakes.v1',JSON.stringify({[key]:{active:true,errors:1,nextReview:now-1}}));
+  localStorage.setItem('magyarorosz.a1-grammar-journal.v1',JSON.stringify({place:{active:true,errors:3,due:now-1},harmony:{active:true,errors:20,due:now+86400000},acc:{active:false,errors:100,due:now-1}}));
+  localStorage.setItem('magyarorosz.a1-skill-review.v1',JSON.stringify({'home:future':{kind:'home',id:'future',weak:true,wrong:20,due:now+86400000}}));
+  window.TanmuhelyDailyPlan.render();
+  return R.current(now).map(x=>[x.id,x.repeated]);
+ });
+ assert.deepEqual(seeded,[['grammar',1],['mistakes',0]]);
+ assert.equal(await p.locator('#a1HomeDaily').getAttribute('data-kind'),'grammar');assert.match(await p.locator('#a1HomeDaily').innerText(),/повторные ошибки: 1/);
+ await navigateHome(p,'review');assert.equal(await p.locator('#workshopPersonalReviewStart').getAttribute('href'),'a1-grammar-review.html?mode=due');
+ const before=await p.evaluate(()=>localStorage.getItem('magyarorosz.a1-grammar-journal.v1'));
+ await p.locator('#workshopReviewContinue').click();assert.ok(await p.locator('#landingStart').isVisible());
+ assert.equal(await p.evaluate(()=>localStorage.getItem('magyarorosz.a1-grammar-journal.v1')),before);
+ await p.evaluate(()=>{let g=JSON.parse(localStorage.getItem('magyarorosz.a1-grammar-journal.v1'));g.place.due=Date.now()+86400000;localStorage.setItem('magyarorosz.a1-grammar-journal.v1',JSON.stringify(g));window.TanmuhelyDailyPlan.render()});
+ assert.equal(await p.locator('#a1HomeDaily').getAttribute('data-kind'),'mistakes');
+ assert.doesNotMatch(await p.locator('#a1HomeDaily').innerText(),/повторные ошибки/);
+ await open(p,'a1-anna-5perc.html');const micro=await p.evaluate(()=>{const row=window.MAGYAR_OROSZ_DATA.A1.find(r=>r[0]==='telefon'),key=JSON.stringify([row[0].normalize('NFC').trim().toLocaleLowerCase('hu-HU'),row[1].normalize('NFC').trim()]);const groups=window.TanmuhelyMicroPractice.build({rows:[row],mistakes:{[key]:{active:true,errors:1,nextReview:0}},grammar:{place:{active:true,errors:3,due:0}},topics:window.TanmuhelyA1GrammarBank.topics},Date.now());return groups.map(g=>[g.kind,g.items.length])});assert.deepEqual(micro,[['grammar',3],['sense',2]]);
+});
 }}finally{await browser.close()}console.log('Passed scenarios:',passed);

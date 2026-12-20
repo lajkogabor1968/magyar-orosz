@@ -15,16 +15,16 @@ function plan(words,data,route,rewards,now=Date.now(),skillDue=null,reviewQueue=
  const legacy=savedIndex>0&&!route?.migratedFirstUnit20261121?savedIndex+1:savedIndex;
  const index=Number.isInteger(actualRoute?.index)?actualRoute.index:Math.max(0,Math.min(45,Number.isInteger(frontier)?frontier:legacy));
  const stage=Number.isInteger(actualRoute?.step)?actualRoute.step:Math.max(0,Math.min(5,Number(route?.a1LessonStages?.[index]??route?.A1?.step)||0));
- let action,label,description,href,kind=null,count=0,weak=0;
+ let action,label,description,href,kind=null,count=0,weak=0,repeated=0;
  const item=Array.isArray(reviewQueue)?reviewQueue[0]:null;
- if(item){action=item.id==='cards'?'review':['mistakes','written','grammar'].includes(item.id)?'review':'skill';kind=item.id;label=item.title;description=item.detail;href=item.href;count=item.count;weak=item.weak}
+ if(item){action=item.id==='cards'?'review':['mistakes','written','grammar'].includes(item.id)?'review':'skill';kind=item.id;label=item.title;description=item.detail;href=item.href;count=item.count;weak=item.weak;repeated=item.repeated||0}
  // Compatibility for pages or callers without the shared review journal.
  else if(!Array.isArray(reviewQueue)&&stats.due>0){action='review';kind='cards';label='Повторить слова';description=stats.weak?'Начните со слов, в которых были ошибки.':'Пора повторить ранее изученные слова.';href='a1-szokincs-trener.html?mode=review';count=stats.due;weak=stats.weak}
  else if(!Array.isArray(reviewQueue)&&skillDue&&skillLinks[skillDue.kind]){action='skill';kind=skillDue.kind;[label,href]=skillLinks[kind];description='Вернитесь к заданиям, которые пора повторить.';count=1;weak=Number(skillDue.weak===true)}
  else if(passed===46&&stats.total>0&&stats.seen===stats.total){action='exam';label='Пройти пробный экзамен';description='Все уроки проверены; оцените остальные языковые навыки.';href='a1-komplex-vizsga.html'}
  else if(passed===46&&stats.unseen>0){action='new';label='Изучить новые слова';description='Изучите оставшиеся слова A1 блоками до пяти.';href='a1-szokincs-trener.html?mode=new'}
  else {action='lesson';label='Продолжить учебный маршрут';description=passed===0&&!route?.A1?'Начните с Анной: первые фразы и учебный маршрут.':'Урок '+(index+1)+' · '+['Слова','Правило','Разговор','Письмо','Текст','Проверка'][stage]+'. Продолжите с сохранённого места.';href='index.html?level=A1'}
- return {stats,passed,goal,today,index,stage,action,kind,count,weak,label,description,href,goalDone:today>=goal}
+ return {stats,passed,goal,today,index,stage,action,kind,count,weak,repeated,label,description,href,goalDone:today>=goal}
 }
 function current(now=Date.now()){return plan(dictionary(),A.read(),readRoute(),window.TanmuhelyRewards?.summary(),now,window.TanmuhelySkillReview?.next(undefined,now),window.TanmuhelyPersonalReview?.current(now),window.TanuloWorkbook?.guidedOverview?.('A1'))}
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
@@ -35,13 +35,13 @@ function render(){
  if(target)target.hidden=level!=='A1';if(home)home.hidden=true;if(note)note.hidden=true;
  if(level!=='A1')return;
  const p=current(),due=p.action==='review'||p.action==='skill';
- const reason=due?(p.weak?'Сначала исправим ошибки.':'Пора повторить изученное.'):'';
+ const reason=due?(p.repeated?'Начнём с заданий, в которых ошибки повторялись.':p.weak?'Сначала исправим ошибки.':'Пора повторить изученное.'):'';
  const optional=p.goalDone?'Цель на сегодня достигнута. Можно отдохнуть или продолжить по желанию.':'';
  function body(root,compact){
   root.replaceChildren();root.dataset.action=p.action;root.dataset.kind=p.kind||'';
   root.append(el('h3','Анна рекомендует'));
   if(compact||p.action!=='lesson'){root.append(el('strong',p.label,'anna-daily-topic'));if(reason)root.append(el('p',reason,'anna-daily-reason'))}
-  if(due&&p.count>0)root.append(el('p','К повторению: '+p.count+(p.weak?' · с ошибками: '+p.weak:''),'anna-daily-count'));
+  if(due&&p.count>0)root.append(el('p','К повторению: '+p.count+(p.weak?' · с ошибками: '+p.weak:'')+(p.repeated?' · повторные ошибки: '+p.repeated:''),'anna-daily-count'));
   root.append(el('p',p.description));
   if(optional)root.append(el('p',optional,'anna-daily-rest'));
   if(!compact&&!optional)root.append(el('p','Сегодня: '+p.today+'/'+p.goal+' верных заданий','muted'));
