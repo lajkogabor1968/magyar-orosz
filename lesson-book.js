@@ -1407,6 +1407,8 @@ function resumeQuiz(){
 function renderGameRecommendation(current=false){
  const hint=$('integratedLessonChoiceHint');if(!hint)return;
  let link=$('a1LessonGameRecommendation');if(!link){link=el('a','');link.id='a1LessonGameRecommendation';link.className='secondary';link.style.cssText='display:inline-block;margin:8px 0;padding:10px;border-radius:8px';hint.after(link)}
+ let basketLink=$('a1BasketLink');if(!basketLink){basketLink=el('a','🛒 Корзина Анны — покупки по-венгерски');basketLink.id='a1BasketLink';basketLink.className='secondary';basketLink.style.cssText='display:inline-block;margin:8px 0;padding:10px;border-radius:8px';link.after(basketLink)}
+ const basketAvailable=level==='A1'&&[4,23,24,25].includes(lessonIndex);basketLink.hidden=!basketAvailable;basketLink.style.display=basketAvailable?'inline-block':'none';if(basketAvailable)basketLink.href='a1-anna-kosar.html?lesson='+lessonIndex;
  link.hidden=level!=='A1';if(level!=='A1'){link.style.display='none';return}link.style.display='inline-block';
  const previous=read(KEY).completed?.[lessonKey()];const errors=current?quizMisses.map(v=>v.hu):(Array.isArray(previous?.errors)?previous.errors:[]);const priority=new Set(errors);const passed=current?testCorrect/Math.max(1,Math.min(10,rows().length))>=.9:previous&&previous.score/Math.max(1,previous.max)>=.9;
  const recommendation=errors.length||!passed?'match':'build';link.textContent=errors.length?'🎯 Повторить слова с ошибками в игре':recommendation==='build'?'🎯 Собрать фразы этого урока':'🎯 Играть со словами этого урока';

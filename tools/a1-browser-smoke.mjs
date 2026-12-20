@@ -11,6 +11,23 @@ async function navigateHome(p,page){
  await button.click();
 }
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
+await test('Anna basket quantity game, first attempts and adaptive replay',viewport,async p=>{
+ await open(p,'index.html');await navigateHome(p,'practice');await p.locator('#workshopBasketLink').click();await p.waitForURL(/a1-anna-kosar/);
+ await p.locator('#shop-lesson-25').click();await p.locator('#shopStart').click();
+ assert.ok(await p.evaluate(async()=>{const i=new Image();i.src='a1-shopping-tiles.webp';try{await i.decode();return i.naturalWidth===900}catch{return false}}));
+ assert.equal(await p.locator('#shopPrompt').innerText(),'Három almát kérek.');
+ await p.locator('[data-product="apple"]').click();await p.locator('#shopCheck').click();assert.match(await p.locator('#shopFeedback').innerText(),/Проверьте/);
+ await p.locator('[data-product="apple"]').click();await p.locator('[data-product="apple"]').click();await p.locator('#shopCheck').click();assert.match(await p.locator('#shopFeedback').innerText(),/Верно/);await p.locator('#shopNext').click();
+ await p.locator('[data-product="egg"]').click();await p.locator('[data-product="egg"]').click();await p.locator('#shopCheck').click();await p.locator('#shopNext').click();
+ await p.locator('#shopHint').click();assert.ok(await p.locator('#shopTranslation').isVisible());await p.locator('#shopSkip').click();await p.locator('#shopNext').click();
+ await p.locator('[data-product="milk"]').click();await p.locator('#shopCheck').click();await p.locator('#shopNext').click();
+ for(let n=0;n<3;n++)await p.locator('[data-product="apple"]').click();for(let n=0;n<2;n++)await p.locator('[data-product="egg"]').click();
+ await p.locator('#shopCheck').click();await p.locator('#shopNext').click();assert.match(await p.locator('#shopScore').innerText(),/3 из 5/);
+ const saved=await p.evaluate(()=>window.TanmuhelySkillReview.read());assert.equal(saved['basket:25:apples'].weak,true);assert.equal(saved['basket:25:eggs'].weak,false);
+ await open(p,'index.html');await navigateHome(p,'review');assert.equal(await p.locator('#workshopPersonalReviewStart').getAttribute('href'),'a1-anna-kosar.html?review=1');
+ await p.locator('#workshopPersonalReviewStart').click();await p.waitForURL(/review=1/);await p.locator('#shopPrompt').waitFor();
+ assert.match(await p.locator('#shopCount').innerText(),/1 \/ 2/);assert.equal(await p.locator('#shopPrompt').innerText(),'Három almát kérek.');
+});
 await test('Personal A1 review ranks mistakes and opens only due written words',viewport,async p=>{
  await open(p,'index.html');
  const seed=await p.evaluate(()=>{const h=window.TanmuhelyPersonalReview;const rows=[...new Map(window.MAGYAR_OROSZ_DATA.A1.filter(r=>r.length===4&&r.every(x=>typeof x==='string'&&x.trim())).map(r=>[h.senseKey(r),r])).values()];const [a,b,c]=rows;const now=Date.now();
