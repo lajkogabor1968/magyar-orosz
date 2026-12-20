@@ -1357,7 +1357,8 @@ function showQuizResult(){
  const passed=CourseLinear.pass(testCorrect,n);
  const retry=$('guidedRetry');
  if(retry)retry.hidden=!guided||passed;
- $('integratedAnswerFeedback').textContent='Результат: '+testCorrect+' / '+n+' ('+percent+'%). '+(passed?'✓ Проверка слов пройдена.':guided?'Для следующего урока нужно 90%. Повторите слова и попробуйте ещё раз.':'◔ Пока не достигнуто 90%. Повторите слова по желанию.');
+ $('integratedAnswerFeedback').dataset.result=passed?'pass':'review';
+ $('integratedAnswerFeedback').textContent='Результат: '+testCorrect+' / '+n+' ('+percent+'%). '+(passed?'✓ Проверка слов пройдена. Отлично!':guided?'Для следующего урока нужно 90%. Давайте повторим трудные слова и попробуем ещё раз.':'◔ Пока не достигнуто 90%. Повторите трудные слова по желанию.');
  $('integratedNextQuestion').hidden=true;stepButton.disabled=guided&&!passed;
 }
 function quizDistractorPool(cards,order){
@@ -1411,7 +1412,7 @@ function showWordRepair(card,options){
   $('integratedAnswerFeedback').hidden=hiding;
  };
 }
-function test(){resetWordRepair();const w=rows(),v=w[testOrder[testIndex]??testIndex%w.length],box=$('integratedQuestion');box.replaceChildren();$('integratedErrorSummary').hidden=true;if(!v)return;const p=el('p',v.hu);p.lang='hu';box.append(p);const seen=new Set([v.ru]);const distractors=quizDistractorPool(w,testOrder);const others=randomOrder(distractors.filter(r=>r.ru!==v.ru)).filter(r=>{if(seen.has(r.ru))return false;seen.add(r.ru);return true}).slice(0,3);const options=randomOrder([v,...others]);for(const candidate of options){const b=el('button',candidate.ru,'integrated-answer');b.type='button';b.onclick=()=>{if(hasAnswered||testCompleted)return;hasAnswered=true;quizAnswers[testIndex]=candidate.ru;persistQuiz();const good=candidate.ru===v.ru;highlightAnswerButtons(box,b,v.ru);
+function test(){delete $('integratedAnswerFeedback').dataset.result;resetWordRepair();const w=rows(),v=w[testOrder[testIndex]??testIndex%w.length],box=$('integratedQuestion');box.replaceChildren();$('integratedErrorSummary').hidden=true;if(!v)return;const p=el('p',v.hu);p.lang='hu';box.append(p);const seen=new Set([v.ru]);const distractors=quizDistractorPool(w,testOrder);const others=randomOrder(distractors.filter(r=>r.ru!==v.ru)).filter(r=>{if(seen.has(r.ru))return false;seen.add(r.ru);return true}).slice(0,3);const options=randomOrder([v,...others]);for(const candidate of options){const b=el('button',candidate.ru,'integrated-answer');b.type='button';b.onclick=()=>{if(hasAnswered||testCompleted)return;hasAnswered=true;quizAnswers[testIndex]=candidate.ru;persistQuiz();const good=candidate.ru===v.ru;highlightAnswerButtons(box,b,v.ru);
  rememberPractice('word',good,v.hu,v.ru,options.map(item=>item.ru),v.example+' — '+v.translation,v.hu,level==='A2'?{example:v.example,translation:v.translation,words:options.map(item=>item.hu)}:undefined);if(good){testCorrect++;if(level==='A1'){window.TanmuhelyRewards?.record('word',v.hu);window.TanmuhelyAdaptive?.save(v.hu,true,'hu-ru')}}else {quizMisses.push({hu:v.hu,ru:v.ru,example:v.example,translation:v.translation});if(level==='A1')window.TanmuhelyAdaptive?.miss(v.hu)}$('integratedAnswerFeedback').textContent=quizWordFeedback(v,candidate.ru);if(!good)showWordRepair(v,options);$('integratedNextQuestion').hidden=false;box.querySelectorAll('button').forEach(btn=>btn.disabled=true);$('integratedStepNext').disabled=true};box.append(b)}$('integratedNextQuestion').hidden=true;$('integratedAnswerFeedback').textContent='Вопрос '+(testIndex+1)+' / '+Math.min(10,w.length);
  if(hasAnswered){
   box.querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -1465,6 +1466,48 @@ function renderAnnaLesson(){
  $('annaLessonNext').textContent=ru;
  $('annaLessonNextHu').textContent=hu;
 }
+// Display only already verified work; opening a translation is not word mastery.
+// These figures are derived from existing checkpoints, with no new save keys.
+function renderMicroTask(){
+ const label=$('integratedMicroLabel'),meter=$('integratedMicroBar'),panel=$('integratedMicroTask');
+ if(!label||!meter||!panel)return;
+ const preview=$('integratedStepNext')?.hidden;
+ panel.hidden=!!preview;
+ if(preview)return;
+ const words=rows(),required=requiredCardCount(),quizMax=Math.min(10,words.length);
+ let value=0,max=1,message='';
+ if(step===0){
+  value=[...flippedWords].filter(i=>i<required).length;max=required;
+  message='Открыто переводов: '+value+' / '+max;
+  if(level==='A1')message+=' · Проверено блоков: '+checkedBatches.size+' / '+cardChunks().length;
+ }else if(step===1){
+  value=Number(grammarReviewed);message=grammarReviewed?'Ответ на правило верный.':'Один вопрос по правилу.';
+ }else if(step===2){
+  max=level==='A1'&&canAssessDialogueSequence()?2:1;
+  value=Number(dialoguePractised)+(max===2?Number(dialogueUnderstood):0);
+  message='Повторение вслух: '+(dialoguePractised?'отмечено':'ещё не отмечено');
+  if(max===2)message+=' · Перевод: '+(dialogueUnderstood?'верно':'ещё не проверен');
+ }else if(step===3){
+  max=Math.min(3,words.length);value=Math.min(max,correctWriting.size);
+  message='Правильно написано разных слов: '+value+' / '+max;
+  if(level==='A1'&&lessonIndex===0)message+=' · С особыми гласными: '+Math.min(2,[...correctWriting].filter(i=>/[áéíóöőúüű]/.test(words[i]?.hu||'')).length)+' / 2';
+ }else if(step===4){
+  value=Number(compositionChecked);message=compositionChecked?'Структура текста проверена.':'Напишите текст и проверьте его структуру.';
+ }else if(step===5){
+  max=quizMax;value=quizAnswers.length;
+  message=testCompleted?'Проверка слов: '+testCorrect+' / '+max+' верно.':'Ответов в проверке: '+value+' / '+max;
+  if(testCompleted)value=testCorrect;
+ }
+ const ready=canAdvance()&&!(guided&&step===5&&!CourseLinear.pass(testCorrect,quizMax));
+ // A successful checkpoint is not the same thing as finishing the whole lesson.
+ panel.classList.toggle('is-ready',ready);
+ if(ready)message+=' · '+(step===5?'Можно завершить урок.':'Можно продолжать!');
+ if(label.textContent!==message)label.textContent=message;
+ meter.max=Math.max(1,max);meter.value=Math.min(value,meter.max);
+}
+$('integratedCoachPause')?.addEventListener('click',()=>document.querySelector('.landing-back')?.click());
+view.addEventListener('click',renderMicroTask);
+view.addEventListener('input',renderMicroTask);
 // Always-visible action guidance: the learner should not have to open Anna's
 // optional panel to understand why the next step is locked.
 function renderNextStepHint(){
@@ -1526,6 +1569,7 @@ function stageView(){
  guidedUI();
  if($('annaLesson')?.open)renderAnnaLesson();
  renderNextStepHint();
+ renderMicroTask();
  document.querySelector('.lesson-end').hidden=true;
  view.scrollIntoView({block:'start',behavior:'instant'});
 }
@@ -1836,6 +1880,7 @@ if(retryGate)retryGate.onclick=()=>{
 if(annaLessonPanel&&typeof MutationObserver==='function'){
  new MutationObserver(()=>{
   renderNextStepHint();
+  renderMicroTask();
   if(annaLessonPanel.open&&!annaLessonPanel.hidden)renderAnnaLesson();
  }).observe(stepButton,{attributes:true,attributeFilter:['disabled','hidden']});
 }
