@@ -37,6 +37,29 @@ await test('Study route, clinic review and daily goal',viewport,async p=>{
  await p.locator('#check').click();
  assert.ok(await p.locator('#review').isHidden());
 });
+await test('Anna task progress and pause resume',viewport,async p=>{
+ await open(p,'index.html');
+ await p.evaluate(()=>localStorage.setItem('magyarorosz.zero-start.v1','{"at":8}'));
+ await p.reload();
+ await p.locator('#landingStart').click();
+ await p.locator('#integratedMicroLabel').waitFor({state:'visible'});
+ assert.match(await p.locator('#integratedMicroLabel').innerText(),/Открыто переводов: 0 \/ /);
+ await p.locator('#integratedCardFlip').click();
+ assert.match(await p.locator('#integratedMicroLabel').innerText(),/Открыто переводов: 1 \/ /);
+ assert.equal(await p.locator('#integratedMicroBar').evaluate(el=>el.value),1);
+ await p.locator('#integratedCoachPause').click();
+ await p.locator('#landingStart').waitFor({state:'visible'});
+ await p.locator('#landingStart').click();
+ await p.locator('#integratedMicroLabel').waitFor({state:'visible'});
+ assert.match(await p.locator('#integratedMicroLabel').innerText(),/Открыто переводов: 1 \/ /);
+ assert.ok(await p.locator('#integratedStepNext').isDisabled());
+ await p.locator('#integratedCoachPause').click();
+ await p.locator('#landingLevelMenu label:has(input[value=A2])').click();
+ await p.locator('#landingStart').click();
+ await p.locator('#integratedMicroLabel').waitFor({state:'visible'});
+ assert.match(await p.locator('#integratedMicroLabel').innerText(),/Открыто переводов: 0 \/ /);
+ assert.ok(await p.locator('#integratedStepNext').isDisabled());
+});
 await test('Dialogue map remembers the selected B1 and B2 dialogue',viewport,async p=>{
  for(const level of ['b1','b2']){
   await open(p,level+'.html');

@@ -118,3 +118,22 @@ html.study-book .masthead { border-color:var(--tm-line); }
  #landingScreen .workshop-navigation.workshop-more-open .workshop-nav-item:not(.workshop-nav-extra),#landingScreen .workshop-navigation.workshop-more-open .workshop-nav-more{grid-row:2}
  #landingScreen .workshop-navigation:has(.workshop-nav-extra[aria-current=page]) .workshop-nav-more{background:var(--tm-pale);color:var(--tm-accent-dark)}
 }
+
+/* Anna's short, live task card. Real checkpoint counts, never estimated mastery. */
+#integratedLessonView .workshop-coach{margin:14px 0 18px;padding:14px 16px;border:1px solid #d5e0f2;border-radius:16px;background:#fff}
+#integratedLessonView .workshop-coach-header{display:flex;align-items:center;gap:12px;min-width:0}
+#integratedLessonView .workshop-coach-portrait{display:block;width:52px;height:68px;object-fit:cover;object-position:center 7%;border-radius:11px;background:var(--tm-pale);flex:none}
+#integratedLessonView .workshop-coach-message{flex:1;min-width:0}
+#integratedLessonView .workshop-coach-message>strong{display:block;color:var(--tm-accent-dark);font-size:.92rem;margin:0 0 3px}
+#integratedLessonView .workshop-coach #integratedLessonIntro{font-size:clamp(.95rem,2.4vw,1.08rem);font-weight:550;line-height:1.45;margin:0}
+#integratedLessonView .workshop-coach-pause{background:#fff!important;color:var(--tm-accent-dark)!important;border:1px solid #b9c9e2!important;border-radius:9px!important;min-height:44px;padding:8px 12px;flex:none}
+#integratedLessonView .workshop-micro-task{margin-top:12px;padding:10px 12px;background:var(--tm-pale);border-radius:10px}
+#integratedLessonView .workshop-micro-task[hidden]{display:none!important}
+#integratedLessonView .workshop-micro-task p{margin:0 0 7px;font-size:.88rem;color:#344f83;line-height:1.4;font-variant-numeric:tabular-nums}
+#integratedLessonView .workshop-micro-task progress{display:block;width:100%;height:8px;accent-color:var(--tm-accent);margin:0}
+#integratedLessonView .workshop-micro-task.is-ready{background:#e8f4ec}
+#integratedLessonView .workshop-micro-task.is-ready p{color:#185a37}
+#integratedLessonView .workshop-micro-task.is-ready progress{accent-color:#28794b}
+#integratedLessonView #integratedAnswerFeedback[data-result=pass]{background:#e8f4ec;color:#185a37;border-inline-start-color:#28794b;font-weight:650}
+#integratedLessonView #integratedAnswerFeedback[data-result=review]{background:#fff6e5;color:#714d19;border-inline-start-color:#b88535}
+@media(max-width:540px){#integratedLessonView .workshop-coach{padding:10px}#integratedLessonView .workshop-coach-header{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px}#integratedLessonView .workshop-coach-portrait{width:42px;height:56px}#integratedLessonView .workshop-coach-pause{grid-column:2;justify-self:start;min-height:44px}#integratedLessonView .workshop-micro-task{margin-top:8px}}
