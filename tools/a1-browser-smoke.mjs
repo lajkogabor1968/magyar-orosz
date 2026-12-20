@@ -11,6 +11,20 @@ async function navigateHome(p,page){
  await button.click();
 }
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
+await test('Anna roleplay branching, typed response, hints and microphone',viewport,async p=>{
+ await p.addInitScript(()=>{window.SpeechRecognition=class{start(){this.onresult?.({results:[[{transcript:'Kávét kérek'}]]});this.onend?.()}abort(){}}});
+ await open(p,'index.html');await navigateHome(p,'practice');await p.locator('#workshopRoleplayLink').click();
+ await p.locator('#rp-cafe').click();
+ await p.locator('#rpMic').click();assert.equal(await p.locator('#rpInput').inputValue(),'Kávét kérek');
+ await p.locator('#rpForm button[type=submit]').click();assert.match(await p.locator('#rpChat').innerText(),/Rendben, kávét kérsz/);
+ await p.locator('#rpInput').fill('Nem koszonom');await p.locator('#rpForm button[type=submit]').click();assert.match(await p.locator('#rpFeedback').innerText(),/долготу гласных/);
+ await p.locator('#rpInput').fill('Nem, köszönöm!');await p.locator('#rpForm button[type=submit]').click();assert.match(await p.locator('#rpChat').innerText(),/akkor csak az ital/);
+ await p.locator('#rpHint').click();await p.locator('#rpChoices button').first().click();await p.locator('#rpForm button[type=submit]').click();
+ assert.match(await p.locator('#rpScore').innerText(),/1 из 3/);await p.locator('#rpDone').click();await p.reload();assert.match(await p.locator('#rp-cafe').innerText(),/1 из 3/);
+ await p.locator('#rp-bakery').click();await p.locator('#rpInput').fill('Kérek két kiflit.');await p.locator('#rpForm button[type=submit]').click();assert.match(await p.locator('#rpChat').innerText(),/Rendben, két kiflit/);
+ await p.locator('#rpInput').fill('Igen, kérek.');await p.locator('#rpForm button[type=submit]').click();assert.match(await p.locator('#rpChat').innerText(),/egy zsemlét is/);
+ await p.locator('#rpInput').fill('Szia!');await p.locator('#rpForm button[type=submit]').click();assert.match(await p.locator('#rpScore').innerText(),/3 из 3/);
+});
 await test('Illustrated A1 stories and first-attempt results',viewport,async p=>{
  await open(p,'index.html');await navigateHome(p,'practice');await p.locator('#workshopStoriesLink').click();
  await p.locator('#story-bakery').click();
