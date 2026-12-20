@@ -24,9 +24,9 @@
 #landingScreen #homeProgressBar::-webkit-progress-bar { background:#e3eaf5; }
 #landingScreen #homeProgressBar::-webkit-progress-value { background:var(--tm-accent); }
 #landingScreen #homeProgressBar::-moz-progress-bar { background:var(--tm-accent); }
-#landingScreen .home-essential { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0 0; }
-#landingScreen .home-essential :is(button,a) { display:flex; align-items:center; gap:9px; justify-content:flex-start; min-width:0; min-height:56px; padding:12px 14px; border:1px solid var(--tm-line); border-radius:12px; color:var(--tm-ink); background:#fff; text-align:left; font-weight:700; text-decoration:none; overflow-wrap:anywhere; }
-#landingScreen .home-essential :is(button,a):hover { background:var(--tm-pale); border-color:#9bb3dc; }
+#landingScreen .workshop-dashboard .home-essential { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0 0; }
+#landingScreen .workshop-dashboard .home-essential :is(button,a) { display:flex; align-items:center; gap:9px; justify-content:flex-start; min-width:0; min-height:56px; padding:12px 14px; border:1px solid var(--tm-line); border-radius:12px; color:var(--tm-ink); background:#fff; text-align:left; font-weight:700; text-decoration:none; overflow-wrap:anywhere; }
+#landingScreen .workshop-dashboard .home-essential :is(button,a):hover { background:var(--tm-pale); border-color:#9bb3dc; }
 #landingScreen #openCourseMap::before { content:'↗'; color:var(--tm-accent); font-weight:900; }
 #landingScreen #landingChooseLesson::before { content:'▤'; color:var(--tm-accent); font-weight:900; }
 #landingScreen #openCourseSearch { grid-column:1/-1; }
@@ -76,4 +76,4 @@ html.study-book .masthead { border-color:var(--tm-line); }
 #a1RouteLessons li { padding:10px 12px; margin-bottom:8px; border:1px solid var(--tm-line); border-radius:10px; background:#fff; }
 #a1RouteLessons li:has([aria-current=step]) { border-color:var(--tm-accent); background:var(--tm-pale); }
 @media(max-width:720px) { .workshop-dashboard { grid-template-columns:1fr; gap:14px; } #landingScreen .course-next { padding:18px; } #landingScreen .course-next::before { width:48px;height:48px;font-size:23px;margin-bottom:10px; } #landingScreen #landingTitle { margin:15px 0; } }
-@media(max-width:380px) { #landingScreen .home-essential { grid-template-columns:1fr; } #landingScreen #openCourseSearch { grid-column:auto; } }
+@media(max-width:380px) { #landingScreen .workshop-dashboard .home-essential { grid-template-columns:1fr; } #landingScreen #openCourseSearch { grid-column:auto; } }
