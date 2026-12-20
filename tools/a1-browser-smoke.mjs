@@ -595,4 +595,18 @@ await test('Dashboard skill map displays verified results and separates self-che
  await p.locator('[data-skill="writing"] summary').click();assert.match(await p.locator('[data-skill="writing"] li').first().innerText(),/самопроверка завершена/);
  assert.match(await p.locator('.map-story').first().innerText(),/Чтение: 2 из 2/);assert.match(await p.locator('.map-story').nth(1).innerText(),/Диалог без подсказок: 1 из 3/);
 });
+await test('A1 grammar essentials and bounded optional vocabulary',viewport,async p=>{
+ await open(p,'index.html');
+ await p.locator('#landingStart').click();
+ await p.evaluate(()=>window.TanuloWorkbook.openLesson(6));
+ assert.match(await p.locator('#integratedLessonCounter').textContent(),/Урок 7 из 46/);
+ assert.equal(await p.locator('#a1GrammarFocus').textContent(),await p.evaluate(()=>window.TanmuhelyA1GrammarFocus[6]));
+ assert.equal(await p.locator('#a1GrammarDetails').evaluate(d=>d.open),false);
+ assert.ok(await p.locator('#a1GrammarDetails p').first().textContent());
+ const groups=await p.locator('#integratedWords').evaluate(box=>Array.from(box.querySelectorAll(':scope > details'),d=>d.querySelectorAll(':scope > .integrated-word').length));
+ assert.equal(groups.reduce((a,b)=>a+b,0),46);assert.ok(groups.every(n=>n>0&&n<=5));
+ assert.equal(await p.locator('#integratedWords > .integrated-word').count(),10);
+ const info=await p.evaluate(()=>window.TanmuhelyA1LoadGuide.describe([{words:['alma']},{words:['alma','körte']}],1,[{hu:'alma',ru:'яблоко'},{hu:'körte',ru:'груша'}],2,{},[{hu:'körte',ru:'груша'}]));
+ assert.deepEqual(info.status,['new','earlier']);assert.equal(info.highLoad,false);
+});
 }}finally{await browser.close()}console.log('Passed scenarios:',passed);

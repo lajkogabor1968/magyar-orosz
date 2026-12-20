@@ -402,7 +402,8 @@ function save(){
 function say(text,callbacks={}){try{if(window.tanmuhelyActiveTeacherReading){window.tanmuhelyActiveTeacherReading.pause();window.tanmuhelyActiveTeacherReading=null}const u=window.SpeechSynthesisUtterance?new SpeechSynthesisUtterance(text):{text};u.lang='hu-HU';u.rate=1;u.onstart=callbacks.onstart;u.onend=callbacks.onend;u.onerror=callbacks.onerror;if(window.TanuloTTS?.speak)return window.TanuloTTS.speak(u);speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(_){return false}}
 function el(tag,txt,cl){const node=document.createElement(tag);if(txt!==undefined)node.textContent=txt;if(cl)node.className=cl;return node}
 function lesson(){return courses[level][lessonIndex]}
-function rows(){const l=lesson(),base=window.MAGYAR_OROSZ_DATA?.[level]||[],result=[];for(const word of l.words){const row=base.find(r=>r[0].toLocaleLowerCase('hu-HU')===word.toLocaleLowerCase('hu-HU')) || (level==='A2'?window.MAGYAR_OROSZ_DATA?.A1?.find(r=>r[0].toLocaleLowerCase('hu-HU')===word.toLocaleLowerCase('hu-HU')):null);if(row){const beginnerExamples={
+function rows(){return rowsFor(lessonIndex,level)}
+function rowsFor(lessonIndex,level){const l=courses[level][lessonIndex],base=window.MAGYAR_OROSZ_DATA?.[level]||[],result=[];for(const word of l.words){const row=base.find(r=>r[0].toLocaleLowerCase('hu-HU')===word.toLocaleLowerCase('hu-HU')) || (level==='A2'?window.MAGYAR_OROSZ_DATA?.A1?.find(r=>r[0].toLocaleLowerCase('hu-HU')===word.toLocaleLowerCase('hu-HU')):null);if(row){const beginnerExamples={
  'telefon':['Ez egy telefon.','Это телефон.'],
  'metró':['Ez a metró.','Это метро.'],
  'taxi':['Ez egy taxi.','Это такси.'],
@@ -436,6 +437,8 @@ if(level==='A1'){
  }
 }
 return result}
+const priorCoreCache=new Map();
+function priorA1Cards(index){if(!priorCoreCache.has(index))priorCoreCache.set(index,Array.from({length:index},(_,i)=>rowsFor(i,'A1').slice(0,10)).flat());return priorCoreCache.get(index)}
 // Teacher-authored transfer questions: a known word in the next lesson's
 // new communicative setting. Stable unit IDs; no changes to the exam or route.
 const a2TransferBridges={
@@ -922,7 +925,8 @@ function renderGrammarExamples(){
    details.append(el('summary',model.title));
    const scroll=el('div');scroll.style.overflowX='auto';scroll.tabIndex=0;
    scroll.setAttribute('aria-label',model.title);
-   const table=el('table',undefined,'lesson-grammar-table');
+   function tableFor(rows){
+ const table=el('table',undefined,'lesson-grammar-table');
    const head=el('thead'),header=el('tr');
    for(const label of model.heads){const th=el('th',label);th.scope='col';header.append(th);}
    head.append(header);table.append(head);
@@ -1044,7 +1048,7 @@ function renderGrammarExamples(){
  for(const title of ['Magyarul · По-венгерски','Перевод · Oroszul','Объяснение · Magyarázat'])header.append(el('th',title));
  head.append(header);table.append(head);
  const body=el('tbody');
- for(const [hu,ru,explanation] of examples){
+ for(const [hu,ru,explanation] of rows){
   const tr=el('tr');
   const huCell=el('td',hu);huCell.lang='hu';
   const ruCell=el('td',ru);ruCell.lang='ru';
@@ -1052,7 +1056,10 @@ function renderGrammarExamples(){
   tr.append(huCell,ruCell,infoCell);body.append(tr);
  }
  table.append(body);
- target.append(heading,table);
+ return table;
+ }
+ target.append(heading,tableFor(examples.slice(0,3)));
+ if(examples.length>3){const more=el('details');more.id='a1GrammarMoreExamples';more.append(el('summary','Другие примеры · '+(examples.length-3)),tableFor(examples.slice(3)));target.append(more);}
 }
 function renderWords(){
  const box=$('integratedWords'),phrases=$('integratedPhrases'),expressions=$('integratedExpressions');box.replaceChildren();phrases.replaceChildren();expressions.replaceChildren();
@@ -1066,11 +1073,11 @@ function renderWords(){
  $('integratedWordCount').textContent=level==='A1'&&lessonIndex===0?'Теперь посмотрите знакомые слова и их венгерское написание.':'Теперь повторите слова и их переводы.';
  const shown=new Set();
  const core=requiredCardCount();
- const wordGroups=[],phraseGroups=[];
+ const wordGroups=[],phraseGroups=[],optionalSize=level==='A1'?5:10;
  function optionalGroup(parent,groups,i,label){
   if(i<core)return parent;
-  const batch=Math.floor((i-core)/10);
-  if(!groups[batch]){const d=el('details');d.append(el('summary',label+' '+(batch+1)+' · '+Math.min(10,w.length-core-batch*10)));parent.append(d);groups[batch]=d;}
+  const batch=Math.floor((i-core)/optionalSize);
+  if(!groups[batch]){const d=el('details');d.append(el('summary',label+' '+(batch+1)+' · '+Math.min(optionalSize,w.length-core-batch*optionalSize)));parent.append(d);groups[batch]=d;}
   return groups[batch];
  }
  if(w.length>core){$('integratedWordCount').textContent+=' Обязательные слова: '+core+'. Дополнительные: '+(w.length-core)+'. Учите их небольшими блоками; они не входят в обязательную проверку.';}
@@ -1091,7 +1098,7 @@ function renderWords(){
  }
  // Optional active recall is independent of the required lesson checkpoint.
  if(level==='A1')for(const [batch,group] of wordGroups.entries()){
-  const items=w.slice(core+batch*10,core+(batch+1)*10);
+  const items=w.slice(core+batch*optionalSize,core+(batch+1)*optionalSize);
   if(group&&items.length)renderOptionalRecall(group,items,lessonIndex);
  }
  const prepared=lesson().preparation||[];
@@ -1267,7 +1274,7 @@ function resumeWordCard(){
 function card(){
  const w=rows(),v=w[cardIndex%w.length];if(!v)return;
  const guide=$('a1LoadGuide');
- if(guide){guide.hidden=level!=='A1'||!window.TanmuhelyA1LoadGuide;if(!guide.hidden){const info=window.TanmuhelyA1LoadGuide.describe(courses.A1,lessonIndex,w,requiredCardCount(),read('magyarorosz.a1-coverage-trainer-senses.v1'));$('a1LoadSummary').textContent='Обязательные слова: '+info.core+' · впервые в маршруте (без письменной проверки): '+info.newCore+' · встречались раньше: '+info.earlier+' · проверены письменно: '+info.verified+'. Дополнительно: '+info.optional+'.';$('a1LoadAdvice').textContent=info.highLoad?'В этом уроке много новых слов. Рекомендуем изучить первый блок, сделать перерыв и вернуться ко второму. Дополнительные слова оставьте на другое занятие.':'Изучайте по одному блоку. Дополнительные слова можно повторять отдельно.';$('a1LoadCardStatus').textContent=({new:'Новое в маршруте',earlier:'Встречалось раньше — вспомните значение',verified:'Ранее проверено письменно'})[info.status[cardIndex]]||'Дополнительная карточка';}}
+ if(guide){guide.hidden=level!=='A1'||!window.TanmuhelyA1LoadGuide;if(!guide.hidden){const info=window.TanmuhelyA1LoadGuide.describe(courses.A1,lessonIndex,w,requiredCardCount(),read('magyarorosz.a1-coverage-trainer-senses.v1'),priorA1Cards(lessonIndex));$('a1LoadSummary').textContent='Обязательные слова: '+info.core+' · новых среди обязательных: '+info.newCore+' · были в обязательных карточках раньше: '+info.earlier+' · проверены письменно: '+info.verified+'. Дополнительно: '+info.optional+'.';$('a1LoadAdvice').textContent=info.highLoad?'В этом уроке много новых слов. Рекомендуем изучить первый блок, сделать перерыв и вернуться ко второму. Дополнительные слова — блоками до 5, оставьте на другое занятие.':'Изучайте по одному блоку. Дополнительные слова можно повторять отдельно, блоками до 5.';$('a1LoadCardStatus').textContent=({new:'Новое среди обязательных карточек',earlier:'Встречалось в обязательных карточках — вспомните значение',verified:'Ранее проверено письменно'})[info.status[cardIndex]]||'Дополнительная карточка';}}
  const core=requiredCardCount();
  const block=cardChunks().find(([first,last])=>cardIndex>=first&&cardIndex<last);
  $('integratedCardPosition').textContent=block?'Слово '+(cardIndex-block[0]+1)+' из '+(block[1]-block[0]):'Дополнительно · '+(cardIndex-core+1)+' из '+(w.length-core);
@@ -1938,7 +1945,7 @@ if(prerequisite){
  };
  prerequisite.hidden=level!=='A2';
  prerequisite.textContent=level==='A2'?'Связь с A1 / Kapcsolat az A1 szinttel. '+(l.bridge||bridges[lessonIndex]):'';
-}$('integratedLessonLevel').textContent=level;$('integratedLessonCounter').textContent='Урок '+(lessonIndex+1)+' из '+courses[level].length;$('integratedLessonHeading').textContent=l.title;$('integratedLessonSelect').replaceChildren();courses[level].forEach((x,i)=>{const finished=read(KEY).completed?.[level+':'+i];const pct=finished&&Number.isFinite(finished.bestScore)&&Number.isFinite(finished.bestMax)&&finished.bestMax>0&&level==='A1'?Math.round(finished.bestScore/finished.bestMax*100):finished&&Number.isFinite(finished.score)&&Number.isFinite(finished.max)&&finished.max>0?Math.round(finished.score/finished.max*100):null;const mark=pct===null?(finished?'◔ ':''):pct>=90?'✓ ':'◔ ';const suffix=pct===null?'':' · '+pct+'%';const o=el('option',mark+(i+1)+'. '+x.title+suffix);o.value=String(i);$('integratedLessonSelect').append(o)});$('integratedLessonSelect').value=String(lessonIndex);$('integratedLessonPrev').disabled=lessonIndex===0;$('integratedLessonForward').disabled=lessonIndex>=courses[level].length-1;$('integratedLessonChoiceHint').textContent='Урок '+(lessonIndex+1)+' из '+courses[level].length+'. ✓ — лучший результат от 90%; ◔ — выполнено, но стоит повторить. Любой урок доступен сразу.';placeReadingAfterTeaching();renderVisual();renderMotion();resetVideo();renderReading();window.TanmuhelyRenderA1LongReadings?.(level,lessonIndex);renderWords();renderGrammarExamples();window.TanmuhelyRenderErrorCards?.(level,lessonIndex);resetGame();$('integratedGrammar').replaceChildren();$('integratedGrammar').append(el('strong',l.grammar[0]),el('p',l.grammar[1]),el('p',l.grammar[2]));const dialog=$('integratedDialogue');dialog.replaceChildren();for(const [i,line] of l.dialogue.entries()){const row=el('div',undefined,'integrated-dialogue-line');const words=el('div',undefined,'lesson-dialogue-text');const speakerLabel=level==='A1'?(i%2===0?'Собеседник A':'Собеседник B'):(i%2===0?'Анна':'Петер');
+}$('integratedLessonLevel').textContent=level;$('integratedLessonCounter').textContent='Урок '+(lessonIndex+1)+' из '+courses[level].length;$('integratedLessonHeading').textContent=l.title;$('integratedLessonSelect').replaceChildren();courses[level].forEach((x,i)=>{const finished=read(KEY).completed?.[level+':'+i];const pct=finished&&Number.isFinite(finished.bestScore)&&Number.isFinite(finished.bestMax)&&finished.bestMax>0&&level==='A1'?Math.round(finished.bestScore/finished.bestMax*100):finished&&Number.isFinite(finished.score)&&Number.isFinite(finished.max)&&finished.max>0?Math.round(finished.score/finished.max*100):null;const mark=pct===null?(finished?'◔ ':''):pct>=90?'✓ ':'◔ ';const suffix=pct===null?'':' · '+pct+'%';const o=el('option',mark+(i+1)+'. '+x.title+suffix);o.value=String(i);$('integratedLessonSelect').append(o)});$('integratedLessonSelect').value=String(lessonIndex);$('integratedLessonPrev').disabled=lessonIndex===0;$('integratedLessonForward').disabled=lessonIndex>=courses[level].length-1;$('integratedLessonChoiceHint').textContent='Урок '+(lessonIndex+1)+' из '+courses[level].length+'. ✓ — лучший результат от 90%; ◔ — выполнено, но стоит повторить. Любой урок доступен сразу.';placeReadingAfterTeaching();renderVisual();renderMotion();resetVideo();renderReading();window.TanmuhelyRenderA1LongReadings?.(level,lessonIndex);renderWords();renderGrammarExamples();window.TanmuhelyRenderErrorCards?.(level,lessonIndex);resetGame();const grammar=$('integratedGrammar');grammar.replaceChildren();grammar.append(el('strong',l.grammar[0]));const focus=level==='A1'?window.TanmuhelyA1GrammarFocus?.[lessonIndex]:null;if(focus){const short=el('p',focus);short.id='a1GrammarFocus';const detail=el('details');detail.id='a1GrammarDetails';detail.append(el('summary','Подробное объяснение и дополнительные формы'),el('p',l.grammar[1]),el('p',l.grammar[2]));grammar.append(short,detail)}else grammar.append(el('p',l.grammar[1]),el('p',l.grammar[2]));const dialog=$('integratedDialogue');dialog.replaceChildren();for(const [i,line] of l.dialogue.entries()){const row=el('div',undefined,'integrated-dialogue-line');const words=el('div',undefined,'lesson-dialogue-text');const speakerLabel=level==='A1'?(i%2===0?'Собеседник A':'Собеседник B'):(i%2===0?'Анна':'Петер');
  const speaker=el('small',speakerLabel,'lesson-speaker');
  speaker.lang='ru';
  words.append(speaker);
