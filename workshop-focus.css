@@ -86,3 +86,35 @@ html.study-book .masthead { border-color:var(--tm-line); }
 #landingScreen .workshop-anna-hero small {display:block;margin-top:3px;color:#435571;font-size:.88rem;line-height:1.4}
 #integratedLessonView .workshop-anna-avatar {width:38px;height:38px;object-fit:cover;object-position:center 6%;border-radius:50%;border:1px solid #c5d5ef;background:#edf3fd;vertical-align:middle;margin:0 6px}
 @media (max-width:540px) {#landingScreen .workshop-anna-hero {gap:10px;margin-bottom:10px}#landingScreen .workshop-anna-portrait{width:72px}}
+
+/* Landing navigation: persistent desktop sidebar; compact mobile dock. */
+#landingScreen .course-home{width:min(100%,1200px)}
+#landingScreen .workshop-shell{display:grid;grid-template-columns:205px minmax(0,1fr);align-items:start;gap:24px}
+#landingScreen .workshop-content,#landingScreen .workshop-screen{min-width:0}
+#landingScreen .workshop-screen[hidden],#landingScreen .workshop-navigation[hidden]{display:none!important}
+#landingScreen .workshop-navigation{position:sticky;top:16px;display:grid;gap:5px;padding:8px;background:#fff;border:1px solid var(--tm-line);border-radius:16px;z-index:5}
+#landingScreen .workshop-navigation :is(.workshop-nav-item,.workshop-nav-more){display:flex;align-items:center;gap:12px;width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--tm-ink);text-align:left;font:inherit;font-weight:650;cursor:pointer}
+#landingScreen .workshop-navigation button span:first-child{width:24px;text-align:center;flex:none;font-size:1.35rem;line-height:1;color:var(--tm-accent)}
+#landingScreen .workshop-navigation button[aria-current=page]{background:var(--tm-pale);border-color:#b9c9e2;color:var(--tm-accent-dark);box-shadow:inset 4px 0 var(--tm-accent)}
+#landingScreen .workshop-navigation button:hover{background:var(--tm-pale)}
+#landingScreen .workshop-navigation button:focus-visible,#landingScreen .workshop-screen:focus-visible{outline:3px solid var(--tm-accent);outline-offset:3px}
+#landingScreen .workshop-navigation .workshop-nav-more{display:none}
+#landingScreen .workshop-screen:not(#workshop-home){background:#fff;border:1px solid var(--tm-line);border-radius:18px;padding:clamp(16px,3vw,26px);text-align:left}
+#landingScreen .workshop-screen>h2{font-size:clamp(1.3rem,3vw,1.8rem);margin:0 0 16px;color:var(--tm-ink)}
+#landingScreen .workshop-screen .home-essential{display:grid;gap:10px}
+#landingScreen .workshop-screen .home-essential a{display:flex;align-items:center;min-height:48px;padding:10px 14px;border:1px solid var(--tm-line);border-radius:10px;color:var(--tm-accent-dark);font-weight:650;text-decoration:none}
+#landingScreen #workshop-progress #homeProgress{margin-bottom:16px}
+#landingScreen #workshopProgressSlot progress{display:block;width:100%;margin-top:8px}
+#landingScreen #workshop-practice #landingExtras,#landingScreen #workshop-review #homeReview{margin-top:0}
+@media(min-width:761px) and (max-width:1050px){#landingScreen .workshop-shell{grid-template-columns:185px minmax(0,1fr);gap:16px}#landingScreen .workshop-dashboard{grid-template-columns:1fr}}
+@media(max-width:760px){
+ #landingScreen.workshop-navigation-ready{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+ #landingScreen .workshop-shell{display:block}
+ #landingScreen .workshop-navigation{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:40;gap:2px;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:14px 14px 0 0;padding:5px 4px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -4px 22px #243a6a20}
+ #landingScreen .workshop-navigation :is(.workshop-nav-item,.workshop-nav-more){display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:56px;padding:5px 2px;font-size:clamp(.65rem,2.4vw,.8rem);text-align:center;line-height:1.15;overflow-wrap:anywhere}
+ #landingScreen .workshop-navigation button[aria-current=page]{box-shadow:inset 0 3px var(--tm-accent)}
+ #landingScreen .workshop-navigation .workshop-nav-extra{display:none}
+ #landingScreen .workshop-navigation.workshop-more-open .workshop-nav-extra{display:flex;grid-row:1}
+ #landingScreen .workshop-navigation.workshop-more-open .workshop-nav-item:not(.workshop-nav-extra),#landingScreen .workshop-navigation.workshop-more-open .workshop-nav-more{grid-row:2}
+ #landingScreen .workshop-navigation:has(.workshop-nav-extra[aria-current=page]) .workshop-nav-more{background:var(--tm-pale);color:var(--tm-accent-dark)}
+}

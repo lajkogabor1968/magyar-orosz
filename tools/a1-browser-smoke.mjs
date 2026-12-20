@@ -4,16 +4,22 @@ const browser=await chromium.launch({executablePath: process.env.CHROMIUM_EXECUT
 let passed=0;
 async function test(name,viewport,fn){const ctx=await browser.newContext({viewport});const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));try{await fn(p);assert.deepEqual(errors,[]);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');console.log('PASS',name,viewport.width);passed++}finally{await ctx.close()}}
 async function open(p,path){assert.ok((await p.goto('http://127.0.0.1:8765/'+path)).ok());await p.waitForLoadState('load')}
+async function navigateHome(p,page){
+ await p.locator('#workshopNavigation').waitFor({state:'visible'});
+ const button=p.locator('[data-workshop-page="'+page+'"]');
+ if(await p.evaluate(()=>matchMedia('(max-width:760px)').matches) && ['practice','progress','settings'].includes(page) && !await button.isVisible())await p.locator('.workshop-nav-more').click();
+ await button.click();
+}
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
 await test('Study route, clinic review and daily goal',viewport,async p=>{
  await open(p,'index.html');
  await p.evaluate(()=>localStorage.setItem('magyarorosz.zero-start.v1','{"at":8}'));
  await p.reload();
- await p.locator('#landingExtras > summary').click();
  await p.locator('#homeHabit select').selectOption('10');
  await p.locator('#landingStart').click();
  assert.ok(await p.locator('#integratedLessonHeading').isVisible());
  await p.locator('.landing-back').click();
+ await navigateHome(p,'practice');
  await p.locator('#homeExtras summary').click();
  await p.locator('#clinicLink').click();
  await p.locator('#topic').selectOption('4');
@@ -22,10 +28,9 @@ await test('Study route, clinic review and daily goal',viewport,async p=>{
  await p.locator('#check').click();
  assert.match(await p.locator('#result').innerText(),/2 из 3/);
  await p.locator('#courseBack').click();
- await p.locator('#landingExtras > summary').click();
  assert.equal(await p.locator('#homeHabit select').inputValue(),'10');
  assert.match(await p.locator('#homeHabit').innerText(),/10 XP/);
- await p.locator('#reviewLabel').click();
+ await navigateHome(p,'review');
  await p.getByRole('link',{name:/Грамматическая практика/}).click();
  assert.equal(await p.locator('#questions fieldset').count(),1);
  await p.getByRole('radio',{name:'Öt',exact:true}).check();
@@ -127,12 +132,20 @@ await test('Premium account route and review without a transaction',viewport,asy
  await p.getByRole('button',{name:'← К маршруту'}).click();
  assert.ok(await p.getByRole('button',{name:'Продолжить',exact:true}).isVisible());
 });
-await test('Home',viewport,async p=>{await open(p,'index.html');assert.ok(await p.evaluate(()=>!!window.TanmuhelyDailyPlan&&!!window.TanmuhelySkillReview))});
+await test('Home and responsive navigation',viewport,async p=>{
+ await open(p,'index.html');assert.ok(await p.evaluate(()=>!!window.TanmuhelyDailyPlan&&!!window.TanmuhelySkillReview));
+ assert.ok(await p.locator('#landingStart').isVisible());assert.ok(await p.locator('#homeHabit').isVisible());
+ for(const page of ['route','review','dictionary','practice','progress','settings','home']){
+  await navigateHome(p,page);assert.ok(await p.locator('#workshop-'+page).isVisible());
+  assert.equal(await p.locator('[data-workshop-panel]:visible').count(),1);
+  assert.equal(await p.locator('[data-workshop-page][aria-current=page]').getAttribute('data-workshop-page'),page);
+ }
+ await navigateHome(p,'route');await p.locator('#landingChooseLesson').click();assert.ok(await p.locator('#courseCatalog').isVisible());
+});
 await test('A2 level navigation and topic search',viewport,async p=>{
  await open(p,'index.html?level=A2');
  assert.equal(await p.locator('#landingLevelMenu input:checked').inputValue(),'A2');
- await p.locator('#landingExtras > summary').click();
- await p.locator('#homeDirectory summary').first().click();
+ await navigateHome(p,'dictionary');
  const directory=p.locator('#landingScreen .level-directory');
  const search=directory.locator('input[type=search]');
  await search.fill('Ruhavásárlás');

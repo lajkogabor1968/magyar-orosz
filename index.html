@@ -27,7 +27,7 @@
  #landingScreen .level-primary-tools :is(a,button){font-size:.9rem}
  #landingScreen .course-next h2{font-size:1.48rem}
 }
-</style><style>.a2-learning-pair{padding:.5rem .65rem;margin:.5rem 0;border:1px solid #a9c5b9;border-radius:.6rem;min-width:0;overflow-wrap:anywhere}.a2-learning-pair p,.a2-support p{margin:.25rem 0}.a2-support{margin:.25rem 0}.a2-support summary{padding:.4rem 0;cursor:pointer}.a2-support summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}</style><link rel="stylesheet" href="workshop-focus.css?v=20261220-anna"><style id="workshop-lesson-focus">
+</style><style>.a2-learning-pair{padding:.5rem .65rem;margin:.5rem 0;border:1px solid #a9c5b9;border-radius:.6rem;min-width:0;overflow-wrap:anywhere}.a2-learning-pair p,.a2-support p{margin:.25rem 0}.a2-support{margin:.25rem 0}.a2-support summary{padding:.4rem 0;cursor:pointer}.a2-support summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}</style><link rel="stylesheet" href="workshop-focus.css?v=20261220-sidebar"><style id="workshop-lesson-focus">
 /* The active lesson: one meaningful task, a visible six-stage route and
    readable feedback. All controls retain their original IDs and behavior. */
 #integratedLessonView .workshop-lesson-progress {
@@ -157,6 +157,19 @@
 #extraHU a{margin:6px 0}
 #dailyHU:focus-visible,#extraHU summary:focus-visible{outline:3px solid #aa5a00;outline-offset:3px}
 </style>
+    <div class="workshop-shell">
+    <nav id="workshopNavigation" class="workshop-navigation" aria-label="Главное меню" hidden>
+      <button type="button" class="workshop-nav-item" data-workshop-page="home" aria-controls="workshop-home" aria-current="page"><span aria-hidden="true">⌂</span><span>Главная</span></button>
+      <button type="button" class="workshop-nav-item" data-workshop-page="route" aria-controls="workshop-route"><span aria-hidden="true">▤</span><span>Маршрут</span></button>
+      <button type="button" class="workshop-nav-item" data-workshop-page="review" aria-controls="workshop-review"><span aria-hidden="true">↻</span><span>Повторение</span></button>
+      <button type="button" class="workshop-nav-item" data-workshop-page="dictionary" aria-controls="workshop-dictionary"><span aria-hidden="true">⌕</span><span>Словарь</span></button>
+      <button type="button" class="workshop-nav-item workshop-nav-extra" id="workshop-nav-practice" data-workshop-page="practice" aria-controls="workshop-practice"><span aria-hidden="true">✎</span><span>Практика</span></button>
+      <button type="button" class="workshop-nav-item workshop-nav-extra" id="workshop-nav-progress" data-workshop-page="progress" aria-controls="workshop-progress"><span aria-hidden="true">▥</span><span>Прогресс</span></button>
+      <button type="button" class="workshop-nav-item workshop-nav-extra" id="workshop-nav-settings" data-workshop-page="settings" aria-controls="workshop-settings"><span aria-hidden="true">⚙</span><span>Настройки</span></button>
+      <button type="button" class="workshop-nav-more" aria-expanded="false" aria-controls="workshop-nav-practice workshop-nav-progress workshop-nav-settings"><span aria-hidden="true">•••</span><span>Ещё</span></button>
+    </nav>
+    <div class="workshop-content">
+    <section id="workshop-home" class="workshop-screen" data-workshop-panel="home" aria-label="Главная">
     <div class="workshop-dashboard"><div class="workshop-main">
     <div class="course-deck">
       <section class="course-next" aria-labelledby="homeLessonTitle">
@@ -172,25 +185,35 @@
         </div>
       </section>
     </div>
-    <nav class="home-essential" aria-label="Учебный маршрут">
-      <button id="landingChooseLesson" type="button" aria-haspopup="dialog">Все уроки A1</button>
-      <a id="openCourseMap" href="./tanulasi-terkep.html?level=A2" hidden>Карта маршрута и прогресс</a>
-      <button id="openCourseSearch" type="button" aria-controls="homeDirectory">⌕ Поиск по курсу и словарь</button>
-    </nav>
+    
     </div><aside class="workshop-side" aria-label="Практика и прогресс">
-    <details class="study-tools" id="homeReview"><summary id="reviewLabel">Повторить сегодня</summary><div id="reviewLinks"></div></details>
+    
     <section id="zeroStartCard" lang="ru" aria-labelledby="zeroStartTitle" style="border:1px solid #b8d5c9;border-radius:16px;background:#edf7f1;color:#18322c;text-align:left;padding:clamp(12px,3vw,20px);margin:0 0 14px">
       <h2 id="zeroStartTitle" style="font-size:1.22rem;margin:0 0 .35rem">Ещё не говорите по-венгерски?</h2>
       <p style="margin:.2rem 0 .6rem">Анна, виртуальный преподаватель, поможет сказать первые фразы и подскажет следующий шаг. Без теста и регистрации.</p>
       <a id="zeroStartLink" href="kezdes.html" style="display:inline-flex;align-items:center;min-height:44px;padding:.4rem .8rem;border-radius:.65rem;background:#145b4c;color:white;text-decoration:none;font-weight:700">Начать с нуля · 5 минут</a>
     </section>
-    <div id="homeHabit"></div>
+    <div id="homeHabitSlot"><div id="homeHabit"></div></div>
     <p class="home-essential"><a href="gyors-szintfelmero.html">Уже немного говорите? Пройти тест уровня · 3 минуты</a></p>
     </aside></div>
-    <details class="study-tools" id="homeDirectory"><summary>Каталог материалов</summary></details>
+    </section>
+    <section id="workshop-route" class="workshop-screen" data-workshop-panel="route" aria-labelledby="workshopRouteTitle">
+      <h2 id="workshopRouteTitle">Учебный маршрут</h2><nav class="home-essential" aria-label="Учебный маршрут">
+      <button id="landingChooseLesson" type="button" aria-haspopup="dialog">Все уроки A1</button>
+      <a id="openCourseMap" href="./tanulasi-terkep.html?level=A2" hidden>Карта маршрута и прогресс</a>
+    </nav>
+    </section>
+    <section id="workshop-review" class="workshop-screen" data-workshop-panel="review" aria-labelledby="workshopReviewTitle">
+      <h2 id="workshopReviewTitle">Повторение</h2><details class="study-tools" id="homeReview"><summary id="reviewLabel">Повторить сегодня</summary><div id="reviewLinks"></div></details>
+    </section>
+    <section id="workshop-dictionary" class="workshop-screen" data-workshop-panel="dictionary" aria-labelledby="workshopDictionaryTitle">
+      <h2 id="workshopDictionaryTitle">Поиск и словарь</h2><div class="home-essential"><button id="openCourseSearch" type="button" aria-controls="homeDirectory">⌕ Поиск по курсу и словарь</button></div>
+      <details class="study-tools" id="homeDirectory"><summary>Каталог материалов</summary></details>
+    </section>
+    <section id="workshop-practice" class="workshop-screen" data-workshop-panel="practice" aria-labelledby="workshopPracticeTitle"><h2 id="workshopPracticeTitle">Практика</h2>
     <details id="landingExtras" class="study-tools" lang="ru">
-      <summary>Другие материалы и настройки</summary>
-    <a class="course-portal-back" href="../abece-kaland/digitalis-tanulomuhely/#hu">← Назад к каталогу</a>
+      <summary>Все материалы для практики</summary>
+    
       <p>Материалы для свободной практики. Они не меняют доступ к следующему уроку маршрута.</p>
 
     <div class="level-primary-tools" lang="ru">
@@ -199,9 +222,9 @@
       
       <a id="recentOpenedA1" href="./?level=A1" hidden></a>
       <a href="./mondatiras.html">A1–A2 · Пишем по-венгерски с подсказками</a>
-      <a href="./haladas-mentes.html">Перенос прогресса на другое устройство</a>
+      
     </div>
-    <div class="tanmuhely-install"><button type="button" id="tanmuhelyInstall" aria-controls="tanmuhelyInstallHelp">Установить</button><div id="tanmuhelyInstallHelp" hidden><p>Android/Chrome: меню ⋮ → Установить приложение или На главный экран. iPhone/Safari: Поделиться → На экран «Домой». Windows: меню браузера → Установить страницу как приложение.</p><p lang="hu">Chrome/Edge: böngészőmenü → Telepítés. iPhone/Safari: Megosztás → Főképernyőhöz adás.</p></div></div>
+    
 
     <details class="study-tools" id="homeExtras"><summary>Практика с пояснениями преподавателя</summary>
       <a id="clinicLink" href="kontrasztiv-nyelvtan.html">Грамматика для русскоязычных</a>
@@ -246,7 +269,18 @@
 })();
 </script>
     
-    <details id="premiumOverview" class="study-tools" lang="ru">
+    
+    </details>
+    </section>
+    <section id="workshop-progress" class="workshop-screen" data-workshop-panel="progress" aria-labelledby="workshopProgressTitle">
+      <h2 id="workshopProgressTitle">Мой прогресс</h2>
+      <div id="workshopProgressSlot"></div><div id="workshopHabitSlot"></div>
+      <div class="home-essential"><button id="workshopProgressRoute" type="button">Карта маршрута и прогресс →</button></div>
+    </section>
+    <section id="workshop-settings" class="workshop-screen" data-workshop-panel="settings" aria-labelledby="workshopSettingsTitle">
+      <h2 id="workshopSettingsTitle">Настройки</h2>
+      <div class="home-essential"><a href="./haladas-mentes.html">Перенос прогресса на другое устройство</a></div><div class="tanmuhely-install"><button type="button" id="tanmuhelyInstall" aria-controls="tanmuhelyInstallHelp">Установить</button><div id="tanmuhelyInstallHelp" hidden><p>Android/Chrome: меню ⋮ → Установить приложение или На главный экран. iPhone/Safari: Поделиться → На экран «Домой». Windows: меню браузера → Установить страницу как приложение.</p><p lang="hu">Chrome/Edge: böngészőmenü → Telepítés. iPhone/Safari: Megosztás → Főképernyőhöz adás.</p></div></div>
+      <details id="premiumOverview" class="study-tools" lang="ru">
       <summary>Что бесплатно и что входит в Премиум</summary>
       <p><strong>Бесплатно:</strong> основной курс A1–B2, открытые уроки и практические материалы.</p>
       <p>В бесплатном курсе прогресс хранится в этом браузере.</p>
@@ -254,7 +288,9 @@
       <p><strong>Планируемая цена:</strong> 3&nbsp;390&nbsp;Ft в месяц или 24&nbsp;990&nbsp;Ft в год без НДС. Продажи пока не открыты.</p>
       <p><a id="homeOptionalAccount" href="billing-account.html?level=A1">Учебный аккаунт (по желанию)</a></p>
     </details>
-    </details>
+      <div class="home-essential"><a class="course-portal-back" href="../abece-kaland/digitalis-tanulomuhely/#hu">← Назад к каталогу</a></div>
+    </section>
+    </div></div>
     <p class="teacher-credit">Курс венгерского языка под методическим руководством опытного педагога (Mesterpedagógus, Венгрия).</p>
   </div>
 </section>
@@ -525,5 +561,35 @@
 </main><footer class="wrap foot">Magyar–orosz Tanulóműhely · <span id="voiceHint">A magyar szavakat és példamondatokat a böngésző magyar beszédhangja olvassa fel.</span> <button id="speechTest" type="button" aria-label="Magyar hang kipróbálása">🔊 Hangteszt / Проверка звука</button> <span>Androidon nyisd meg Chrome-ban; néma hang esetén a telefon szövegfelolvasó beállításainál ellenőrizd a magyar hangot.</span></footer>
 <script src="data.js?v=20261129-dict2"></script><script src="ecl-vocab.js?v=20261129-dict1"></script><script src="quizlet-reviewed.js?v=20261122-reviewed1"></script><script src="quizlet-reviewed-2.js?v=20261122-reviewed2"></script><script src="quizlet-reviewed-3.js?v=20261129-audit2"></script><script src="choice-options.js?v=20261124-conversations"></script><script src="app.js?v=20261214-journey2"></script><script src="exam.js?v=20261121-exam-audit"></script><script src="a1-conversations.js?v=20261124-a1-practice2"></script><script src="a1-practice-tools.js?v=20261124-recall1"></script><script src="a1-recall.js?v=20261124-recall1"></script><script src="a1-listening.js?v=20261214-journey2"></script><script src="conversation.js?v=20261214-journey2"></script><script src="a2-guided-lessons.js?v=20261215-a2-qa1"></script><script src="course-routes.js?v=20261216-b2-twenty"></script><script src="grammar-habit.js?v=20261214-1"></script><script src="course-review.js?v=20261216-advanced-vocabulary1"></script><script src="landing.js?v=20261216-a1-home-resume"></script><script src="study.js?v=20261124-course-home"></script><script src="online-lessons.js?v=20261121-01"></script><script src="coach.js?v=20261129-consolidation1"></script><script src="quizlet-lesson-links.js?v=20261122-lesson-links1"></script><script src="a1a2-tankonyvi-kiegeszites.js?v=20261122-napirend-multido2"></script><script src="a1a2-hibakartyak.js?v=20261123-a1-contextfix1"></script><script src="a1-guided-lessons-next.js?v=20261129-consolidation1"></script><script src="a1-guided-lessons-13-16.js?v=20261129-consolidation1"></script><script src="a1-guided-lessons-17-20.js?v=20261129-consolidation1"></script><script src="a1-guided-lessons-21-24.js?v=20261129-consolidation1"></script><script src="a1-guided-lessons-25-28.js?v=20261129-consolidation1"></script><script src="a1-guided-lessons-29-32.js?v=20261129-audit3"></script><script src="a1-guided-lessons-33-36.js?v=20261129-audit2"></script><script src="a1-guided-lessons-37-40.js?v=20261129-audit2"></script><script src="a1-guided-lessons-41-44.js?v=20261129-audit3"></script><script src="a1-guided-lessons-45-46.js?v=20261129-review1"></script><script src="a1-a2-study-pairs.js?v=1"></script><script src="a1-tematikus-szovegek.js?v=20261207-manual-audio"></script><script src="a1-topic-supplements.js?v=20261129-consolidation1"></script><script src="a1-rewards.js?v=1"></script><script src="a1-adaptive.js?v=2"></script><script src="a1-skill-review.js?v=3"></script><script src="a1-grammar-review-bank.js?v=20261129-consolidation1"></script><script src="a1-grammar-journal.js?v=1"></script><script src="a1-sense-history.js"></script><script src="a1-load-guide.js?v=1"></script><script src="course-linear.js?v=1"></script><script src="a2-grammar-drills.js?v=3"></script>
 <script src="a2-grammar-tables.js?v=2"></script><script src="a2-independent-listening.js?v=1"></script><script src="word-memory-game.js?v=20261216-no-rush"></script><script src="word-quest-game.js?v=20261216-keyboard"></script><script src="a2-clothing-roleplay.js?v=20261217-roleplay-map"></script>
-<script src="lesson-book.js?v=20261217-roleplay-map"></script><script src="a1-daily-plan.js?v=20261129-consolidation1"></script><script src="progress-backup.js?v=3"></script><script src="voice-compare.js?v=20261123-a1-selfcheck-voice-reset11"></script><script src="level-navigation.js?v=20261218-youtube"></script><script src="pwa-install.js?v=20261214-journey2"></script></body></html>
+<script src="lesson-book.js?v=20261217-roleplay-map"></script><script src="a1-daily-plan.js?v=20261129-consolidation1"></script><script src="progress-backup.js?v=3"></script><script src="voice-compare.js?v=20261123-a1-selfcheck-voice-reset11"></script><script src="level-navigation.js?v=20261218-youtube"></script><script src="pwa-install.js?v=20261214-journey2"></script><script>
+(() => {
+  const root=document.getElementById('landingScreen'), nav=document.getElementById('workshopNavigation');
+  const buttons=[...nav.querySelectorAll('[data-workshop-page]')], panels=[...root.querySelectorAll('[data-workshop-panel]')], more=nav.querySelector('.workshop-nav-more');
+  const habit=document.getElementById('homeHabit'), habitHome=document.getElementById('homeHabitSlot'), progress=document.getElementById('homeProgress');
+  const progressHome=document.createComment('home progress');progress.before(progressHome);
+  const review=document.getElementById('homeReview'), directory=document.getElementById('homeDirectory'), practice=document.getElementById('landingExtras');
+  function closeMore(){more.setAttribute('aria-expanded','false');nav.classList.remove('workshop-more-open')}
+  function select(page,focus=false){
+    if(!panels.some(panel=>panel.dataset.workshopPanel===page))return;
+    panels.forEach(panel=>panel.hidden=panel.dataset.workshopPanel!==page);
+    buttons.forEach(button=>{if(button.dataset.workshopPage===page)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current')});
+    // Move the existing widgets rather than duplicating their IDs or state.
+    if(page==='progress'){document.getElementById('workshopHabitSlot').append(habit);document.getElementById('workshopProgressSlot').append(progress)}
+    else{habitHome.append(habit);progressHome.after(progress)}
+    if(page==='review')review.open=true;
+    if(page==='dictionary')directory.open=true;
+    if(page==='practice')practice.open=true;
+    closeMore();
+    if(focus){const panel=document.getElementById('workshop-'+page);panel.tabIndex=-1;panel.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>select(button.dataset.workshopPage,true)));
+  more.addEventListener('click',()=>{const open=more.getAttribute('aria-expanded')!=='true';more.setAttribute('aria-expanded',String(open));nav.classList.toggle('workshop-more-open',open)});
+  nav.addEventListener('keydown',event=>{if(event.key==='Escape'&&nav.classList.contains('workshop-more-open')){closeMore();more.focus()}});
+  document.getElementById('workshopProgressRoute').addEventListener('click',()=>document.getElementById('openCourseMap').click());
+  document.addEventListener('click',event=>{if(event.target.closest('.landing-back,#studyBack'))select('home')});
+  nav.hidden=false;
+  root.classList.add('workshop-navigation-ready');
+  select(directory.open?'dictionary':'home');
+})();
+</script></body></html>
 
