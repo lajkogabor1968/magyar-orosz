@@ -60,6 +60,11 @@ const a2BridgeCues={
 const lateBridges=Object.keys(a2BridgeCues).map(id=>lesson(id).bridge);
 assert.equal(new Set(lateBridges).size,10);
 for(const [id,cue] of Object.entries(a2BridgeCues)) assert.ok(lesson(id).bridge.includes(cue),id+' review cue');
+const wishes=lesson('wishes');
+const weekend=lesson('weekend-future');
+assert.match(wishes.grammar[1],/и после ha, и в результате.*Ha lenne kertem, virágokat ültetnék/);
+assert.match(weekend.grammar[1],/Ha lenne kertem, virágokat ültetnék.*Ha esik az eső, otthon maradunk.*настоящем времени/);
+assert.match(weekend.composition[1],/дождь действительно возможен/);
 const dinner=lesson('restaurant-order').reading;
 assert.ok(dinner.lines.some(([hu])=>hu==='Fizetéskor külön számlát kértünk.'));
 assert.equal(dinner.options[dinner.answer],'Отдельные счета.');
