@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const KEY='magyarorosz.a1-skill-review.v1',DAY=86400000;
-const kinds=['build','hunt','fix','dict','dialog','lessonGrammar','reading','listening','basket','city','routine','home'];
+const kinds=['build','hunt','fix','dict','dialog','lessonGrammar','reading','listening','basket','city','routine','home','mission'];
 const key=(kind,id)=>kind+':'+String(id).normalize('NFC').trim();
 function read(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch(_){return {}}}
 function dailyResult(previous,good,now){
