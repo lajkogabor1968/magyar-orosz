@@ -658,4 +658,27 @@ await test('Anna recurring errors take priority without blocking the lesson rout
  assert.doesNotMatch(await p.locator('#a1HomeDaily').innerText(),/повторные ошибки/);
  await open(p,'a1-anna-5perc.html');const micro=await p.evaluate(()=>{const row=window.MAGYAR_OROSZ_DATA.A1.find(r=>r[0]==='telefon'),key=JSON.stringify([row[0].normalize('NFC').trim().toLocaleLowerCase('hu-HU'),row[1].normalize('NFC').trim()]);const groups=window.TanmuhelyMicroPractice.build({rows:[row],mistakes:{[key]:{active:true,errors:1,nextReview:0}},grammar:{place:{active:true,errors:3,due:0}},topics:window.TanmuhelyA1GrammarBank.topics},Date.now());return groups.map(g=>[g.kind,g.items.length])});assert.deepEqual(micro,[['grammar',3],['sense',2]]);
 });
+await test('Listening to speaking transfer: all 30 models and unscored reading fallback',viewport,async p=>{
+ await open(p,'a1-hallasertes.html');
+ const all=await p.evaluate(()=>{const m=window.TanmuhelyListeningSpeaking,c=window.TanuloElevenLabsPilot.clips;return Object.keys(m).length===30&&Array.from({length:30},(_,i)=>m[44+i]).every(x=>x&&c[JSON.stringify(['female',x.model])])});
+ assert.ok(all);await p.locator('#picker').selectOption('45');
+ await p.evaluate(()=>{window.Audio=class{play(){queueMicrotask(()=>this.onended?.());return Promise.resolve()}pause(){}removeAttribute(){}load(){}}});
+ await p.getByRole('button',{name:'▶ Прослушать',exact:true}).click();
+ await p.locator('fieldset').first().waitFor();for(const f of await p.locator('fieldset').all())await f.locator('button').first().click();
+ await p.getByRole('button',{name:'Проверить ответы'}).click();
+ const saved=await p.evaluate(()=>localStorage.getItem('magyarorosz.a1-skill-review.v1'));
+ assert.ok(await p.locator('#listeningSpeaking .speaking-model').isHidden());
+ await p.getByRole('button',{name:'Показать образец и аудио'}).click();
+ assert.equal(await p.locator('#listeningSpeaking p[lang=hu]').innerText(),'Egy liter tejet kérek.');
+ assert.ok(await p.locator('#listeningSpeaking audio').evaluate(async a=>{const r=await fetch(a.src);return r.ok&&(await r.arrayBuffer()).byteLength>100}));
+ await p.getByRole('button',{name:'Я произнёс / произнесла фразу'}).click();
+ assert.match(await p.locator('#listeningSpeaking [role=status]').innerText(),/Произношение не оценивалось/);
+ assert.equal(await p.evaluate(()=>localStorage.getItem('magyarorosz.a1-skill-review.v1')),saved);
+ await p.locator('#picker').selectOption('61');await p.getByRole('button',{name:'Читать вместо аудирования (без оценки)'}).click();
+ assert.equal(await p.locator('fieldset').count(),0);
+ assert.ok(await p.getByText('Результат аудирования не записан.',{exact:false}).isVisible());
+ assert.equal(await p.evaluate(()=>localStorage.getItem('magyarorosz.a1-skill-review.v1')),saved);
+ await p.getByRole('button',{name:'Показать образец и аудио'}).click();assert.equal(await p.locator('#listeningSpeaking p[lang=hu]').innerText(),'Mikor indul a vonat?');
+ await p.getByRole('button',{name:'Вернуться к аудированию'}).click();assert.equal(await p.locator('fieldset').count(),0);
+});
 }}finally{await browser.close()}console.log('Passed scenarios:',passed);
