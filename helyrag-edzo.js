@@ -94,8 +94,12 @@ function intro(focus){
  anna(title,0,'Нажмите «Начать». Если хотите, сначала откройте примеры.','Nyomd meg a Kezdés gombot. Előtte megnézheted a példákat.');
  add(root,'p',past?'Tegnap значит «вчера». Найдите, кто выполнял действие (te, ő или mi), и посмотрите, какой у глагола объект.':conjugation?'Сначала найдите прямое дополнение, затем определите, кто выполняет действие. В русском эта разница обычно не выражается окончанием глагола.':possessive?'Сначала определите: предмет мой, твой, его или её? По-венгерски владелец виден в окончании существительного.':'Сначала решите: куда, где или откуда. Потом подберите венгерское окончание.');
  const actions=row(root);
- btn(actions,state.run&&state.run.at<state.run.ids.length?'Продолжить сохранённый подход':'Начать 6 заданий',()=>{if(state.run&&state.run.at<state.run.ids.length){stage='run';render(true);}else begin();},true);
- if(errors().length)btn(actions,'Повторить ошибки ('+errors().length+')',()=>begin(true));
+ const active=unfinished(state.run)?state.run:null;
+ const saved=active||state.parked;
+ const action=active?.review?'Продолжить повторение':saved?'Продолжить обычный подход':'Начать 6 заданий';
+ btn(actions,action,()=>{if(active){stage='run';render(true);}else begin();},true);
+ if(errors().length&&!active?.review)btn(actions,'Повторить ошибки ('+errors().length+')',()=>begin(true));
+ if(saved)add(root,'p','В сохранённом подходе выполнено: '+saved.answers.length+' / '+saved.ids.length+'.').className='case-meta';
  if(params.get('review')==='1'&&!errors().length)add(root,'p','В этом тренажёре сейчас нет ошибок к повторению.').className='case-meta';
  const settings=add(root,'details');add(settings,'summary','Тема и способ ответа');
  settings.append(choose(m.topics,state.topic,conjugation?'Тип спряжения':'Группа окончаний',v=>state.topic=v));
@@ -148,7 +152,7 @@ function question(r,focus,afterAnswer){
 function done(r,focus){
  const title=add(root,'h2',r.review?'Повторение завершено':'Подход завершён');title.tabIndex=-1;
  anna(title,2,'Повторите трудные формы или начните новый подход.','Ismételd a nehéz alakokat, vagy indíts új kört.');
- add(root,'p','Верно с первого раза: '+score(r)+' из '+r.ids.length+'.');
+ add(root,'p',(r.review?'Верно при повторении: ':'Верно с первого раза: ')+score(r)+' из '+r.ids.length+'.');
  if(r.review&&state.last)add(root,'p','Результат обычного подхода не изменился: '+state.last.good+' / '+state.last.total+'.');
  if(r.review&&state.parked)add(root,'p','Ваш незаконченный обычный подход сохранён.');
  const box=row(root);
