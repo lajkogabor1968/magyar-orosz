@@ -11,6 +11,23 @@ async function navigateHome(p,page){
  await button.click();
 }
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
+await test('Anna home: 20 tasks, locations, source and destination, personal review',viewport,async p=>{
+ await open(p,'index.html');await navigateHome(p,'practice');await p.locator('#workshopHomeLink').click();await p.waitForURL(/a1-anna-otthona/);
+ await p.locator('#home-lesson-17').click();await p.locator('#homeStart').click();
+ assert.ok(await p.evaluate(async()=>{const i=new Image();i.src='a1-home-tiles.webp';try{await i.decode();return i.naturalWidth===900}catch{return false}}));
+ const pick=async id=>p.locator('#homeMap button[data-place="'+id+'"]').click(),next=async()=>p.locator('#homeNext').click();
+ await pick('living');await next();await pick('garden');await next();
+ await pick('kitchen');assert.match(await p.locator('#homeFeedback').innerText(),/Попробуйте/);assert.match(await p.locator('#homeInstruction').innerText(),/Honnan/);
+ await pick('bath');assert.match(await p.locator('#homeInstruction').innerText(),/Hová/);await pick('kitchen');await next();
+ await pick('garden');await pick('hall');await next();await pick('bedroom');await pick('living');await next();
+ assert.match(await p.locator('#homeScore').innerText(),/4 из 5/);
+ const saved=await p.evaluate(()=>window.TanmuhelySkillReview.read());assert.equal(saved['home:17:bath-kitchen'].weak,true);assert.equal(saved['home:17:garden-hall'].weak,false);
+ await open(p,'index.html');await navigateHome(p,'review');assert.equal(await p.locator('#workshopPersonalReviewStart').getAttribute('href'),'a1-anna-otthona.html?review=1');
+ await p.locator('#workshopPersonalReviewStart').click();await p.waitForURL(/review=1/);assert.match(await p.locator('#homeCount').innerText(),/1 \/ 1/);await pick('bath');await pick('kitchen');await next();
+ await open(p,'a1-anna-otthona.html?lesson=3');await p.locator('#homeStart').click();for(const id of ['table','chair','book','kitchen','bedroom']){await pick(id);await next()}assert.match(await p.locator('#homeScore').innerText(),/5 из 5/);
+ await open(p,'a1-anna-otthona.html?lesson=16');await p.locator('#homeStart').click();for(const id of ['kitchen','bath','garden']){await pick(id);await next()}for(const word of ['nappaliban','előszobában']){await p.locator('#homeOptions').getByText(word,{exact:true}).click();await next()}assert.match(await p.locator('#homeScore').innerText(),/5 из 5/);
+ await open(p,'a1-anna-otthona.html?lesson=18');await p.locator('#homeStart').click();for(const word of ['asztalon','széken','könyvön','asztalon','széken']){await p.locator('#homeOptions').getByText(word,{exact:true}).click();await next()}assert.match(await p.locator('#homeScore').innerText(),/5 из 5/);
+});
 await test('Anna routine: word order, verb endings, clock and spaced review',viewport,async p=>{
  await open(p,'index.html');await navigateHome(p,'practice');await p.locator('#workshopDayLink').click();await p.waitForURL(/a1-anna-napirend/);
  await p.locator('#day-lesson-22').click();await p.locator('#dayStart').click();
