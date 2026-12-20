@@ -45,6 +45,21 @@ assert.deepEqual(recap.grammarTable,recap.preparation);
 assert.match(recap.composition[1],/вежливую просьбу.*По желанию, устно: 1\).*2\).*3\)/);
 assert.equal(recap.composition[2].split(' / ').length,recapUnit.writingTranslations.length);
 assert.equal(recap.min,8);
+const a2BridgeCues={
+  "weather-change": "Esik az eső",
+  "moving-home": "a szobában",
+  "course-enrolment": "Hány órakor",
+  "gift": "egy könyvet",
+  "sports": "szeretek",
+  "directions": "Hol van",
+  "phone-message": "négykor",
+  "rules": "kell",
+  "shopping-online": "nem értem",
+  "help-neighbour": "Köszönöm"
+};
+const lateBridges=Object.keys(a2BridgeCues).map(id=>lesson(id).bridge);
+assert.equal(new Set(lateBridges).size,10);
+for(const [id,cue] of Object.entries(a2BridgeCues)) assert.ok(lesson(id).bridge.includes(cue),id+' review cue');
 const dinner=lesson('restaurant-order').reading;
 assert.ok(dinner.lines.some(([hu])=>hu==='Fizetéskor külön számlát kértünk.'));
 assert.equal(dinner.options[dinner.answer],'Отдельные счета.');
