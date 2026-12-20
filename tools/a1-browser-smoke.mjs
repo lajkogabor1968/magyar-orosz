@@ -4,7 +4,12 @@ const browser=await chromium.launch({executablePath: process.env.CHROMIUM_EXECUT
 let passed=0;
 async function test(name,viewport,fn){const ctx=await browser.newContext({viewport});const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));try{await fn(p);assert.deepEqual(errors,[]);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');console.log('PASS',name,viewport.width);passed++}finally{await ctx.close()}}
 async function open(p,path){assert.ok((await p.goto('http://127.0.0.1:8765/'+path)).ok());await p.waitForLoadState('load')}
-async function navigateHome(p,page){const button=p.locator('[data-workshop-page="'+page+'"]');if(!await button.isVisible())await p.locator('.workshop-nav-more').click();await button.click();}
+async function navigateHome(p,page){
+ await p.locator('#workshopNavigation').waitFor({state:'visible'});
+ const button=p.locator('[data-workshop-page="'+page+'"]');
+ if(await p.evaluate(()=>matchMedia('(max-width:760px)').matches) && ['practice','progress','settings'].includes(page) && !await button.isVisible())await p.locator('.workshop-nav-more').click();
+ await button.click();
+}
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
 await test('Study route, clinic review and daily goal',viewport,async p=>{
  await open(p,'index.html');
