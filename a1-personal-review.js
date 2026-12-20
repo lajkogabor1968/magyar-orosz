@@ -12,7 +12,7 @@ function writtenDue(rows,progress,mistakes,now=Date.now()){
  .sort((a,b)=>progress[senseKey(a)].due-progress[senseKey(b)].due||senseKey(a).localeCompare(senseKey(b)));
 }
 const skillKinds={
- build:['Составление фраз','a1-oktatokjatekok.html?mode=build'],hunt:['Пропущенные слова','a1-oktatokjatekok.html?mode=hunt'],fix:['Исправление ошибок','a1-oktatokjatekok.html?mode=fix'],dict:['Диктант','a1-oktatokjatekok.html?mode=dict'],dialog:['Диалоги','a1-oktatokjatekok.html?mode=dialog'],lessonGrammar:['Грамматические задания','a1-nyelvtani-ismetles.html'],reading:['Чтение','a1-szovegertes.html'],listening:['Аудирование','a1-hallasertes.html'],basket:['Корзина Анны','a1-anna-kosar.html?review=1']
+ build:['Составление фраз','a1-oktatokjatekok.html?mode=build'],hunt:['Пропущенные слова','a1-oktatokjatekok.html?mode=hunt'],fix:['Исправление ошибок','a1-oktatokjatekok.html?mode=fix'],dict:['Диктант','a1-oktatokjatekok.html?mode=dict'],dialog:['Диалоги','a1-oktatokjatekok.html?mode=dialog'],lessonGrammar:['Грамматические задания','a1-nyelvtani-ismetles.html'],reading:['Чтение','a1-szovegertes.html'],listening:['Аудирование','a1-hallasertes.html'],basket:['Корзина Анны','a1-anna-kosar.html?review=1'],city:['Город Анны','a1-anna-varos.html?review=1']
 };
 function build({rows=[],progress={},mistakes={},legacy={},grammar={},skills={},topics={}},now=Date.now()){
  const result=[],senses=unique(rows),add=(id,title,href,count,weak,detail)=>{if(count>0)result.push({id,title,href,count,weak,detail})};
