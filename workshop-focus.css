@@ -234,3 +234,15 @@ html.study-book .masthead { border-color:var(--tm-line); }
 #integratedLessonView .lesson-completion-actions button{width:100%;min-height:48px;white-space:normal}
 #integratedLessonView .lesson-completion [hidden]{display:none!important}
 @media(max-width:540px){#integratedLessonView .lesson-goal-card{display:grid;gap:8px}#integratedLessonView .lesson-goal-card button{justify-self:start}}
+
+/* The one recommended task appears above the next lesson only when useful. */
+#landingScreen .anna-home-daily{margin:0 0 14px;padding:16px;border:1px solid #c5d5ef;border-inline-start:5px solid var(--tm-accent);border-radius:16px;background:#f4f7fc;color:var(--tm-ink);text-align:left}
+#landingScreen .anna-home-daily[hidden],#landingScreen .anna-home-daily-note[hidden]{display:none!important}
+#landingScreen .anna-home-daily h3{margin:0 0 7px;font-size:1.04rem;color:var(--tm-accent-dark)}
+#landingScreen .anna-home-daily .anna-daily-topic{display:block;font-size:1.16rem;line-height:1.3}
+#landingScreen .anna-home-daily p{margin:5px 0;line-height:1.45;overflow-wrap:anywhere}
+#landingScreen .anna-daily-count{color:#52637d;font-size:.88rem}
+#landingScreen .anna-daily-rest{color:#286849;font-size:.91rem}
+#landingScreen .anna-home-daily .a1-personal-action{margin-top:10px;background:var(--tm-accent);color:#fff}
+#landingScreen .anna-home-daily-note{padding:9px 11px;background:#edf3fd;border-radius:10px;color:var(--tm-accent-dark);font-size:.91rem;line-height:1.4;margin:0 0 12px}
+#landingScreen .course-deck:has(.anna-home-daily:not([hidden])) #landingStart{background:white!important;color:var(--tm-accent-dark)!important;border-color:#b9c9e2!important;box-shadow:none!important}
