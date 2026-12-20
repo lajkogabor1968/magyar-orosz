@@ -100,6 +100,43 @@ await test('Five-word blocks give a clear next action',viewport,async p=>{
  assert.equal(await p.locator('#workshopWordBlockBar').evaluate(el=>el.value),0);
  assert.ok(await p.locator('#integratedStepNext').isDisabled());
 });
+await test('Anna explains errors and repairs only missed words without changing score',viewport,async p=>{
+ await open(p,'index.html');
+ await p.evaluate(()=>{
+  localStorage.setItem('magyarorosz.zero-start.v1','{"at":8}');
+  localStorage.setItem('magyarorosz.lesson-route.v1',JSON.stringify({A1:{lessonIndex:0,step:1},a1LessonStages:{0:1},migratedFirstUnit20261121:true}));
+ });
+ await p.reload();await p.locator('#landingStart').click();
+ await p.locator('#integratedGrammarOptions').getByRole('button',{name:'Это метро.',exact:true}).click();
+ assert.ok(await p.locator('#integratedGrammarRepair').isVisible());
+ assert.match(await p.locator('#integratedGrammarRepairBody').innerText(),/неопределённый артикль/);
+ await p.locator('#integratedGrammarRepairBody').getByRole('button',{name:'egy',exact:true}).click();
+ assert.match(await p.locator('#integratedGrammarRepairBody').innerText(),/✓ Верно!/);
+ assert.ok(await p.locator('#integratedStepNext').isDisabled());
+ await p.locator('#integratedGrammarOptions').getByRole('button',{name:'Это телефон.',exact:true}).click();
+ assert.ok(await p.locator('#integratedStepNext').isEnabled());
+ await p.locator('#integratedCoachPause').click();
+ await p.evaluate(()=>{
+  const order=['telefon','metró','taxi','rádió','internet','bank','pizza','banán','film','park'];
+  const answers=order.map(w=>window.MAGYAR_OROSZ_DATA.A1.find(row=>row[0]===w)[1]);answers[0]='неверный ответ';
+  const state=JSON.parse(localStorage.getItem('magyarorosz.lesson-route.v1'));state.A1={lessonIndex:0,step:5};state.a1LessonStages={0:5};
+  localStorage.setItem('magyarorosz.lesson-route.v1',JSON.stringify(state));
+  localStorage.setItem('magyarorosz.lesson-quiz.v1',JSON.stringify({'A1:0':{order,answers,index:9,done:true}}));
+ });
+ await p.reload();await p.locator('#landingStart').click();
+ await p.locator('#integratedTargetedReview').waitFor({state:'visible'});
+ const score=await p.locator('#integratedAnswerFeedback').innerText();assert.match(score,/9 \/ 10/);
+ const saved=await p.evaluate(()=>localStorage.getItem('magyarorosz.lesson-quiz.v1'));
+ await p.locator('#integratedTargetedReview').getByRole('button',{name:'Повторить только эти слова'}).click();
+ const input=p.locator('#integratedTargetedReview input');
+ await input.fill('taxi');await p.locator('#integratedTargetedReview').getByRole('button',{name:'Проверить',exact:true}).click();
+ assert.match(await p.locator('#integratedTargetedReview').innerText(),/Попробуйте ещё раз/);
+ await input.fill('telefon');await p.locator('#integratedTargetedReview').getByRole('button',{name:'Проверить',exact:true}).click();
+ await p.locator('#integratedTargetedReview').getByRole('button',{name:'Готово',exact:true}).click();
+ assert.match(await p.locator('#integratedTargetedStatus').innerText(),/1 \/ 1/);
+ assert.equal(await p.locator('#integratedAnswerFeedback').innerText(),score);
+ assert.equal(await p.evaluate(()=>localStorage.getItem('magyarorosz.lesson-quiz.v1')),saved);
+});
 await test('Dialogue map remembers the selected B1 and B2 dialogue',viewport,async p=>{
  for(const level of ['b1','b2']){
   await open(p,level+'.html');
