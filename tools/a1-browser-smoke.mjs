@@ -20,12 +20,12 @@ await test('Personal A1 review ranks mistakes and opens only due written words',
  return {a:a[0],b:b[0],key:h.senseKey(a)}});
  await navigateHome(p,'review');assert.equal(await p.locator('#workshopPersonalReviewStart').getAttribute('href'),'a1-szokincs-trener.html?mode=mistakes');
  await p.locator('#workshopPersonalReview details summary').click();assert.match(await p.locator('[data-review-kind="written"]').innerText(),/К повторению: 1/);assert.equal(await p.locator('[data-review-kind="reading"]').count(),0);
- await p.locator('#workshopPersonalReviewStart').click();assert.ok(await p.getByRole('heading',{name:seed.a,exact:true}).isVisible());
+ await p.locator('#workshopPersonalReviewStart').click();await p.waitForURL(/mode=mistakes/);await p.waitForLoadState('load');await p.getByRole('heading',{name:seed.a,exact:true}).waitFor({state:'visible',timeout:10000}).catch(async e=>{throw new Error('Expected '+seed.a+'; trainer: '+await p.locator('#trainer').innerText()+'; '+e.message)});
  await p.goBack();await navigateHome(p,'review');
  await p.evaluate(key=>{const k='magyarorosz.a1-vocab-mistakes.v1';const r=JSON.parse(localStorage.getItem(k));r[key].nextReview=Date.now()+86400000;localStorage.setItem(k,JSON.stringify(r))},seed.key);
  await navigateHome(p,'home');await navigateHome(p,'review');assert.equal(await p.locator('#workshopPersonalReviewStart').getAttribute('href'),'a1-szokincs-trener.html?mode=due');
- await p.locator('#workshopPersonalReviewStart').click();assert.ok(await p.getByRole('heading',{name:seed.b,exact:true}).isVisible());assert.match(await p.locator('#trainer').innerText(),/1 \/ 1/);
- await p.evaluate(()=>localStorage.removeItem('magyarorosz.a1-coverage-trainer-senses.v1'));await p.reload();assert.ok(await p.getByRole('heading',{name:'На сегодня всё!',exact:true}).isVisible());
+ await p.locator('#workshopPersonalReviewStart').click();await p.waitForURL(/mode=due/);await p.waitForLoadState('load');await p.getByRole('heading',{name:seed.b,exact:true}).waitFor({state:'visible',timeout:10000}).catch(async e=>{throw new Error('Expected '+seed.b+'; trainer: '+await p.locator('#trainer').innerText()+'; '+e.message)});assert.match(await p.locator('#trainer').innerText(),/1 \/ 1/);
+ await p.evaluate(()=>localStorage.removeItem('magyarorosz.a1-coverage-trainer-senses.v1'));await p.reload();await p.getByRole('heading',{name:'На сегодня всё!',exact:true}).waitFor({state:'visible'});
 });
 await test('Anna roleplay branching, typed response, hints and microphone',viewport,async p=>{
  await p.addInitScript(()=>{window.SpeechRecognition=class{start(){this.onresult?.({results:[[{transcript:'Kávét kérek'}]]});this.onend?.()}abort(){}}});
