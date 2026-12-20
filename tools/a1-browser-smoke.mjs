@@ -11,6 +11,41 @@ async function navigateHome(p,page){
  await button.click();
 }
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
+await test('Anna daily recommendation: aligned error priorities, real review and next lesson',viewport,async p=>{
+ await open(p,'index.html');assert.ok(await p.locator('#a1HomeDaily').isHidden());assert.ok(await p.locator('#a1HomeDailyNote').isVisible());
+ await p.evaluate(()=>{
+  const A=window.TanmuhelyAdaptive,S=window.TanmuhelySkillReview,now=Date.now();
+  localStorage.setItem('magyarorosz.a1-coverage-trainer.v1',JSON.stringify({telefon:{correct:2,streak:2,due:now-1000}}));
+  localStorage.setItem('magyarorosz.a1-grammar-journal.v1',JSON.stringify({'question:A1:0':{active:true,due:now-1000,question:{q:'Как перевести Ez egy telefon?',a:['Это телефон.','Это метро.'],ok:0,why:'Ez — это.'},lesson:'A1:0'}}));
+  window.TanmuhelyDailyPlan.render();
+ });
+ assert.equal(await p.locator('#a1HomeDaily').getAttribute('data-kind'),'grammar');
+ assert.equal(await p.locator('#a1HomeDailyStart').getAttribute('href'),'a1-grammar-review.html?mode=due');
+ await navigateHome(p,'review');assert.equal(await p.locator('#workshopPersonalReviewStart').getAttribute('href'),'a1-grammar-review.html?mode=due');
+ await p.evaluate(()=>{
+  const row=window.MAGYAR_OROSZ_DATA.A1.find(r=>r[0]==='telefon'),key=window.TanmuhelyPersonalReview.senseKey(row);
+  localStorage.setItem('magyarorosz.a1-vocab-mistakes.v1',JSON.stringify({[key]:{active:true,nextReview:Date.now()-1}}));
+  window.TanmuhelyDailyPlan.render();
+ });
+ await navigateHome(p,'home');assert.equal(await p.locator('#a1HomeDaily').getAttribute('data-kind'),'mistakes');
+ assert.equal(await p.locator('#a1HomeDailyStart').getAttribute('href'),'a1-szokincs-trener.html?mode=mistakes');
+ await p.evaluate(()=>{
+  localStorage.removeItem('magyarorosz.a1-vocab-mistakes.v1');localStorage.removeItem('magyarorosz.a1-grammar-journal.v1');
+  window.TanmuhelySkillReview.record('home','17:bath-kitchen',false);window.TanmuhelyDailyPlan.render();
+ });
+ assert.equal(await p.locator('#a1HomeDaily').getAttribute('data-kind'),'home');
+ await p.locator('#a1HomeDailyStart').click();await p.waitForURL(/a1-anna-otthona.html\?review=1/);
+ await p.locator('#homeMap button[data-place="bath"]').click();await p.locator('#homeMap button[data-place="kitchen"]').click();await p.locator('#homeNext').click();
+ await p.getByRole('link',{name:'← К практике с Анной'}).click();await p.waitForURL(/practice=1/);await navigateHome(p,'home');
+ assert.equal(await p.locator('#a1HomeDaily').getAttribute('data-kind'),'cards');
+ await p.evaluate(()=>{
+  localStorage.removeItem('magyarorosz.a1-coverage-trainer.v1');
+  localStorage.setItem('magyarorosz.lesson-route.v1',JSON.stringify({A1:{lessonIndex:6,step:2},guidedPath:{A1:{frontier:2}},a1LessonStages:{2:3},migratedFirstUnit20261121:true,completed:{'A1:0':{score:7,max:10,bestScore:9,bestMax:10}}}));
+  window.TanmuhelyDailyPlan.render();
+ });
+ const plan=await p.evaluate(()=>window.TanmuhelyDailyPlan.current());assert.equal(plan.action,'lesson');assert.equal(plan.index,2);assert.equal(plan.stage,3);assert.equal(plan.passed,1);assert.ok(await p.locator('#a1HomeDaily').isHidden());
+ await p.locator('#landingLevelMenu label:has(input[value=A2])').click();await p.locator('#a1HomeDailyNote').waitFor({state:'hidden'});assert.ok(await p.locator('#a1HomeDaily').isHidden());
+});
 await test('A1 lesson goal and explicit completion: gate, saved score and next step',viewport,async p=>{
  await open(p,'index.html');await p.evaluate(()=>localStorage.setItem('magyarorosz.zero-start.v1','{"at":8}'));await p.reload();await p.locator('#landingStart').click();
  assert.ok(await p.locator('#integratedLessonGoal').isVisible());assert.match(await p.locator('#lessonGoalWords').innerText(),/10/);
