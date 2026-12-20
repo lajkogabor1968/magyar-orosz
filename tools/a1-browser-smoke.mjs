@@ -11,6 +11,22 @@ async function navigateHome(p,page){
  await button.click();
 }
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
+await test('Anna missions: goal state, first-attempt evidence, review and three complete routes',viewport,async p=>{
+ await open(p,'index.html');await navigateHome(p,'practice');await p.locator('#workshopMissionLink').click();await p.waitForURL(/a1-anna-missziok.html/);
+ assert.equal(await p.locator('#missionCards button').count(),3);await p.locator('#mission-breakfast').click();
+ const choose=async value=>{await p.locator('#missionAnswers').getByRole('button',{name:value,exact:true}).click()};
+ const next=()=>p.locator('#missionNext').click();
+ const type=async value=>{await p.getByLabel('Ответ по-венгерски').fill(value);await p.locator('#missionAnswers').getByRole('button',{name:'Проверить',exact:true}).click()};
+ await choose('Egy almát kérek.');assert.match(await p.locator('#missionState').innerText(),/Потрачено: 0 Ft/);assert.match(await p.locator('#missionFeedback').innerText(),/Попробуйте/);
+ await choose('Két almát kérek.');assert.match(await p.locator('#missionState').innerText(),/Потрачено: 200 Ft/);await next();
+ await choose('Egy kenyeret kérek.');await next();await choose('Egy liter tejet kérek.');await next();
+ await type('Kétszáz forint.');await next();assert.match(await p.locator('#missionOutcome').innerText(),/1?000 Ft, сдача 200 Ft/);assert.match(await p.locator('#missionScore').innerText(),/3 \/ 4/);
+ assert.equal(await p.evaluate(()=>window.TanmuhelySkillReview.read()['mission:breakfast:apple'].weak),true);
+ await open(p,'index.html');await navigateHome(p,'practice');assert.equal(await p.locator('#annaHubReview').getAttribute('href'),'a1-anna-missziok.html?review=1');await p.locator('#annaHubReview').click();await p.waitForURL(/a1-anna-missziok.html\?review=1/);assert.match(await p.locator('#missionCount').innerText(),/Повторение/);
+ await choose('Két almát kérek.');await next();assert.equal(await p.evaluate(()=>window.TanmuhelySkillReview.read()['mission:breakfast:apple'].weak),false);
+ await p.locator('#missionBack').click();await p.locator('#mission-library').click();for(const answer of ['Elnézést, hol van a könyvtár?','A boltig megyek.','A könyvtárat.']){await choose(answer);await next()}await type('Kilenc órakor.');await next();assert.match(await p.locator('#missionOutcome').innerText(),/9:00/);
+ await p.locator('#missionDone').click();await p.locator('#mission-guest').click();for(const answer of ['A könyvet az asztalra teszem.','A táskát a székre teszem.','A konyhába megyek.']){await choose(answer);await next()}await p.locator('#missionHint').click();await type('Az asztalon van.');await next();assert.match(await p.locator('#missionScore').innerText(),/3 \/ 4/);assert.equal(await p.evaluate(()=>window.TanmuhelySkillReview.read()['mission:guest:location'].weak),true);
+});
 await test('Five-minute review: mixed targeted tasks, bounded and shared evidence',viewport,async p=>{
  await open(p,'index.html');await p.evaluate(()=>{const now=Date.now(),r=window.MAGYAR_OROSZ_DATA.A1.find(x=>x[0]==='telefon'),key=JSON.stringify([r[0],r[1]]);localStorage.setItem('magyarorosz.a1-vocab-mistakes.v1',JSON.stringify({[key]:{active:true,errors:3,consecutive:0,nextReview:now-1}}));localStorage.setItem('magyarorosz.a1-grammar-journal.v1',JSON.stringify({place:{active:true,errors:2,streak:0,due:now-1}}))});await p.reload();
  await p.locator('#a1HomeMicro').click();await p.waitForURL(/a1-anna-5perc.html/);await p.getByRole('button',{name:'Начать',exact:true}).click();
@@ -114,7 +130,7 @@ await test('A1 lesson goal and explicit completion: gate, saved score and next s
 });
 await test('Anna practice hub: six illustrated links, adaptive review and return',viewport,async p=>{
  await open(p,'index.html?level=A1&practice=1');await p.locator('#annaPracticeHub').waitFor();
- assert.equal(await p.locator('.anna-hub-card').count(),6);
+ assert.equal(await p.locator('.anna-hub-card').count(),7);
  assert.ok(await p.locator('#landingExtras').evaluate(el=>!el.open));
  assert.ok(await p.locator('#annaHubReview').isHidden());
  assert.ok(await p.evaluate(async()=>{for(const el of document.querySelectorAll('.anna-hub-art')){const u=getComputedStyle(el).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];if(!u)return false;const i=new Image();i.src=u;try{await i.decode()}catch{return false}}return true}));

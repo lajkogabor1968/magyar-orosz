@@ -13,7 +13,7 @@ const groups=[
  {id:'build',label:'Порядок слов',kinds:['build'],href:'a1-oktatokjatekok.html?mode=build'},
  {id:'dict',label:'Диктант',kinds:['dict'],href:'a1-oktatokjatekok.html?mode=dict'},
  {id:'dialog',label:'Выбор реплик',kinds:['dialog'],href:'a1-oktatokjatekok.html?mode=dialog'},
- {id:'scenes',label:'Ситуации с Анной',kinds:['basket','city','routine','home'],href:'index.html?level=A1&practice=1'}
+ {id:'scenes',label:'Ситуации с Анной',kinds:['basket','city','routine','home','mission'],href:'index.html?level=A1&practice=1'}
 ];
 function activity(keys,ledger){const rows=keys.map(date=>({date,count:n(ledger?.days?.[date]?.count),xp:n(ledger?.days?.[date]?.xp),saved:Object.hasOwn(ledger?.days||{},date)}));return {rows,active:rows.filter(r=>r.count>0).length,correct:rows.reduce((s,r)=>s+r.count,0),xp:rows.reduce((s,r)=>s+r.xp,0),hasData:rows.some(r=>r.saved)}}
 function measured(records,keys){let correct=0,wrong=0,items=0;const dated=new Set();for(const r of records){let itemCount=0;for(const k of keys){const a=r?.daily?.[k];if(!a)continue;const c=n(a.correct),w=n(a.wrong);if(!c&&!w)continue;correct+=c;wrong+=w;itemCount+=c+w;dated.add(k)}if(itemCount)items++}
