@@ -177,3 +177,10 @@ html.study-book .masthead { border-color:var(--tm-line); }
 #workshopPersonalReview .personal-review-link{background:#fff;color:var(--tm-accent-dark);border:1px solid #b9c9e2}
 #workshopPersonalReview summary{padding:10px 0;cursor:pointer;font-weight:700;color:var(--tm-accent-dark)}
 @media(max-width:540px){#workshopPersonalReview .personal-review-item>a{width:100%}}
+
+#workshopDailyReward{margin:12px 0;background:#fff;border:1px solid var(--tm-line);border-radius:14px;padding:12px 14px}
+#workshopDailyReward h3{margin:0 0 6px;font-size:1rem;color:var(--tm-accent-dark)}
+#workshopDailyReward p{margin:4px 0;font-size:.95rem}
+#workshopDailyReward progress{display:block;width:100%;height:9px;accent-color:var(--tm-accent);margin:7px 0}
+#workshopDailyReward a{display:inline-flex;align-items:center;min-height:44px;color:var(--tm-accent-dark);font-weight:700}
+#workshopDailyReward[hidden]{display:none!important}
