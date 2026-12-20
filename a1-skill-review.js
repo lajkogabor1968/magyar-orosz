@@ -19,7 +19,8 @@ function select(kind,items,idFor,limit=5,data=read(),now=Date.now()){
  due.sort((a,b)=>Number(b.r.weak)-Number(a.r.weak)||a.r.due-b.r.due||a.r.last-b.r.last);
  return [...due.map(x=>x.item),...fresh,...later].slice(0,limit);
 }
+function difficulty(kind,id,data=read()){const r=data[key(kind,id)];if(r?.weak===true)return 'support';if(r?.streak>=3&&r?.correct>=3)return 'challenge';return 'standard'}
 function summary(data=read(),now=Date.now()){const result={};for(const kind of kinds)result[kind]={due:0,weak:0};for(const r of Object.values(data)){if(!r||!result[r.kind])continue;if(r.due<=now)result[r.kind].due++;if(r.weak)result[r.kind].weak++}return result}
 function next(data=read(),now=Date.now()){const rows=Object.values(data).filter(r=>r&&kinds.includes(r.kind)&&r.due<=now);rows.sort((a,b)=>Number(b.weak)-Number(a.weak)||a.due-b.due||a.last-b.last);return rows[0]||null}
-window.TanmuhelySkillReview={read,record,select,summary,next};
+window.TanmuhelySkillReview={read,record,select,difficulty,summary,next};
 })();
