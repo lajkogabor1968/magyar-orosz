@@ -17,9 +17,13 @@ function build({rows=[],mistakes={},senses={},cards={},grammar={},topics={}},now
  const makeGrammar=([k,r])=>{const t=topics[k],fallback=r.question,items=t?t.items.map(([q,...a])=>({q,a,correct:a[0],why:t.rule})):[{q:fallback.q,a:fallback.a,correct:fallback.a[fallback.ok],why:fallback.why}];return {kind:'grammar',key:k,items,title:t?.title||'Повторение вопроса'}};
  const makeSense=r=>({kind:'sense',key:senseKey(r),row:r,items:[{type:'recognize'},{type:'write'}]});
  let left=5;const add=g=>{if(!g||!g.items.length||g.items.length>left)return false;groups.push(g);left-=g.items.length;if(g.row)used.add(A.norm(g.row[0]));return true};
- // Reserve room for a full grammar-topic check when both kinds of errors exist.
+ // Keep a full grammar-topic check and a bilingual word check within five tasks.
+ // Repeated unresolved errors lead; ties retain the original vocabulary-first order.
+ const grammarFirst=gram.length>0&&Number(gram[0][1].errors)>=2&&(!senseErrors.length||(Number(mistakes[senseKey(senseErrors[0])].errors)||0)<2);
+ const addGrammar=()=>{for(const entry of gram)if(add(makeGrammar(entry)))break};
+ if(grammarFirst)addGrammar();
  if(senseErrors.length)add(makeSense(senseErrors[0]));
- for(const entry of gram)if(add(makeGrammar(entry)))break;
+ if(!grammarFirst)addGrammar();
  for(const r of senseErrors)if(!used.has(A.norm(r[0])))add(makeSense(r));
  const wordMap=new Map();for(const r of words)if(!wordMap.has(A.norm(r[0])))wordMap.set(A.norm(r[0]),r);const uniqueWords=[...wordMap.values()];
  const cardList=uniqueWords.filter(r=>due(cards[A.norm(r[0])],'due',now)).sort((a,b)=>{const x=cards[A.norm(a[0])],y=cards[A.norm(b[0])];return Number(y.needsReview===true||y.streak===0)-Number(x.needsReview===true||x.streak===0)||x.due-y.due});
