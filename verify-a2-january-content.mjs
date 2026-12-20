@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const file=(name)=>readFileSync(new URL(name,import.meta.url),'utf8');
+const book=file('lesson-book.js');
+const read=(base='./')=>{
+ const context={window:{}};
+ for(const name of ['a2-guided-lessons.js','a2-independent-listening.js'])
+  runInNewContext(file(base+name),context);
+ return JSON.parse(JSON.stringify(context.window));
+};
+const {A2Units:units,A2IndependentListening:listening}=read();
+const core=JSON.parse(book.match(/const courses=(\{[\s\S]*?\});\nconst dialogueTranslations=/)[1]).A2;
+const all=[...core.map((lesson,i)=>({id:'core-'+(i+1),lesson})),...units];
+assert.equal(core.length,3);assert.equal(units.length,43);assert.equal(all.length,46);
+assert.equal(new Set(all.map(u=>u.id)).size,46);assert.equal(Object.keys(listening).length,46);
+for(const {id,lesson:l} of all){
+ assert.ok(l.words.length && l.dialogue.length && l.grammar.length && l.composition.length,id);
+ const r=l.reading;
+ assert.ok(r.lines.length && r.options[r.answer],id+' reading');
+ const q=listening[id];
+ assert.ok(q.text&&q.q&&q.options[q.answer]&&new Set(q.options).size===3,id+' independent listening');
+}
+const lesson=id=>all.find(u=>u.id===id).lesson;
+const talks=id=>units.find(u=>u.id===id).translations;
+assert.match(talks('appointment')[0],/назначенную на вторник/);
+assert.match(lesson('train').grammar[1],/приставка át остаётся при инфинитиве/);
+assert.ok(lesson('neighbourhood').reading.lines.some(([,ru])=>ru.includes('по венгерскому счёту')));
+assert.ok(lesson('family-possessive').reading.lines.some(([,ru])=>ru.includes('в следующем месяце')));
+const dinner=lesson('restaurant-order').reading;
+assert.ok(dinner.lines.some(([hu])=>hu==='Fizetéskor külön számlát kértünk.'));
+assert.equal(dinner.options[dinner.answer],'Отдельные счета.');
+assert.match(lesson('moving-home').goal,/где стоят вещи/);
+assert.doesNotMatch(lesson('shopping-online').grammar[0],/-on\/-en\/-ön/);
+assert.equal(listening['travel-personal'].q,'Сколько времени будет на пересадку?');
+assert.match(listening['core-2'].q,/по венгерскому счёту/);
+assert.match(listening.rules.q,/при фотосъёмке/);
+assert.match(listening['help-neighbour'].q,/дал говорящему на время/);
+if(process.env.A2_VERIFY_BASE==='1'){
+ const a=read('../');
+ assert.deepEqual(units.map(u=>u.id),a.A2Units.map(u=>u.id));
+ assert.deepEqual(units.map(u=>[u.lesson.dialogue,u.lesson.reading.lines.map(row=>row[0]),u.lesson.extra.map(row=>row[2]),u.check.ok]),a.A2Units.map(u=>[u.lesson.dialogue,u.lesson.reading.lines.map(row=>row[0]),u.lesson.extra.map(row=>row[2]),u.check.ok]));
+ for(const [id,q] of Object.entries(listening)){
+  assert.equal(q.text,a.A2IndependentListening[id].text);
+  assert.equal(q.answer,a.A2IndependentListening[id].answer);
+ }
+}
+console.log('PASS: 46 stable A2 lessons, aligned reading/listening, Hungarian audio texts and listening keys unchanged against optional baseline.');
