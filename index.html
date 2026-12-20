@@ -27,7 +27,100 @@
  #landingScreen .level-primary-tools :is(a,button){font-size:.9rem}
  #landingScreen .course-next h2{font-size:1.48rem}
 }
-</style><style>.a2-learning-pair{padding:.5rem .65rem;margin:.5rem 0;border:1px solid #a9c5b9;border-radius:.6rem;min-width:0;overflow-wrap:anywhere}.a2-learning-pair p,.a2-support p{margin:.25rem 0}.a2-support{margin:.25rem 0}.a2-support summary{padding:.4rem 0;cursor:pointer}.a2-support summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}</style><link rel="stylesheet" href="workshop-focus.css?v=20261220"></head>
+</style><style>.a2-learning-pair{padding:.5rem .65rem;margin:.5rem 0;border:1px solid #a9c5b9;border-radius:.6rem;min-width:0;overflow-wrap:anywhere}.a2-learning-pair p,.a2-support p{margin:.25rem 0}.a2-support{margin:.25rem 0}.a2-support summary{padding:.4rem 0;cursor:pointer}.a2-support summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}</style><link rel="stylesheet" href="workshop-focus.css?v=20261220"><style id="workshop-lesson-focus">
+/* The active lesson: one meaningful task, a visible six-stage route and
+   readable feedback. All controls retain their original IDs and behavior. */
+#integratedLessonView .workshop-lesson-progress {
+  margin: 14px 0 20px; padding: 14px 16px;
+  background: #edf3fd; border: 1px solid #d5e0f2; border-radius: 14px;
+}
+#integratedLessonView .workshop-lesson-progress .lesson-route-progress {
+  margin: 0 0 7px; color: #233f78; font-size: 15px; font-weight: 800;
+}
+#integratedLessonView .workshop-lesson-progress #integratedRouteBar {
+  height: 10px; margin: 0 0 12px; accent-color: #3159a0;
+}
+#integratedLessonView .workshop-lesson-progress #integratedStageTrack {
+  margin: 0; gap: 5px;
+}
+#integratedLessonView .workshop-lesson-progress #integratedStageTrack li {
+  padding: 6px 2px; min-width: 0; background: transparent;
+  border-radius: 9px; font-size: 12px; color: #435571;
+  overflow-wrap: anywhere; gap: 5px;
+}
+#integratedLessonView .workshop-lesson-progress #integratedStageTrack li::before {
+  width: 26px; height: 26px; border: 1px solid #b8c8e2; background:#fff;
+  border-radius: 7px; color:#3159a0; font-size: 14px; font-weight: 800;
+}
+#integratedLessonView .workshop-lesson-progress #integratedStageTrack li.is-current {
+  background: #fff; outline: 1px solid #91acd6; color: #233f78;
+}
+#integratedLessonView .workshop-lesson-progress #integratedStageTrack li.is-current::before {
+  background:#3159a0; border-color:#3159a0; color:white; content:'●';
+}
+#integratedLessonView .workshop-lesson-progress #integratedStageTrack li.is-done::before {
+  content:'✓'; background:#e2f3e7; color:#18633b; border-color:#92c6a5;
+}
+#integratedLessonView .workshop-lesson-progress #integratedStageTrack li.is-done {color:#185a37}
+#integratedLessonView #integratedLessonIntro {
+  color: #202f49; font-weight: 650; font-size: clamp(16px,2.4vw,18px);
+  line-height: 1.55; margin: 14px 0;
+}
+#integratedLessonView :is(#annaLesson,#lessonMenu,#lessonRelatedMaterials) {
+  border:1px solid #d8e1ef; border-radius:10px; background:#fff; margin:8px 0;
+}
+#integratedLessonView :is(#annaLesson,#lessonMenu,#lessonRelatedMaterials) > summary {
+  color:#344f83; min-height:44px; padding:10px 12px; font-size:.94rem;
+}
+#integratedLessonView #integratedPreviousStep {
+  background:#fff!important; color:#233f78!important; border:1px solid #c0cfe5!important;
+  min-height:44px; margin:4px 0 8px; border-radius:9px!important;
+}
+#integratedLessonView :is(.lesson-reading-check,.lesson-grammar-check) {
+  background:#fff; border:1px solid #d8e1ef; border-radius:14px; padding:clamp(14px,3vw,24px);
+}
+#integratedLessonView :is(#lessonReadingQuestion,#integratedGrammarQuestion,#integratedDialogueUnderstandingPrompt,#integratedWritingPrompt) {
+  color:#202f49; font-size:clamp(18px,3vw,22px); font-weight:750; line-height:1.45; margin:10px 0 16px;
+}
+#integratedLessonView :is(#integratedCardSpeak,#integratedWritingListen,#lessonReadingPlay) {
+  background:#edf3fd!important; color:#233f78!important; border:1px solid #bfd0ed!important;
+  min-height:48px; border-radius:10px!important;
+}
+#integratedLessonView #integratedFlashcard {
+  border:1px solid #c2d2ec; border-radius:18px; background:#f6f9ff; padding:clamp(18px,4vw,32px);
+}
+#integratedLessonView #integratedCardHungarian {
+  font-size:clamp(30px,5vw,46px); line-height:1.2; color:#202f49;
+}
+#integratedLessonView #integratedCardRussian { color:#435571; }
+#integratedLessonView #integratedCardPosition {
+  color:#435571; font-variant-numeric:tabular-nums; font-size:.88rem;
+}
+#integratedLessonView :is(#lessonReadingFeedback,#integratedGrammarFeedback,#integratedDialogueFeedback,#integratedDialogueUnderstandingFeedback,#integratedWritingFeedback,#integratedAnswerFeedback,#lessonGameFeedback):not(:empty) {
+  border-radius:9px; padding:12px 14px; background:#edf3fd;
+  color:#253c66; border-inline-start:4px solid #8da7d2; line-height:1.55;
+}
+#integratedLessonView .lesson-grammar-check:has(#integratedGrammarOptions .wrong):not(:has(#integratedGrammarOptions .right)) #integratedGrammarFeedback,
+#integratedLessonView #lessonWriting:has(#integratedWritingInput[aria-invalid=true]) #integratedWritingFeedback {
+  background:#fff1e8; color:#81391f; border-inline-start-color:#bd6a3d;
+}
+#integratedLessonView .lesson-grammar-check:has(#integratedGrammarOptions .right) #integratedGrammarFeedback,
+#integratedLessonView #lessonWriting:has(#integratedWritingInput[aria-invalid=false]) #integratedWritingFeedback {
+  background:#e9f7ee; color:#185a37; border-inline-start-color:#3c9260;
+}
+#integratedLessonView .lesson-continue-bar { background:#fff; padding:12px; }
+#integratedLessonView #integratedStepNext:disabled {color:#53657d!important;background:#edf1f7!important;border-color:#d8e1ef!important}
+#integratedLessonView .lesson-continue-bar .lesson-step-status {color:#435571; font-size:.9rem; line-height:1.45}
+@media (max-width:540px) {
+  #integratedLessonView .workshop-lesson-progress {padding:10px 12px;margin:12px 0}
+  #integratedLessonView .workshop-lesson-progress #integratedRouteBar {margin-bottom:0}
+  #integratedLessonView .workshop-lesson-progress #integratedStageTrack {display:none}
+  #integratedLessonView #integratedFlashcard .lesson-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #integratedLessonView #integratedFlashcard .lesson-actions button {width:100%; min-width:0; white-space:normal; overflow-wrap:anywhere}
+  #integratedLessonView #integratedCardNext {grid-column:1/-1}
+  #integratedLessonView .lesson-continue-bar {padding:8px}
+}
+</style></head>
 <body>
 <section id="landingScreen" class="landing-screen" lang="ru" aria-labelledby="landingTitle">
   <div class="course-home">
@@ -296,6 +389,11 @@
 <section id="integratedLessonView" class="integrated-lesson-view" hidden aria-labelledby="integratedLessonHeading" lang="ru">
   <div class="lesson-topline"><span id="integratedLessonLevel">A1</span><span id="integratedLessonCounter">Урок 1</span></div>
   <h2 id="integratedLessonHeading" tabindex="-1">Урок 1 · Знакомство и приветствия</h2>
+  <div class="workshop-lesson-progress">
+    <p id="integratedRouteProgress" class="lesson-route-progress" aria-live="polite"></p>
+  <progress id="integratedRouteBar" max="6" value="1" aria-label="Этапы урока"></progress>
+    <ol id="integratedStageTrack" class="lesson-stage-track" aria-label="Шесть этапов урока"><li>Слова</li><li>Правило</li><li>Разговор</li><li>Письмо</li><li>Текст</li><li>Проверка</li></ol>
+  </div>
   <details id="annaLesson" class="course-menu" hidden><summary>Анна, что дальше?</summary>
     <p id="annaLessonPosition"></p><ol id="annaLessonPlan" style="list-style:none;padding-inline-start:0"><li>Шаг 1. Познакомьтесь с материалом</li><li>Шаг 2. Потренируйтесь</li><li>Шаг 3. Проверьте себя</li></ol>
     <p id="annaLessonNext" aria-live="polite"></p><p>Это подсказка. Можно продолжить в своём порядке.</p>
@@ -306,13 +404,10 @@
   <p id="integratedLessonIntro">Учим слова, читаем правило и практикуем диалог.</p>
   <a id="integratedShortPractice" class="secondary" href="a1-lesson-practice.html" hidden>Закрепить этот урок · 5 коротких заданий</a>
   <details id="lessonRelatedMaterials" class="course-menu" hidden><summary>📚 Дополнительные материалы по теме / Kapcsolódó tananyagok</summary><p class="muted">По желанию: чтение и диалоги по теме урока. / Kiegészítő gyakorlás, nem kötelező.</p><div id="lessonRelatedLinks" class="level-directory-links"></div></details><style>#lessonRelatedMaterials[hidden]{display:none!important}#lessonRelatedLinks{display:grid;gap:.45rem;margin:.5rem 0}#lessonRelatedLinks a{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:.65rem .8rem;border:1px solid #b1cfc2;border-radius:.65rem;color:#17584c;background:#f5faf7;text-decoration:none}#lessonRelatedLinks a:focus-visible{outline:3px solid #176e61;outline-offset:2px}</style>
-  <p id="integratedRouteProgress" class="lesson-route-progress" aria-live="polite"></p>
-  <progress id="integratedRouteBar" max="6" value="1" aria-label="Этапы урока"></progress>
   <button type="button" id="integratedPreviousStep" class="secondary lesson-back-step" hidden>← Вернуться к предыдущему шагу</button>
   <div id="integratedAdvanceAdvice" class="lesson-advice" hidden role="status" aria-live="polite"></div>
   <details id="lessonMenu" class="course-menu"><summary>Выбрать урок и материалы</summary>
   <div class="lesson-select"><label for="integratedLessonSelect">Любой урок доступен сразу</label><div class="lesson-free-navigation"><button type="button" id="integratedLessonPrev" class="secondary" aria-label="Предыдущий урок">← Предыдущий</button><select id="integratedLessonSelect" aria-label="Выберите урок"></select><button type="button" id="integratedLessonForward" class="secondary" aria-label="Следующий урок">Следующий →</button></div><p class="muted" id="integratedLessonChoiceHint">Вы можете открыть любой урок. Ваши результаты сохраняются.</p></div>
-  <ol id="integratedStageTrack" class="lesson-stage-track" aria-label="Шесть этапов урока"><li>Слова</li><li>Правило</li><li>Разговор</li><li>Письмо</li><li>Текст</li><li>Проверка</li></ol>
   <nav id="integratedQuickSections" class="lesson-quick-sections" aria-label="Быстрый просмотр материалов урока" hidden><span class="lesson-quick-title">Материалы урока:</span><button type="button" data-preview-section="lessonWords">Слова и чтение</button><button type="button" data-preview-section="lessonGrammar">Правило</button><button type="button" data-preview-section="lessonDialogue">Диалог</button><button type="button" data-preview-section="lessonComposition">Текст</button><button type="button" id="integratedQuickReturn" hidden>↩ Вернуться к обучению</button><p class="muted lesson-quick-hint" id="integratedQuickHint">Просмотр не меняет ваш этап и не заменяет проверку знаний.</p></nav>
     <a href="pekseg.html">Практика A1 · Заказ в пекарне</a>
   </details>
