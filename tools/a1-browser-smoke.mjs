@@ -11,6 +11,20 @@ async function navigateHome(p,page){
  await button.click();
 }
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
+await test('Adaptive difficulty: vocabulary and home grammar respond to previous evidence',viewport,async p=>{
+ await open(p,'a1-szokincs-trener.html?mode=review');
+ await p.evaluate(()=>{const now=Date.now();localStorage.setItem('magyarorosz.a1-coverage-trainer.v1',JSON.stringify({telefon:{wrong:1,streak:0,needsReview:true,due:now-3000},'metró':{correct:1,streak:1,huRu:1,due:now-2000},taxi:{correct:3,streak:3,huRu:2,ruHu:1,due:now-1000}}))});
+ await p.reload();assert.equal(await p.getByLabel('Формат проверки').inputValue(),'auto');
+ for(let i=0;i<3;i++){await p.getByRole('button',{name:'Показать перевод',exact:true}).click();await p.getByRole('button',{name:'Далее',exact:true}).click()}
+ assert.equal(await p.locator('#adaptiveLevel').getAttribute('data-difficulty'),'support');assert.equal(await p.locator('[data-adaptive-choice]').count(),2);
+ const translation=await p.evaluate(()=>window.MAGYAR_OROSZ_DATA.A1.find(r=>r[0]==='telefon')[1]);await p.locator('[data-adaptive-choice]').filter({hasText:translation}).first().click();
+ await p.getByRole('button',{name:'Далее',exact:true}).click();
+ assert.equal(await p.locator('#adaptiveLevel').getAttribute('data-difficulty'),'standard');assert.equal(await p.locator('[data-adaptive-choice]').count(),4);await p.getByRole('button',{name:'Не знаю',exact:true}).click();await p.getByRole('button',{name:'Далее',exact:true}).click();
+ assert.equal(await p.locator('#adaptiveLevel').getAttribute('data-difficulty'),'challenge');await p.getByLabel('Введите венгерское слово или выражение').fill('taxi');await p.getByRole('button',{name:'Проверить',exact:true}).click();assert.equal(await p.evaluate(()=>window.TanmuhelyAdaptive.read().taxi.streak),4);
+ await open(p,'a1-anna-otthona.html?lesson=18');await p.evaluate(()=>{const S=window.TanmuhelySkillReview,t=Date.now()-40*86400000;S.record('home','18:table',false,t);for(let i=0;i<3;i++)S.record('home','18:chair',true,t+i)});await p.locator('#homeStart').click();
+ assert.equal(await p.locator('#homeOptions').getAttribute('data-difficulty'),'support');assert.equal(await p.locator('#homeOptions button').count(),2);await p.locator('#homeOptions').getByText('asztalon',{exact:true}).click();await p.locator('#homeNext').click();
+ assert.equal(await p.locator('#homeOptions').getAttribute('data-difficulty'),'challenge');await p.getByLabel('Форма по-венгерски').fill('széken');await p.locator('#homeOptions').getByRole('button',{name:'Проверить',exact:true}).click();assert.equal(await p.evaluate(()=>window.TanmuhelySkillReview.read()['home:18:chair'].streak),4);
+});
 await test('Weekly report: dated evidence, previous period and no invented history',viewport,async p=>{
  await open(p,'index.html');
  await p.evaluate(()=>{
