@@ -11,6 +11,27 @@ async function navigateHome(p,page){
  await button.click();
 }
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
+await test('Anna routine: word order, verb endings, clock and spaced review',viewport,async p=>{
+ await open(p,'index.html');await navigateHome(p,'practice');await p.locator('#workshopDayLink').click();await p.waitForURL(/a1-anna-napirend/);
+ await p.locator('#day-lesson-22').click();await p.locator('#dayStart').click();
+ assert.equal(await p.locator('#dayClock').getAttribute('data-minutes'),'360');
+ await p.locator('#dayChoices').getByText('hét óra',{exact:true}).click();
+ await p.locator('#dayChoices').getByText('hat óra',{exact:true}).click();await p.locator('#dayNext').click();
+ await p.locator('#dayChoices').getByText('fél nyolc',{exact:true}).click();await p.locator('#dayNext').click();
+ for(let i=0;i<8;i++)await p.locator('[data-delta="60"]').click();
+ await p.locator('[data-delta="15"]').click();assert.equal(await p.locator('#dayClock').getAttribute('data-minutes'),'495');
+ await p.locator('#dayCheck').click();await p.locator('#dayNext').click();
+ await p.locator('#dayChoices').getByText('háromnegyed tizenkettő',{exact:true}).click();await p.locator('#dayNext').click();
+ await p.locator('[data-delta="60"]').click();await p.locator('#dayCheck').click();await p.locator('#dayNext').click();
+ assert.match(await p.locator('#dayScore').innerText(),/4 из 5/);
+ const saved=await p.evaluate(()=>window.TanmuhelySkillReview.read());assert.equal(saved['routine:22:six'].weak,true);assert.equal(saved['routine:22:quarter'].weak,false);
+ await open(p,'index.html');await navigateHome(p,'review');assert.equal(await p.locator('#workshopPersonalReviewStart').getAttribute('href'),'a1-anna-napirend.html?review=1');
+ await p.locator('#workshopPersonalReviewStart').click();await p.waitForURL(/review=1/);assert.match(await p.locator('#dayCount').innerText(),/1 \/ 1/);
+ await p.locator('#dayChoices').getByText('hat óra',{exact:true}).click();await p.locator('#dayNext').click();
+ await open(p,'a1-anna-napirend.html?lesson=5');await p.locator('#dayStart').click();
+ await p.locator('#dayTokens').getByText('Reggel',{exact:true}).click();await p.locator('#dayTokens').getByText('felkelek.',{exact:true}).click();await p.locator('#dayCheck').click();assert.match(await p.locator('#dayFeedback').innerText(),/Верно/);
+ await open(p,'a1-anna-napirend.html?lesson=20');await p.locator('#dayStart').click();await p.locator('#dayChoices').getByText('tanulok',{exact:true}).click();assert.match(await p.locator('#dayFeedback').innerText(),/Верно/);
+});
 await test('Anna city relative turns, all tasks and adaptive retry',viewport,async p=>{
  await open(p,'index.html');await navigateHome(p,'practice');await p.locator('#workshopCityLink').click();await p.waitForURL(/a1-anna-varos/);
  await p.locator('#city-lesson-29').click();await p.locator('#cityStart').click();
