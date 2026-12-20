@@ -221,30 +221,63 @@ function showGrammarRepair(check,wrongIndex){
  const topic=level==='A1'?bank?.topics?.[bank?.map?.[lessonKey()]?.[wrongIndex]]:null;
  body.replaceChildren(el('strong',topic?.title||'Разбор ответа'),el('p',check.why));
  if(topic?.rule&&topic.rule!==check.why)body.append(el('p',topic.rule));
- let practice;
- if(topic?.items?.length){
-  const [q,answer,...wrong]=topic.items[0];
-  practice={q,answer,options:[answer,...wrong],why:topic.rule};
- }else if(level==='A1'){
-  const item=window.TanmuhelyGrammarReviewBank?.find(x=>x.id?.startsWith(lessonKey()+':v')&&x.q!==check.q&&Array.isArray(x.a)&&Number.isInteger(x.ok));
-  if(item)practice={q:item.q,answer:item.a[item.ok],options:item.a,why:item.why};
- }
- if(practice?.answer&&practice.options.length>1){
-  body.append(el('h4','Попробуйте похожее задание'),el('p',practice.q),el('p','Дополнительная тренировка без баллов.'));
-  const choices=el('div',undefined,'lesson-answer-options'),report=el('p');report.setAttribute('role','status');
-  for(const answer of randomOrder([...new Set(practice.options)])){
-   const button=el('button',answer,'integrated-answer');button.type='button';
-   button.onclick=()=>{
-    if(answer===practice.answer){
-     button.classList.add('right');for(const b of choices.children)b.disabled=true;
-     report.textContent='✓ Верно! '+practice.why;
-    }else{
-     button.classList.add('wrong');button.disabled=true;
-     report.textContent='Ещё одна попытка. '+practice.why;
-    }
-   };choices.append(button);
+ if(level==='A1'){
+  const contrast=el('p','Вы выбрали: '+check.a[wrongIndex]+' · Подходит к вопросу: '+check.a[check.ok]);
+  body.append(contrast);
+  const related=(window.TanmuhelyGrammarReviewBank||[]).filter(x=>x.id?.startsWith(lessonKey()+':v')&&x.q!==check.q);
+  // Final lesson: city names, not generic surface nouns, are the relevant contrast.
+  const topicTasks=lessonIndex!==45?(topic?.items||[]):[];
+  const choiceItems=related.filter(x=>Array.isArray(x.a)&&Number.isInteger(x.ok)&&x.a[x.ok]);
+  const typedItems=related.filter(x=>x.type==='input'&&x.answers?.length);
+  let first,second;
+  if(topicTasks.length){
+   const [q,answer,...wrong]=topicTasks[0];
+   first={q,answer,options:[answer,...wrong],why:topic.rule};
+   if(topicTasks.length>1){const [q2,a2]=topicTasks[1];second={q:q2,answers:[a2],why:topic.rule}}
+  }else if(choiceItems.length){
+   const item=choiceItems[0];first={q:item.q,answer:item.a[item.ok],options:item.a,why:item.why};
+   if(typedItems.length){const item2=typedItems[typedItems.length-1];second={q:item2.q,answers:item2.answers,why:item2.why}}
   }
-  body.append(choices,report);
+  if(first?.answer&&first.options.length>1){
+   body.append(el('h4','Попробуйте похожее задание'),el('p',first.q),el('p','Дополнительная тренировка без баллов.'));
+   const choices=el('div',undefined,'lesson-answer-options'),report=el('p');
+   const next=el('button','Ещё одно задание без вариантов');next.type='button';next.hidden=true;next.id='annaRepairTransfer';
+   report.setAttribute('role','status');
+   for(const answer of randomOrder([...new Set(first.options)])){
+    const button=el('button',answer,'integrated-answer');button.type='button';
+    button.onclick=()=>{
+     if(answer===first.answer){
+      button.classList.add('right');for(const b of choices.children)b.disabled=true;
+      report.textContent='✓ Верно! '+first.why;next.hidden=!second;
+     }else{
+      button.classList.add('wrong');button.disabled=true;
+      report.textContent='Ещё одна попытка. '+first.why;
+     }
+    };choices.append(button);
+   }
+   body.append(choices,report,next);
+   next.onclick=()=>{
+    next.disabled=true;const transfer=el('section');transfer.id='annaRepairIndependent';
+    const prompt=el('p',second.q),label=el('label','Введите ответ по-венгерски');
+    const input=el('input');input.type='text';input.lang='hu';input.autocomplete='off';input.spellcheck=false;label.append(input);
+    const submit=el('button','Проверить');submit.type='button';
+    const status=el('p');status.setAttribute('role','status');
+    let misses=0;
+    const verify=()=>{
+     if(submit.disabled)return;
+     const got=norm(input.value);if(!got){status.textContent='Введите ответ.';return}
+     if(second.answers.some(a=>norm(a)===got)){
+      input.readOnly=true;submit.disabled=true;
+      status.textContent='✓ Верно! '+second.why+' '+(misses?'Теперь вернитесь к основному вопросу.':'Вы решили новое задание самостоятельно. Вернитесь к основному вопросу.');
+     }else{
+      misses++;
+      status.textContent=misses===1?(hungarianAccentFeedback(got,norm(second.answers[0]))||'Пока неверно. ')+second.why:'Образец: '+second.answers.join(' / ')+'. '+second.why+' Попробуйте ещё раз.';
+     }
+    };
+    submit.onclick=verify;input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();verify()}});
+    transfer.append(el('h4','Теперь без вариантов'),prompt,label,submit,status);body.append(transfer);input.focus();
+   };
+  }
  }
  panel.hidden=false;panel.open=true;
 }
