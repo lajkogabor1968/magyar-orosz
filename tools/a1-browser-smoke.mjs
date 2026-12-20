@@ -11,6 +11,26 @@ async function navigateHome(p,page){
  await button.click();
 }
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
+await test('Anna city relative turns, all tasks and adaptive retry',viewport,async p=>{
+ await open(p,'index.html');await navigateHome(p,'practice');await p.locator('#workshopCityLink').click();await p.waitForURL(/a1-anna-varos/);
+ await p.locator('#city-lesson-29').click();await p.locator('#cityStart').click();
+ assert.ok(await p.evaluate(async()=>{const i=new Image();i.src='a1-city-tiles.webp';try{await i.decode();return i.naturalWidth===900}catch{return false}}));
+ assert.equal(await p.locator('#cityMap .current').getAttribute('data-place'),'school');
+ await p.locator('[data-place="shop"]').click();assert.match(await p.locator('#cityFeedback').innerText(),/Попробуйте/);assert.equal(await p.locator('#cityMap .current').getAttribute('data-place'),'school');
+ await p.locator('[data-place="bank"]').click();await p.locator('#cityNext').click();
+ await p.locator('[data-place="shop"]').click();await p.locator('#cityNext').click();
+ await p.locator('[data-place="park"]').click();await p.locator('#cityNext').click();
+ await p.locator('[data-place="shop"]').click();assert.equal(await p.locator('#cityMap .current .arrow').innerText(),'→');
+ await p.locator('[data-place="pharmacy"]').click();await p.locator('#cityNext').click();
+ await p.locator('[data-place="school"]').click();await p.locator('[data-place="park"]').click();await p.locator('[data-place="post"]').click();await p.locator('#cityNext').click();
+ assert.match(await p.locator('#cityScore').innerText(),/4 из 5/);
+ const saved=await p.evaluate(()=>window.TanmuhelySkillReview.read());assert.equal(saved['city:29:straight'].weak,true);assert.equal(saved['city:29:two'].weak,false);
+ await open(p,'index.html');await navigateHome(p,'review');assert.equal(await p.locator('#workshopPersonalReviewStart').getAttribute('href'),'a1-anna-varos.html?review=1');
+ await p.locator('#workshopPersonalReviewStart').click();await p.waitForURL(/review=1/);await p.locator('#cityPrompt').waitFor();
+ assert.match(await p.locator('#cityCount').innerText(),/1 \/ 1/);assert.equal(await p.locator('#cityPrompt').innerText(),'Menj egyenesen!');
+ await open(p,'a1-anna-varos.html?lesson=17');await p.locator('#cityStart').click();await p.locator('[data-place="shop"]').click();assert.match(await p.locator('#cityFeedback').innerText(),/Верно/);
+ await open(p,'a1-anna-varos.html?lesson=28');await p.locator('#cityStart').click();await p.locator('[data-place="post"]').click();assert.match(await p.locator('#cityFeedback').innerText(),/Верно/);
+});
 await test('Anna basket quantity game, first attempts and adaptive replay',viewport,async p=>{
  await open(p,'index.html');await navigateHome(p,'practice');await p.locator('#workshopBasketLink').click();await p.waitForURL(/a1-anna-kosar/);
  await p.locator('#shop-lesson-25').click();await p.locator('#shopStart').click();
