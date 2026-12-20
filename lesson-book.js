@@ -1522,7 +1522,7 @@ function addMissedWordPractice(box,misses){
   meaning.hidden=!context;
   const form=el('form'),input=el('input');input.type='text';input.lang='hu';input.autocomplete='off';input.spellcheck=false;input.required=true;
   const label=el('label','Ответ по-венгерски');label.append(input);
-  const check=el('button','Проверить','lesson-primary');check.type='submit';
+  const check=el('button','Проверить','lesson-primary');check.type='button';
   const reveal=el('button','Показать образец');reveal.type='button';
   const feedback=el('p');feedback.setAttribute('role','status');
   form.append(label,check,reveal);
@@ -1535,12 +1535,16 @@ function addMissedWordPractice(box,misses){
    feedback.textContent=(verified?'✓ Верно! ':'Образец: ')+card.hu+' — '+card.ru+'. '+(card.example||'')+' — '+(card.translation||'');
    const next=el('button',position+1<tasks.length?'Следующее слово →':'Готово');next.type='button';next.onclick=()=>{position++;draw()};area.append(next);next.focus();
   }
-  form.onsubmit=event=>{
-   event.preventDefault();if(done)return;
+  function checkAnswer(){
+   if(done)return;
    const value=norm(input.value);
+   if(!value){feedback.textContent='Введите венгерское слово.';return;}
    if(value===norm(answer))complete(true);
    else feedback.textContent=hungarianAccentFeedback(value,norm(answer))||'Попробуйте ещё раз. Первая буква: «'+Array.from(answer)[0]+'». Можно открыть образец.';
-  };
+  }
+  check.onclick=checkAnswer;
+  form.onsubmit=event=>{event.preventDefault();checkAnswer();};
+  input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();checkAnswer();}});
   reveal.onclick=()=>complete(false);
   input.focus({preventScroll:true});
  }

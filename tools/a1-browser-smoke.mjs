@@ -130,7 +130,7 @@ await test('Anna explains errors and repairs only missed words without changing 
  await p.locator('#integratedTargetedReview').getByRole('button',{name:'Повторить только эти слова'}).click();
  const input=p.locator('#integratedTargetedReview input');
  await input.fill('taxi');await p.locator('#integratedTargetedReview').getByRole('button',{name:'Проверить',exact:true}).click();
- assert.match(await p.locator('#integratedTargetedReview').innerText(),/Попробуйте ещё раз/);
+ await p.locator('#integratedTargetedReview').getByText(/Попробуйте ещё раз/).waitFor({state:'visible'});
  await input.fill('telefon');await p.locator('#integratedTargetedReview').getByRole('button',{name:'Проверить',exact:true}).click();
  await p.locator('#integratedTargetedReview').getByRole('button',{name:'Готово',exact:true}).click();
  assert.match(await p.locator('#integratedTargetedStatus').innerText(),/1 \/ 1/);
