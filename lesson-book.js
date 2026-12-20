@@ -319,7 +319,7 @@ if(step===4)return compositionChecked;
 if(step===5)return testCompleted;
 return true
 }
-function moveNext(){if(!canAdvance()){note(['Сначала откройте переводы первых '+requiredCardCount()+' обязательных карточек.','Прочитайте правило и выберите правильный ответ.',level==='A1'?'Отметьте повторение вслух и правильно выберите русский перевод венгерской реплики.':'Прослушайте диалог и повторите хотя бы одну реплику вслух.','Сначала правильно напишите не менее трёх слов.','Сначала напишите мини-сочинение и проверьте его структуру.','Сначала ответьте на все вопросы итоговой проверки.'][step]);return}if(step<5){step++;save();stageView()}else{const old=read(KEY);const finished=old.completed||{};const previous=finished[lessonKey()];
+function moveNext(){if(view.classList.contains('lesson-finished'))return;if(!canAdvance()){note(['Сначала откройте переводы первых '+requiredCardCount()+' обязательных карточек.','Прочитайте правило и выберите правильный ответ.',level==='A1'?'Отметьте повторение вслух и правильно выберите русский перевод венгерской реплики.':'Прослушайте диалог и повторите хотя бы одну реплику вслух.','Сначала правильно напишите не менее трёх слов.','Сначала напишите мини-сочинение и проверьте его структуру.','Сначала ответьте на все вопросы итоговой проверки.'][step]);return}if(step<5){step++;save();stageView()}else{const old=read(KEY);const finished=old.completed||{};const previous=finished[lessonKey()];
 const max=Math.min(10,rows().length);
 if(guided&&!CourseLinear.pass(testCorrect,max)){
  showQuizResult();note('Следующий урок пока закрыт. Повторите слова и пройдите проверку ещё раз.');return;
@@ -339,7 +339,48 @@ if(level==='A1'){
  current.bestMax=best.max;
  current.attempts=(Number.isInteger(previous?.attempts)&&previous.attempts>0?previous.attempts:previous?1:0)+1;
 }
-finished[lessonKey()]=current;old.completed=finished;try{localStorage.setItem(KEY,JSON.stringify(old));persistQuiz(true);if(level==='A1'&&max>0&&testCorrect/max>=.9)window.TanmuhelyRewards?.record('lesson',lessonKey())}catch(_){note('Не удалось сохранить результат. Скопируйте его перед выходом.');return}if(guided)window.StudyHabit?.completeLesson?.(lessonKey());if(lessonIndex+1<courses[level].length){const nextIndex=lessonIndex+1;const finishedPercent=Math.round(testCorrect/Math.max(1,Math.min(10,rows().length))*100);confirmLessonChange(nextIndex);if(lessonIndex===nextIndex)note('Проверка слов завершена ('+finishedPercent+'%). Вы перешли к следующему уроку.');else note('✓ Урок завершён. Выберите повторение или продолжение обучения.')}else{step=0;save();render();note(Object.keys(courses[level]).every(i=>finished[level+':'+i])?'✓ Все подготовленные уроки этого уровня завершены.':'✓ Урок завершён. В списке уроков выберите следующий без отметки ✓.')}}}
+finished[lessonKey()]=current;old.completed=finished;try{localStorage.setItem(KEY,JSON.stringify(old));persistQuiz(true);if(level==='A1'&&max>0&&testCorrect/max>=.9)window.TanmuhelyRewards?.record('lesson',lessonKey())}catch(_){note('Не удалось сохранить результат. Скопируйте его перед выходом.');return}if(guided)window.StudyHabit?.completeLesson?.(lessonKey());
+const result={...current,title:lesson().title,unit:lessonIndex+1,level,misses:quizMisses.map(v=>({hu:v.hu,ru:v.ru})),nextTitle:null};
+if(lessonIndex+1<courses[level].length){
+ const nextIndex=lessonIndex+1;
+ // Keep the existing saved bookmark/frontier behavior. The result screen
+ // deliberately covers the already-prepared next lesson until Continue.
+ confirmLessonChange(nextIndex);
+ if(lessonIndex===nextIndex)result.nextTitle=(nextIndex+1)+'. '+lesson().title;
+}else{step=0;save();render()}
+showLessonCompletion(result);
+}}
+function resetLessonCompletion(){
+ view.classList.remove('lesson-finished');
+ view.setAttribute('aria-labelledby','integratedLessonHeading');
+ if($('lessonCompletion'))$('lessonCompletion').hidden=true;
+}
+function showLessonCompletion(result){
+ const panel=$('lessonCompletion');if(!panel)return;
+ const percent=Math.round(result.score/Math.max(1,result.max)*100),passed=CourseLinear.pass(result.score,result.max);
+ $('lessonCompletionTitle').textContent=passed?'Отлично! Урок завершён.':'Урок завершён. Продолжим тренировку!';
+ $('lessonCompletionUnit').textContent=result.level+' · Урок '+result.unit+' · '+result.title;
+ $('lessonCompletionPercent').textContent=percent+'%';
+ $('lessonCompletionCount').textContent=result.score+' из '+result.max+' правильных ответов';
+ $('lessonCompletionMeter').max=Math.max(1,result.max);$('lessonCompletionMeter').value=result.score;
+ panel.dataset.result=passed?'pass':'review';
+ const best=$('lessonCompletionBest'),bestPercent=result.bestMax>0?Math.round(result.bestScore/result.bestMax*100):percent;
+ best.hidden=!(bestPercent>percent);best.textContent='Ваш лучший результат: '+bestPercent+'%.';
+ $('lessonCompletionAdvice').textContent=passed?(result.misses.length?'Хорошая работа! Повторите пропущенные слова по желанию.':'Все слова проверены верно.'):'Пока менее 90%. Это свободная практика: рекомендуем повторить слова перед продолжением.';
+ const errors=$('lessonCompletionErrors'),list=$('lessonCompletionWordList');errors.hidden=!result.misses.length;errors.open=false;list.replaceChildren();
+ for(const missed of result.misses){const item=el('li'),word=el('strong',missed.hu);word.lang='hu';item.append(word,document.createTextNode(' — '+missed.ru));list.append(item)}
+ $('lessonCompletionNext').hidden=!result.nextTitle;$('lessonCompletionNextTitle').textContent=result.nextTitle||'';
+ $('lessonCompletionContinue').textContent=result.nextTitle?'Следующий урок →':'На главную';
+ $('lessonCompletionLater').hidden=!result.nextTitle;
+ panel.hidden=false;view.classList.add('lesson-finished');view.setAttribute('aria-labelledby','lessonCompletionTitle');
+ $('lessonCompletionTitle').focus({preventScroll:true});view.scrollIntoView({block:'start',behavior:'instant'});
+}
+$('lessonCompletionContinue')?.addEventListener('click',()=>{
+ if($('lessonCompletionNext').hidden){document.querySelector('.landing-back')?.click();return}
+ resetLessonCompletion();$('integratedLessonHeading').focus({preventScroll:true});view.scrollIntoView({block:'start',behavior:'instant'});
+});
+$('lessonCompletionLater')?.addEventListener('click',()=>document.querySelector('.landing-back')?.click());
+
 
 function read(key){
  try{
@@ -1424,6 +1465,7 @@ function showQuizResult(){
  resetWordRepair();
  renderGameRecommendation(true);
  renderErrorSummary();
+ $('integratedQuestion').hidden=true;
  const n=Math.min(10,rows().length),percent=Math.round(testCorrect/n*100);
  const passed=CourseLinear.pass(testCorrect,n);
  const retry=$('guidedRetry');
@@ -1481,7 +1523,7 @@ function showWordRepair(card,options){
  repair.hidden=false;
  repair.ontoggle=()=>{
   const hiding=repair.open&&!repair.hidden;
-  $('integratedQuestion').hidden=hiding;
+  $('integratedQuestion').hidden=hiding||testCompleted;
   $('integratedAnswerFeedback').hidden=hiding;
  };
 }
@@ -1641,6 +1683,7 @@ function renderMicroTask(){
  if(label.textContent!==message)label.textContent=message;
  meter.max=Math.max(1,max);meter.value=Math.min(value,meter.max);
 }
+$('lessonGoalCards')?.addEventListener('click',()=>{$('integratedFlashcard').scrollIntoView({block:'start',behavior:'instant'});$('integratedCardFlip').focus({preventScroll:true})});
 $('integratedCoachPause')?.addEventListener('click',()=>document.querySelector('.landing-back')?.click());
 view.addEventListener('click',renderMicroTask);
 view.addEventListener('input',renderMicroTask);
@@ -1693,6 +1736,7 @@ function stageView(){
   if(i===step)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');
  });
  document.querySelectorAll('.lesson-sections a').forEach((a,i)=>{a.hidden=i!==step;a.textContent=(i+1)+'. '+stepsRu[i]});
+ const goal=$('integratedLessonGoal');if(goal){goal.hidden=step!==0;$('lessonGoalTopic').textContent=lesson().grammar?.[0]||lesson().title;$('lessonGoalWords').textContent='Обязательных слов в проверке: '+Math.min(10,requiredCardCount())+'.';$('lessonGoalCards').textContent=flippedWords.size?'Продолжить карточки →':'К карточкам →';}
  const vocabularyIntro=level==='A1'
   ? (lessonIndex===0?'Слушайте слова, изучайте венгерские буквы и открывайте перевод.':'Послушайте слово и откройте перевод.')+' После каждых пяти слов ответьте на два вопроса.'
   : 'Открывайте переводы обязательных слов блоками по пять. После блока можно сделать перерыв. Остальные слова — по желанию.';
@@ -1869,7 +1913,7 @@ function renderFirstPhrases(){
  }
  starter.append(list);
 }
-function render(){window.TanuloVoiceCompareReset?.();$('integratedAdvanceAdvice').hidden=true;note('');const l=lesson();reviewPreviousErrors();renderTransferBridge();
+function render(){resetLessonCompletion();window.TanuloVoiceCompareReset?.();$('integratedAdvanceAdvice').hidden=true;note('');const l=lesson();reviewPreviousErrors();renderTransferBridge();
  renderLinkedTopics();
  renderFirstPhrases();
  const shortPractice=$('integratedShortPractice');
@@ -2183,7 +2227,7 @@ $('integratedNextQuestion').onclick=()=>{if(testIndex+1>=Math.min(10,rows().leng
 $('integratedNextLesson').onclick=()=>confirmLessonChange(Math.min(courses[level].length-1,lessonIndex+1));
 $('integratedAllWords').onclick=()=>{root.classList.remove('study-book');view.hidden=true;document.querySelector('.tab[data-view="list"]')?.click();root.classList.add('study-active')};
 const accentBox=$('integratedAccentKeys');for(const letter of 'áéíóöőúüű'){const b=el('button',letter);b.type='button';b.onclick=()=>{const input=$('integratedWritingInput');const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;input.value=input.value.slice(0,start)+letter+input.value.slice(end);input.focus();input.setSelectionRange(start+1,start+1)};accentBox.append(b)}
-back.addEventListener('click',()=>{view.hidden=true;root.classList.remove('study-book')});
+back.addEventListener('click',()=>{resetLessonCompletion();view.hidden=true;root.classList.remove('study-book')});
 /* Non-destructive review deep links: ?review=1&level=A1&lesson=1&section=dialogue
    Unlike the older workbook=1 route, this does NOT overwrite saved lesson progress. */
 const reviewParams=new URLSearchParams(location.search);
