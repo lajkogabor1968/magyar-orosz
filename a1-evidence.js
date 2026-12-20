@@ -14,7 +14,7 @@ function calculate(words,vocab,skills,route,exam,now=Date.now()){
  const A=window.TanmuhelyAdaptive;
  const vocabulary=A.summary(words,vocab,now);
  const rows=groups.map(g=>{const items=Object.values(skills||{}).filter(r=>r&&g.kinds.includes(r.kind));let correct=0,wrong=0,stable=0,due=0;for(const r of items){correct+=numeric(r.correct);wrong+=numeric(r.wrong);if(numeric(r.streak)>=3&&!r.weak)stable++;if(Number.isFinite(r.due)&&r.due<=now)due++}const attempts=correct+wrong;return {...g,items:items.length,correct,wrong,attempts,accuracy:attempts>=5?Math.round(correct/attempts*100):null,stable,due}});
- const passed=Array.from({length:46},(_,i)=>route?.completed?.['A1:'+i]).filter(r=>r&&Number(r.max)>0&&Number(r.score)/Number(r.max)>=.9).length;
+ const passed=Array.from({length:46},(_,i)=>route?.completed?.['A1:'+i]).filter(r=>{const best=Number.isFinite(r?.bestScore)&&Number.isFinite(r?.bestMax)&&r.bestMax>0;const score=best?r.bestScore:r?.score,max=best?r.bestMax:r?.max;return Number.isFinite(score)&&Number.isFinite(max)&&max>0&&score>=.9*max&&score<=max}).length;
  const names=['Лексика','Грамматика','Чтение','Аудирование'];const valid=!!exam?.date&&exam.sections&&names.slice(0,3).every(k=>Number.isInteger(exam.sections[k])&&exam.sections[k]>=0&&exam.sections[k]<=20);
  const sections=valid?names.map(k=>({name:k,score:k==='Аудирование'&&!exam.validAudio?null:Number.isInteger(exam.sections[k])&&exam.sections[k]>=0&&exam.sections[k]<=20?exam.sections[k]:null,max:20})):[];
  const marks=valid&&Array.isArray(exam.teacherMarks)&&exam.teacherMarks.length===2&&exam.teacherMarks.every(v=>Number.isInteger(v)&&v>=0&&v<=10)?exam.teacherMarks:null;
