@@ -11,6 +11,30 @@ async function navigateHome(p,page){
  await button.click();
 }
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
+await test('A1 lesson goal and explicit completion: gate, saved score and next step',viewport,async p=>{
+ await open(p,'index.html');await p.evaluate(()=>localStorage.setItem('magyarorosz.zero-start.v1','{"at":8}'));await p.reload();await p.locator('#landingStart').click();
+ assert.ok(await p.locator('#integratedLessonGoal').isVisible());assert.match(await p.locator('#lessonGoalWords').innerText(),/10/);
+ await p.locator('#lessonGoalCards').click();assert.ok(await p.locator('#integratedCardFlip').evaluate(el=>el===document.activeElement));
+ await p.locator('#integratedCoachPause').click();
+ const seed=async wrong=>p.evaluate(n=>{
+  const order=['telefon','metró','taxi','rádió','internet','bank','pizza','banán','film','park'];
+  const answers=order.map(w=>window.MAGYAR_OROSZ_DATA.A1.find(row=>row[0]===w)[1]);for(let i=0;i<n;i++)answers[i]='неверный ответ';
+  const state=JSON.parse(localStorage.getItem('magyarorosz.lesson-route.v1')||'{}');state.A1={lessonIndex:0,step:5};state.a1LessonStages={0:5};
+  localStorage.setItem('magyarorosz.lesson-route.v1',JSON.stringify(state));
+  localStorage.setItem('magyarorosz.lesson-quiz.v1',JSON.stringify({'A1:0':{order,answers,index:9,done:true}}));
+ },wrong);
+ await seed(2);await p.reload();await p.locator('#landingStart').click();
+ assert.match(await p.locator('#integratedAnswerFeedback').innerText(),/8 \/ 10/);assert.ok(await p.locator('#integratedStepNext').isDisabled());assert.ok(await p.locator('#guidedRetry').isVisible());assert.ok(await p.locator('#lessonCompletion').isHidden());
+ await p.locator('#integratedCoachPause').click();await seed(1);await p.reload();await p.locator('#landingStart').click();
+ await p.locator('#integratedStepNext').click();await p.locator('#lessonCompletion').waitFor();
+ assert.equal(await p.locator('#lessonCompletionPercent').innerText(),'90%');assert.match(await p.locator('#lessonCompletionCount').innerText(),/9 из 10/);
+ assert.ok(await p.locator('#integratedLessonHeading').isHidden());
+ await p.locator('#lessonCompletionErrors summary').click();assert.match(await p.locator('#lessonCompletionWordList').innerText(),/telefon/);
+ const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('magyarorosz.lesson-route.v1')));
+ assert.equal(saved.completed['A1:0'].score,9);assert.equal(saved.completed['A1:0'].attempts,1);assert.equal(saved.A1.lessonIndex,1);
+ await p.locator('#lessonCompletionContinue').click();assert.ok(await p.locator('#lessonCompletion').isHidden());assert.match(await p.locator('#integratedLessonCounter').innerText(),/Урок 2 из/);
+ await p.locator('#integratedCoachPause').click();await p.reload();await p.locator('#landingStart').click();assert.match(await p.locator('#integratedLessonCounter').innerText(),/Урок 2 из/);
+});
 await test('Anna practice hub: six illustrated links, adaptive review and return',viewport,async p=>{
  await open(p,'index.html?level=A1&practice=1');await p.locator('#annaPracticeHub').waitFor();
  assert.equal(await p.locator('.anna-hub-card').count(),6);
