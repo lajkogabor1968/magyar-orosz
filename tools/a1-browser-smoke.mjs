@@ -11,6 +11,16 @@ async function navigateHome(p,page){
  await button.click();
 }
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
+await test('Five-minute review: mixed targeted tasks, bounded and shared evidence',viewport,async p=>{
+ await open(p,'index.html');await p.evaluate(()=>{const now=Date.now(),r=window.MAGYAR_OROSZ_DATA.A1.find(x=>x[0]==='telefon'),key=JSON.stringify([r[0],r[1]]);localStorage.setItem('magyarorosz.a1-vocab-mistakes.v1',JSON.stringify({[key]:{active:true,errors:3,consecutive:0,nextReview:now-1}}));localStorage.setItem('magyarorosz.a1-grammar-journal.v1',JSON.stringify({place:{active:true,errors:2,streak:0,due:now-1}}))});await p.reload();
+ await p.locator('#a1HomeMicro').click();await p.waitForURL(/a1-anna-5perc.html/);await p.getByRole('button',{name:'Начать',exact:true}).click();
+ const meaning=await p.evaluate(()=>window.MAGYAR_OROSZ_DATA.A1.find(x=>x[0]==='telefon')[1]);await p.getByRole('button',{name:meaning,exact:true}).click();await p.getByRole('button',{name:'Далее',exact:true}).click();
+ await p.getByLabel('Ответ по-венгерски').fill('telefon');await p.getByRole('button',{name:'Проверить',exact:true}).click();await p.getByRole('button',{name:'Далее',exact:true}).click();
+ for(const [i,answer] of ['boltban','kertbe','házból'].entries()){await p.getByRole('button',{name:answer,exact:true}).click();await p.getByRole('button',{name:i===2?'Результат':'Далее',exact:true}).click()}
+ assert.match(await p.locator('#microRoot').innerText(),/Верных ответов: 5 \/ 5/);assert.equal(await p.evaluate(()=>window.TanmuhelyA1GrammarJournal.read().place.streak),1);
+ assert.equal(await p.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('magyarorosz.a1-vocab-mistakes.v1')))[0].consecutive),1);
+ await p.reload();assert.match(await p.locator('#microRoot').innerText(),/Нет заданий для короткого повторения/);
+});
 await test('Adaptive difficulty: vocabulary and home grammar respond to previous evidence',viewport,async p=>{
  await open(p,'a1-szokincs-trener.html?mode=review');
  await p.evaluate(()=>{const now=Date.now();localStorage.setItem('magyarorosz.a1-coverage-trainer.v1',JSON.stringify({telefon:{wrong:1,streak:0,needsReview:true,due:now-3000},'metró':{correct:1,streak:1,huRu:1,due:now-2000},taxi:{correct:3,streak:3,huRu:2,ruHu:1,due:now-1000}}))});

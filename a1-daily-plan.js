@@ -31,6 +31,7 @@ const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefine
 function render(){
  const target=document.getElementById('a1PersonalNext'),home=document.getElementById('a1HomeDaily'),note=document.getElementById('a1HomeDailyNote');if(!target&&!home)return;
  const level=document.querySelector('input[name=landingLevel]:checked')?.value||document.querySelector('.welcome .level.active')?.dataset.level||'A1';
+ const micro=document.getElementById('a1HomeMicro');if(micro)micro.hidden=level!=='A1';
  if(target)target.hidden=level!=='A1';if(home)home.hidden=true;if(note)note.hidden=true;
  if(level!=='A1')return;
  const p=current(),due=p.action==='review'||p.action==='skill';
