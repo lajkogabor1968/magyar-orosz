@@ -27,6 +27,17 @@ assert.match(talks('appointment')[0],/назначенную на вторник
 assert.match(lesson('train').grammar[1],/приставка át остаётся при инфинитиве/);
 assert.ok(lesson('neighbourhood').reading.lines.some(([,ru])=>ru.includes('по венгерскому счёту')));
 assert.ok(lesson('family-possessive').reading.lines.some(([,ru])=>ru.includes('в следующем месяце')));
+const library=lesson('library');
+const libraryUnit=units.find(u=>u.id==='library');
+assert.match(library.bridge,/Mikor\?.*pénteken/);
+assert.match(library.grammar[1],/Péntekig — до пятницы\..*Péntekre — к пятнице/);
+assert.deepEqual(library.grammarTable.map(row=>row[0]),[
+ 'Péntekig nálam lehet a könyv.','Péntekre visszahozom.','Két hétre kölcsönzöm ki.'
+]);
+assert.match(libraryUnit.check.why,/péntekig.*meddig\?.*Péntekre.*mikorra\?/);
+assert.deepEqual(library.composition[2].split(' / ').slice(2,4),['Péntekig …','Péntekre …']);
+assert.equal(library.composition[2].split(' / ').length,libraryUnit.writingTranslations.length);
+assert.equal(library.min,5);
 const dinner=lesson('restaurant-order').reading;
 assert.ok(dinner.lines.some(([hu])=>hu==='Fizetéskor külön számlát kértünk.'));
 assert.equal(dinner.options[dinner.answer],'Отдельные счета.');
