@@ -11,6 +11,21 @@ async function navigateHome(p,page){
  await button.click();
 }
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
+await test('Illustrated A1 stories and first-attempt results',viewport,async p=>{
+ await open(p,'index.html');await navigateHome(p,'practice');await p.locator('#workshopStoriesLink').click();
+ await p.locator('#story-bakery').click();
+ assert.ok(await p.locator('#storyScene').isVisible());
+ assert.ok(await p.evaluate(async()=>{const i=new Image();i.src='a1-story-scenes.webp';try{await i.decode();return i.naturalWidth>0}catch{return false}}));
+ assert.ok(await p.locator('#storyTranslation').isHidden());await p.locator('#storyTranslate').click();assert.ok(await p.locator('#storyTranslation').isVisible());
+ await p.locator('#storyChoices').getByRole('button',{name:'Кофе',exact:true}).click();
+ assert.match(await p.locator('#storyFeedback').innerText(),/Попробуйте/);
+ await p.locator('#storyChoices').getByRole('button',{name:'Два рогалика',exact:true}).click();await p.locator('#storyNext').click();
+ await p.locator('#storyChoices').getByRole('button',{name:'400 форинтов',exact:true}).click();await p.locator('#storyNext').click();
+ assert.match(await p.locator('#storyScore').innerText(),/1 из 2/);await p.locator('#storyDone').click();await p.reload();
+ assert.match(await p.locator('#story-bakery').innerText(),/1 из 2/);
+ await p.locator('#story-cafe').click();await p.locator('#storyChoices').getByRole('button',{name:'Кофе',exact:true}).click();await p.locator('#storyNext').click();
+ await p.locator('#storyChoices').getByRole('button',{name:'Да',exact:true}).click();await p.locator('#storyNext').click();assert.match(await p.locator('#storyScore').innerText(),/2 из 2/);
+});
 await test('Study route, clinic review and daily goal',viewport,async p=>{
  await open(p,'index.html');
  await p.evaluate(()=>localStorage.setItem('magyarorosz.zero-start.v1','{"at":8}'));
