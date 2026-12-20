@@ -77,3 +77,12 @@ html.study-book .masthead { border-color:var(--tm-line); }
 #a1RouteLessons li:has([aria-current=step]) { border-color:var(--tm-accent); background:var(--tm-pale); }
 @media(max-width:720px) { .workshop-dashboard { grid-template-columns:1fr; gap:14px; } #landingScreen .course-next { padding:18px; } #landingScreen .course-next::before { width:48px;height:48px;font-size:23px;margin-bottom:10px; } #landingScreen #landingTitle { margin:15px 0; } }
 @media(max-width:380px) { #landingScreen .workshop-dashboard .home-essential { grid-template-columns:1fr; } #landingScreen #openCourseSearch { grid-column:auto; } }
+
+/* Original Anna character: a friendly cultural guide, not another app's mascot. */
+#landingScreen .course-next:has(.workshop-anna-hero)::before {display:none}
+#landingScreen .workshop-anna-hero {display:flex; align-items:center; gap:14px; align-self:stretch; min-width:0; margin:0 0 16px}
+#landingScreen .workshop-anna-portrait {display:block; width:clamp(72px,10vw,112px); height:auto; aspect-ratio:2/3; object-fit:contain; flex:none; background:#edf3fd; border:1px solid #d5e0f2; border-radius:14px}
+#landingScreen .workshop-anna-hero strong {display:block;color:#202f49;font-size:1.15rem;line-height:1.3}
+#landingScreen .workshop-anna-hero small {display:block;margin-top:3px;color:#435571;font-size:.88rem;line-height:1.4}
+#integratedLessonView .workshop-anna-avatar {width:38px;height:38px;object-fit:cover;object-position:center 6%;border-radius:50%;border:1px solid #c5d5ef;background:#edf3fd;vertical-align:middle;margin:0 6px}
+@media (max-width:540px) {#landingScreen .workshop-anna-hero {gap:10px;margin-bottom:10px}#landingScreen .workshop-anna-portrait{width:72px}}
