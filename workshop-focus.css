@@ -137,3 +137,18 @@ html.study-book .masthead { border-color:var(--tm-line); }
 #integratedLessonView #integratedAnswerFeedback[data-result=pass]{background:#e8f4ec;color:#185a37;border-inline-start-color:#28794b;font-weight:650}
 #integratedLessonView #integratedAnswerFeedback[data-result=review]{background:#fff6e5;color:#714d19;border-inline-start-color:#b88535}
 @media(max-width:540px){#integratedLessonView .workshop-coach{padding:10px}#integratedLessonView .workshop-coach-header{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px}#integratedLessonView .workshop-coach-portrait{width:42px;height:56px}#integratedLessonView .workshop-coach-pause{grid-column:2;justify-self:start;min-height:44px}#integratedLessonView .workshop-micro-task{margin-top:8px}}
+
+/* A vocabulary block offers one clearly labeled next action. */
+#integratedLessonView .workshop-word-block{margin:0 auto 16px;max-width:28rem;padding:10px 12px;border:1px solid #d5e0f2;border-radius:12px;background:#fff;text-align:left}
+#integratedLessonView .workshop-word-block[hidden]{display:none!important}
+#integratedLessonView .workshop-word-block p{margin:0 0 7px;font-size:.88rem;color:#344f83;line-height:1.4;font-variant-numeric:tabular-nums}
+#integratedLessonView .workshop-word-block progress{display:block;width:100%;height:8px;accent-color:var(--tm-accent);margin:0}
+#integratedLessonView .workshop-word-block.is-ready{background:#e8f4ec;border-color:#badac5}
+#integratedLessonView .workshop-word-block.is-ready p{color:#185a37}
+#integratedLessonView .workshop-word-block.is-ready progress{accent-color:#28794b}
+#integratedLessonView #a1CardCheckpoint{scroll-margin:16px}
+#integratedLessonView #integratedCardNext{background:var(--tm-accent)!important;color:#fff!important;border-color:var(--tm-accent-dark)!important;border-radius:10px;min-height:44px}
+#integratedLessonView #workshopBlockCheckJump[hidden]{display:none!important}
+#integratedLessonView #workshopBlockCheckJump{background:var(--tm-accent)!important;color:#fff!important;border-color:var(--tm-accent-dark)!important;border-radius:10px;min-height:44px}
+#integratedLessonView .lesson-actions:has(#workshopBlockCheckJump:not([hidden])) #integratedCardNext{background:#fff!important;color:var(--tm-accent-dark)!important;border-color:#b9c9e2!important}
+@media(max-width:540px){#integratedLessonView #workshopBlockCheckJump{grid-column:1/-1}}
