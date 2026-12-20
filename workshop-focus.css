@@ -39,7 +39,7 @@
 #landingScreen #zeroStartLink { background:var(--tm-accent)!important; }
 #landingScreen .habit select { border-color:#a9bad5; color:var(--tm-ink); }
 #landingScreen .habit progress { accent-color:var(--tm-accent); }
-#landingScreen #homeDirectory:not([open]) { display:none; }
+/* Keep the collapsed catalog summary visible and keyboard-accessible. */
 #landingScreen #landingExtras { margin-top:18px; }
 #landingScreen #landingExtras .level-primary-tools > :is(a,button) { color:var(--tm-ink); background:var(--tm-pale); }
 #landingScreen .teacher-credit { color:#435571; }
