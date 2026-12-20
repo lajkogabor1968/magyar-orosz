@@ -11,6 +11,20 @@ async function navigateHome(p,page){
  await button.click();
 }
 try{for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
+await test('Anna practice hub: six illustrated links, adaptive review and return',viewport,async p=>{
+ await open(p,'index.html?level=A1&practice=1');await p.locator('#annaPracticeHub').waitFor();
+ assert.equal(await p.locator('.anna-hub-card').count(),6);
+ assert.ok(await p.locator('#landingExtras').evaluate(el=>!el.open));
+ assert.ok(await p.locator('#annaHubReview').isHidden());
+ assert.ok(await p.evaluate(async()=>{for(const el of document.querySelectorAll('.anna-hub-art')){const u=getComputedStyle(el).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];if(!u)return false;const i=new Image();i.src=u;try{await i.decode()}catch{return false}}return true}));
+ await p.evaluate(()=>{window.TanmuhelySkillReview.record('home','17:bath-kitchen',false)});
+ await navigateHome(p,'home');await navigateHome(p,'practice');
+ assert.equal(await p.locator('#annaHubReview').getAttribute('href'),'a1-anna-otthona.html?review=1');
+ await p.locator('#annaHubReview').click();await p.waitForURL(/a1-anna-otthona.html\?review=1/);
+ await p.locator('#homeMap button[data-place="bath"]').click();await p.locator('#homeMap button[data-place="kitchen"]').click();await p.locator('#homeNext').click();
+ await p.getByRole('link',{name:'← К практике с Анной'}).click();await p.waitForURL(/practice=1/);assert.ok(await p.locator('#annaPracticeHub').isVisible());assert.ok(await p.locator('#annaHubReview').isHidden());
+ await p.locator('#landingExtras > summary').click();assert.ok(await p.locator('#homeExtras summary').isVisible());
+});
 await test('Anna home: 20 tasks, locations, source and destination, personal review',viewport,async p=>{
  await open(p,'index.html');await navigateHome(p,'practice');await p.locator('#workshopHomeLink').click();await p.waitForURL(/a1-anna-otthona/);
  await p.locator('#home-lesson-17').click();await p.locator('#homeStart').click();
@@ -140,6 +154,7 @@ await test('Study route, clinic review and daily goal',viewport,async p=>{
  assert.ok(await p.locator('#integratedLessonHeading').isVisible());
  await p.locator('.landing-back').click();
  await navigateHome(p,'practice');
+ await p.locator('#landingExtras > summary').click();
  await p.locator('#homeExtras summary').click();
  await p.locator('#clinicLink').click();
  await p.locator('#topic').selectOption('4');

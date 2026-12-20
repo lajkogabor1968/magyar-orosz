@@ -27,7 +27,7 @@
  #landingScreen .level-primary-tools :is(a,button){font-size:.9rem}
  #landingScreen .course-next h2{font-size:1.48rem}
 }
-</style><style>.a2-learning-pair{padding:.5rem .65rem;margin:.5rem 0;border:1px solid #a9c5b9;border-radius:.6rem;min-width:0;overflow-wrap:anywhere}.a2-learning-pair p,.a2-support p{margin:.25rem 0}.a2-support{margin:.25rem 0}.a2-support summary{padding:.4rem 0;cursor:pointer}.a2-support summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}</style><link rel="stylesheet" href="workshop-focus.css?v=20261220-goal"><style id="workshop-lesson-focus">
+</style><style>.a2-learning-pair{padding:.5rem .65rem;margin:.5rem 0;border:1px solid #a9c5b9;border-radius:.6rem;min-width:0;overflow-wrap:anywhere}.a2-learning-pair p,.a2-support p{margin:.25rem 0}.a2-support{margin:.25rem 0}.a2-support summary{padding:.4rem 0;cursor:pointer}.a2-support summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}</style><link rel="stylesheet" href="workshop-focus.css?v=20261220-hub"><style id="workshop-lesson-focus">
 /* The active lesson: one meaningful task, a visible six-stage route and
    readable feedback. All controls retain their original IDs and behavior. */
 #integratedLessonView .workshop-lesson-progress {
@@ -211,9 +211,20 @@
       <details class="study-tools" id="homeDirectory"><summary>Каталог материалов</summary></details>
     </section>
     <section id="workshop-practice" class="workshop-screen" data-workshop-panel="practice" aria-labelledby="workshopPracticeTitle"><h2 id="workshopPracticeTitle">Практика</h2>
-    <div class="level-primary-tools" lang="ru"><a id="workshopStoriesLink" href="a1-tortenetek.html">A1 · Истории с Анной — чтение с иллюстрациями</a><a id="workshopRoleplayLink" href="a1-anna-dialogus.html">A1 · Диалоги с Анной — ролевая практика</a><a id="workshopBasketLink" href="a1-anna-kosar.html">A1 · Корзина Анны — покупки по-венгерски</a><a id="workshopCityLink" href="a1-anna-varos.html">A1 · Город Анны — найдите дорогу</a><a id="workshopDayLink" href="a1-anna-napirend.html">A1 · День Анны — время и распорядок</a><a id="workshopHomeLink" href="a1-anna-otthona.html">A1 · Дом Анны — комнаты и предметы</a></div>
+    <section id="annaPracticeHub" class="anna-hub" aria-labelledby="annaHubTitle" lang="ru">
+      <div class="anna-hub-heading"><h3 id="annaHubTitle">Практика с Анной · A1</h3></div>
+      <a id="annaHubReview" class="anna-hub-review" href="a1-anna-otthona.html?review=1" hidden><span id="annaHubReviewText"></span><span aria-hidden="true">→</span></a>
+      <div class="anna-hub-grid">
+        <a id="workshopHomeLink" class="anna-hub-card" href="a1-anna-otthona.html"><span class="anna-hub-art anna-home" aria-hidden="true"></span><span class="anna-hub-copy"><strong>Дом Анны</strong><small>Комнаты, предметы и окончания</small><span class="anna-hub-link">Начать →</span></span></a>
+        <a id="workshopDayLink" class="anna-hub-card" href="a1-anna-napirend.html"><span class="anna-hub-art anna-day" aria-hidden="true"></span><span class="anna-hub-copy"><strong>День Анны</strong><small>Время и распорядок дня</small><span class="anna-hub-link">Начать →</span></span></a>
+        <a id="workshopBasketLink" class="anna-hub-card" href="a1-anna-kosar.html"><span class="anna-hub-art anna-basket" aria-hidden="true"></span><span class="anna-hub-copy"><strong>Корзина Анны</strong><small>Покупки и количество</small><span class="anna-hub-link">Начать →</span></span></a>
+        <a id="workshopCityLink" class="anna-hub-card" href="a1-anna-varos.html"><span class="anna-hub-art anna-city" aria-hidden="true"></span><span class="anna-hub-copy"><strong>Город Анны</strong><small>Места и направления</small><span class="anna-hub-link">Начать →</span></span></a>
+        <a id="workshopStoriesLink" class="anna-hub-card" href="a1-tortenetek.html"><span class="anna-hub-art anna-story" aria-hidden="true"></span><span class="anna-hub-copy"><strong>Истории с Анной</strong><small>Чтение с иллюстрациями</small><span class="anna-hub-link">Читать →</span></span></a>
+        <a id="workshopRoleplayLink" class="anna-hub-card" href="a1-anna-dialogus.html"><span class="anna-hub-art anna-role" aria-hidden="true"></span><span class="anna-hub-copy"><strong>Диалоги с Анной</strong><small>Разговорная практика</small><span class="anna-hub-link">Говорить →</span></span></a>
+      </div>
+    </section>
     <details id="landingExtras" class="study-tools" lang="ru">
-      <summary>Все материалы для практики</summary>
+      <summary>Дополнительные материалы A1–B2</summary>
     
       <p>Материалы для свободной практики. Они не меняют доступ к следующему уроку маршрута.</p>
 
@@ -579,6 +590,15 @@
   const habit=document.getElementById('homeHabit'), habitHome=document.getElementById('homeHabitSlot'), progress=document.getElementById('homeProgress');
   const progressHome=document.createComment('home progress');progress.before(progressHome);
   const review=document.getElementById('homeReview'), directory=document.getElementById('homeDirectory'), practice=document.getElementById('landingExtras');
+  function updateAnnaReview(){
+    const links={home:['Дом Анны','a1-anna-otthona.html?review=1'],routine:['День Анны','a1-anna-napirend.html?review=1'],basket:['Корзина Анны','a1-anna-kosar.html?review=1'],city:['Город Анны','a1-anna-varos.html?review=1']};
+    const skill=window.TanmuhelySkillReview,reviewLink=document.getElementById('annaHubReview'),rows=Object.values(skill?.read()||{}).filter(r=>r&&Object.hasOwn(links,r.kind)&&Number.isFinite(r.due)&&r.due<=Date.now());
+    const next=skill?.next(Object.fromEntries(rows.map((r,i)=>[String(i),r])));
+    reviewLink.hidden=!next;
+    if(next){reviewLink.href=links[next.kind][1];document.getElementById('annaHubReviewText').textContent='Повторить: '+links[next.kind][0]+' · '+rows.filter(r=>r.kind===next.kind).length+' заданий'}
+  }
+  window.addEventListener('pageshow',updateAnnaReview);
+  window.addEventListener('storage',updateAnnaReview);
   function closeMore(){more.setAttribute('aria-expanded','false');nav.classList.remove('workshop-more-open')}
   function select(page,focus=false){
     if(!panels.some(panel=>panel.dataset.workshopPanel===page))return;
@@ -589,7 +609,7 @@
     else{habitHome.append(habit);progressHome.after(progress)}
     if(page==='review')review.open=true;
     if(page==='dictionary')directory.open=true;
-    if(page==='practice')practice.open=true;
+    if(page==='practice')updateAnnaReview();
     closeMore();
     if(focus){const panel=document.getElementById('workshop-'+page);panel.tabIndex=-1;panel.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}
   }
@@ -600,7 +620,7 @@
   document.addEventListener('click',event=>{if(event.target.closest('.landing-back,#studyBack'))select('home')});
   nav.hidden=false;
   root.classList.add('workshop-navigation-ready');
-  select(directory.open?'dictionary':'home');
+  select(new URLSearchParams(location.search).get('practice')==='1'?'practice':directory.open?'dictionary':'home');
 })();
 </script></body></html>
 
