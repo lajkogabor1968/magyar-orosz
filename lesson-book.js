@@ -29,7 +29,7 @@ window.TanmuhelyEnrichA1A2?.(courses);
 let writingMisses=0;
 let spokenTargetSentence='';
 let guided=false;
-let level='A1',lessonIndex=0,step=0,cardIndex=0,writeIndex=0,correctWriting=new Set(),testIndex=0,testCorrect=0,hasAnswered=false,testCompleted=false,compositionChecked=false,flashcardsOpened=false,grammarReviewed=false,dialoguePractised=false,dialogueUnderstood=false,spokenTargetIndex=0,flippedWords=new Set(),checkedBatches=new Set(),checkBatch=-1,checkStep=0,checkRendered='',testOrder=[],quizMisses=[];
+let level='A1',lessonIndex=0,step=0,cardIndex=0,writeIndex=0,correctWriting=new Set(),testIndex=0,testCorrect=0,hasAnswered=false,testCompleted=false,compositionChecked=false,flashcardsOpened=false,grammarReviewed=false,dialoguePractised=false,dialogueUnderstood=false,spokenTargetIndex=0,flippedWords=new Set(),checkedBatches=new Set(),checkBatch=-1,checkStep=0,checkRendered='',checkTargets=[],testOrder=[],quizMisses=[];
 const steps=['lessonWords','lessonGrammar','lessonDialogue','lessonWriting','lessonComposition','lessonExercise'];
 const stepsRu=['Слова','Грамматика','Разговор','Письмо','Мини-сочинение','Проверка'];
 const checkpointKey='magyarorosz.lesson-checkpoint.v1';
@@ -1238,12 +1238,13 @@ function updateCardProgress(){
  renderCardCheckpoint();
  renderWordBlock();
 }
+function a1LoadInfo(w=rows()){return window.TanmuhelyA1LoadGuide?.describe(courses.A1,lessonIndex,w,requiredCardCount(),read('magyarorosz.a1-coverage-trainer-senses.v1'),priorA1Cards(lessonIndex))}
 function renderCardCheckpoint(){
  let panel=$('a1CardCheckpoint');
  if(!panel){
   panel=el('section');panel.id='a1CardCheckpoint';panel.className='lesson-card-checkpoint';panel.hidden=true;
   panel.append(el('h4','Проверьте себя: пять слов'));
-  panel.append(el('p','Два коротких вопроса: вспомните венгерское слово по его русскому значению.'));
+  panel.append(el('p','Два коротких вопроса: вспомните венгерское слово. Сначала проверяем новые слова и другие значения знакомых слов.'));
   const prompt=el('strong');prompt.id='a1CardCheckPrompt';prompt.lang='ru';panel.append(prompt);
   const choices=el('div');choices.id='a1CardCheckOptions';choices.className='lesson-card-check-options';panel.append(choices);
   const feedback=el('p');feedback.id='a1CardCheckFeedback';feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');panel.append(feedback);
@@ -1253,11 +1254,11 @@ function renderCardCheckpoint(){
  const chunks=cardChunks();
  const eligible=chunks.findIndex(([first,last],i)=>!checkedBatches.has(i)&&[...Array(last-first).keys()].every(offset=>flippedWords.has(first+offset)));
  if(eligible<0){panel.hidden=true;return}
- if(checkBatch!==eligible){checkBatch=eligible;checkStep=0;checkRendered=''}
+ if(checkBatch!==eligible){checkBatch=eligible;checkStep=0;checkRendered='';const [first,last]=chunks[eligible];checkTargets=window.TanmuhelyA1LoadGuide?.checkpointTargets(a1LoadInfo(),first,last)||[Math.min(last-1,first+1),Math.min(last-1,first+3)]}
  const token=eligible+':'+checkStep;
  if(checkRendered===token&&!panel.hidden)return;
  checkRendered=token;panel.hidden=false;
- const [first,last]=chunks[eligible],wordIndex=Math.min(last-1,first+(checkStep===0?1:3));
+ const [first,last]=chunks[eligible],wordIndex=checkTargets[checkStep]??checkTargets[0]??first;
  const target=rows()[wordIndex],choices=$('a1CardCheckOptions');
  $('a1CardCheckPrompt').textContent='Блок '+(eligible+1)+' · Вопрос '+(checkStep+1)+' из 2. Как по-венгерски: «'+target.ru+'»?';
  $('a1CardCheckFeedback').textContent='Выберите одно из трёх слов.';
@@ -1307,13 +1308,14 @@ function resumeWordCard(){
 function card(){
  const w=rows(),v=w[cardIndex%w.length];if(!v)return;
  const guide=$('a1LoadGuide');
- if(guide){guide.hidden=level!=='A1'||!window.TanmuhelyA1LoadGuide;if(!guide.hidden){const info=window.TanmuhelyA1LoadGuide.describe(courses.A1,lessonIndex,w,requiredCardCount(),read('magyarorosz.a1-coverage-trainer-senses.v1'),priorA1Cards(lessonIndex));$('a1LoadSummary').textContent='Обязательные слова: '+info.core+' · новых среди обязательных: '+info.newCore+' · были в обязательных карточках раньше: '+info.earlier+' · проверены письменно: '+info.verified+'. Дополнительно: '+info.optional+'.';$('a1LoadAdvice').textContent=info.highLoad?'В этом уроке много новых слов. Рекомендуем изучить первый блок, сделать перерыв и вернуться ко второму. Дополнительные слова — блоками до 5, оставьте на другое занятие.':'Изучайте по одному блоку. Дополнительные слова можно повторять отдельно, блоками до 5.';$('a1LoadCardStatus').textContent=({new:'Новое среди обязательных карточек',earlier:'Встречалось в обязательных карточках — вспомните значение',verified:'Ранее проверено письменно'})[info.status[cardIndex]]||'Дополнительная карточка';}}
+ if(guide){guide.hidden=level!=='A1'||!window.TanmuhelyA1LoadGuide;if(!guide.hidden){const info=a1LoadInfo(w);$('a1LoadSummary').textContent='Обязательные слова: '+info.core+' · новых среди обязательных: '+info.newCore+' · другой перевод или значение: '+info.newSense+' · были в обязательных карточках раньше: '+info.earlier+' · проверены письменно: '+info.verified+'. Дополнительно: '+info.optional+'.';const pack=info.blocks.find(x=>cardIndex>=x.first&&cardIndex<x.last);$('a1LoadAdvice').textContent=pack?'В этом блоке: '+(pack.newCore+pack.newSense)+' новых слов или переводов, '+(pack.earlier+pack.verified)+' для повторения. '+(info.highLoad?'После проверки можно сделать перерыв. Дополнительные слова оставьте на другое занятие.':'Вспомните знакомые карточки и изучите новые.'):'Дополнительные слова изучайте отдельно, блоками до 5.';$('a1LoadCardStatus').textContent=({new:'Новое среди обязательных карточек',newSense:'Знакомое слово — другой перевод или значение',earlier:'Встречалось в обязательных карточках — вспомните значение',verified:'Ранее проверено письменно'})[info.status[cardIndex]]||'Дополнительная карточка';}}
  const core=requiredCardCount();
  const block=cardChunks().find(([first,last])=>cardIndex>=first&&cardIndex<last);
  $('integratedCardPosition').textContent=block?'Слово '+(cardIndex-block[0]+1)+' из '+(block[1]-block[0]):'Дополнительно · '+(cardIndex-core+1)+' из '+(w.length-core);
  $('integratedCardHungarian').textContent=v.hu;
  $('integratedCardRussian').textContent=v.ru;
  $('integratedCardRussian').hidden=true;
+ const example=$('a1CardExample');if(example){example.hidden=true;example.open=false;$('a1CardExampleHu').textContent=v.example;$('a1CardExampleRu').textContent=v.translation;}
  $('integratedCardFlip').textContent='Показать перевод';
  $('integratedCardFlip').setAttribute('aria-expanded','false');
  updateCardProgress();
@@ -2174,7 +2176,7 @@ $('integratedLessonPrev').addEventListener('click',()=>confirmLessonChange(lesso
 $('integratedLessonForward').addEventListener('click',()=>confirmLessonChange(lessonIndex+1));
 $('a1PackPause').onclick=()=>document.querySelector('.landing-back')?.click();
 $('integratedFlashcardOpen').onclick=()=>{cardIndex=0;card();$('integratedFlashcard').hidden=false;note('Повторите карточки. Уже открытые переводы сохраняются в прогрессе урока.')};
-$('integratedCardFlip').onclick=()=>{const node=$('integratedCardRussian');node.hidden=!node.hidden;$('integratedCardFlip').setAttribute('aria-expanded',String(!node.hidden));if(!node.hidden){flippedWords.add(cardIndex);saveCheckpoint();if(step===0&&canAdvance())stepButton.disabled=false;const count=[...flippedWords].filter(i=>i<requiredCardCount()).length;note(level==='A1'&&canAdvance()?'✓ Два блока изучены и проверены. Можно перейти к правилу.':'Открыто переводов: '+count+' / '+requiredCardCount()+(level==='A1'?' · после пяти слов ответьте на два коротких вопроса.':'.'));updateCardProgress()} $('integratedCardFlip').textContent=node.hidden?'Показать перевод':'Скрыть перевод'};
+$('integratedCardFlip').onclick=()=>{const node=$('integratedCardRussian');node.hidden=!node.hidden;const example=$('a1CardExample');if(example){example.hidden=level!=='A1'||node.hidden;if(example.hidden)example.open=false;}$('integratedCardFlip').setAttribute('aria-expanded',String(!node.hidden));if(!node.hidden){flippedWords.add(cardIndex);saveCheckpoint();if(step===0&&canAdvance())stepButton.disabled=false;const count=[...flippedWords].filter(i=>i<requiredCardCount()).length;note(level==='A1'&&canAdvance()?'✓ Два блока изучены и проверены. Можно перейти к правилу.':'Открыто переводов: '+count+' / '+requiredCardCount()+(level==='A1'?' · после пяти слов ответьте на два коротких вопроса.':'.'));updateCardProgress()} $('integratedCardFlip').textContent=node.hidden?'Показать перевод':'Скрыть перевод'};
 function nextCardIndex(){
  const total=rows().length;
  if(level!=='A1'){

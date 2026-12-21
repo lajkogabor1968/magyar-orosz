@@ -10,3 +10,12 @@ Alapállapot: 6ec0e0468949793300fd8ed7b63473994b094d25. A ténylegesen betöltő
 - Újrafuttatás: `node tools/a1-pedagogy-audit.mjs`; a böngészős smoke teszt külön ellenőrzi a megjelenítést.
 
 Ez elsősorban szerkezeti és terhelési audit, nem független orosz nyelvi lektorálás és nem tanulókkal végzett pedagógiai hatásvizsgálat.
+
+## 2026-12-21 – Jelentésérzékeny szókincsterhelés és rövid visszahívás
+
+Alapállapot: `1ef7508f3922acfab61cd28cf704792f14bd8163`. A teljes 46 leckés szerkezeti audit ismét lefutott. A magas terhelésű leckék száma továbbra is 24; a korábbi címszóhoz eltérő orosz fordítást/jelentést tartalmazó kötelező kártya a 16. és 45. leckében található (egy-egy). Ez óvatos jelzés, nem automatikus szemantikai azonosságvizsgálat.
+
+- A terhelési útmutató elkülöníti az új címszót, a korábbi címszó eltérő fordítását, az ismétlést és a korábban ellenőrzött írásbeli tudást. Az ötszavas blokkon belül is kijelzi a terhelést.
+- A két kötelező rövid ellenőrzőkérdés prioritása: eltérő fordítás/jelentés, új szó, korábban látott szó, írásban ellenőrzött jelentés. Azonos prioritásnál megmarad a történeti 2. és 4. pozíció preferenciája. A kötelező kártyák száma, sorrendje, leckeazonosítók, pontozás és mentések változatlanok.
+- Az A1-es kártya fordításának megnyitása után külön opcionális magyar–orosz példamondat nyitható meg. Nem növeli a kötelező követelményt, nem generál új hangot.
+- Ellenőrzés: `node tools/a1-pedagogy-audit.mjs`: 46/46 szerkezeti ellenőrzés, 24 magas terhelés, 46 maximum opcionális kártya. A mobil/asztali böngészős ellenőrzés külön fut a PR-ban. További pedagógiai feladat: a 24 magas terhelésű lecke konkrét mintamondatai, előtanítása és nyelvi lektorálása; a jelen javítás nem csökkenti a kötelező szókincs tényleges mennyiségét.
