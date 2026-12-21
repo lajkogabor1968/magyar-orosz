@@ -70,7 +70,7 @@ for (const [offset, lesson] of lessons.entries()) {
     `${id}: a nyelvtani ellenőrzésnek javítást és magyarázatot kell adnia.`);
   assert.equal(new Set(checks[id].a).size, checks[id].a.length, `${id}: azonos nyelvtani opciók.`);
   const runtime = {window: context.window, level: 'A1', lessonIndex: offset + 12, lesson: () => lesson};
-  const cards = runInNewContext(`${rowsCode}; rows()`, runtime);
+  const cards = runInNewContext(`const courses={A1:{[lessonIndex]:lesson()}};\n${rowsCode}; rows()`, runtime);
   assert.ok(cards.length >= lesson.words.length && cards.every(card => card.hu && card.ru && card.example && card.translation),
     `${id}: nem minden tanulói kártyához tartozik magyar és orosz példa.`);
   assert.ok(cards.length <= 20, `${id}: húsznál több kártya túlterhelheti a kezdő tanulót.`);

@@ -19,19 +19,21 @@ class Element {
  after(item){const index=this.parent.children.indexOf(this);item.parent=this.parent;this.parent.children.splice(index+1,0,item)}
  replaceChildren(...items){this.children=[];this.append(...items)}
  querySelectorAll(tag){return this.children.filter(c=>c.tag===tag)}
+ querySelector(tag){return this.querySelectorAll(tag)[0]||null}
+ focus(){}
  setAttribute(key,value){(this.attributes??={})[key]=value}
 }
 const root=new Element('main'),flash=new Element('section');flash.id='integratedFlashcard';root.append(flash);
 const find=(node,id)=>node.id===id?node:node.children.map(child=>find(child,id)).find(Boolean);
 let saved=0,lastNote='';
 const state={
- rememberPractice:()=>{},level:'A1',flippedWords:new Set([0,1,2,3]),checkedBatches:new Set(),
+ window:{}, checkTargets:[], rememberPractice:()=>{},level:'A1',flippedWords:new Set([0,1,2,3]),checkedBatches:new Set(),
  checkBatch:-1,checkStep:0,checkRendered:'',cardIndex:4,step:0,
  rows:()=>words,$:id=>find(root,id),el:(...args)=>new Element(...args),
  randomOrder:items=>[...items].reverse(),
  saveCheckpoint:()=>{saved++},
  note:message=>{lastNote=message},
- stepButton:{disabled:true}
+ stepButton:{disabled:true,focus(){},scrollIntoView(){}}
 };
 const context=runInNewContext(`${required}\n${chunks}\n${renderer}\nfunction card(){renderCardCheckpoint()}\nfunction canAdvance(){return checkedBatches.size===2}\n({show:renderCardCheckpoint,store:checkedBatches})`,state);
 context.show();

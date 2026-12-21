@@ -31,7 +31,7 @@ assert.match(lessons, /document\.querySelector\('#lessonWords \.lesson-reference
 assert.match(lessons, /details=el\('details',undefined,'alphabet-full'\)/, 'the 44-letter reference is collapsed by default');
 assert.match(lessons, /for\(const letter of \['a','á','e','é'\]\)/, 'essential beginner vowels are always visible and playable');
 assert.match(lessons, /meter\.querySelector\('\.lesson-card-mastery-bar'\)\.value=count/, 'visible card progress is synchronized to existing saved flips');
-assert.match(lessons, /cardIndex<core\?'Блок '/, 'mandatory A1 cards identify their five-word pack');
+assert.match(lessons, /label\.textContent='Блок '\+\(block\+1\)/, 'mandatory A1 cards identify their five-word pack');
 assert.match(css, /\.lesson-card-mastery-bar/);
 assert.match(css, /\.lesson-card-checkpoint/,'retrieval challenge is clear and touch-friendly');
 assert.match(css, /\.lesson-card-packs/,'both smaller word blocks appear in the progress meter');

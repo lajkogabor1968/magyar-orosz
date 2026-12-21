@@ -67,7 +67,7 @@ for(const [offset,lesson] of lessons.entries()){
   assert.ok(checks[key]?.a[checks[key].ok]&&checks[key].why.length>=80,`${key}: explanatory quiz key missing`);
   assert.equal(new Set(checks[key].a).size,checks[key].a.length,`${key}: duplicate quiz choices`);
   const runtime={window:context.window,level:'A1',lessonIndex:20+offset,lesson:()=>lesson};
-  const cards=runInNewContext(rowsSource+'; rows()',runtime);
+  const cards=runInNewContext('const courses={A1:{[lessonIndex]:lesson()}};\n'+rowsSource+'; rows()',runtime);
   assert.ok(cards.length>=lesson.words.length&&cards.length<=20,`${key}: 20-card cap exceeded`);
   assert.ok(cards.every(card=>card.hu&&card.ru&&card.example&&card.translation),
     `${key}: incomplete displayed card`);

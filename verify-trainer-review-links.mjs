@@ -1,3 +1,4 @@
+import {workshopPanel,workshopPractice} from './test-workshop-navigation.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox']});
@@ -32,8 +33,7 @@ try{for(const width of [390,820]){
   assert.equal(initial.run.answers.length,1);
   await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.last={good:4,total:6};localStorage.setItem(k,JSON.stringify(s));},key);
   await open('index.html?level=A2');
-  await p.locator('#landingExtras > summary').click();
-  await p.locator('#homeReview > summary').click();
+  await workshopPanel(p,'review');await p.locator('#homeReview > summary').click();
   const link=p.locator('#reviewLinks a[href="'+href+'"]');
   assert.match(await link.textContent(),/ · 1$/);
   await link.click();
