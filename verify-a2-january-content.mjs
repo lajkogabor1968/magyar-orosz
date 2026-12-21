@@ -71,6 +71,12 @@ assert.match(phone.grammar[1],/jövök.*jön.*не нужно заменять �
 assert.match(phone.composition[1],/По желанию, устно: 1\).*2\).*3\).*кто кому перезвонит/);
 assert.match(phoneUnit.check.why,/érkezem.*érkezik/);
 assert.equal(phone.min,5);
+const rulesLesson=lesson('rules');
+const rulesUnit=units.find(u=>u.id==='rules');
+assert.match(rulesLesson.grammar[1],/szabad.*tilos.*nem kell.*необязательно/i);
+assert.match(rulesLesson.composition[1],/пять правил.*\(szabad\).*\(tilos\).*\(nem kell\).*По желанию, устно: 1\).*2\).*3\)/);
+assert.match(rulesUnit.check.why,/не обязательно.*запрещено/);
+assert.equal(rulesLesson.min,5);
 const dinner=lesson('restaurant-order').reading;
 assert.ok(dinner.lines.some(([hu])=>hu==='Fizetéskor külön számlát kértünk.'));
 assert.equal(dinner.options[dinner.answer],'Отдельные счета.');
