@@ -55,3 +55,16 @@ Alap: `e9725a1d5a717c411b4c142fb1ca25427830bcf8`. A betöltött 13–18. lecke t
 - 18.: kilenc irányt megadó példa; az utca külön ragpárja (utcán/utcára), továbbá a fogalmazási utasítás és modell javítása: ugyanaz a hely, két különböző kérdés (Péter a konyhában van. / Anna a konyhába megy.).
 
 45 célzott példamondat és fordítás, hat nyelvtani táblázat, a 18. lecke egy fogalmazási utasítása és mintája módosult. Az A1 46 leckés audit a 45 párt is ellenőrzi. Az eredeti/candidate betöltött adatok összehasonlítása igazolta: minden A1 kártya címszava, jelentéscímkéje, sorrendje, olvasás, párbeszéd, ellenőrzőkérdés, eredeti minimumpont vagy mondatszám és az A2 leckék változatlanok; az egyetlen szándékos feladatmódosítás a 18. fogalmazási minta és utasítás. Új hangfelvétel nem készült, a jelen ellenőrzés nem független anyanyelvi lektorálás. A böngészős teszt külön fut.
+
+## 2026-12-21 – 19–24. A1-lecke: helyviszonyok, jelen idő, kedvelt tevékenység, időpont, vásárlás
+
+Alap: `34aa57c10953819fbf7dbf921ebbbebcf7efc770`. A betöltött 19–24. lecke tíz kötelező kártyáját, nyelvtanát, párbeszédét, olvasását, ellenőrző- és fogalmazási feladatát vizsgáltuk.
+
+- 19.: kilenc kártya a helyet jelölő -on/-en/-ön/-n raghoz kapcsolódik, a tábla táblán alakja és a földön beltéri jelentése a táblázatban.
+- 20.: tíz tantermi kártya a névutókat gyakorolja, különbség az asztalon/az asztal alatt/az asztal alá között.
+- 21.: nyolc kártya az alanyi ragozásra épül, kerülve a még nem tanított határozott ragozású példát; olvasok/olvasol/olvas kontraszt.
+- 22.: tíz kártya a szeret + infinitívusz szerkezetet erősíti, két új kifejezés (filmet nézni, zenét hallgatni) előzetes magyarázattal. A szeret kártya korábbi, tárgyas ragozású példája helyett egyszerűbb minta szerepel.
+- 23.: kilenc időhöz kapcsolódó kártya; időpont és óraállás, a hét napjainak ragos alakja, elkerülve a korábbi múlt idejű este példát.
+- 24.: hét bolti kártya az egyszerű rendelési mintára és a -t tárgyragra koncentrál; a tárgyeset és a megnevezés, valamint a kávé/tea/víz/tej kérése összevethető.
+
+53 magyar–orosz példamondat-pár és hat nyelvtani táblázat módosult. Az A1 46 leckés audit mind az 53 párt ellenőrzi; a módosítás előtti és utáni állapotban a teljes A1 kártyaazonosság, sorrend, ellenőrzőkérdés, párbeszéd, olvasás, fogalmazás és minimum, illetve az A2 leckék azonosak. Új hangfelvétel nem készült, a jelen ellenőrzés nem független anyanyelvi lektorálás. A böngészős teszt külön fut.

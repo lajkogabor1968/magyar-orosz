@@ -242,6 +242,35 @@ function alignA1FamilyLocationExamples(){
 }
 alignA1FamilyLocationExamples();
 
+
+// A1 19–24: align vocabulary examples to the grammar and communicative goal.
+function alignA1EverydayActionExamples(){
+ const edits=[[18,{"asztal":["A ceruza az asztalon van.","Карандаш на столе."],"szék":["A telefon a széken van.","Телефон на стуле."],"tábla":["A tábla a falon van.","Доска на стене."],"könyv":["A könyv az asztalon van.","Книга на столе."],"táska":["A táska a széken van.","Сумка на стуле."],"ceruza":["A ceruza a széken van.","Карандаш на стуле."],"telefon":["A telefon az asztalon van.","Телефон на столе."],"kulcs":["A kulcs a földön van.","Ключ на полу."],"fal":["A kép a falon van.","Картина на стене."]}],[19,{"iskola":["Az iskola a park mellett van.","Школа рядом с парком."],"tanár":["A tanár a tábla előtt van.","Учитель перед доской."],"diák":["A diák az asztal mellett van.","Ученик рядом со столом."],"tábla":["A tábla az ajtó mellett van.","Доска рядом с дверью."],"asztal":["Az asztal az ablak előtt van.","Стол перед окном."],"szék":["A szék az asztal mögött van.","Стул за столом."],"ajtó":["A tanár az ajtó előtt van.","Учитель перед дверью."],"ablak":["A szék az ablak mellett van.","Стул рядом с окном."],"könyv":["A könyv a táska mellett van.","Книга рядом с сумкой."],"táska":["A táska az asztal alatt van.","Сумка под столом."]}],[20,{"tanul":["Te tanulsz.","Ты учишься."],"beszél":["Magyarul beszélek.","Я говорю по-венгерски."],"olvas":["Te olvasol.","Ты читаешь."],"ír":["Levelet írok.","Я пишу письмо."],"dolgozik":["Dolgozol?","Ты работаешь?"],"tanár":["A tanár beszél.","Учитель говорит."],"iskola":["Az iskolában tanulok.","Я учусь в школе."],"könyv":["Könyvet olvasok.","Я читаю книгу."]}],[21,{"szeret":["Szeretek olvasni.","Я люблю читать."],"olvas":["Szeretsz olvasni?","Ты любишь читать?"],"tanul":["Anna szeret tanulni.","Анна любит учиться."],"főz":["Anna szeret főzni.","Анна любит готовить."],"sétál":["Szeretek sétálni.","Я люблю гулять."],"film":["Szeretek filmet nézni.","Я люблю смотреть фильмы."],"zene":["Szeretek zenét hallgatni.","Я люблю слушать музыку."],"reggel":["Reggel szeretek sétálni.","Утром я люблю гулять."],"este":["Este szeretek olvasni.","Вечером я люблю читать."],"nem":["Nem szeretek főzni.","Я не люблю готовить."]}],[22,{"reggel":["Reggel nyolckor tanulok.","Утром в восемь я учусь."],"délután":["Délután olvasok.","После обеда я читаю."],"este":["Este hatkor tanulok.","Вечером в шесть я учусь."],"hétfő":["Hétfőn tanulok.","В понедельник я учусь."],"kedd":["Kedden dolgozom.","Во вторник я работаю."],"szerda":["Szerdán olvasok.","В среду я читаю."],"csütörtök":["Csütörtökön tanulok.","В четверг я учусь."],"péntek":["Pénteken dolgozom.","В пятницу я работаю."],"nap":["Ma jó napom van.","Сегодня у меня хороший день."]}],[23,{"bolt":["A boltban vagyok.","Я в магазине."],"alma":["Kérek egy almát.","Мне одно яблоко, пожалуйста."],"banán":["Kérek egy banánt.","Мне один банан, пожалуйста."],"tej":["Kérek tejet.","Мне молока, пожалуйста."],"víz":["Kérek vizet.","Мне воды, пожалуйста."],"kávé":["Kérek egy kávét.","Мне кофе, пожалуйста."],"tea":["Teát kérek.","Мне чай, пожалуйста."]}]];
+ for(const [index,examples] of edits){
+  const lesson=courses.A1[index];
+  if(!lesson)continue;
+  for(const [word,pair] of Object.entries(examples)){
+   (lesson.examples??={})[word]=pair;
+   if(lesson.senses?.[word])lesson.senses[word]=[lesson.senses[word][0],...pair];
+   for(const cards of [lesson.extra,lesson.supplemental]){
+    const card=cards?.find(r=>r[0]===word);
+    if(card){card[2]=pair[0];card[3]=pair[1];}
+   }
+  }
+ }
+ courses.A1[18]?.grammarTable?.push(['tábla → táblán','доска → на доске','конечная a удлиняется до á, добавляется -n'],['A kulcs a földön van.','Ключ на полу.','-ön после основы föld; в помещении a földön = на полу']);
+ courses.A1[19]?.grammarTable?.push(['az asztalon / az asztal alatt','на столе / под столом','суффикс -on пишется слитно; послелог alatt — отдельно'],['az asztal alatt / az asztal alá','под столом / под стол','Hol? — положение; Hová? — направление']);
+ courses.A1[20]?.grammarTable?.push(['Olvasok. / Olvasol? / Anna olvas.','Я читаю. / Ты читаешь? / Анна читает.','сравните окончания одного глагола: én — te — ő'],['Könyvet olvasok.','Я читаю книгу.','könyv → könyvet; неопределённое дополнение']);
+ const likes=courses.A1[21];
+ if(likes){
+  likes.grammarTable?.push(['Anna szeret olvasni. / Anna szeret főzni.','Анна любит читать. / Анна любит готовить.','меняем только инфинитив, личная форма szeret та же'],['Szeretek filmet nézni. / Szeretek zenét hallgatni.','Я люблю смотреть фильмы. / Я люблю слушать музыку.','filmet, zenét — прямое дополнение к nézni, hallgatni']);
+  likes.grammar[1]+='\n\nДля двух полезных выражений запомните готовые сочетания: filmet nézni — смотреть фильм (фильмы), zenét hallgatni — слушать музыку. Film → filmet, zene → zenét. Сам инфинитив остаётся неизменным.';
+ }
+ courses.A1[22]?.grammarTable?.push(['Nyolc óra van. / Nyolckor tanulok.','Сейчас восемь часов. / В восемь я учусь.','время на часах и время действия — разные формы'],['csütörtök → csütörtökön; péntek → pénteken','четверг → в четверг; пятница → в пятницу','запоминаем формы дней недели']);
+ courses.A1[23]?.grammarTable?.push(['Ez egy alma. / Kérek egy almát.','Это яблоко. / Мне одно яблоко, пожалуйста.','название предмета и прямое дополнение'],['Kérek vizet. / Kérek tejet.','Мне воды, пожалуйста. / Мне молока, пожалуйста.','без указания количества; egy не обязательно']);
+}
+alignA1EverydayActionExamples();
+
 function lessonKey(){return level+':'+lessonIndex}
 function rememberPractice(kind, ok, prompt, answer, choices, hint, suffix='', context){
  const id=['book',level,lessonIndex,kind,suffix].join(':');
