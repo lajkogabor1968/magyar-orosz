@@ -700,7 +700,8 @@ await test('Anna real branching: market quantities and daily plans accept equiva
  await p.locator('#rpListen').click();assert.equal(await p.evaluate(()=>window.lastBranchAudio),'Mennyi tejet kér?');await answer('Egy litert kérek.');
  await p.locator('#rpListen').click();await answer('Nem, köszönöm.');assert.match(await p.locator('#rpListeningScore').innerText(),/3 из 3/);
 });
-await test('Anna targeted review: branch-specific mistakes persist and clear only without hints',viewport,async p=>{
+await test('Anna targeted review: branch-specific mistakes persist and schedule only without hints',viewport,async p=>{
+ await p.clock.setFixedTime(new Date(2026,11,21,12));
  await open(p,'a1-anna-dialogus.html');
  await p.locator('#rpMode').selectOption('standard');
  await p.locator('#rp-market').click();
@@ -711,11 +712,24 @@ await test('Anna targeted review: branch-specific mistakes persist and clear onl
  await p.locator('#rpReviewStart').click();assert.match(await p.locator('#rpReviewQuestion').innerText(),/Mennyi tejet kér/);
  await p.locator('#rpReviewExample').click();assert.match(await p.locator('#rpReviewModels').innerText(),/Egy liter tejet kérek/);
  await p.locator('#rpReviewInput').fill('Egy litert kérek.');await p.locator('#rpReviewSubmit').click();await p.locator('#rpReviewNext').click();
- assert.match(await p.locator('#rpReviewResult').innerText(),/Без подсказок: 0 из 1. Осталось повторить: 1/);
+ assert.match(await p.locator('#rpReviewResult').innerText(),/Без подсказок: 0 из 1. Осталось на сегодня: 1/);
  await p.locator('#rpReviewAgain').click();await p.locator('#rpReviewInput').fill('Két litert kérek.');await p.locator('#rpReviewSubmit').click();await p.locator('#rpReviewNext').click();
- assert.match(await p.locator('#rpReviewResult').innerText(),/Без подсказок: 1 из 1. Осталось повторить: 0/);
- await p.locator('#rpReviewDone').click();assert.equal(await p.locator('#rpReviewSummary').isVisible(),false);
+ assert.match(await p.locator('#rpReviewResult').innerText(),/Без подсказок: 1 из 1. Осталось на сегодня: 0. Запланировано: 1/);
+ await p.locator('#rpReviewDone').click();assert.equal(await p.locator('#rpReviewStart').isVisible(),false);assert.match(await p.locator('#rpReviewUpcoming').innerText(),/через 1 дн/);
+ await p.reload();assert.equal(await p.locator('#rpReviewStart').isVisible(),false);
+ for(const [date,interval] of [[22,3],[25,7],[32,0]]){await p.clock.setFixedTime(new Date(2026,11,date,12));await p.reload();await p.locator('#rpReviewStart').click();await p.locator('#rpReviewInput').fill('Egy litert kérek.');await p.locator('#rpReviewSubmit').click();await p.locator('#rpReviewNext').click();await p.locator('#rpReviewDone').click();if(interval){assert.match(await p.locator('#rpReviewUpcoming').innerText(),new RegExp('через '+interval+' дн'));assert.equal(await p.locator('#rpReviewStart').isVisible(),false)}else assert.equal(await p.locator('#rpReviewSummary').isVisible(),false)}
  await p.reload();assert.equal(await p.locator('#rpReviewSummary').isVisible(),false);
  await p.locator('#rpMode').selectOption('guided');await p.locator('#rp-market').click();await answer('Nem tudom.');await p.locator('#rpBack').click();assert.equal(await p.locator('#rpReviewSummary').isVisible(),false);
+});
+await test('Anna timed review migrates old mistakes and restarts the interval after a hint',viewport,async p=>{
+ await p.clock.setFixedTime(new Date(2026,11,21,12));
+ await open(p,'a1-anna-dialogus.html');
+ await p.evaluate(()=>localStorage.setItem('magyarorosz.a1-anna-dialogues.review.v1',JSON.stringify([JSON.stringify(['market','Hány almát kér?']),'obsolete'])));
+ await p.reload();assert.match(await p.locator('#rpReviewCount').innerText(),/1/);
+ const independent=async()=>{await p.locator('#rpReviewStart').click();assert.match(await p.locator('#rpReviewQuestion').innerText(),/Hány almát kér/);await p.locator('#rpReviewInput').fill('Kettőt kérek.');await p.locator('#rpReviewSubmit').click();await p.locator('#rpReviewNext').click();await p.locator('#rpReviewDone').click()};
+ await independent();assert.match(await p.locator('#rpReviewUpcoming').innerText(),/через 1 дн/);
+ await p.clock.setFixedTime(new Date(2026,11,22,12));await p.reload();await p.locator('#rpReviewStart').click();await p.locator('#rpReviewExample').click();await p.locator('#rpReviewInput').fill('Kettőt kérek.');await p.locator('#rpReviewSubmit').click();await p.locator('#rpReviewNext').click();await p.locator('#rpReviewDone').click();assert.match(await p.locator('#rpReviewCount').innerText(),/1/);
+ await independent();assert.match(await p.locator('#rpReviewUpcoming').innerText(),/через 1 дн/);
+ await p.reload();assert.equal(await p.locator('#rpReviewStart').isVisible(),false);
 });
 }}finally{await browser.close()}console.log('Passed scenarios:',passed);
