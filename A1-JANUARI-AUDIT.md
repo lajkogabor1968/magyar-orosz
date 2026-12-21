@@ -107,3 +107,16 @@ Alap: `0d7dd212e59ac34949a7c06ee592afb13695621a`. A ténylegesen betöltött 74 
 - 42.: határozott és határozatlan ragozás rövid kontextusban, hely/irány/kiindulópont, birtoklás, kívánság/jövő.
 
 Hét célzott példamondat-pár és hat nyelvtani táblázat változott. A 46 leckés audit sikeres; az eredeti és új betöltött adatokban egyeznek a kártyaazonosságok, a sorrend, ellenőrzőkérdés, párbeszéd, olvasás, fogalmazás és minimum, illetve az A2 leckék. Új hangfelvétel nem készült; nem független anyanyelvi lektorálás. A böngészős teszt külön fut.
+
+## 2026-12-21 – 43–46. A1-lecke: hangos ismétlés, napi rutin, segítségkérés, önálló bemutatkozás
+
+Alap: `b1c866b8bfe6add243399d45059ba71a71b4cb5b`. A négy záróleckében 40 kötelező kártyát, nyelvtant, ellenőrzőkérdést, párbeszédet, olvasást és fogalmazást tekintettünk át.
+
+- 43.: rövid hallgatás–ismétlés–visszaellenőrzés, magán- és mássalhangzópárok, szívesen két jelentése; nem állítjuk, hogy a hang megismétlése igazolja a kiejtést.
+- 44.: három kártya igazítása az első személyű napirendhez; szótári alak és első személy, hazamegyek/otthon vagyok, után/utána, összefüggő előtanítás.
+- 45.: három természetesebb orosz fordítás, tegező és udvarias segítségkérés, nem értem / nem tudom, helyzethez illő javító kifejezések.
+- 46.: egy hétvégi tervet kifejező kártya, helyhatározó, birtoklás, számnév utáni egyes szám, nyelvtanulás, jövő idejű terv; a záró fogalmazás célját 6–8 mondattal és hétmondatos modellel, a választható fiktív személyt, valamint a változatlan ötmondatos automatikus formai minimumot egyértelműsítettük.
+
+7 célzott példamondat-pár és négy nyelvtani táblázat változott. A 46 leckés audit sikeres; az eredeti és új betöltött adatokban egyeznek a kártyaazonosságok, a sorrend, ellenőrzőkérdés, párbeszéd, olvasás, minimum és az A2 leckék. A 46. lecke fogalmazási instrukciója és példája az egyetlen szándékosan módosított fogalmazás. A böngészős teszt külön fut.
+
+Az A1 első, részletes pedagógiai átnézése 46/46 leckével lezárult. Eddig 205 célzott példamondat-pár változott a részletes etapokban. Ez nem igazolja a KER-szintet, a teljes hangfedettséget vagy a független orosz nyelvi lektorálást. Következő: a hanganyagok leltára és prioritási sorrendje, felesleges ElevenLabs-költés nélkül; később meghallgatás, lektorálás, valós próbatanulók és kiadási tesztek.

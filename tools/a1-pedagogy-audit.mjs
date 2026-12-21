@@ -50,5 +50,15 @@ assert.ok(units[36].l.preparation.some(r=>r[0]==='Fáj a szám.'));
 assert.ok(units[39].l.preparation.some(r=>r[0]==='Ez tabletta vagy kenőcs?'));
 assert.ok(units[39].l.preparation.some(r=>r[0]==='Van ilyen kenőcs?'));
 assert.ok(units[41].l.grammarTable.some(r=>r[0]==='Olvasod a könyvet? — Igen, olvasom.'));
+for(const [i,word,example,translation] of [[43,"reggelizik","Reggel hétkor reggelizem.","Утром я завтракаю в семь."],[43,"dolgozik","Egy irodában dolgozom.","Я работаю в офисе."],[43,"beszélget","A kávézóban beszélgetek a barátommal.","Я разговариваю с другом в кафе."],[44,"segítene","Segítene, kérem?","Не могли бы вы мне помочь?"],[44,"megismételné","Megismételné, kérem?","Не могли бы вы повторить?"],[44,"szívesen","Köszönöm! – Szívesen!","Спасибо! — Не за что!"],[45,"pihenek","Vasárnap otthon pihenek.","В воскресенье я буду отдыхать дома."]]){
+ const row=units[i].rows.find(r=>r.hu===word);assert.equal(row?.example,example,'A1:'+i+' aligned example '+word);assert.equal(row?.translation,translation,'A1:'+i+' aligned translation '+word);
+ assert.ok(units[i].l.preparation.some(r=>r[0]===example&&r[1]===translation),'A1:'+i+' preparation '+word);
+}
+assert.ok(units[42].l.grammarTable.some(r=>r[0]==='öt / őt'));
+assert.ok(units[43].l.grammarTable.some(r=>r[0]==='Hazamegyek. / Otthon vagyok.'));
+assert.ok(units[44].l.grammarTable.some(r=>r[0]==='Segítesz? / Segítene, kérem?'));
+assert.equal(units[45].l.min,5);
+assert.ok(units[45].l.composition[1].includes('6–8'));
+assert.ok(units[45].l.composition[1].includes('минимум 5'));
 assert.equal(headwordHigh.length,24);assert.equal(maxOptional,46);
 console.log('PASS 46 lessons; high new-core lessons:',high.join(', '),'headwords only:',headwordHigh.length,'max optional:',maxOptional);
