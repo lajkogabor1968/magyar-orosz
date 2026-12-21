@@ -29,3 +29,16 @@ Alapállapot: `1ef7508f3922acfab61cd28cf704792f14bd8163`. A teljes 46 leckés sz
 - 5. lecke: a víz, tea, tej, sajt és tojás példái a kérek / iszom mintára épülnek, három további tárgyeseti minta került a részletes táblázatba.
 - Összesen 19 példamondat-csere. A címszavak, orosz jelentéscímkék, kötelező sorrend, ellenőrzőkérdések, párbeszédek és mentési kulcsok megmaradtak. A2 változatlan. Új hangfelvétel nem készült; a példák hangminőségét nem lektoráltuk.
 - Automatikus ellenőrzés: az A1 szerkezeti audit konkrét példamondat-ellenőrzésekkel bővült. Ez a szerkesztői áttekintés nem független anyanyelvi lektorálás.
+
+## 2026-12-21 – 7–12. A1-lecke: kérdés, hely, bemutatkozás, nyelvek, számok
+
+Alap: `8afd6a68fbc614403c12f994a810c7e709fc9f64`. A ténylegesen betöltődő hat lecke első tíz kártyáját, párbeszédét, olvasását, ellenőrző- és fogalmazási feladatát vizsgáltuk.
+
+- 7. lecke: kilenc kártya a Hol? Mikor? Mit? kérdéseket vagy a hozzájuk tartozó válaszokat ismétli; kiemeltük a Mi?–Mit? és Hol?–Mikor? különbséget.
+- 8. lecke: kilenc kártya a -ban/-ben helyragot gyakoroltatja a már ismert mondatmintákban; külön példa az a → á nyúlásra.
+- 9. lecke: hat rövidebb bemutatkozó minta (név, lakóhely, foglalkozás); a diák fordítása nem feltételez feleslegesen nemet vagy iskolatípust.
+- 10. lecke: négy kártya a beszél + nyelv mintát erősíti, külön táblázatos példa a nemzetiség és a nyelv megkülönböztetésére.
+- 11. lecke: megtartottuk a jó számpéldákat, és összevetettük a kettő rövid választ a két alma szerkezettel.
+- 12. lecke: a húsz kártya ismert egzisztenciális mintát használ; számképzés és az életkor számmal írt alakjának kimondása kiegészítve.
+
+29 célzott példamondat és fordítás került a meglévő kártyákhoz. A 46 leckés audit mindet ellenőrzi. Összehasonlítottuk a betöltött A1 kártyaazonosságot/sorrendet, olvasást, párbeszédet, fogalmazást, ellenőrző kérdést és az A2 leckéket a módosítás előtti állapottal: egyeznek. A böngészős teszt külön fut. A nyelvi ellenőrzés szerkesztői, nem független anyanyelvi lektorálás; új hangfelvétel nem készült.

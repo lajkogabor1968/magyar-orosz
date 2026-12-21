@@ -179,6 +179,38 @@ for(const [index,cards] of Object.entries(window.TanmuhelyA1TopicSupplements||{}
  const unit=courses.A1[Number(index)];
  if(unit&&Array.isArray(cards))unit.supplemental=[...(unit.supplemental||[]),...cards];
 }
+
+// A1 lessons 7–12: practise the lesson's communicative goal with existing cards.
+function alignA1QuestionNumberExamples(){
+ const edits=[[6,{"ma":["Mit csinálsz ma?","Что ты делаешь сегодня?"],"anya":["Hol van anya?","Где мама?"],"apa":["Hol van apa?","Где папа?"],"iskola":["Hol van az iskola?","Где школа?"],"bolt":["Hol van a bolt?","Где магазин?"],"park":["Hol van a park?","Где парк?"],"lakik":["Hol laksz?","Где ты живёшь?"],"tanul":["Mikor tanulsz?","Когда ты учишься?"],"olvas":["Este olvasok.","Вечером я читаю."]}],[7,{"ház":["Anna a házban van.","Анна в доме."],"lakás":["Péter a lakásban van.","Петер в квартире."],"szoba":["A kulcs a szobában van.","Ключ в комнате."],"iskola":["A fiú az iskolában van.","Мальчик в школе."],"bolt":["Apa a boltban van.","Папа в магазине."],"park":["A gyerek a parkban van.","Ребёнок в парке."],"kert":["Anya a kertben van.","Мама в саду."],"tanul":["Az iskolában tanulok.","Я учусь в школе."],"dolgozik":["Apa a boltban dolgozik.","Папа работает в магазине."]}],[8,{"utca":["Ez egy utca.","Это улица."],"város":["Ez egy város.","Это город."],"diák":["Anna diák.","Анна — ученица / студентка."],"tanár":["Tanár vagyok.","Я учитель / учительница."],"én":["Én diák vagyok.","Я ученик / ученица, студент / студентка."],"te":["Te hol laksz?","А ты где живёшь?"]}],[9,{"magyar":["Magyarul beszélek.","Я говорю по-венгерски."],"angol":["Angolul beszélek.","Я говорю по-английски."],"francia":["Franciául beszélek.","Я говорю по-французски."],"német":["Péter németül beszél.","Петер говорит по-немецки."]}],[11,{"húsz":["Húsz diák van itt.","Здесь двадцать учеников."]}]];
+ for(const [index,examples] of edits){
+  const lesson=courses.A1[index];
+  if(!lesson)continue;
+  for(const [word,pair] of Object.entries(examples)){
+   (lesson.examples??={})[word]=pair;
+   if(lesson.senses?.[word])lesson.senses[word]=[lesson.senses[word][0],...pair];
+   for(const cards of [lesson.extra,lesson.supplemental]){
+    const card=cards?.find(r=>r[0]===word);
+    if(card){card[2]=pair[0];card[3]=pair[1];}
+   }
+  }
+ }
+ const questions=courses.A1[6];
+ questions?.grammarTable?.push(['Mi ez? / Mit kérsz?','Что это? / Что ты заказываешь?','mi — вопрос о предмете; mit — винительный падеж (что заказываешь?)'],['Hol tanulsz? / Mikor tanulsz?','Где ты учишься? / Когда ты учишься?','hol — место; mikor — время']);
+ const location=courses.A1[7];
+ location?.grammarTable?.push(['A parkban / a kertben','В парке / в саду','park → parkban; kert → kertben'],['A szobában / az iskolában','В комнате / в школе','конечная a удлиняется: a → á перед -ban']);
+ const identity=courses.A1[8];
+ identity?.grammarTable?.push(['Diák vagyok. / Anna diák.','Я ученик / ученица. / Анна — ученица / студентка.','в первом лице нужен vagyok, в третьем лице здесь нет van']);
+ const languages=courses.A1[9];
+ languages?.grammarTable?.push(['Angol vagyok. / Angolul beszélek.','Я англичанин / англичанка. / Я говорю по-английски.','национальность противопоставлена языку'],['Francia vagyok. / Franciául beszélek.','Я француз / француженка. / Я говорю по-французски.','francia → franciául']);
+ const counts=courses.A1[10];
+ counts?.grammarTable?.push(['Hány alma van itt? — Kettő. / Két alma van itt.','Сколько здесь яблок? — Два. / Здесь два яблока.','kettő — отдельно; két — перед существительным']);
+ const ages=courses.A1[11];
+ if(ages)ages.grammar[1]+='\n\nЧисла от 11 до 19 начинаются с tizen-: tizenegy (11), tizenhárom (13), tizennégy (14), tizennyolc (18). Запомните húsz (20) отдельно. В записи 18 éves vagyok число 18 произносится tizennyolc; 20 éves vagyok — húsz.';
+ ages?.grammarTable?.push(['18 éves vagyok. / Anna 18 éves.','Мне 18 лет. / Анне 18 лет.','18 читается tizennyolc; в третьем лице связки нет']);
+}
+alignA1QuestionNumberExamples();
+
 function lessonKey(){return level+':'+lessonIndex}
 function rememberPractice(kind, ok, prompt, answer, choices, hint, suffix='', context){
  const id=['book',level,lessonIndex,kind,suffix].join(':');
