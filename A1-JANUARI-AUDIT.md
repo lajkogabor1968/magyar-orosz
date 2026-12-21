@@ -68,3 +68,16 @@ Alap: `34aa57c10953819fbf7dbf921ebbbebcf7efc770`. A betöltött 19–24. lecke t
 - 24.: hét bolti kártya az egyszerű rendelési mintára és a -t tárgyragra koncentrál; a tárgyeset és a megnevezés, valamint a kávé/tea/víz/tej kérése összevethető.
 
 53 magyar–orosz példamondat-pár és hat nyelvtani táblázat módosult. Az A1 46 leckés audit mind az 53 párt ellenőrzi; a módosítás előtti és utáni állapotban a teljes A1 kártyaazonosság, sorrend, ellenőrzőkérdés, párbeszéd, olvasás, fogalmazás és minimum, illetve az A2 leckék azonosak. Új hangfelvétel nem készült, a jelen ellenőrzés nem független anyanyelvi lektorálás. A böngészős teszt külön fut.
+
+## 2026-12-21 – 25–30. A1-lecke: udvarias kérés, mennyiség, étterem, piac, város és útbaigazítás
+
+Alap: `40b0c2e6e5d5f4279ea2f650a2a212a6ec070974`. A betöltött 25–30. lecke tíz kötelező kártyáját, nyelvtanát, párbeszédét, olvasását, ellenőrző- és fogalmazási feladatát vizsgáltuk.
+
+- 25.: hét kártya a szeretnék udvarias kéréshez igazítva (infinitívusz vagy tárgy); a kéri előtanítása és a magyarul maradt fogalmazáscím oroszra javítása.
+- 26.: három kártya a mennyiségi kéréshez; Hány liter? és Mennyi? összehasonlítása, a mértékegység tárgyragja, ha a termék elmarad.
+- 27.: hét éttermi példa, étlap/menü megkülönböztetése, rizst/húst tárgyeset.
+- 28.: öt piaci kártya a kérés és árkérdés szerkezetével; narancs/narancsot kontraszt.
+- 29.: négy városi példa, táblázatban utcán/téren/parkban és a különírt mellett.
+- 30.: három új útbaigazítási példa; udvarias menjen és tegező menj, sarok/sarkon, -nél és méter/métert magyarázata.
+
+29 célzott magyar–orosz példamondat-pár és hat nyelvtani táblázat módosult. Az A1 46 leckés audit mind a 29 párt és a javított orosz fogalmazáscímet ellenőrzi. Az eredeti és új betöltött adatokban egyeznek a kártyaazonosságok, a sorrend, ellenőrzőkérdés, párbeszéd, olvasás, fogalmazási tartalom és minimum, illetve az A2 leckék. Az egyetlen szándékos feladatfelirati változás a 25. fogalmazáscíme. Új hangfelvétel nem készült; nem független anyanyelvi lektorálás. A böngészős teszt külön fut.
