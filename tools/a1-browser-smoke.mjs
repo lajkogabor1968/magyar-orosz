@@ -236,7 +236,7 @@ await test('Personal A1 review ranks mistakes and opens only due written words',
 await test('Anna progressive roleplay: guided, independent, listening and honest fallback',viewport,async p=>{
  await p.addInitScript(()=>{window.TanuloTTS={sourceFor:()=> 'elevenlabs',cancel(){},speak(o){if(window.failRoleAudio){o.onerror?.();return true}o.onend?.();return true}}});
  await open(p,'a1-anna-dialogus.html');
- assert.equal(await p.locator('#rpCards button').count(),5);
+ assert.equal(await p.locator('#rpCards button').count(),7);
  assert.ok(await p.evaluate(()=>['Hogy vagy?','Beszélsz magyarul?','Köszönöm.','Hol vagy?','Hol van a könyv?','Kérsz teát?','Mit szeretne?','Még valamit?','Tessék!'].every(q=>Boolean(window.TanuloElevenLabsPilot.clips[JSON.stringify(['female',q])]))));
  await p.locator('#rp-shop').click();assert.equal(await p.locator('#rpPlayer').getAttribute('data-mode'),'guided');assert.ok(await p.locator('#rpHints').isVisible());
  for(let i=0;i<3;i++){await p.locator('#rpChoices button').first().click();await p.locator('#rpForm button[type=submit]').click()}
@@ -680,5 +680,24 @@ await test('Listening to speaking transfer: all 30 models and unscored reading f
  assert.equal(await p.evaluate(()=>localStorage.getItem('magyarorosz.a1-skill-review.v1')),saved);
  await p.getByRole('button',{name:'Показать образец и аудио'}).click();assert.equal(await p.locator('#listeningSpeaking p[lang=hu]').innerText(),'Mikor indul a vonat?');
  await p.getByRole('button',{name:'Вернуться к аудированию'}).click();assert.equal(await p.locator('fieldset').count(),0);
+});
+await test('Anna real branching: market quantities and daily plans accept equivalent replies',viewport,async p=>{
+ await open(p,'a1-anna-dialogus.html');
+ const clips=await p.evaluate(()=>['Mit csinálsz ma?','Mikor tanulsz?','Mikor kezdesz?','Mit csinálsz este?','Mit szeretne?','Hány almát kér?','Mennyi tejet kér?','Még valamit?'].every(q=>Boolean(window.TanuloElevenLabsPilot.clips[JSON.stringify(['female',q])])));
+ assert.ok(clips);
+ await p.locator('#rpMode').selectOption('standard');
+ const answer=async text=>{await p.locator('#rpInput').fill(text);await p.locator('#rpForm button[type=submit]').click()};
+ const latest=()=>p.locator('#rpChat .bubble').last().innerText();
+ await p.locator('#rp-market').click();await answer('Szeretnék tejet.');assert.match(await latest(),/Mennyi tejet kér/);
+ await answer('Két litert kérek.');assert.match(await latest(),/Még valamit/);await answer('Nem kérek mást.');assert.match(await p.locator('#rpScore').innerText(),/3 из 3/);
+ await p.locator('#rpDone').click();await p.locator('#rp-market').click();await answer('Kérek almát.');assert.match(await latest(),/Hány almát kér/);
+ await answer('Hármat kérek.');await answer('Kenyeret is kérek.');assert.match(await p.locator('#rpScore').innerText(),/3 из 3/);
+ await p.locator('#rpDone').click();await p.locator('#rp-dayplan').click();await answer('Tanulok.');assert.match(await latest(),/Mikor tanulsz/);await answer('Délután.');await answer('Pihenek.');assert.match(await p.locator('#rpScore').innerText(),/3 из 3/);
+ await p.locator('#rpDone').click();await p.locator('#rp-dayplan').click();await answer('Dolgozom.');assert.match(await latest(),/Mikor kezdesz/);await answer('Kilenckor.');await answer('Könyvet olvasok.');assert.match(await p.locator('#rpScore').innerText(),/3 из 3/);
+ await p.locator('#rpDone').click();await p.locator('#rpMode').selectOption('listen');await p.locator('#rp-market').click();
+ await p.evaluate(()=>{window.TanuloTTS={sourceFor:()=> 'elevenlabs',cancel(){},speak(o){window.lastBranchAudio=o.text;o.onend?.();return true}}});
+ await p.locator('#rpListen').click();await answer('Tejet kérek.');assert.match(await latest(),/Прослушайте реплику/);
+ await p.locator('#rpListen').click();assert.equal(await p.evaluate(()=>window.lastBranchAudio),'Mennyi tejet kér?');await answer('Egy litert kérek.');
+ await p.locator('#rpListen').click();await answer('Nem, köszönöm.');assert.match(await p.locator('#rpListeningScore').innerText(),/3 из 3/);
 });
 }}finally{await browser.close()}console.log('Passed scenarios:',passed);
