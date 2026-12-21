@@ -217,3 +217,16 @@ assert.equal(job.lesson.min,5);
 assert.equal(job.check.a[job.check.ok],'ként');
 assert.equal(listening['professions-role'].q,'Какая смена нужна говорящему?');
 assert.equal(listening['professions-role'].options[listening['professions-role'].answer],'Утренняя смена.');
+
+const transferTrip=units.find(u=>u.id==='travel-personal');
+assert.match(transferTrip.lesson.bridge,/Mikor indul a vonat.*где нам нужно пересесть/);
+assert.match(transferTrip.lesson.grammar[1],/Hol kell átszállnunk.*Át kell szállnunk/);
+assert.match(transferTrip.lesson.composition[1],/8 или 20 минут.*не расписание.*По желанию, устно: 1\).*2\).*3\)/);
+const trainOptions=transferTrip.lesson.composition[2].split(' / ');
+assert.equal(trainOptions.length,5);
+assert.match(trainOptions[1],/Sárbogárdon át kell szállnunk/);
+assert.match(trainOptions[2],/nyolc percünk/);
+assert.match(trainOptions[3],/választjuk, mert.*húsz percünk/);
+assert.equal(transferTrip.writingTranslations.length,5);
+assert.equal(transferTrip.lesson.min,5);
+assert.equal(transferTrip.check.a[transferTrip.check.ok],'szállnunk');
