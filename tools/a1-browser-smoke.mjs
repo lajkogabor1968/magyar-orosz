@@ -700,4 +700,22 @@ await test('Anna real branching: market quantities and daily plans accept equiva
  await p.locator('#rpListen').click();assert.equal(await p.evaluate(()=>window.lastBranchAudio),'Mennyi tejet kér?');await answer('Egy litert kérek.');
  await p.locator('#rpListen').click();await answer('Nem, köszönöm.');assert.match(await p.locator('#rpListeningScore').innerText(),/3 из 3/);
 });
+await test('Anna targeted review: branch-specific mistakes persist and clear only without hints',viewport,async p=>{
+ await open(p,'a1-anna-dialogus.html');
+ await p.locator('#rpMode').selectOption('standard');
+ await p.locator('#rp-market').click();
+ const answer=async text=>{await p.locator('#rpInput').fill(text);await p.locator('#rpForm button[type=submit]').click()};
+ await answer('Tejet kérek.');await answer('Három almát kérek.');
+ await p.locator('#rpBack').click();assert.match(await p.locator('#rpReviewCount').innerText(),/1/);
+ await p.reload();assert.match(await p.locator('#rpReviewCount').innerText(),/1/);
+ await p.locator('#rpReviewStart').click();assert.match(await p.locator('#rpReviewQuestion').innerText(),/Mennyi tejet kér/);
+ await p.locator('#rpReviewExample').click();assert.match(await p.locator('#rpReviewModels').innerText(),/Egy liter tejet kérek/);
+ await p.locator('#rpReviewInput').fill('Egy litert kérek.');await p.locator('#rpReviewSubmit').click();await p.locator('#rpReviewNext').click();
+ assert.match(await p.locator('#rpReviewResult').innerText(),/Без подсказок: 0 из 1. Осталось повторить: 1/);
+ await p.locator('#rpReviewAgain').click();await p.locator('#rpReviewInput').fill('Két litert kérek.');await p.locator('#rpReviewSubmit').click();await p.locator('#rpReviewNext').click();
+ assert.match(await p.locator('#rpReviewResult').innerText(),/Без подсказок: 1 из 1. Осталось повторить: 0/);
+ await p.locator('#rpReviewDone').click();assert.equal(await p.locator('#rpReviewSummary').isVisible(),false);
+ await p.reload();assert.equal(await p.locator('#rpReviewSummary').isVisible(),false);
+ await p.locator('#rpMode').selectOption('guided');await p.locator('#rp-market').click();await answer('Nem tudom.');await p.locator('#rpBack').click();assert.equal(await p.locator('#rpReviewSummary').isVisible(),false);
+});
 }}finally{await browser.close()}console.log('Passed scenarios:',passed);
