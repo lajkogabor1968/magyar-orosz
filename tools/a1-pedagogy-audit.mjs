@@ -10,7 +10,7 @@ function segment(a,b){const start=s.indexOf(a),end=s.indexOf(b,start);assert.ok(
 vm.runInContext(segment('const courses=','let writingMisses=')+segment('const checks=','function lessonKey()')+"let level='A1',lessonIndex=0;"+segment('function rows()','// Teacher-authored transfer questions')+"window.audit=courses.A1.map((l,i)=>({l,rows:rowsFor(i,'A1'),check:checks['A1:'+i]||checks[l.title],translation:dialogueTranslations[l.title]}));window.auditPrior=priorA1Cards;",ctx);
 const units=ctx.window.audit,focus=ctx.window.TanmuhelyA1GrammarFocus,guide=ctx.window.TanmuhelyA1LoadGuide;
 assert.equal(units.length,46);assert.equal(focus.length,46);
-const high=[];let maxOptional=0;
+const high=[],headwordHigh=[];let maxOptional=0;
 for(const [i,{l,rows,check,translation}] of units.entries()){
  const label='A1:'+i;
  assert.ok(rows.length>=10&&rows.every(r=>['hu','ru','example','translation'].every(k=>typeof r[k]==='string'&&r[k].trim())),label+' cards');
@@ -19,10 +19,10 @@ for(const [i,{l,rows,check,translation}] of units.entries()){
  assert.ok(l.reading.lines.length>0&&l.reading.options[l.reading.answer],label+' reading');
  assert.ok(check.q&&check.a[check.ok]&&check.why,label+' check');
  const info=guide.describe(units.map(u=>u.l),i,rows,10,{},ctx.window.auditPrior(i));
- assert.equal(info.core,10);assert.equal(info.newCore+info.earlier,10);
- assert.equal(info.highLoad,info.newCore>8);
+ assert.equal(info.core,10);assert.equal(info.newCore+info.newSense+info.earlier+info.verified,10);
+ assert.equal(info.highLoad,info.newCore+info.newSense>8);if(info.newCore>8)headwordHigh.push(i+1);assert.equal(info.blocks.length,2);for(const block of info.blocks){const targets=guide.checkpointTargets(info,block.first,block.last);assert.equal(new Set(targets).size,2);assert.ok(targets.every(x=>x>=block.first&&x<block.last));}
  if(info.highLoad)high.push(i+1);maxOptional=Math.max(maxOptional,info.optional);
- console.log(label+' '+l.title+' | new core '+info.newCore+' / 10 | optional '+info.optional);
+ console.log(label+' '+l.title+' | new core '+info.newCore+' / 10 | changed translation '+info.newSense+' | optional '+info.optional);
 }
-assert.equal(high.length,24);assert.equal(maxOptional,46);
-console.log('PASS 46 lessons; high new-core lessons:',high.join(', '),'max optional:',maxOptional);
+assert.equal(headwordHigh.length,24);assert.equal(maxOptional,46);
+console.log('PASS 46 lessons; high new-core lessons:',high.join(', '),'headwords only:',headwordHigh.length,'max optional:',maxOptional);

@@ -765,4 +765,14 @@ await test('Anna progress transfer uses validated schedules, best scores and con
  assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),reviewKey),[[milk,{stage:0,day}],[apple,{stage:2,day:day+3}]]);
  await open(p,'index.html');assert.match(await p.locator('#annaDialogueHomeReview').innerText(),/на сегодня: 1/);await p.locator('#annaDialogueHomeReview').click();await p.waitForURL(/a1-anna-dialogus\.html\?review=1&from=home/);await p.locator('#rpReviewPanel').waitFor({state:'visible'});assert.match(await p.locator('#rpReviewQuestion').innerText(),/Mennyi tejet kér/);
 });
+await test('A1 load guide separates new meanings and prioritizes unverified cards with optional examples',viewport,async p=>{
+ await open(p,'index.html');
+ const info=await p.evaluate(()=>{const g=window.TanmuhelyA1LoadGuide,prior=[{hu:'van',ru:'есть'},{hu:'alma',ru:'яблоко'},{hu:'tea',ru:'чай'}],cards=[{hu:'alma',ru:'яблоко'},{hu:'tea',ru:'чай'},{hu:'van',ru:'находится'},{hu:'víz',ru:'вода'},{hu:'tej',ru:'молоко'}];const i=g.describe([{words:[]},{words:[]}],1,cards,5,{[JSON.stringify(['tej','молоко'])]:{typedVerified:true}},prior);return {i,targets:g.checkpointTargets(i,0,5)}});
+ assert.deepEqual(info.i.status,['earlier','earlier','newSense','new','verified']);assert.deepEqual(info.targets,[2,3]);assert.equal(info.i.blocks[0].newSense,1);
+ await p.evaluate(()=>localStorage.setItem('magyarorosz.zero-start.v1','{"at":8}'));await p.reload();await p.locator('#landingStart').click();
+ assert.match(await p.locator('#a1LoadAdvice').innerText(),/В этом блоке: 5/);assert.equal(await p.locator('#a1CardExample').isVisible(),false);await p.locator('#integratedCardFlip').click();
+ await p.locator('#a1CardExample summary').click();assert.match(await p.locator('#a1CardExampleHu').innerText(),/Ez egy telefon/);assert.match(await p.locator('#a1CardExampleRu').innerText(),/Это телефон/);
+ await p.locator('#integratedCardNext').click();assert.equal(await p.locator('#a1CardExample').isVisible(),false);assert.equal(await p.locator('#a1CardExample').evaluate(d=>d.open),false);
+ await p.evaluate(()=>window.TanuloWorkbook.openLesson(7));assert.match(await p.locator('#a1LoadSummary').innerText(),/другой перевод или значение:/);
+});
 }}finally{await browser.close()}console.log('Passed scenarios:',passed);
