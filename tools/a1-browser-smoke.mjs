@@ -732,4 +732,19 @@ await test('Anna timed review migrates old mistakes and restarts the interval af
  await independent();assert.match(await p.locator('#rpReviewUpcoming').innerText(),/через 1 дн/);
  await p.reload();assert.equal(await p.locator('#rpReviewStart').isVisible(),false);
 });
+await test('Anna due dialogue review is visible on home, review and practice and starts directly',viewport,async p=>{
+ await p.clock.setFixedTime(new Date(2026,11,21,12));
+ await open(p,'index.html');
+ assert.equal(await p.locator('#annaDialogueHomeReview').isVisible(),false);
+ await p.evaluate(()=>{const model=window.AnnaDialogueReview;const id=JSON.stringify(['market','Hány almát kér?']);const future=JSON.stringify(['market','Mennyi tejet kér?']);localStorage.setItem(model.reviewKey,JSON.stringify([[id,{stage:0,day:model.reviewToday()}],[future,{stage:1,day:model.reviewToday()+1}],['invalid',{stage:0,day:model.reviewToday()}]]))});
+ await p.reload();assert.match(await p.locator('#annaDialogueHomeReview').innerText(),/на сегодня: 1/);
+ await navigateHome(p,'review');assert.match(await p.locator('#annaDialogueReviewPage').innerText(),/на сегодня: 1/);
+ await navigateHome(p,'practice');assert.match(await p.locator('#annaDialogueHubReview').innerText(),/на сегодня: 1/);
+ await navigateHome(p,'home');await p.locator('#annaDialogueHomeReview').click();await p.waitForURL(/a1-anna-dialogus.html\?review=1&from=home/);
+ assert.equal(await p.locator('#rpReviewPanel').isVisible(),true);assert.match(await p.locator('#rpReviewQuestion').innerText(),/Hány almát kér/);
+ await p.locator('#rpReviewInput').fill('Kettőt kérek.');await p.locator('#rpReviewSubmit').click();await p.locator('#rpReviewNext').click();
+ await p.locator('#rpCourseBack').click();await p.waitForURL(/index.html\?level=A1$/);assert.equal(await p.locator('#annaDialogueHomeReview').isVisible(),false);
+ await p.clock.setFixedTime(new Date(2026,11,22,12));await p.reload();assert.match(await p.locator('#annaDialogueHomeReview').innerText(),/на сегодня: 2/);
+ await navigateHome(p,'review');await p.locator('#annaDialogueReviewPage').click();await p.waitForURL(/a1-anna-dialogus.html\?review=1&from=review/);assert.equal(await p.locator('#rpReviewPanel').isVisible(),true);await p.locator('#rpCourseBack').click();assert.equal(await p.locator('#workshop-review').isVisible(),true);
+});
 }}finally{await browser.close()}console.log('Passed scenarios:',passed);

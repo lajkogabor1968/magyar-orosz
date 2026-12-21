@@ -5,7 +5,7 @@
 .mode-picker{display:grid;gap:8px;margin:12px 0 18px;max-width:640px}.mode-picker select{font:inherit;min-height:44px;background:white;color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:8px 12px}.audio-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.audio-tools button{flex:1}.art.portrait{background-repeat:no-repeat;background-color:#f7e9c7}.feedback,.muted{overflow-wrap:anywhere}
 .review-summary{margin:0 0 18px;border-left:4px solid var(--blue);background:#fff}.review-summary .actions{margin-top:8px}.review-summary p{margin-bottom:6px}.review-actions{margin-top:12px}.review-model{margin-top:12px;background:#fff2cf;padding:12px;border-radius:12px}.review-model p:last-child{margin-bottom:0}
 </style></head><body><main>
-<header><a href="index.html?level=A1&amp;practice=1">← К практике с Анной</a><span class="tag">A1</span></header>
+<header><a id="rpCourseBack" href="index.html?level=A1&amp;practice=1">← К практике с Анной</a><span class="tag">A1</span></header>
 <section id="rpMenu"><h1>Диалоги с Анной</h1><p>Ответьте Анне по-венгерски. Она продолжит разговор в зависимости от вашего ответа. В новых ситуациях изменится и следующий вопрос.</p><div class="mode-picker"><label for="rpMode">Режим диалога</label><select id="rpMode"><option value="auto">Рекомендованный</option><option value="guided">С подсказками</option><option value="standard">Самостоятельно</option><option value="listen">Сначала на слух</option></select></div><div id="rpReviewSummary" class="panel review-summary" hidden><h2>Повторить сложные реплики</h2><p id="rpReviewCount" role="status"></p><p id="rpReviewUpcoming" class="muted"></p><p class="muted">После самостоятельного ответа повторите реплику через 1, 3 и 7 дней. Если понадобится подсказка, начните цикл заново.</p><div class="actions"><button id="rpReviewStart" class="primary">Начать повторение</button></div></div><div id="rpCards" class="list"></div><p style="margin-top:16px"><a href="a1-tortenetek.html">Сначала прочитать истории с иллюстрациями</a></p></section>
 <section id="rpPlayer" hidden>
 <div class="top"><button id="rpBack">← Все диалоги</button><span id="rpCount"></span></div><progress id="rpProgress" max="3" value="0" aria-label="Прогресс диалога"></progress>
@@ -22,57 +22,10 @@
 <form id="rpReviewForm"><label for="rpReviewInput">Ваш ответ по-венгерски</label><input id="rpReviewInput" lang="hu" autocomplete="off" maxlength="160" spellcheck="false"><div class="actions"><button id="rpReviewSubmit" type="submit" class="primary">Проверить</button><button id="rpReviewExample" type="button">Показать пример</button></div></form>
 <div id="rpReviewModels" class="review-model" hidden></div><p id="rpReviewFeedback" class="feedback" aria-live="polite"></p><div class="actions"><button id="rpReviewNext" class="primary" hidden>Далее →</button></div></div>
 <div id="rpReviewFinish" hidden><h3 id="rpReviewFinishTitle" tabindex="-1">Повторение завершено</h3><p id="rpReviewResult"></p><div class="actions"><button id="rpReviewAgain">Повторить оставшиеся</button><button id="rpReviewDone" class="primary">Все диалоги</button></div></div></div></section></main>
-<script src="audio/elevenlabs-pilot.js?v=20261202-a1-1"></script><script src="speech.js?v=20261202-elevenlabs1"></script><script>
+<script src="audio/elevenlabs-pilot.js?v=20261202-a1-1"></script><script src="speech.js?v=20261202-elevenlabs1"></script><script src="a1-anna-dialogue-review.js?v=20261221"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
-const option=(hu,ru,variants,branch)=>({hu,ru,variants:[hu,...variants],branch});
-const scenarios=[
-{id:'cafe',hu:'A kávézóban',ru:'В кафе',art:'0% 100%',endArt:'100% 100%',alt:'Анна в уютном кафе',steps:[
-{hu:'Szia! Mit kérsz?',ru:'Привет! Что будешь пить?',options:[option('Egy teát kérek.','Чай, пожалуйста.',['Teát kérek','Kérek egy teát','Kérek teát','Teát kérek szépen'],{hu:'Rendben, teát kérsz.',ru:'Хорошо, ты хочешь чай.'}),option('Egy kávét kérek.','Кофе, пожалуйста.',['Kávét kérek','Kérek egy kávét','Kérek kávét','Kávét kérek szépen'],{hu:'Rendben, kávét kérsz.',ru:'Хорошо, ты хочешь кофе.'})]},
-{hu:'Kérsz vizet is?',ru:'Хочешь ещё и воды?',options:[option('Igen, kérek.','Да, хочу.',['Igen','Igen kérek vizet','Igen vizet kérek','Kérek vizet','Igen köszönöm'],{hu:'Tessék, itt a víz.',ru:'Пожалуйста, вот вода.'}),option('Nem, köszönöm.','Нет, спасибо.',['Nem','Nem kérek','Nem kérek vizet','Nem köszönöm szépen'],{hu:'Rendben, akkor csak az ital.',ru:'Хорошо, тогда только напиток.'})]},
-{hu:'Tessék, itt az italod.',ru:'Пожалуйста, вот твой напиток.',options:[option('Köszönöm szépen.','Большое спасибо.',['Köszönöm','Köszi','Nagyon köszönöm'],{hu:'Szívesen!',ru:'Пожалуйста!'})]}]},
-{id:'bakery',hu:'A pékségben',ru:'В пекарне',art:'0% 0%',endArt:'100% 0%',alt:'Анна у прилавка пекарни',steps:[
-{hu:'Szia! Mit kérsz a pékségben?',ru:'Привет! Что хочешь купить в пекарне?',options:[option('Egy kenyeret kérek.','Одну буханку хлеба, пожалуйста.',['Kenyeret kérek','Kérek egy kenyeret','Kérek kenyeret'],{hu:'Rendben, egy kenyeret.',ru:'Хорошо, одну буханку хлеба.'}),option('Két kiflit kérek.','Два рогалика, пожалуйста.',['Kérek két kiflit','Két kiflit kérek szépen','Két kifli lesz'],{hu:'Rendben, két kiflit.',ru:'Хорошо, два рогалика.'})]},
-{hu:'Kérsz még egy zsemlét?',ru:'Хочешь ещё булочку?',options:[option('Igen, kérek.','Да, хочу.',['Igen','Igen kérek egy zsemlét','Igen zsemlét kérek','Egy zsemlét kérek','Kérek egy zsemlét'],{hu:'Jó, egy zsemlét is kérünk.',ru:'Хорошо, попросим ещё булочку.'}),option('Nem, köszönöm.','Нет, спасибо.',['Nem','Nem kérek','Nem kérek zsemlét','Nem köszönöm szépen'],{hu:'Rendben, akkor ennyi.',ru:'Хорошо, тогда всё.'})]},
-{hu:'Induljunk! Szia!',ru:'Пойдём! Пока!',options:[option('Szia!','Пока!',['Viszlát','Viszontlátásra','Szia Anna','Szia szia','Szervusz'],{hu:'Szia, találkozunk!',ru:'Пока, ещё увидимся!'})]}]},{"id":"intro","hu":"Ismerkedés","ru":"Знакомство","image":"anna-character.webp","size":"contain","art":"center","endArt":"center","alt":"Анна в венгерском народном костюме","new":true,"steps":[{"hu":"Hogy vagy?","ru":"Как дела?","options":[{"hu":"Jól vagyok, köszönöm.","ru":"Хорошо, спасибо.","variants":["Jól vagyok, köszönöm.","Jól vagyok","Jól köszönöm","Köszönöm jól","Jól"],"branch":{"hu":"Örülök!","ru":"Рада!"}},{"hu":"Fáradt vagyok.","ru":"Я устал(а).","variants":["Fáradt vagyok.","Kicsit fáradt vagyok","Nagyon fáradt vagyok"],"branch":{"hu":"Pihenj egy kicsit!","ru":"Немного отдохни!"}}]},{"hu":"Beszélsz magyarul?","ru":"Ты говоришь по-венгерски?","options":[{"hu":"Igen, egy kicsit.","ru":"Да, немного.","variants":["Igen, egy kicsit.","Igen","Egy kicsit","Egy kicsit beszélek magyarul","Igen egy kicsit beszélek magyarul"],"branch":{"hu":"Nagyon jó!","ru":"Очень хорошо!"}},{"hu":"Még nem beszélek magyarul.","ru":"Я ещё не говорю по-венгерски.","variants":["Még nem beszélek magyarul.","Még nem","Nem beszélek magyarul","Nem"],"branch":{"hu":"Semmi baj, tanulunk együtt.","ru":"Ничего страшного, будем учиться вместе."}}]},{"hu":"Köszönöm.","ru":"Спасибо.","options":[{"hu":"Szívesen!","ru":"Пожалуйста!","variants":["Szívesen!","Nagyon szívesen","Nincs mit"],"branch":{"hu":"Szia!","ru":"Пока!"}}]}]},{"id":"home","hu":"Otthon","ru":"Дома","image":"a1-home-tiles.webp","size":"300% 300%","art":"0% 100%","endArt":"0% 0%","alt":"Предметы и комнаты дома","new":true,"steps":[{"hu":"Hol vagy?","ru":"Где ты?","options":[{"hu":"A konyhában vagyok.","ru":"Я на кухне.","variants":["A konyhában vagyok.","A konyhában","Konyhában vagyok"],"branch":{"hu":"Értem.","ru":"Понятно."}},{"hu":"A nappaliban vagyok.","ru":"Я в гостиной.","variants":["A nappaliban vagyok.","A nappaliban","Nappaliban vagyok"],"branch":{"hu":"Rendben.","ru":"Хорошо."}}]},{"hu":"Hol van a könyv?","ru":"Где книга?","options":[{"hu":"Az asztalon van.","ru":"Она на столе.","variants":["Az asztalon van.","Az asztalon","A könyv az asztalon van","Az asztalon van a könyv"],"branch":{"hu":"Köszönöm, megtaláltam.","ru":"Спасибо, я нашла."}},{"hu":"A széken van.","ru":"Она на стуле.","variants":["A széken van.","A széken","A könyv a széken van","A széken van a könyv"],"branch":{"hu":"Köszönöm, látom.","ru":"Спасибо, вижу."}}]},{"hu":"Kérsz teát?","ru":"Хочешь чаю?","options":[{"hu":"Igen, kérek.","ru":"Да, хочу.","variants":["Igen, kérek.","Igen","Kérek teát","Igen teát kérek","Igen köszönöm"],"branch":{"hu":"Tessék!","ru":"Пожалуйста!"}},{"hu":"Nem, köszönöm.","ru":"Нет, спасибо.","variants":["Nem, köszönöm.","Nem","Nem kérek","Nem kérek teát"],"branch":{"hu":"Rendben.","ru":"Хорошо."}}]}]},{"id":"shop","hu":"A boltban","ru":"В магазине","image":"a1-shopping-tiles.webp","size":"300% 300%","art":"0% 0%","endArt":"100% 50%","alt":"Продукты в магазине","new":true,"steps":[{"hu":"Mit szeretne?","ru":"Что бы Вы хотели?","options":[{"hu":"Egy almát kérek.","ru":"Одно яблоко, пожалуйста.","variants":["Egy almát kérek.","Almát kérek","Kérek egy almát","Szeretnék egy almát"],"branch":{"hu":"Tessék, egy alma.","ru":"Пожалуйста, одно яблоко."}},{"hu":"Egy banánt kérek.","ru":"Один банан, пожалуйста.","variants":["Egy banánt kérek.","Banánt kérek","Kérek egy banánt","Szeretnék egy banánt"],"branch":{"hu":"Tessék, egy banán.","ru":"Пожалуйста, один банан."}}]},{"hu":"Még valamit?","ru":"Что-нибудь ещё?","options":[{"hu":"Tejet kérek.","ru":"Молоко, пожалуйста.","variants":["Tejet kérek.","Kérek tejet","Szeretnék tejet","Egy liter tejet kérek"],"branch":{"hu":"Tessék, itt a tej.","ru":"Пожалуйста, вот молоко."}},{"hu":"Nem, köszönöm.","ru":"Нет, спасибо.","variants":["Nem, köszönöm.","Nem","Nem kérek","Ennyi köszönöm","Csak ennyit kérek"],"branch":{"hu":"Rendben.","ru":"Хорошо."}}]},{"hu":"Tessék!","ru":"Пожалуйста!","options":[{"hu":"Köszönöm szépen.","ru":"Большое спасибо.","variants":["Köszönöm szépen.","Köszönöm","Nagyon köszönöm","Köszönöm szépen viszontlátásra"],"branch":{"hu":"Szívesen, viszontlátásra!","ru":"Пожалуйста, до свидания!"}}]}]}];
-
-// Each initial answer selects a different next prompt, not just a different acknowledgement.
-const dailyStudy={hu:'Mikor tanulsz?',ru:'Когда ты учишься?',options:[
- option('Reggel tanulok.','Я учусь утром.',['Reggel','Reggel fogok tanulni'],{hu:'Jó tanulást!',ru:'Успехов в учёбе!'}),
- option('Délután tanulok.','Я учусь во второй половине дня.',['Délután','Délután fogok tanulni'],{hu:'Értem.',ru:'Понятно.'})
-]};
-const dailyWork={hu:'Mikor kezdesz?',ru:'Когда ты начинаешь работу?',options:[
- option('Nyolckor kezdek.','Начинаю в восемь.',['Nyolckor','Nyolc órakor kezdek','Reggel nyolckor kezdek','Nyolc órakor'],{hu:'Értem, nyolckor.',ru:'Понятно, в восемь.'}),
- option('Kilenc órakor kezdek.','Начинаю в девять.',['Kilenckor','Kilenckor kezdek','Reggel kilenckor kezdek','Kilenc órakor'],{hu:'Rendben, kilenckor.',ru:'Хорошо, в девять.'})
-]};
-const marketApple={hu:'Hány almát kér?',ru:'Сколько яблок Вы хотите?',options:[
- option('Két almát kérek.','Два яблока, пожалуйста.',['Kettőt','Kettőt kérek','Kérek két almát','Két almát'],{hu:'Tessék, két alma.',ru:'Пожалуйста, два яблока.'}),
- option('Három almát kérek.','Три яблока, пожалуйста.',['Hármat','Hármat kérek','Kérek három almát','Három almát'],{hu:'Tessék, három alma.',ru:'Пожалуйста, три яблока.'})
-]};
-const marketMilk={hu:'Mennyi tejet kér?',ru:'Сколько молока Вы хотите?',options:[
- option('Egy liter tejet kérek.','Один литр молока, пожалуйста.',['Egy litert','Egy litert kérek','Kérek egy liter tejet','Egy liter tejet'],{hu:'Tessék, egy liter tej.',ru:'Пожалуйста, литр молока.'}),
- option('Két liter tejet kérek.','Два литра молока, пожалуйста.',['Két litert','Két litert kérek','Kérek két liter tejet','Két liter tejet'],{hu:'Tessék, két liter tej.',ru:'Пожалуйста, два литра молока.'})
-]};
-scenarios.push(
- {id:'dayplan',hu:'A mai nap',ru:'Планы на сегодня',image:'anna-character.webp',size:'contain',art:'center',endArt:'center',alt:'Анна в венгерском народном костюме',new:true,steps:[
- {hu:'Mit csinálsz ma?',ru:'Что ты делаешь сегодня?',options:[
-  {...option('Ma tanulok.','Сегодня я учусь.',['Tanulok','Ma fogok tanulni','Tanulni fogok'],{hu:'Értem, tanulsz.',ru:'Понятно, ты учишься.'}),next:dailyStudy},
-  {...option('Ma dolgozom.','Сегодня я работаю.',['Dolgozom','Ma dolgozok','Dolgozok','Ma fogok dolgozni','Dolgozni fogok'],{hu:'Értem, dolgozol.',ru:'Понятно, ты работаешь.'}),next:dailyWork}
- ]},dailyStudy,
- {hu:'Mit csinálsz este?',ru:'Что ты делаешь вечером?',options:[
-  option('Este olvasok.','Вечером читаю.',['Olvasok','Könyvet olvasok','Este könyvet olvasok','Este olvasni fogok'],{hu:'Jó olvasást!',ru:'Приятного чтения!'}),
-  option('Este pihenek.','Вечером отдыхаю.',['Pihenek','Este pihenni fogok','Pihenni fogok'],{hu:'Jó pihenést!',ru:'Хорошего отдыха!'})
- ]}]},
- {id:'market',hu:'A piacon',ru:'На рынке',image:'a1-shopping-tiles.webp',size:'300% 300%',art:'0% 0%',endArt:'100% 50%',alt:'Продукты на рынке',new:true,steps:[
- {hu:'Mit szeretne?',ru:'Что бы Вы хотели?',options:[
-  {...option('Almát kérek.','Яблоки, пожалуйста.',['Kérek almát','Szeretnék almát','Almát szeretnék','Almát kérek szépen'],{hu:'Rendben.',ru:'Хорошо.'}),next:marketApple},
-  {...option('Tejet kérek.','Молоко, пожалуйста.',['Kérek tejet','Szeretnék tejet','Tejet szeretnék','Tejet kérek szépen'],{hu:'Rendben.',ru:'Хорошо.'}),next:marketMilk}
- ]},marketApple,
- {hu:'Még valamit?',ru:'Что-нибудь ещё?',options:[
-  option('Kenyeret kérek.','Хлеб, пожалуйста.',['Kérek kenyeret','Egy kenyeret kérek','Kenyeret is kérek','Szeretnék kenyeret'],{hu:'Tessék, viszontlátásra!',ru:'Пожалуйста, до свидания!'}),
-  option('Nem, köszönöm.','Нет, спасибо.',['Nem','Nem kérek','Csak ennyit kérek','Ennyi köszönöm','Nem kérek mást'],{hu:'Viszontlátásra!',ru:'До свидания!'})
- ]}]}
-);
+const {scenarios,reviewId,reviewCatalog,reviewIntervals,reviewToday,reviewKey,readSchedule,dueIds}=window.AnnaDialogueReview;
 const key='magyarorosz.a1-anna-dialogues.v1';let saved={};try{const data=JSON.parse(localStorage.getItem(key));if(data&&typeof data==='object'&&!Array.isArray(data))saved=data}catch{}
 let current,activePrompt,step=0,score=0,assisted=false,failed=false,translated=false,history=[],recognition=null,session=0,mode='standard',heard=false,revealed=true,listeningScore=0,audioToken=0;
 const audio=()=>window.TanuloTTS;
@@ -89,16 +42,10 @@ function revealPrompt(message){revealed=true;stopAudio();renderChat();if(message
 const normalize=str=>str.normalize('NFC').toLocaleLowerCase('hu-HU').replace(/[.,!?;:„“"…–—]/g,' ').replace(/\s+/g,' ').trim();
 const fold=str=>normalize(str).normalize('NFD').replace(/\p{M}/gu,'');
 function setText(id,value){$(id).textContent=value}
-const reviewLegacyKey='magyarorosz.a1-anna-dialogues.review.v1',reviewKey='magyarorosz.a1-anna-dialogues.review.v2';
-const reviewId=(scenario,q)=>JSON.stringify([scenario.id,q.hu]);
-const reviewCatalog=new Map();
-for(const scenario of scenarios){const visit=q=>{const id=reviewId(scenario,q);if(reviewCatalog.has(id))return;reviewCatalog.set(id,{scenario,q});for(const o of q.options){if(o.next)visit(o.next)}};scenario.steps.forEach(visit)}
-const reviewIntervals=[1,3,7];
-function reviewToday(){const now=new Date();return Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000)}
-const reviewSchedule=new Map();
+const {schedule:reviewSchedule,migrated:reviewMigrated}=readSchedule();
 function saveReview(){try{localStorage.setItem(reviewKey,JSON.stringify([...reviewSchedule]))}catch{}}
-try{const raw=localStorage.getItem(reviewKey);const data=raw===null?null:JSON.parse(raw);if(Array.isArray(data)){for(const entry of data){if(!Array.isArray(entry)||entry.length!==2)continue;const [id,state]=entry;if(reviewCatalog.has(id)&&state&&Number.isInteger(state.stage)&&state.stage>=0&&state.stage<=reviewIntervals.length&&Number.isSafeInteger(state.day)&&state.day>=0)reviewSchedule.set(id,{stage:state.stage,day:state.day})}}else{const legacy=JSON.parse(localStorage.getItem(reviewLegacyKey));if(Array.isArray(legacy)){for(const id of legacy){if(reviewCatalog.has(id))reviewSchedule.set(id,{stage:0,day:reviewToday()})}saveReview()}}}catch{}
-function dueReviews(){const today=reviewToday();return [...reviewSchedule].filter(([,state])=>state.day<=today).sort((a,b)=>a[1].day-b[1].day).map(([id])=>id)}
+if(reviewMigrated)saveReview();
+function dueReviews(){return dueIds(reviewSchedule)}
 function rememberReview(scenario,q,needsPractice){const id=reviewId(scenario,q);if(!reviewCatalog.has(id))return null;const today=reviewToday(),state=reviewSchedule.get(id);if(needsPractice){reviewSchedule.set(id,{stage:0,day:today});saveReview();return 0}if(!state||state.day>today)return null;if(state.stage>=reviewIntervals.length){reviewSchedule.delete(id);saveReview();return -1}const days=reviewIntervals[state.stage];reviewSchedule.set(id,{stage:state.stage+1,day:today+days});saveReview();return days}
 function refreshReview(){const count=dueReviews().length,future=[...reviewSchedule.values()].filter(state=>state.day>reviewToday());$('rpReviewSummary').hidden=!reviewSchedule.size;$('rpReviewStart').hidden=!count;setText('rpReviewCount','Реплик на сегодня: '+count);setText('rpReviewUpcoming',future.length?'Запланировано: '+future.length+'. Следующее повторение через '+Math.min(...future.map(state=>state.day-reviewToday()))+' дн.':'')}
 let reviewQueue=[],reviewIndex=0,reviewAssisted=false,reviewCorrect=0,reviewAnswered=false;
@@ -127,4 +74,7 @@ $('rpMode').onchange=showMenu;
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(Speech){$('rpMic').hidden=false;$('rpMicInfo').hidden=false;$('rpMic').onclick=()=>{if(recognition||!current||step>=current.steps.length||mode==='listen'&&!heard&&!revealed)return;stopAudio();const token=session,turn=step;let r;try{r=new Speech();r.lang='hu-HU';r.interimResults=false;r.maxAlternatives=1;recognition=r;$('rpMic').disabled=true;setText('rpMicStatus','Говорите по-венгерски…');const valid=()=>recognition===r&&session===token&&step===turn;r.onresult=e=>{if(!valid())return;const transcript=e.results?.[0]?.[0]?.transcript;if(transcript){$('rpInput').value=transcript;$('rpInput').focus();setText('rpMicStatus','Проверьте распознанный текст и отправьте ответ.')}};r.onerror=()=>{if(valid())setText('rpMicStatus','Речь не распознана. Вы можете написать ответ.')};r.onend=()=>{if(!valid())return;recognition=null;$('rpMic').disabled=false;if($('rpMicStatus').textContent==='Говорите по-венгерски…')setText('rpMicStatus','Попробуйте снова или напишите ответ.')};r.start()}catch{recognition=null;$('rpMic').disabled=false;setText('rpMicStatus','Микрофон недоступен. Напишите ответ.')}}}
 $('rpBack').onclick=showMenu;$('rpDone').onclick=showMenu;$('rpRetry').onclick=()=>start(current);showMenu();
+const routeParams=new URLSearchParams(location.search),origin=routeParams.get('from');
+if(origin==='home'||origin==='review'){$('rpCourseBack').href='index.html?level=A1'+(origin==='review'?'&section=review':'');setText('rpCourseBack',origin==='home'?'← На главную':'← К повторению')}
+if(routeParams.get('review')==='1'&&dueReviews().length)beginReview();
 </script></body></html>
