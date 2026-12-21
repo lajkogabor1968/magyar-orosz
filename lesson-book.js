@@ -271,6 +271,43 @@ function alignA1EverydayActionExamples(){
 }
 alignA1EverydayActionExamples();
 
+
+// A1 25–30: situational phrases for cafés, shops, restaurants and directions.
+function alignA1ShoppingDirectionExamples(){
+ const edits=[[24,{"étterem":["Az étteremben szeretnék enni.","Я хотел(а) бы поесть в ресторане."],"kávé":["Szeretnék egy kávét.","Я хотел(а) бы кофе."],"tea":["Szeretnék teát.","Я хотел(а) бы чаю."],"víz":["Szeretnék egy pohár vizet.","Я хотел(а) бы стакан воды."],"ásványvíz":["Szeretnék egy ásványvizet.","Я хотел(а) бы минеральной воды."],"sütemény":["Szeretnék egy süteményt.","Я хотел(а) бы пирожное."],"cukor":["Cukor nélkül kérem.","Без сахара, пожалуйста."]}],[25,{"alma":["Két almát kérek.","Мне два яблока, пожалуйста."],"tej":["Két liter tejet kérek.","Мне два литра молока, пожалуйста."],"víz":["Két üveg vizet kérek.","Мне две бутылки воды, пожалуйста."]}],[26,{"menü":["Kérek egy menüt.","Мне комплексный обед, пожалуйста."],"főétel":["Milyen a főétel?","Какое основное блюдо?"],"desszert":["Kérek egy desszertet.","Мне десерт, пожалуйста."],"étterem":["Az étteremben ebédelek.","Я обедаю в ресторане."],"saláta":["Szeretnék egy salátát.","Я хотел(а) бы салат."],"rizs":["Rizst kérek.","Мне риса, пожалуйста."],"hús":["Kérek húst.","Мне мяса, пожалуйста."]}],[27,{"bolt":["Mennyibe kerül a kenyér a boltban?","Сколько стоит хлеб в магазине?"],"paradicsom":["A paradicsom olcsó.","Помидоры дешёвые."],"narancs":["Mennyibe kerül a narancs?","Сколько стоят апельсины?"],"alma":["Egy kiló almát kérek.","Мне килограмм яблок, пожалуйста."],"olcsó":["Ez az alma olcsó.","Это яблоко дешёвое."]}],[28,{"utca":["Az utcán vagyok.","Я на улице."],"posta":["Hol van a posta?","Где почта?"],"park":["A park a kórház mellett van.","Парк рядом с больницей."],"buszmegálló":["A buszmegálló a bank mellett van.","Автобусная остановка рядом с банком."]}],[29,{"sarok":["A posta a sarkon van.","Почта на углу."],"méter":["Menjen egyenesen száz métert!","Пройдите сто метров прямо!"],"előre":["Menjen előre!","Идите вперёд!"]}]];
+ for(const [index,examples] of edits){
+  const lesson=courses.A1[index];
+  if(!lesson)continue;
+  for(const [word,pair] of Object.entries(examples)){
+   (lesson.examples??={})[word]=pair;
+   if(lesson.senses?.[word])lesson.senses[word]=[lesson.senses[word][0],...pair];
+   for(const cards of [lesson.extra,lesson.supplemental]){
+    const card=cards?.find(r=>r[0]===word);
+    if(card){card[2]=pair[0];card[3]=pair[1];}
+   }
+  }
+ }
+ const polite=courses.A1[24];
+ if(polite){
+  polite.composition[0]='Вежливый заказ в кафе';
+  polite.grammar[1]+='\n\nВ тексте Cukor nélkül kéri. («Она просит без сахара») форма kéri относится к уже упомянутому чаю; пока запомните её как готовую фразу. Подробнее об определённом спряжении — в уроке о ресторане.';
+  polite.grammarTable?.push(['Szeretnék fizetni. / Szeretnék egy kávét.','Я хотел(а) бы расплатиться. / Я хотел(а) бы кофе.','после szeretnék возможен инфинитив или существительное с -t']);
+ }
+ courses.A1[25]?.grammarTable?.push(['Hány liter tejet kér? / Mennyi tejet kér?','Сколько литров молока Вы хотите? / Сколько молока Вам нужно?','hány — число единиц; mennyi — общее количество'],['Két liter tejet kérek. / Két litert kérek.','Мне два литра молока. / Мне два литра, пожалуйста.','если продукт не назван, -t присоединяется к единице: litert']);
+ courses.A1[26]?.grammarTable?.push(['Kérek egy menüt. / Kérem az étlapot.','Мне комплексный обед, пожалуйста. / Меню, пожалуйста.','menü здесь набор блюд; étlap — список блюд для выбора'],['rizs → rizst; hús → húst','рис → рис; мясо → мясо (что?)','прямое дополнение с -t, без egy для неуказанного количества']);
+ courses.A1[27]?.grammarTable?.push(['Mennyibe kerül a narancs? / Két narancsot kérek.','Сколько стоят апельсины? / Мне два апельсина, пожалуйста.','в вопросе о цене — narancs; объект просьбы — narancsot']);
+ const city=courses.A1[28];
+ if(city){
+  city.grammarTable?.push(['utca → utcán','улица → на улице','a → á + -n'],['tér → téren','площадь → на площади','-en'],['park → parkban','парк → в парке','-ban; запоминайте формы места со словом'],['a bank mellett','рядом с банком','mellett — отдельный послелог после существительного']);
+ }
+ const directions=courses.A1[29];
+ if(directions){
+  directions.grammar[1]+='\n\nСравните вежливое Menjen egyenesen! и неформальное Menj egyenesen! («Иди прямо!»). С незнакомым взрослым обычно выбираем menjen. Sarok → sarkon: гласная o в основе выпадает; kereszteződés → kereszteződésnél («у перекрёстка»). Расстояние: száz méter — сто метров, Menjen egyenesen száz métert! — пройдите прямо сто метров; в этой фразе méter получает -t.';
+  directions.grammarTable?.push(['Menj előre! / Menjen előre!','Иди вперёд! / Идите вперёд!','неформальное te / вежливое Ön'],['sarok → sarkon','угол → на углу','в основе выпадает o; -on'],['kereszteződés → kereszteződésnél','перекрёсток → у перекрёстка','-nél обозначает положение у ориентира'],['száz méter / száz métert','сто метров / сто метров (расстояние движения)','в указании Menjen egyenesen száz métert! используется -t']);
+ }
+}
+alignA1ShoppingDirectionExamples();
+
 function lessonKey(){return level+':'+lessonIndex}
 function rememberPractice(kind, ok, prompt, answer, choices, hint, suffix='', context){
  const id=['book',level,lessonIndex,kind,suffix].join(':');
