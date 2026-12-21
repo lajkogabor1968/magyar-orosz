@@ -77,6 +77,14 @@ assert.match(rulesLesson.grammar[1],/szabad.*tilos.*nem kell.*необязате
 assert.match(rulesLesson.composition[1],/пять правил.*\(szabad\).*\(tilos\).*\(nem kell\).*По желанию, устно: 1\).*2\).*3\)/);
 assert.match(rulesUnit.check.why,/не обязательно.*запрещено/);
 assert.equal(rulesLesson.min,5);
+const order=lesson('shopping-online');
+const orderUnit=units.find(u=>u.id==='shopping-online');
+assert.match(order.composition[1],/вымышленный номер.*уведомление.*когда и где.*где стоит meg/);
+assert.equal(order.composition[2].split(' / ').length,orderUnit.writingTranslations.length);
+assert.equal(order.composition[2].split(' / ').length,5);
+assert.match(orderUnit.check.why,/после глагола.*не повторяем/);
+assert.match(orderUnit.choiceTranslations[1],/о времени или моменте/);
+assert.equal(order.min,5);
 const dinner=lesson('restaurant-order').reading;
 assert.ok(dinner.lines.some(([hu])=>hu==='Fizetéskor külön számlát kértünk.'));
 assert.equal(dinner.options[dinner.answer],'Отдельные счета.');
