@@ -763,6 +763,6 @@ await test('Anna progress transfer uses validated schedules, best scores and con
  await p.locator('#progressBackupShowText').click();assert.deepEqual(JSON.parse(JSON.parse(await p.locator('#progressBackupText').inputValue()).data[reviewKey]),[[milk,{stage:0,day}]]);assert.equal(await p.evaluate(k=>localStorage.getItem(k),reviewKey),null);
  await p.locator('#progressBackupText').fill(raw);await p.locator('#progressBackupUseText').click();await p.locator('#progressBackupApprove').click();
  assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),reviewKey),[[milk,{stage:0,day}],[apple,{stage:2,day:day+3}]]);
- await open(p,'index.html');assert.match(await p.locator('#annaDialogueHomeReview').innerText(),/на сегодня: 1/);await p.locator('#annaDialogueHomeReview').click();assert.match(await p.locator('#rpReviewQuestion').innerText(),/Mennyi tejet kér/);
+ await open(p,'index.html');assert.match(await p.locator('#annaDialogueHomeReview').innerText(),/на сегодня: 1/);await p.locator('#annaDialogueHomeReview').click();await p.waitForURL(/a1-anna-dialogus\.html\?review=1&from=home/);await p.locator('#rpReviewPanel').waitFor({state:'visible'});assert.match(await p.locator('#rpReviewQuestion').innerText(),/Mennyi tejet kér/);
 });
 }}finally{await browser.close()}console.log('Passed scenarios:',passed);
