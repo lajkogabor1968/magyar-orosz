@@ -243,3 +243,16 @@ assert.match(weekendPlans[4],/Neked megfelel/);
 assert.equal(weekendPlanUnit.writingTranslations.length,5);
 assert.equal(weekendPlanUnit.lesson.min,5);
 assert.equal(weekendPlanUnit.check.a[weekendPlanUnit.check.ok],'sütni');
+
+const marketQuantity=units.find(u=>u.id==='market-quantity');
+assert.match(marketQuantity.lesson.bridge,/Egy almát kérek.*három almát, fél kiló almát/);
+assert.match(marketQuantity.lesson.grammar[1],/három alma.*három almát.*fél kilót kérek.*kártyával.*készpénzzel/);
+assert.match(marketQuantity.lesson.composition[1],/пять реплик.*по весу.*поштучно.*По желанию, устно: 1\).*2\).*3\)/);
+const marketLines=marketQuantity.lesson.composition[2].split(' / ');
+assert.equal(marketLines.length,5);
+assert.match(marketLines[2],/^Fél kiló almát kérek/);
+assert.match(marketLines[3],/^Három fej hagymát/);
+assert.match(marketLines[4],/^Fizethetek kártyával/);
+assert.equal(marketQuantity.writingTranslations.length,5);
+assert.equal(marketQuantity.lesson.min,5);
+assert.equal(marketQuantity.check.a[marketQuantity.check.ok],'almát');
