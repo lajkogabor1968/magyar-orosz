@@ -81,3 +81,16 @@ Alap: `40b0c2e6e5d5f4279ea2f650a2a212a6ec070974`. A betöltött 25–30. lecke t
 - 30.: három új útbaigazítási példa; udvarias menjen és tegező menj, sarok/sarkon, -nél és méter/métert magyarázata.
 
 29 célzott magyar–orosz példamondat-pár és hat nyelvtani táblázat módosult. Az A1 46 leckés audit mind a 29 párt és a javított orosz fogalmazáscímet ellenőrzi. Az eredeti és új betöltött adatokban egyeznek a kártyaazonosságok, a sorrend, ellenőrzőkérdés, párbeszéd, olvasás, fogalmazási tartalom és minimum, illetve az A2 leckék. Az egyetlen szándékos feladatfelirati változás a 25. fogalmazáscíme. Új hangfelvétel nem készült; nem független anyanyelvi lektorálás. A böngészős teszt külön fut.
+
+## 2026-12-21 – 31–36. A1-lecke: közlekedés, szabadidő, sport, időjárás és tervek
+
+Alap: `af265d9cac2b551c581503e3b56936ccaf6e780a`. A betöltött 31–36. lecke első tíz kártyáját, nyelvtanát, párbeszédét, olvasását, ellenőrző- és fogalmazási feladatát vizsgáltuk. A jól illeszkedő példák változatlanok.
+
+- 31.: két kártya a -val/-vel eszközhatározóhoz; raghasonulás és Mivel?/Hová? különbsége.
+- 32.: két kártya indulás és késés témában; tízkor/tíz percet/tíz perc múlva elkülönítése, negyed óra értelmezése, vágányról és átszállás.
+- 33.: egy kártya a szeret + infinitívusz ismétléséhez, külön minták a cselekvés, kedvelés és képesség különbségére.
+- 34.: három sportpélda, a tudok/szeretek/szeretnék kontraszt, foci/focizik/focizni.
+- 35.: négy kártya a hónapok és jövő idejű időjárásmondatok gyakorlására; példák nem valós előrejelzések.
+- 36.: négy kártya időpont és tervek témában; a lesz/leszünk külön tanítása, a kirándulás múlt idejű előtanító mintáját a leckéhez illő, már létező jövő idejű kártyapélda váltotta fel.
+
+16 példamondat-pár és hat nyelvtani táblázat változott. A 46 leckés audit mind a 16 párt és a 36. lecke javított előtanító mondatát ellenőrzi. Az eredeti és új betöltött adatokban egyeznek a kártyaazonosságok, a sorrend, ellenőrzőkérdés, párbeszéd, olvasás, fogalmazás és minimum, illetve az A2 leckék. Új hangfelvétel nem készült; nem független anyanyelvi lektorálás. A böngészős teszt külön fut.

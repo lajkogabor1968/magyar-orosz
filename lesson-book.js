@@ -308,6 +308,56 @@ function alignA1ShoppingDirectionExamples(){
 }
 alignA1ShoppingDirectionExamples();
 
+
+// A1 31–36: transport, leisure, weather and plans; preserve the well-aligned examples.
+function alignA1TransportLeisureExamples(){
+ const edits=[[30,{"kocsi":["Kocsival megyek.","Я еду на машине."],"repülő":["Repülővel utazom.","Я лечу на самолёте."]}],[31,{"perc":["A vonat öt percet késik.","Поезд опаздывает на пять минут."],"negyed":["A vonat negyed óra múlva indul.","Поезд отправляется через четверть часа."]}],[32,{"néz":["Szeretek tévét nézni.","Я люблю смотреть телевизор."]}],[33,{"kirándulni":["Szeretek kirándulni.","Я люблю ходить в походы."],"foci":["A foci a kedvenc sportom.","Футбол — мой любимый вид спорта."],"focizik":["Tudsz focizni?","Ты умеешь играть в футбол?"]}],[34,{"augusztus":["Augusztusban meleg van.","В августе тепло."],"december":["Decemberben hideg van.","В декабре холодно."],"fúj a szél":["Holnap fújni fog a szél.","Завтра будет дуть ветер."],"süt a nap":["Holnap sütni fog a nap.","Завтра будет светить солнце."]}],[35,{"hétvége":["Hétvégén pihenni fogok.","На выходных я буду отдыхать."],"program":["Van programod szombaton?","У тебя есть планы на субботу?"],"karácsony":["Karácsonykor együtt leszünk.","На Рождество мы будем вместе."],"szombat":["Szombaton moziba megyünk.","В субботу мы идём в кино."]}]];
+ for(const [index,examples] of edits){
+  const lesson=courses.A1[index];
+  if(!lesson)continue;
+  for(const [word,pair] of Object.entries(examples)){
+   (lesson.examples??={})[word]=pair;
+   if(lesson.senses?.[word])lesson.senses[word]=[lesson.senses[word][0],...pair];
+   for(const cards of [lesson.extra,lesson.supplemental]){
+    const card=cards?.find(r=>r[0]===word);
+    if(card){card[2]=pair[0];card[3]=pair[1];}
+   }
+  }
+ }
+ const transport=courses.A1[30];
+ if(transport){
+  transport.grammarTable?.push(['busz → busszal; villamos → villamossal','автобус → на автобусе; трамвай → на трамвае','v уподобляется последнему согласному; sz удваивается на письме как ssz'],['vonat → vonattal; metró → metróval','поезд → на поезде; метро → на метро','после согласного v уподобляется; после гласного сохраняется'],['kocsi → kocsival; repülő → repülővel','машина → на машине; самолёт → на самолёте','-val/-vel по гармонии гласных'],['Mivel mész? / Hová mész?','На чём едешь? / Куда едешь?','средство передвижения и направление — разные вопросы']);
+ }
+ const schedule=courses.A1[31];
+ if(schedule){
+  schedule.grammar[1]+='\n\nРазличайте момент и продолжительность: tízkor — в десять часов; tíz percet késik — опаздывает на десять минут; tíz perc múlva indul — отправляется через десять минут. Negyed óra — четверть часа (15 минут); negyed óra múlva — через четверть часа. Здесь мы говорим о длительности, а не о показаниях часов.';
+  schedule.grammarTable?.push(['tízkor / tíz percet / tíz perc múlva','в десять / на десять минут / через десять минут','время, задержка и ожидание'],['vágány → vágányról','путь → с пути','-ról/-ről: откуда отправляется'],['Van átszállás? / Ez közvetlen vonat.','Есть пересадка? / Это прямой поезд.','вопрос о пересадке и прямом сообщении']);
+ }
+ courses.A1[32]?.grammarTable?.push(['Szeretek filmet nézni. / Este filmet nézek.','Я люблю смотреть фильмы. / Вечером я смотрю фильм.','инфинитив nézni после szeret; личная форма nézek описывает действие'],['Szeretek úszni. / Tudok úszni.','Я люблю плавать. / Я умею плавать.','предпочтение и умение не одно и то же']);
+ const sport=courses.A1[33];
+ if(sport){
+  sport.grammar[1]+='\n\nВ разговорной речи foci — футбол, focizik — играет в футбол, focizni — играть в футбол. A foci a kedvenc sportom. — Футбол — мой любимый вид спорта: kedvenc — любимый, sportom — мой вид спорта.';
+  sport.grammarTable?.push(['Tudok úszni. / Szeretek úszni. / Szeretnék úszni.','Я умею плавать. / Я люблю плавать. / Я хотел(а) бы поплавать.','одно действие — три разных смысла'],['Tudsz lovagolni? — Igen, tudok.','Ты умеешь ездить верхом? — Да, умею.','в коротком ответе инфинитив можно опустить'],['foci → focizik → focizni','футбол → играет в футбол → играть в футбол','разговорные формы']);
+ }
+ const weather=courses.A1[34];
+ if(weather){
+  weather.grammar[1]+='\n\nС названиями месяцев употребляются формы с -ban/-ben: augusztusban — в августе, decemberben — в декабре. О погоде сейчас: Süt a nap. — Светит солнце. О будущем: Holnap sütni fog a nap. — Завтра будет светить солнце. Эти примеры — учебные, а не прогноз погоды.';
+  weather.grammarTable?.push(['augusztus → augusztusban; december → decemberben','август → в августе; декабрь → в декабре','месяцы: -ban/-ben'],['Esik az eső. / Holnap esni fog az eső.','Идёт дождь. / Завтра будет дождь.','настоящее время / инфинитив + fog'],['Fúj a szél. / Holnap fújni fog a szél.','Дует ветер. / Завтра будет дуть ветер.','fúj → fújni + fog']);
+ }
+ const plans=courses.A1[35];
+ if(plans){
+  plans.grammar[1]+='\n\nБудущее глагола lenni учим отдельно: lesz — будет; leszünk — будем. Vasárnap kirándulás lesz. — В воскресенье будет экскурсия. Karácsonykor együtt leszünk. — На Рождество мы будем вместе. Здесь не требуется дополнительный fog.';
+  const oldExample='Jó volt a kirándulás.';
+  const revised=['Vasárnap kirándulás lesz.','В воскресенье будет экскурсия.','kirándulás — экскурсия; lesz — будет'];
+  for(const rows of [plans.preparation,plans.grammarTable]){
+   const at=rows?.findIndex(row=>row[0]===oldExample);
+   if(at>=0)rows[at]=[...revised];
+  }
+  plans.grammarTable?.push(['Holnap pihenek. / Holnap pihenni fogok.','Завтра я отдыхаю. / Завтра я буду отдыхать.','слово holnap позволяет обе конструкции'],['Vasárnap kirándulás lesz. / Karácsonykor együtt leszünk.','В воскресенье будет экскурсия. / На Рождество мы будем вместе.','lenni в будущем: lesz / leszünk'],['Van kedved moziba menni? — Igen, szívesen.','Хочешь пойти в кино? — Да, с удовольствием.','приглашение и согласие']);
+ }
+}
+alignA1TransportLeisureExamples();
+
 function lessonKey(){return level+':'+lessonIndex}
 function rememberPractice(kind, ok, prompt, answer, choices, hint, suffix='', context){
  const id=['book',level,lessonIndex,kind,suffix].join(':');
