@@ -123,3 +123,10 @@ Forráslefedettség: 46 olvasási feladat és írási felhívás, 46 külön hal
 - Orosz kontraszt és válaszmagyarázat: a „Nem kell jegyet venni” nem tiltja meg a jegyvételt; a „Tilos jegyet venni” igen. A magyar kérdés, a válaszlehetőségek, a pontozás, a leckeazonosító, a korábbi hangszövegek és az A1 források nem változtak.
 - Mindkét Node-ellenőrzés sikeres; a jelölt kurzus Chromium 320/820 px-en: nyitható orosz minta, rossz majd jó válasz, a magyarázat és a helyzetfeladat. A főág és a másik asszisztens közös kódja érintetlen. Nem volt új hanggenerálás.
 - A [42. lecke utáni teljes PR-futás](https://github.com/lajkogabor1968/magyar-orosz/actions/runs/50738339580) a módosítás ellenőrzésekor még folyamatban volt. A kiadási kapuk nyitottak. Következő: a 44. lecke rendeléskövetésében az értesítés, csomagszám és „még nem” átvezetése rövid hétköznapi üzenetbe.
+
+## 2026. december 21. – 44. lecke: késő csomag és rendeléskövetés
+
+- Forrás és regressziós teszt: `5165a60afbc0651c32e59f7f0c9428800df870ce`. A tanuló egyszerű magyar ügyfélszolgálati üzenetben fiktív csomagszámra, értesítésre és késésre hivatkozik, majd megkérdezi az átvétel idejét és helyét. Három lépés és öt magyar első, oroszra külön nyitható minta támogatja. A formai ellenőrzés továbbra sem nyelvtani értékelés.
+- Az orosz visszajelzés megmutatja, miért nem duplázzuk a *meg* igekötőt a *még nem érkezett meg* alakban. Az *érkezik el* téves „elindul” fordítása helyett a helyzetbe nem illő „eljön (egy időpont)” jelentést jelöljük. Az írási minimum, pontozott kérdés/megoldás, meglévő magyar hangszövegek és tárolás változatlan.
+- A két Node-ellenőrzés és a jelölt kurzus Chromium 320/820 px próbája sikeres: nyitható fordítás, hibás és helyes válasz, öt írásminta. A főághoz és a másik fejlesztési szálhoz nem nyúltam.
+- A 42. lecke utáni [teljes futás](https://github.com/lajkogabor1968/magyar-orosz/actions/runs/50738339580) sikertelen, a 43. utáni [futás](https://github.com/lajkogabor1968/magyar-orosz/actions/runs/50739966912) az ellenőrzéskor még folyamatban volt. Következő: a 45. leckében a kölcsönkérés és kölcsönadás szerepeinek egyértelmű gyakorlása.
