@@ -204,3 +204,16 @@ assert.match(familyInvite[4],/Délre várunk/);
 assert.equal(family.writingTranslations.length,5);
 assert.equal(family.lesson.min,5);
 assert.equal(family.check.a[family.check.ok],'barátaim');
+
+const job=units.find(u=>u.id==='professions-role');
+assert.match(job.lesson.bridge,/Hol dolgozol.*raktárosként dolgozom.*tudok/);
+assert.match(job.lesson.grammar[1],/tanárként, mérnökként.*tudok \+ инфинитив/);
+assert.match(job.lesson.composition[1],/пять коротких фраз.*По желанию, устно: 1\).*2\).*3\)/);
+const calls=job.lesson.composition[2].split(' / ');
+assert.equal(calls.length,5);
+for(const [i,t] of [[1,'raktárosként dolgoztam'],[2,'Tudok árut átvenni'],[3,'Mikor kezdődik a műszak'],[4,'Hová küldhetem az önéletrajzomat']]) assert.ok(calls[i].includes(t));
+assert.equal(job.writingTranslations.length,5);
+assert.equal(job.lesson.min,5);
+assert.equal(job.check.a[job.check.ok],'ként');
+assert.equal(listening['professions-role'].q,'Какая смена нужна говорящему?');
+assert.equal(listening['professions-role'].options[listening['professions-role'].answer],'Утренняя смена.');

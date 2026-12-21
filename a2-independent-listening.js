@@ -252,7 +252,7 @@ window.A2IndependentListening={
   },
   "professions-role": {
     "text": "Öt évig szakácsként dolgoztam. Most olyan állást keresek, ahol délelőttös műszak van.",
-    "q": "Какой график ищет говорящий?",
+    "q": "Какая смена нужна говорящему?",
     "options": [
       "Утренняя смена.",
       "Вечерняя смена.",
