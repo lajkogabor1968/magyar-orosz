@@ -256,3 +256,17 @@ assert.match(marketLines[4],/^Fizethetek kártyával/);
 assert.equal(marketQuantity.writingTranslations.length,5);
 assert.equal(marketQuantity.lesson.min,5);
 assert.equal(marketQuantity.check.a[marketQuantity.check.ok],'almát');
+
+const lostProperty=units.find(u=>u.id==='lost-past');
+assert.match(lostProperty.lesson.bridge,/Hol van a kulcs.*Hol hagytam a kulcsot/);
+assert.match(lostProperty.lesson.grammar[1],/Megtaláltam a táskámat.*Találtam egy táskát.*nem találtam meg/);
+assert.match(lostProperty.lesson.composition[1],/5–8 предложений.*конкретной вещью.*По желанию, устно: 1\).*2\).*3\)/);
+const propertyLines=lostProperty.lesson.composition[2].split(' / ');
+assert.equal(propertyLines.length,5);
+assert.match(propertyLines[0],/^Tegnap este.*buszon hagytam a táskámat/);
+assert.match(propertyLines[1],/^Egy fekete hátizsákot/);
+assert.match(propertyLines[2],/^Egy piros füzet/);
+assert.match(propertyLines[4],/^Még nem találtam meg.*tudna segíteni/);
+assert.equal(lostProperty.writingTranslations.length,5);
+assert.equal(lostProperty.lesson.min,5);
+assert.equal(lostProperty.check.a[lostProperty.check.ok],'hívtam');
