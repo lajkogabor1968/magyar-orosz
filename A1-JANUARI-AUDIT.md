@@ -19,3 +19,13 @@ Alapállapot: `1ef7508f3922acfab61cd28cf704792f14bd8163`. A teljes 46 leckés sz
 - A két kötelező rövid ellenőrzőkérdés prioritása: eltérő fordítás/jelentés, új szó, korábban látott szó, írásban ellenőrzött jelentés. Azonos prioritásnál megmarad a történeti 2. és 4. pozíció preferenciája. A kötelező kártyák száma, sorrendje, leckeazonosítók, pontozás és mentések változatlanok.
 - Az A1-es kártya fordításának megnyitása után külön opcionális magyar–orosz példamondat nyitható meg. Nem növeli a kötelező követelményt, nem generál új hangot.
 - Ellenőrzés: `node tools/a1-pedagogy-audit.mjs`: 46/46 szerkezeti ellenőrzés, 24 magas terhelés, 46 maximum opcionális kártya. A mobil/asztali böngészős ellenőrzés külön fut a PR-ban. További pedagógiai feladat: a 24 magas terhelésű lecke konkrét mintamondatai, előtanítása és nyelvi lektorálása; a jelen javítás nem csökkenti a kötelező szókincs tényleges mennyiségét.
+
+## 2026-12-21 – Első hat A1-es lecke példamondatainak felülvizsgálata
+
+- 1. és 6. lecke: a meglévő egyszerű mondatmintákat megtartottuk.
+- 2. lecke: a bemutatkozás és a lenni ige mintái váltják a későbbi nyelvtant használó példákat. A magyar / magyarul különbséget és a te vagy megfelelő orosz értelmezését külön magyarázat támogatja.
+- 3. lecke: egyszerűbb olvasásmondat és nemhez nem kötött testvér-példa.
+- 4. lecke: tárgymegnevezés a már tanult Ez egy szerkezettel; az asztalon helyhatározó a kulcsos párbeszédhez kapcsolódik. Először az egyes számú helymegadásra összpontosítunk.
+- 5. lecke: a víz, tea, tej, sajt és tojás példái a kérek / iszom mintára épülnek, három további tárgyeseti minta került a részletes táblázatba.
+- Összesen 19 példamondat-csere. A címszavak, orosz jelentéscímkék, kötelező sorrend, ellenőrzőkérdések, párbeszédek és mentési kulcsok megmaradtak. A2 változatlan. Új hangfelvétel nem készült; a példák hangminőségét nem lektoráltuk.
+- Automatikus ellenőrzés: az A1 szerkezeti audit konkrét példamondat-ellenőrzésekkel bővült. Ez a szerkesztői áttekintés nem független anyanyelvi lektorálás.

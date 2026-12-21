@@ -24,5 +24,6 @@ for(const [i,{l,rows,check,translation}] of units.entries()){
  if(info.highLoad)high.push(i+1);maxOptional=Math.max(maxOptional,info.optional);
  console.log(label+' '+l.title+' | new core '+info.newCore+' / 10 | changed translation '+info.newSense+' | optional '+info.optional);
 }
+for(const [i,word,example] of [[1,"én","Én jól vagyok."],[1,"nem","Nem, köszönöm."],[1,"ő","Ő tanár."],[2,"testvér","Ő a testvérem."],[3,"asztal","A kulcs az asztalon van."],[3,"kanapé","Ez egy kanapé."],[4,"víz","Vizet kérek."],[4,"sajt","Sajtot kérek."],[4,"tej","Tejet iszom."]])assert.equal(units[i].rows.find(r=>r.hu===word)?.example,example,'A1:'+i+' aligned example '+word);
 assert.equal(headwordHigh.length,24);assert.equal(maxOptional,46);
 console.log('PASS 46 lessons; high new-core lessons:',high.join(', '),'headwords only:',headwordHigh.length,'max optional:',maxOptional);
