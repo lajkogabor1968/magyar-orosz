@@ -178,3 +178,16 @@ for(const [i,marker] of [[1,'vizet kérek'],[2,'levest kérem'],[3,'Külön szer
 assert.equal(restaurant.writingTranslations.length,5);
 assert.equal(restaurant.lesson.min,5);
 assert.equal(restaurant.check.a[restaurant.check.ok],'kérem');
+
+const story=units.find(u=>u.id==='memorable-day');
+assert.match(story.lesson.bridge,/Tegnap.*először → aztán → végül/);
+assert.match(story.lesson.grammar[1],/mert.*потому что.*ezért.*поэтому/);
+assert.match(story.lesson.composition[1],/пять предложений.*По желанию, устно: 1\).*2\).*3\)/);
+const trip=story.lesson.composition[2].split(' / ');
+assert.equal(trip.length,5);
+assert.match(trip[1],/^Először .*, mert /);
+assert.match(trip[2],/^Aztán .*, ezért /);
+assert.match(trip[3],/^Végül /);
+assert.equal(story.writingTranslations.length,5);
+assert.equal(story.lesson.min,5);
+assert.equal(story.check.a[story.check.ok],'ezért');
