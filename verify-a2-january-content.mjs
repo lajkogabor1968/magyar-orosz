@@ -111,3 +111,12 @@ if(process.env.A2_VERIFY_BASE==='1'){
  }
 }
 console.log('PASS: 46 stable A2 lessons, aligned reading/listening, Hungarian audio texts and listening keys unchanged against optional baseline.');
+
+const meeting=units.find(u=>u.id==='unexpected-meeting');
+assert.match(meeting.lesson.bridge,/Mikor\?.*Tegnap.*Mióta élsz itt/);
+assert.match(meeting.lesson.grammar[1],/«два года назад», и «уже два года».*érkeztem.*itt élek/);
+assert.match(meeting.lesson.composition[1],/пять реплик.*один и тот же срок.*1\).*2\).*3\)/);
+assert.equal(meeting.writingTranslations.length,5);
+assert.deepEqual(meeting.lesson.composition[2].split(' / ').slice(1),['Két évvel ezelőtt érkeztem.','És mióta élsz itt?','Két éve itt élek.','Azóta magyarul tanulok.']);
+assert.equal(meeting.lesson.min,5);
+assert.equal(meeting.check.a[meeting.check.ok],'ezelőtt');
