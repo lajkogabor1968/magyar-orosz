@@ -156,3 +156,14 @@ for(const [i,marker] of [[1,'mint'],[2,'sokkal'],[3,'viszont'],[4,'mert']]) asse
 assert.equal(cityVillage.writingTranslations.length,5);
 assert.equal(cityVillage.lesson.min,5);
 assert.equal(cityVillage.check.a[cityVillage.check.ok],'legjobb');
+
+const clothes=units.find(u=>u.id==='clothing-description');
+assert.match(clothes.lesson.bridge,/Ez egy kék kabát.*kék kabátok.*A kabátok kékek/);
+assert.match(clothes.lesson.grammar[1],/«синие пальто».*«пальто синие».*kék kabátok.*A kabátok kékek/);
+assert.match(clothes.lesson.composition[1],/пять фраз.*По желанию, устно: 1\).*2\).*3\)/);
+const fittings=clothes.lesson.composition[2].split(' / ');
+assert.equal(fittings.length,5);
+for(const [i,marker] of [[0,'Kék kabátokat'],[1,'kabátok kékek'],[2,'túl bő'],[3,'jól áll nekem'],[4,'mert']]) assert.ok(fittings[i].includes(marker));
+assert.equal(clothes.writingTranslations.length,5);
+assert.equal(clothes.lesson.min,5);
+assert.equal(clothes.check.a[clothes.check.ok],'kékek');
