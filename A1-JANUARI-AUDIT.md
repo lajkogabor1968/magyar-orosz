@@ -42,3 +42,16 @@ Alap: `8afd6a68fbc614403c12f994a810c7e709fc9f64`. A ténylegesen betöltődő ha
 - 12. lecke: a húsz kártya ismert egzisztenciális mintát használ; számképzés és az életkor számmal írt alakjának kimondása kiegészítve.
 
 29 célzott példamondat és fordítás került a meglévő kártyákhoz. A 46 leckés audit mindet ellenőrzi. Összehasonlítottuk a betöltött A1 kártyaazonosságot/sorrendet, olvasást, párbeszédet, fogalmazást, ellenőrző kérdést és az A2 leckéket a módosítás előtti állapottal: egyeznek. A böngészős teszt külön fut. A nyelvi ellenőrzés szerkesztői, nem független anyanyelvi lektorálás; új hangfelvétel nem készült.
+
+## 2026-12-21 – 13–18. A1-lecke: család, munka, tulajdonságok, birtoklás, hely és irány
+
+Alap: `e9725a1d5a717c411b4c142fb1ca25427830bcf8`. A betöltött 13–18. lecke tíz kötelező kártyáját, nyelvtanát, párbeszédét, olvasását, ellenőrző- és fogalmazási feladatát vizsgáltuk.
+
+- 13.: öt célzott családi példa, a szülő/szüleim és nagyszülő/nagyszüleim alaktani különbsége.
+- 14.: kilenc foglalkozáshoz és munkahelyhez kötött példa, dolgozom/dolgozol összevetése.
+- 15.: négy személyleíró mondat; jelző és állítmány, egyes és többes szám kontrasztja.
+- 16.: kilenc kártya a van/nincs és személyjeles birtok szerkezetet gyakorolja, azonos birtokkal állító és tagadó mondat.
+- 17.: kilenc célzott helymegadó példa; az új tárgy bemutatása és az ismert tárgy helye közti különbség.
+- 18.: kilenc irányt megadó példa; az utca külön ragpárja (utcán/utcára), továbbá a fogalmazási utasítás és modell javítása: ugyanaz a hely, két különböző kérdés (Péter a konyhában van. / Anna a konyhába megy.).
+
+45 célzott példamondat és fordítás, hat nyelvtani táblázat, a 18. lecke egy fogalmazási utasítása és mintája módosult. Az A1 46 leckés audit a 45 párt is ellenőrzi. Az eredeti/candidate betöltött adatok összehasonlítása igazolta: minden A1 kártya címszava, jelentéscímkéje, sorrendje, olvasás, párbeszéd, ellenőrzőkérdés, eredeti minimumpont vagy mondatszám és az A2 leckék változatlanok; az egyetlen szándékos feladatmódosítás a 18. fogalmazási minta és utasítás. Új hangfelvétel nem készült, a jelen ellenőrzés nem független anyanyelvi lektorálás. A böngészős teszt külön fut.
