@@ -415,6 +415,62 @@ function alignA1HealthReviewExamples(){
 }
 alignA1HealthReviewExamples();
 
+// A1 43–46: listening rehearsal, daily routine, polite repair and self-introduction.
+function alignA1FinalReviewExamples(){
+ const edits=[[43,{"reggelizik":["Reggel hétkor reggelizem.","Утром я завтракаю в семь."],"dolgozik":["Egy irodában dolgozom.","Я работаю в офисе."],"beszélget":["A kávézóban beszélgetek a barátommal.","Я разговариваю с другом в кафе."]}],[44,{"segítene":["Segítene, kérem?","Не могли бы вы мне помочь?"],"megismételné":["Megismételné, kérem?","Не могли бы вы повторить?"],"szívesen":["Köszönöm! – Szívesen!","Спасибо! — Не за что!"]}],[45,{"pihenek":["Vasárnap otthon pihenek.","В воскресенье я буду отдыхать дома."]}]];
+ for(const [index,examples] of edits){
+  const lesson=courses.A1[index];
+  if(!lesson)continue;
+  for(const [word,pair] of Object.entries(examples)){
+   (lesson.examples??={})[word]=pair;
+   if(lesson.senses?.[word])lesson.senses[word]=[lesson.senses[word][0],...pair];
+   for(const cards of [lesson.extra,lesson.supplemental]){
+    const card=cards?.find(r=>r[0]===word);
+    if(card){card[2]=pair[0];card[3]=pair[1];}
+   }
+  }
+ }
+ const listening=courses.A1[42];
+ if(listening){
+  listening.grammar[1]+='\n\nТренируйтесь по коротким репликам: сначала слушайте, не читая перевод; затем повторите и проверьте себя по венгерскому тексту. Сравните nyolckor и nyolc óra, tízkor и tíz óra. Слово szívesen имеет два значения в зависимости от ситуации: Igen, szívesen. — Да, с удовольствием. Köszönöm! — Szívesen! — Спасибо! — Не за что! Само повторение за записью не подтверждает правильность произношения; для этого нужна обратная связь.';
+  listening.grammarTable?.push(['kor / kór','возраст / болезнь','o / ó'],['öt / őt','пять / его или её (прямое дополнение)','ö / ő'],['megy / meggy','идёт / вишня','gy / ggy'],['nyolc óra / nyolckor','восемь часов / в восемь часов','число и время события'],['Igen, szívesen. / Köszönöm! — Szívesen!','Да, с удовольствием. / Спасибо! — Не за что!','согласие / ответ на благодарность']);
+ }
+ const routine=courses.A1[43];
+ if(routine){
+  routine.grammar[1]+='\n\nСравните словарную форму (он/она) с формой «я»: reggelizik → reggelizem; dolgozik → dolgozom; beszélget → beszélgetek; lefekszik → lefekszem. Hazamegyek — иду домой (куда?), otthon vagyok — нахожусь дома (где?). Munka után — после работы, utána — после этого.';
+  const changes=[
+   ['Anna reggelizik.','Reggel hétkor reggelizem.','Утром я завтракаю в семь.','reggelizik → reggelizem — я завтракаю'],
+   ['Anna irodában dolgozik.','Egy irodában dolgozom.','Я работаю в офисе.','dolgozik → dolgozom — я работаю'],
+   ['A kávézóban beszélgetünk.','A kávézóban beszélgetek a barátommal.','Я разговариваю с другом в кафе.','beszélget → beszélgetek — я разговариваю']
+  ];
+  for(const rows of [routine.preparation,routine.grammarTable])for(const row of rows||[]){
+   const updated=changes.find(c=>c[0]===row[0]);
+   if(updated)row.splice(0,3,...updated.slice(1));
+  }
+  routine.grammarTable?.push(['reggelizik → reggelizem; dolgozik → dolgozom','завтракает → я завтракаю; работает → я работаю','форма первого лица'],['beszélget → beszélgetek; lefekszik → lefekszem','разговаривает → я разговариваю; ложится спать → я ложусь спать','форма первого лица'],['Hazamegyek. / Otthon vagyok.','Я иду домой. / Я дома.','Hová? / Hol?'],['Munka után bevásárolok. Utána hazamegyek.','После работы я делаю покупки. После этого иду домой.','после чего? / после этого']);
+ }
+ const help=courses.A1[44];
+ if(help){
+  help.grammar[1]+='\n\nВыбирайте форму по ситуации: Segítesz? — Поможешь? (с близким человеком); Segítene, kérem? — Не могли бы вы мне помочь? (вежливо). Megismétled? — Повторишь?; Megismételné, kérem? — Не могли бы вы повторить? Nem értem — не понимаю; Nem tudom — не знаю. Если незнакомо слово, спросите: Mit jelent ez a szó? — Что означает это слово? Пока достаточно запомнить эти выражения целиком.';
+  for(const rows of [help.preparation,help.grammarTable])for(const row of rows||[]){
+   if(row[0]==='Segítene, kérem?')row[1]='Не могли бы вы мне помочь?';
+   if(row[0]==='Megismételné, kérem?')row[1]='Не могли бы вы повторить?';
+   if(row[0]==='Köszönöm! – Szívesen!')row[1]='Спасибо! — Не за что!';
+  }
+  help.grammarTable?.push(['Segítesz? / Segítene, kérem?','Поможешь? / Не могли бы вы мне помочь?','на ты / вежливо'],['Megismétled? / Megismételné, kérem?','Повторишь? / Не могли бы вы повторить?','на ты / вежливо'],['Nem értem a kérdést. / Nem tudom a választ.','Я не понимаю вопрос. / Я не знаю ответа.','понимание / знание'],['Mit jelent ez a szó? / Beszéljen lassabban, kérem!','Что означает это слово? / Говорите медленнее, пожалуйста!','уточнить слово / попросить говорить медленнее']);
+ }
+ const finalLesson=courses.A1[45];
+ if(finalLesson){
+  finalLesson.grammar[1]+='\n\nДля места жительства: Szegeden lakom. — Я живу в Сегеде; egy faluban lakom — я живу в деревне. Для семьи: Van egy gyerekem. — У меня один ребёнок; Két gyerekem van. — У меня двое детей. После числительного существительное в венгерском обычно остаётся в единственном числе. Для языка и увлечений: Magyar nyelvet tanulok. — Я изучаю венгерский язык; Magyarul beszélek. — Я говорю по-венгерски; Szeretek olvasni. — Я люблю читать. Для планов: Szombaton moziba megyek. — В субботу я пойду в кино. С указателем будущего времени возможна форма настоящего.';
+  const at=finalLesson.preparation?.findIndex(r=>r[0]==='Vasárnap pihenek.');
+  if(at>=0)finalLesson.preparation[at]=['Vasárnap otthon pihenek.','В воскресенье я буду отдыхать дома.','pihenek — я отдыхаю; vasárnap — в воскресенье'];
+  finalLesson.grammarTable?.push(['Szegeden lakom. / Egy faluban lakom.','Я живу в Сегеде. / Я живу в деревне.','Hol?'],['Van egy gyerekem. / Két gyerekem van.','У меня один ребёнок. / У меня двое детей.','после числительного единственное число'],['Oroszul beszélek. / Magyar nyelvet tanulok.','Я говорю по-русски. / Я изучаю венгерский язык.','язык общения / объект изучения'],['Szeretek olvasni. / Szombaton moziba megyek.','Я люблю читать. / В субботу я пойду в кино.','увлечение / план']);
+  finalLesson.composition[1]='Напишите 6–8 разных предложений о себе или вымышленном человеке от первого лица: имя, город, работа или учёба, семья, язык, увлечение и по желанию план на выходные. Не требуется сообщать реальные личные данные. Автоматическая проверка проверяет оформление и минимум 5 предложений, а не грамматику, смысл или уровень владения языком. Цель самостоятельной работы — 6–8 предложений. Образец — только подсказка; возможны другие правильные ответы.';
+  finalLesson.composition[2]='Anna vagyok. Szegeden lakom. Egy boltban dolgozom. Két gyerekem van. Oroszul beszélek. Szeretek olvasni. Szombaton moziba megyek.';
+ }
+}
+alignA1FinalReviewExamples();
+
 function lessonKey(){return level+':'+lessonIndex}
 function rememberPractice(kind, ok, prompt, answer, choices, hint, suffix='', context){
  const id=['book',level,lessonIndex,kind,suffix].join(':');
