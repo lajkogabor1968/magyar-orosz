@@ -120,3 +120,17 @@ assert.equal(meeting.writingTranslations.length,5);
 assert.deepEqual(meeting.lesson.composition[2].split(' / ').slice(1),['Két évvel ezelőtt érkeztem.','És mióta élsz itt?','Két éve itt élek.','Azóta magyarul tanulok.']);
 assert.equal(meeting.lesson.min,5);
 assert.equal(meeting.check.a[meeting.check.ok],'ezelőtt');
+
+const hotel=units.find(u=>u.id==='hotel-planning');
+assert.match(hotel.lesson.bridge,/Pénteken.*Hány éjszakára/);
+assert.match(hotel.lesson.grammar[1],/Pénteken.*két éjszakára.*péntektől vasárnapig/);
+assert.match(hotel.lesson.composition[1],/Даты и число ночей должны совпадать.*1\).*2\).*3\)/);
+const hotelModels=hotel.lesson.composition[2].split(' / ');
+assert.equal(hotelModels.length,5);
+const dates=[...hotelModels[1].matchAll(/(\d+)-én/g)].map(([,n])=>Number(n));
+assert.deepEqual(dates,[12,14]);assert.equal(dates[1]-dates[0],2);
+assert.match(hotelModels[2],/^Két éjszakára/);
+assert.match(hotelModels[3],/^Az ár tartalmazza a reggelit\?$/);
+assert.equal(hotel.writingTranslations.length,5);
+assert.equal(hotel.lesson.min,5);
+assert.equal(hotel.check.a[hotel.check.ok],'ra');
