@@ -26,6 +26,33 @@ improveA1Foundations();
 // Extend existing course word lists only after the entire textbook is defined.
 window.TanmuhelyLinkQuizletLessons?.(courses);
 window.TanmuhelyEnrichA1A2?.(courses);
+// A1 first-six editorial review: reuse the lesson's own sentence patterns.
+// Keep headwords, translation labels, card indices and required activities unchanged.
+function alignA1StarterExamples(){
+ const edits=[[1,{"én":["Én jól vagyok.","У меня всё хорошо."],"te":["Te jól vagy.","У тебя всё хорошо."],"ő":["Ő tanár.","Он учитель / она учительница."],"igen":["Igen, jól vagyok.","Да, у меня всё хорошо."],"nem":["Nem, köszönöm.","Нет, спасибо."],"magyar":["Magyar vagyok.","Я венгр / венгерка."]}],[2,{"lány":["A lány olvas.","Девочка читает."],"testvér":["Ő a testvérem.","Это мой брат / моя сестра."]}],[3,{"ház":["Ez egy ház.","Это дом."],"lakás":["Ez egy lakás.","Это квартира."],"asztal":["A kulcs az asztalon van.","Ключ на столе."],"ablak":["Ez egy ablak.","Это окно."],"ágy":["Ez egy ágy.","Это кровать."],"kanapé":["Ez egy kanapé.","Это диван."]}],[4,{"víz":["Vizet kérek.","Мне воды, пожалуйста."],"tea":["Egy teát kérek.","Чашку чая, пожалуйста."],"tej":["Tejet iszom.","Я пью молоко."],"sajt":["Sajtot kérek.","Мне сыра, пожалуйста."],"tojás":["Egy tojást kérek.","Мне одно яйцо, пожалуйста."]}]];
+ for(const [index,examples] of edits){
+  const lesson=courses.A1[index];
+  for(const [word,pair] of Object.entries(examples)){
+   (lesson.examples??={})[word]=pair;
+   if(lesson.senses?.[word])lesson.senses[word]=[lesson.senses[word][0],...pair];
+   for(const cards of [lesson.extra,lesson.supplemental]){
+    const card=cards?.find(r=>r[0]===word);
+    if(card){card[2]=pair[0];card[3]=pair[1];}
+   }
+  }
+ }
+ const intro=courses.A1[1];
+ intro.preparation.push(['Anna magyarul beszél.','Анна говорит по-венгерски.','Magyar vagyok. — Я венгр / венгерка. Magyarul — по-венгерски.']);
+ intro.preparation[1][2]+=' Vagy — форма lenni для te (ты); в русском переводе глагол обычно опускается.';
+ const family=courses.A1[2];
+ family.grammarTable.push(['Ő a testvérem.','Это мой брат / моя сестра.','testvér → testvérem; пол уточняется по контексту']);
+ const home=courses.A1[3];
+ home.grammar[1]+='\n\nСначала научитесь отвечать на Hol van a kulcs? двумя способами: Az asztalon van. / A szobában van. Множественное число и отрицание можно повторить после основных примеров.';
+ const food=courses.A1[4];
+ food.grammarTable.push(['Sajtot kérek.','Мне сыра, пожалуйста.','sajt → sajtot'],['Egy tojást kérek.','Мне одно яйцо, пожалуйста.','tojás → tojást'],['Tejet iszom.','Я пью молоко.','tej → tejet']);
+}
+alignA1StarterExamples();
+
 let writingMisses=0;
 let spokenTargetSentence='';
 let guided=false;
