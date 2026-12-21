@@ -211,6 +211,37 @@ function alignA1QuestionNumberExamples(){
 }
 alignA1QuestionNumberExamples();
 
+
+// A1 13–18: examples tied to family, work, possession and location/direction.
+function alignA1FamilyLocationExamples(){
+ const edits=[[12,{"öcs":["Péter az öcsém.","Петер — мой младший брат."],"húg":["Éva a húgom.","Ева — моя младшая сестра."],"nővér":["Kata a nővérem.","Ката — моя старшая сестра."],"szülő":["A szüleim itt laknak.","Мои родители живут здесь."],"testvér":["Ő a testvérem.","Это мой брат / моя сестра."]}],[13,{"tanár":["Tanár vagyok.","Я учитель / учительница."],"tanárnő":["A tanárnő az iskolában dolgozik.","Учительница работает в школе."],"magyartanár":["Anna magyartanár.","Анна — учительница венгерского языка."],"orvos":["Az orvos a kórházban dolgozik.","Врач работает в больнице."],"eladó":["Az eladó a boltban dolgozik.","Продавец работает в магазине."],"pincér":["A pincér az étteremben dolgozik.","Официант работает в ресторане."],"dolgozik":["Hol dolgozol?","Где ты работаешь?"],"iskola":["Az iskolában dolgozom.","Я работаю в школе."],"kórház":["A kórházban dolgozom.","Я работаю в больнице."]}],[14,{"kedves":["A tanár kedves.","Учитель приветливый."],"fiatal":["Éva fiatal.","Ева молодая."],"magas":["Péter magas.","Петер высокий."],"alacsony":["Anna alacsony.","Анна невысокая."]}],[15,{"könyv":["Van egy könyvem.","У меня есть книга."],"táska":["Van egy táskám.","У меня есть сумка."],"autó":["Nincs autóm.","У меня нет машины."],"testvér":["Van egy testvérem.","У меня есть брат или сестра."],"barát":["Van egy barátom.","У меня есть друг."],"telefon":["Van telefonom.","У меня есть телефон."],"kulcs":["Van kulcsod?","У тебя есть ключ?"],"család":["Van családom.","У меня есть семья."],"nem":["Nem, nincs autóm.","Нет, у меня нет машины."]}],[16,{"konyha":["A konyhában van egy asztal.","На кухне есть стол."],"nappali":["A lámpa a nappaliban van.","Лампа в гостиной."],"hálószoba":["Az ágy a hálószobában van.","Кровать в спальне."],"lakás":["Anna a lakásban van.","Анна в квартире."],"szoba":["A szobában van egy szekrény.","В комнате есть шкаф."],"asztal":["Az asztal a konyhában van.","Стол на кухне."],"szekrény":["A szekrény a szobában van.","Шкаф в комнате."],"lámpa":["A nappaliban van egy lámpa.","В гостиной есть лампа."],"ágy":["Hol van az ágy?","Где кровать?"]}],[17,{"iskola":["Éva az iskolába megy.","Ева идёт в школу."],"bolt":["A boltba megyek.","Я иду в магазин."],"ház":["Péter a házba megy.","Петер входит в дом."],"szoba":["A szobába megyek.","Я иду в комнату."],"lakás":["Anna a lakásba megy.","Анна входит в квартиру."],"konyha":["Anna a konyhába megy.","Анна идёт на кухню."],"park":["A parkba megyek.","Я иду в парк."],"utca":["Az utcára megyek.","Я выхожу на улицу."],"könyvtár":["A könyvtárba megyek.","Я иду в библиотеку."]}]];
+ for(const [index,examples] of edits){
+  const lesson=courses.A1[index];
+  if(!lesson)continue;
+  for(const [word,pair] of Object.entries(examples)){
+   (lesson.examples??={})[word]=pair;
+   if(lesson.senses?.[word])lesson.senses[word]=[lesson.senses[word][0],...pair];
+   for(const cards of [lesson.extra,lesson.supplemental]){
+    const card=cards?.find(r=>r[0]===word);
+    if(card){card[2]=pair[0];card[3]=pair[1];}
+   }
+  }
+ }
+ courses.A1[12]?.grammarTable?.push(['szülő → szülőm → szüleim','родитель → мой родитель → мои родители','szüleim — форма для нескольких родственников'],['nagyszülő → nagyszülőm → nagyszüleim','бабушка или дедушка → моя бабушка или мой дедушка → мои бабушка и дедушка','запомните особую форму множественного числа']);
+ courses.A1[13]?.grammarTable?.push(['Hol dolgozol? — A boltban dolgozom.','Где ты работаешь? — Я работаю в магазине.','te: dolgozol; én: dolgozom; bolt → boltban']);
+ courses.A1[14]?.grammarTable?.push(['kedves tanár / kedves tanárok','приветливый учитель / приветливые учителя','перед существительным прилагательное не получает -k'],['A tanár kedves. / A tanárok kedvesek.','Учитель приветливый. / Учителя приветливые.','прилагательное-сказуемое согласуется по числу']);
+ courses.A1[15]?.grammarTable?.push(['Van telefonom. / Van telefonod?','У меня есть телефон. / У тебя есть телефон?','telefon → telefonom / telefonod'],['Van autóm. / Nincs autóm.','У меня есть машина. / У меня нет машины.','меняется van / nincs, форма autóm остаётся']);
+ courses.A1[16]?.grammarTable?.push(['A szobában van egy szekrény. / A szekrény a szobában van.','В комнате есть шкаф. / Шкаф в комнате.','сначала сообщаем о наличии нового предмета; затем указываем место известного предмета']);
+ const direction=courses.A1[17];
+ if(direction){
+  direction.grammar[1]+='\n\nУ слова utca другая пара: utcán — на улице (где?), utcára — на улицу (куда?). Эти формы пока запомните как готовый пример; не все названия мест образуют направление с -ba/-be.';
+  direction.grammarTable?.push(['utcán — utcára','на улице — на улицу','Hol? — Hová?; отдельная модель, не -ban/-ba']);
+  direction.composition[1]='Напишите пять разных коротких предложений: один вопрос Hová?, два предложения о движении и ещё две фразы с одним и тем же местом: первая отвечает на Hol?, вторая — на Hová?.';
+  direction.composition[2]='Hová mész? / A boltba megyek. / Éva az iskolába megy. / Péter a konyhában van. / Anna a konyhába megy.';
+ }
+}
+alignA1FamilyLocationExamples();
+
 function lessonKey(){return level+':'+lessonIndex}
 function rememberPractice(kind, ok, prompt, answer, choices, hint, suffix='', context){
  const id=['book',level,lessonIndex,kind,suffix].join(':');
