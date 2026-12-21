@@ -191,3 +191,16 @@ assert.match(trip[3],/^Végül /);
 assert.equal(story.writingTranslations.length,5);
 assert.equal(story.lesson.min,5);
 assert.equal(story.check.a[story.check.ok],'ezért');
+
+const family=units.find(u=>u.id==='family-possessive');
+assert.match(family.lesson.bridge,/Van testvéred.*a testvérem.*a testvéreim/);
+assert.match(family.lesson.grammar[1],/barátom.*barátaim.*-i-.*-m.*Két testvérem van/);
+assert.match(family.lesson.composition[1],/пять предложений.*две формы на -im.*По желанию, устно: 1\).*2\).*3\)/);
+const familyInvite=family.lesson.composition[2].split(' / ');
+assert.equal(familyInvite.length,5);
+assert.match(familyInvite[1],/A nagymamám főz/);
+assert.match(familyInvite[2],/testvéreim.*barátaim/);
+assert.match(familyInvite[4],/Délre várunk/);
+assert.equal(family.writingTranslations.length,5);
+assert.equal(family.lesson.min,5);
+assert.equal(family.check.a[family.check.ok],'barátaim');
