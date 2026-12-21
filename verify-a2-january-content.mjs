@@ -145,3 +145,14 @@ for(const [i,prefix] of ['Már','Tavaly először','Eddig','Még soha nem','Szer
 assert.equal(experience.writingTranslations.length,5);
 assert.equal(experience.lesson.min,5);
 assert.equal(experience.check.a[experience.check.ok],'nem');
+
+const cityVillage=units.find(u=>u.id==='city-village');
+assert.match(cityVillage.lesson.bridge,/Itt lakom.*a városban.*a faluban/);
+assert.match(cityVillage.lesson.grammar[1],/csendesebb, mint a város.*Sokkal.*viszont/);
+assert.match(cityVillage.lesson.composition[1],/пять фраз.*объясните, где.*1\).*2\).*3\)/);
+const comparisons=cityVillage.lesson.composition[2].split(' / ');
+assert.equal(comparisons.length,5);
+for(const [i,marker] of [[1,'mint'],[2,'sokkal'],[3,'viszont'],[4,'mert']]) assert.ok(comparisons[i].includes(marker));
+assert.equal(cityVillage.writingTranslations.length,5);
+assert.equal(cityVillage.lesson.min,5);
+assert.equal(cityVillage.check.a[cityVillage.check.ok],'legjobb');
