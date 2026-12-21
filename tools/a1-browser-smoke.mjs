@@ -747,4 +747,22 @@ await test('Anna due dialogue review is visible on home, review and practice and
  await p.clock.setFixedTime(new Date(2026,11,22,12));await p.reload();assert.match(await p.locator('#annaDialogueHomeReview').innerText(),/на сегодня: 2/);
  await navigateHome(p,'review');await p.locator('#annaDialogueReviewPage').click();await p.waitForURL(/a1-anna-dialogus.html\?review=1&from=review/);assert.equal(await p.locator('#rpReviewPanel').isVisible(),true);await p.locator('#rpCourseBack').click();assert.equal(await p.locator('#workshop-review').isVisible(),true);
 });
+await test('Anna progress transfer uses validated schedules, best scores and conservative merge',viewport,async p=>{
+ const scoreKey='magyarorosz.a1-anna-dialogues.v1',reviewKey='magyarorosz.a1-anna-dialogues.review.v2',legacyKey='magyarorosz.a1-anna-dialogues.review.v1';
+ const apple=JSON.stringify(['market','Hány almát kér?']),milk=JSON.stringify(['market','Mennyi tejet kér?']);
+ await p.clock.setFixedTime(new Date(2026,11,21,12));
+ await open(p,'haladas-mentes.html');const day=await p.evaluate(()=>window.AnnaDialogueReview.reviewToday());
+ await p.evaluate(({scoreKey,reviewKey,apple,day})=>{localStorage.setItem(scoreKey,JSON.stringify({market:3,_modes:{market:{standard:3,listen:1}}}));localStorage.setItem(reviewKey,JSON.stringify([[apple,{stage:2,day:day+3}]]))},{scoreKey,reviewKey,apple,day});
+ await p.locator('details').first().locator('summary').click();await p.locator('#progressBackupShowText').click();const raw=await p.locator('#progressBackupText').inputValue(),backup=JSON.parse(raw);
+ assert.equal(JSON.parse(backup.data[scoreKey]).market,3);assert.deepEqual(JSON.parse(backup.data[reviewKey]),[[apple,{stage:2,day:day+3}]]);
+ await p.evaluate(({scoreKey,reviewKey,apple,milk,day})=>{localStorage.setItem(scoreKey,JSON.stringify({market:2,cafe:3,_modes:{market:{listen:2,guided:true}}}));localStorage.setItem(reviewKey,JSON.stringify([[apple,{stage:1,day:day+1}],[milk,{stage:0,day}]]))},{scoreKey,reviewKey,apple,milk,day});
+ await p.locator('#progressBackupUseText').click();assert.equal(await p.locator('#progressBackupPreview').isVisible(),true);await p.locator('#progressBackupCancel').click();assert.equal(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).market,scoreKey),2);
+ await p.locator('#progressBackupUseText').click();await p.locator('#progressBackupApprove').click();let scores=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),scoreKey);assert.deepEqual(scores,{market:3,cafe:3,_modes:{market:{listen:2,guided:true,standard:3}}});let records=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),reviewKey);assert.deepEqual(records,[[apple,{stage:1,day:day+1}],[milk,{stage:0,day}]]);
+ const invalid=JSON.parse(raw);invalid.data[reviewKey]=JSON.stringify([[apple,{stage:9,day}]]);invalid.data[scoreKey]=JSON.stringify({market:0,shop:3});await p.locator('#progressBackupText').fill(JSON.stringify(invalid));await p.locator('#progressBackupUseText').click();assert.equal(await p.locator('#progressBackupPreview').isVisible(),false);assert.match(await p.locator('#progressBackupStatus').innerText(),/не импортированы/);assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),scoreKey),scores);
+ await p.evaluate(({scoreKey,reviewKey,legacyKey,milk})=>{localStorage.removeItem(scoreKey);localStorage.removeItem(reviewKey);localStorage.setItem(legacyKey,JSON.stringify([milk]))},{scoreKey,reviewKey,legacyKey,milk});
+ await p.locator('#progressBackupShowText').click();assert.deepEqual(JSON.parse(JSON.parse(await p.locator('#progressBackupText').inputValue()).data[reviewKey]),[[milk,{stage:0,day}]]);assert.equal(await p.evaluate(k=>localStorage.getItem(k),reviewKey),null);
+ await p.locator('#progressBackupText').fill(raw);await p.locator('#progressBackupUseText').click();await p.locator('#progressBackupApprove').click();
+ assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),reviewKey),[[milk,{stage:0,day}],[apple,{stage:2,day:day+3}]]);
+ await open(p,'index.html');assert.match(await p.locator('#annaDialogueHomeReview').innerText(),/на сегодня: 1/);await p.locator('#annaDialogueHomeReview').click();await p.waitForURL(/a1-anna-dialogus\.html\?review=1&from=home/);await p.locator('#rpReviewPanel').waitFor({state:'visible'});assert.match(await p.locator('#rpReviewQuestion').innerText(),/Mennyi tejet kér/);
+});
 }}finally{await browser.close()}console.log('Passed scenarios:',passed);
