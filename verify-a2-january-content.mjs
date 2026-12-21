@@ -230,3 +230,16 @@ assert.match(trainOptions[3],/választjuk, mert.*húsz percünk/);
 assert.equal(transferTrip.writingTranslations.length,5);
 assert.equal(transferTrip.lesson.min,5);
 assert.equal(transferTrip.check.a[transferTrip.check.ok],'szállnunk');
+
+const weekendPlanUnit=units.find(u=>u.id==='weekend-future');
+assert.match(weekendPlanUnit.lesson.bridge,/holnap.*Ha lenne/);
+assert.match(weekendPlanUnit.lesson.grammar[1],/Ha lenne kertem.*Ha esik az eső/);
+assert.match(weekendPlanUnit.lesson.composition[1],/пять фраз.*ha \+ настоящее время.*fog \+ инфинитив.*не нужно «бы».*По желанию, устно: 1\).*2\).*3\)/);
+const weekendPlans=weekendPlanUnit.lesson.composition[2].split(' / ');
+assert.equal(weekendPlans.length,5);
+assert.match(weekendPlans[2],/^Ha esik az eső,.*múzeumba megyünk/);
+assert.match(weekendPlans[3],/fogok ebédelni/);
+assert.match(weekendPlans[4],/Neked megfelel/);
+assert.equal(weekendPlanUnit.writingTranslations.length,5);
+assert.equal(weekendPlanUnit.lesson.min,5);
+assert.equal(weekendPlanUnit.check.a[weekendPlanUnit.check.ok],'sütni');
