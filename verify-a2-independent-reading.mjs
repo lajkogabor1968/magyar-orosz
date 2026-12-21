@@ -5,10 +5,11 @@ const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const ctx={window:{}};
 runInNewContext(read('a2-guided-lessons.js'),ctx);
 const units=ctx.window.A2Units,bank=ctx.window.A2IndependentReading;
-const ids=units.slice(0,10).map(u=>u.id);
+const ids=units.slice(0,20).map(u=>u.id);
 assert.deepEqual(Object.keys(bank),Array.from(ids));
+assert.deepEqual([...new Set(Object.values(bank).map(a=>a.answer))].sort(),[0,1,2],'varied stored answer positions');
 const nonempty=s=>typeof s==='string'&&s.trim();
-for(const u of units.slice(0,10)){
+for(const u of units.slice(0,20)){
  const a=bank[u.id];assert.equal(a.lines.length,5,u.id);
  assert(a.lines.every(row=>row.length===2&&row.every(nonempty)&&/[А-Яа-яЁё]/u.test(row[1])),u.id);
  assert(a.lines.every(([hu])=>!u.lesson.dialogue.includes(hu)),u.id+' independent text');
@@ -48,5 +49,6 @@ render(feedback);panel=find(root,'a2IndependentReading');
 answers=panel.children.at(-2);status=panel.children.at(-1);wrong=answers.children.filter(b=>b.textContent!==bank.parcel.options[0]);
 wrong[0].onclick();wrong[1].onclick();assert(answers.children.every(b=>b.disabled));assert.match(status.textContent,/Правильный ответ/);
 assert.equal(root.children.length,2,'repeat renders remove the previous panel');
+runtime.lessonIndex=14;render(feedback);panel=find(root,'a2IndependentReading');answers=panel.children.at(-2);status=panel.children.at(-1);const correct2=answers.children.find(b=>b.textContent===bank.weekday.options[bank.weekday.answer]);correct2.onclick();assert.match(status.textContent,/Верно/,'non-zero correct index');
 runtime.level='A1';render(feedback);assert.equal(root.children.length,1,'A1 has no extra A2 practice');
-console.log('PASS: 10 independent 5-line bilingual texts, retry, model feedback, no score or stored progress changes.');
+console.log('PASS: 20 independent 5-line bilingual texts, retry, model feedback, no score or stored progress changes.');
