@@ -103,7 +103,7 @@ for(const [index,lesson] of courses.A1.entries()){
  if(!question||!Array.isArray(question.a)||!Number.isInteger(question.ok)||question.ok<0||question.ok>=question.a.length||!question.why?.trim())fail(id,'GRAMMAR_KEY','A nyelvtani kérdés javítókulcsa vagy magyarázata hiányzik.');
  else if(new Set(question.a.map(x=>x.trim())).size!==question.a.length)fail(id,'GRAMMAR_DUPLICATE','A nyelvtani kérdésnél azonos válaszlehetőségek vannak.');
  if(rowFn){
-  const displayed=runInNewContext(`${rowFn};rows()`,{window:context.window,level:'A1',lessonIndex:index,lesson:()=>lesson});
+  const displayed=runInNewContext(`const courses={A1:{[lessonIndex]:lesson()}};\n${rowFn};rows()`,{window:context.window,level:'A1',lessonIndex:index,lesson:()=>lesson});
   if(displayed.length<lesson.words.length||displayed.some(row=>!row.hu?.trim()||!row.ru?.trim()||!row.example?.trim()||!row.translation?.trim()))fail(id,'VISIBLE_CARDS','A tanuló nem látja valamennyi szó jelentését és mondatpéldáját.');
  }
 }
@@ -120,7 +120,7 @@ if(!countFn||!orderFn||!poolFn||!/function resumeQuiz\(\)\{\s*quizAnswers=\[\];\
  !/const distractors=quizDistractorPool\(w,testOrder\)/.test(book)||!rowFn){
  fail('A1','UNVERIFIED_QUIZ_WORDS','A záróteszt feladatainak és válaszlehetőségeinek forrása nem ellenőrizhető.');
 }else for(const [index,lesson] of courses.A1.entries()){
- const cards=runInNewContext(`${rowFn};rows()`,{window:context.window,level:'A1',lessonIndex:index,lesson:()=>lesson});
+ const cards=runInNewContext(`const courses={A1:{[lessonIndex]:lesson()}};\n${rowFn};rows()`,{window:context.window,level:'A1',lessonIndex:index,lesson:()=>lesson});
  const {n,first,choices}=runInNewContext(`${countFn};${orderFn};${poolFn};
   const order=initialTestOrder(),n=requiredCardCount();
   ({n,first:order.slice(0,n),choices:quizDistractorPool(cards,order).map(card=>card.hu)})`,

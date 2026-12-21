@@ -1,3 +1,4 @@
+import {workshopPanel,workshopPractice} from './test-workshop-navigation.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const base=process.env.GUEST_ENTRY_URL||'http://127.0.0.1:8765/';
@@ -26,7 +27,7 @@ try{
 
   await p.goto(url('index.html?level=B2'));
   assert.equal(await p.locator('#landingLevelMenu input:checked').inputValue(),'B2');
-  await p.locator('#landingExtras > summary').click();
+  await workshopPanel(p,'settings');
   assert.equal(await p.locator('#homeOptionalAccount').isVisible(),false);
   await p.locator('#premiumOverview > summary').click();
   const option=p.locator('#homeOptionalAccount');

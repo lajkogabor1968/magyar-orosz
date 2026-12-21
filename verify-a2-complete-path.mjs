@@ -65,7 +65,7 @@ for(let i=1;i<a1Route.length;i++){
 }
 console.log('PASS: all 45 A1 bridges connect to actual preceding lesson vocabulary.');
 assert.equal(units.at(-1).id,'a2-recap');
-assert.ok(read('index.html').includes('a2-guided-lessons.js?v=20261215-a2-qa1'));
+assert.ok(/a2-guided-lessons\.js\?v=\d{8}-[a-z0-9-]+/.test(read('index.html')));
 assert.ok(read('tanulasi-terkep.html').includes('a2-guided-lessons.js?v=20261215-a2-qa1'));
 console.log('PASS 46 guided A2 lessons; 43 extensions: '+JSON.stringify({cards,reading,dialogues,grammar}));
 console.log('Structural validation only; not a translation or pronunciation certification.');

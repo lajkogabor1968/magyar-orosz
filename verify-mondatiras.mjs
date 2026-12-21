@@ -1,3 +1,4 @@
+import {workshopPanel,workshopPractice} from './test-workshop-navigation.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
@@ -41,7 +42,7 @@ try {
     } else {
       await page.goto(base);
       const link = page.locator('a[href="./mondatiras.html"]');
-      await page.locator('#landingExtras > summary').click();
+      await workshopPractice(page);
       await link.click();
     }
     assert.equal(page.url(),expected.href);

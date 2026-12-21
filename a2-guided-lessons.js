@@ -3124,7 +3124,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Kérek és kérem",
+        "Неопределённое и определённое спряжение · Kérek és kérem",
         "Kérek egy levest — неопределённое дополнение; kérem ezt a levest — определённое. Ebből и abból обозначают выбор из указанного продукта.",
         "Kérek egy levest. — Kérem ezt a levest."
       ],
@@ -3311,7 +3311,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Fokozás: jobb, több, legjobb",
+        "Степени сравнения · jobb, több, legjobb",
         "Сравнительная степень образуется с -bb; особые формы jó → jobb, sok → több. Превосходная степень: legjobb. Sokkal усиливает сравнение.",
         "A falu csendesebb, mint a város. — Itt sokkal jobb a levegő."
       ],
@@ -3494,7 +3494,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Melléknév többes számban",
+        "Прилагательное во множественном числе · Melléknév többes számban",
         "Перед существительным прилагательное не получает множественное окончание: kék kabátok. В роли сказуемого: A kabátok kékek. Jól áll neked — тебе идёт.",
         "Kék kabátokat keresek. — A kabátok kékek."
       ],
@@ -3677,7 +3677,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Időtartam: -ra/-re",
+        "На какой срок? · -ra/-re",
         "Для запланированной длительности: három napra, két éjszakára. Для цены или услуги: a reggeli benne van az árban; a parkolásért külön fizetünk.",
         "Három napra utazunk. — Két éjszakára foglalok szobát."
       ],
@@ -3864,7 +3864,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Ezelőtt és -ja/-je",
+        "Как давно? · ezelőtt и -ja/-je",
         "Öt évvel ezelőtt указывает на событие в прошлом; öt éve itt élek — продолжающееся действие. Azóta — с тех пор.",
         "Két évvel ezelőtt érkeztem. — Két éve itt élek."
       ],
@@ -4047,7 +4047,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Már, még, még soha",
+        "Уже, ещё, ещё ни разу · már, még, még soha",
         "Для жизненного опыта в венгерском используется прошедшее время. Már — уже; még nem — ещё не; még soha nem — ещё ни разу не. Eddig — до настоящего момента.",
         "Már jártam Pécsen. — Még nem voltam Egerben."
       ],
@@ -4571,7 +4571,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Helyragok: -hoz, -nál, -tól",
+        "Местные окончания · -hoz, -nál, -tól",
         "-hoz/-hez/-höz — направление к объекту; -nál/-nél — нахождение у объекта; -tól/-től — движение от объекта.",
         "Az ablakhoz teszem a széket. — A szék az ablaknál van."
       ],
@@ -4738,7 +4738,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Igevonzatok: jelentkezik valamire",
+        "Управление глаголов · jelentkezik valamire",
         "Учите глагол вместе с окончанием: jelentkezik tanfolyamra, részt vesz tanfolyamon, érdeklődik valami iránt.",
         "Jelentkezem egy tanfolyamra. — Részt veszek a tanfolyamon."
       ],
@@ -4905,7 +4905,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Részeshatározó: -nak/-nek",
+        "Кому? · -nak/-nek",
         "-nak/-nek обозначает получателя: Annának veszek könyvet. Личные формы: nekem, neked, neki, nekünk, nektek, nekik.",
         "Annának veszek virágot. — Péternek adok egy könyvet."
       ],
@@ -5072,7 +5072,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Tud, lehet, -hat/-het",
+        "Умение и возможность · tud, lehet, -hat/-het",
         "Tudok úszni — умею плавать; lehet úszni — можно плавать; úszhatok — могу плавать (возможность или разрешение).",
         "Tudok úszni. — Itt lehet úszni."
       ],
@@ -5239,7 +5239,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Névutók: előtt, mögött, mellett, között",
+        "Послелоги · előtt, mögött, mellett, között",
         "Венгерские послелоги стоят после существительного: a ház előtt, a bolt mellett. Для направления используются elé, mögé, mellé, közé.",
         "A ház előtt állok. — A ház elé megyek."
       ],
@@ -5339,7 +5339,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         "közül"
       ],
       "ok": 0,
-      "why": "Hol? — között; hová? — közé."
+      "why": "Hol? — где? között (между); hová? — куда? közé (в пространство между)."
     },
     "writingTranslations": [
       "Идите …",
@@ -5406,7 +5406,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Függő közlés: hogy",
+        "Косвенная речь · hogy",
         "Azt mondta, hogy … передаёт содержание речи. Лицо глагола меняется в зависимости от того, кто выполняет действие.",
         "Anna: „Később jövök.” — Anna azt mondta, hogy később jön."
       ],
@@ -5573,7 +5573,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Szabad, tilos, nem kell",
+        "Разрешение, запрет и отсутствие необходимости · szabad, tilos, nem kell",
         "Szabad + инфинитив — разрешено; tilos + инфинитив — запрещено; nem kell — нет необходимости, а не запрет.",
         "Itt szabad fényképezni. — Itt tilos enni."
       ],
@@ -5740,7 +5740,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Már, még nem, -on/-en/-ön",
+        "Уже, ещё нет; местные окончания · már, még nem, -on/-en/-ön",
         "Már megérkezett — уже прибыл; még nem érkezett meg — ещё не прибыл. При отрицании приставка обычно отделяется.",
         "Már megérkezett a csomag. — Még nem érkezett meg."
       ],
@@ -5907,7 +5907,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Egymás és -val/-vel",
+        "Взаимные действия и совместность · egymás és -val/-vel",
         "Egymásnak — друг другу; egymással — друг с другом. -val/-vel обычно уподобляется конечной согласной: szomszéd → szomszéddal.",
         "A szomszédommal beszélgetek. — Segítünk egymásnak."
       ],
@@ -6007,7 +6007,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         "egymáshoz"
       ],
       "ok": 0,
-      "why": "Segít valakinek: -nak/-nek."
+      "why": "Глагол segít требует формы «кому?» с -nak/-nek: segít valakinek, segítünk egymásnak."
     },
     "writingTranslations": [
       "С соседом …",
@@ -6074,7 +6074,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Ismétlés: múlt, jövő, feltételes",
+        "Повторение: прошедшее, будущее, условное наклонение · múlt, jövő, feltételes",
         "Tegnap dolgoztam — прошлое; holnap dolgozni fogok — будущее; szeretnék pihenni — желание. Выбирайте форму по смыслу и определённости объекта.",
         "Tegnap megvettem a jegyet. — Holnap utazni fogok."
       ],
@@ -6190,3 +6190,237 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
 ]);
   return units;
 })();
+
+// Optional, lesson-specific A2 phrase retrieval. The original card and quiz IDs remain unchanged.
+window.A2ContextPhrases = {
+  "core-1": [
+    "Visszahívnál később?",
+    "Ты мог(ла) бы перезвонить позже?",
+    "visszahív – перезвонить; -nál выражает просьбу"
+  ],
+  "core-2": [
+    "Mikor költözhetünk be?",
+    "Когда мы можем въехать?",
+    "beköltözik – въезжать; -het указывает на возможность"
+  ],
+  "core-3": [
+    "Tegnap korábban értem haza.",
+    "Вчера я вернулся(-ась) домой раньше.",
+    "hazaér – добираться домой; korábban – раньше"
+  ],
+  "parcel": [
+    "Hol vehetem át a csomagot?",
+    "Где я могу забрать посылку?",
+    "átvesz – забрать, получить; hol? – где?"
+  ],
+  "appointment": [
+    "Áttehetnénk az időpontot péntekre?",
+    "Могли бы мы перенести запись на пятницу?",
+    "áttesz – перенести; péntekre – на пятницу"
+  ],
+  "market": [
+    "Mennyibe kerül egy kiló körte?",
+    "Сколько стоит килограмм груш?",
+    "mennyibe kerül – сколько стоит"
+  ],
+  "train": [
+    "Melyik vágányról indul a vonat?",
+    "С какого пути отправляется поезд?",
+    "vágányról: откуда? -ról/-ről"
+  ],
+  "repair": [
+    "Csöpög a csap, ezért szerelőt hívtam.",
+    "Кран капает, поэтому я вызвал(а) мастера.",
+    "csöpög – капать; ezért – поэтому"
+  ],
+  "invitation": [
+    "Mit vigyek magammal a vacsorára?",
+    "Что мне взять с собой на ужин?",
+    "magammal – с собой; vigyek – форма просьбы о совете"
+  ],
+  "lost": [
+    "Nem találom a pénztárcámat.",
+    "Я не могу найти свой кошелёк.",
+    "pénztárca – кошелёк; -mat – мой предмет как дополнение"
+  ],
+  "pharmacy": [
+    "El tudná magyarázni az utasítást?",
+    "Не могли бы вы объяснить инструкцию?",
+    "elmagyaráz – объяснить; tudná – вежливая просьба"
+  ],
+  "clothes": [
+    "Van ebből egy nagyobb méret?",
+    "Есть ли это на размер больше?",
+    "ebből – из этого / этой модели; nagyobb – больше"
+  ],
+  "workhelp": [
+    "Meg tudnád mutatni, hogyan működik?",
+    "Можешь показать, как это работает?",
+    "működik – работать; hogyan – как"
+  ],
+  "new-colleague": [
+    "Bemutatom az új kollégát a többieknek.",
+    "Я представлю нового коллегу остальным.",
+    "bemutat valakit valakinek – знакомить кого-то с кем-то"
+  ],
+  "weekday": [
+    "Munka után bevásárolni szoktam.",
+    "После работы я обычно хожу за покупками.",
+    "bevásárol – покупать продукты; szoktam + инфинитив"
+  ],
+  "neighbourhood": [
+    "Gyalog tíz perc a megálló.",
+    "До остановки десять минут пешком.",
+    "gyalog – пешком; megálló – остановка"
+  ],
+  "culture-leisure": [
+    "Elfogytak a jegyek a koncertre.",
+    "Билеты на концерт закончились.",
+    "elfogy – закончиться; koncertre – на концерт"
+  ],
+  "doctor": [
+    "Két napja fáj a torkom.",
+    "У меня уже два дня болит горло.",
+    "torkom – моё горло; két napja – уже два дня"
+  ],
+  "emotions": [
+    "Örülök a jó hírnek.",
+    "Я рад(а) хорошей новости.",
+    "örül valaminek – радоваться чему-либо"
+  ],
+  "technology": [
+    "Nem csatlakozik a telefonom a hálózathoz.",
+    "Мой телефон не подключается к сети.",
+    "csatlakozik valamihez – подключаться к чему-либо"
+  ],
+  "wishes": [
+    "Szívesen laknék egy kertes házban.",
+    "Я с удовольствием жил(а) бы в доме с садом.",
+    "laknék – жил(а) бы; kertes ház – дом с садом"
+  ],
+  "lost-past": [
+    "Csak otthon vettem észre, hogy nincs meg a kulcsom.",
+    "Только дома я заметил(а), что ключа нет.",
+    "észrevesz – заметить; nincs meg – не находится"
+  ],
+  "market-quantity": [
+    "Készpénzzel vagy kártyával fizethetünk?",
+    "Можем заплатить наличными или картой?",
+    "készpénz – наличные; kártyával – картой"
+  ],
+  "weekend-future": [
+    "Ha jó idő lesz, kirándulni fogunk.",
+    "Если будет хорошая погода, мы поедем на прогулку.",
+    "kirándul – отправляться на прогулку; fogunk + инфинитив"
+  ],
+  "travel-personal": [
+    "Mikor kell átszállnom?",
+    "Когда мне нужно пересесть?",
+    "átszállnom – мне пересесть; kell + личный инфинитив"
+  ],
+  "professions-role": [
+    "Pincérként dolgoztam két évig.",
+    "Я работал(а) официантом два года.",
+    "pincérként – в качестве официанта; két évig – два года"
+  ],
+  "family-possessive": [
+    "A nagyszüleim vidéken élnek.",
+    "Мои бабушка и дедушка живут за городом.",
+    "nagyszüleim – мои бабушка и дедушка; vidéken – вне столицы, в провинции"
+  ],
+  "memorable-day": [
+    "A séta után végül hazatértünk.",
+    "После прогулки мы в конце концов вернулись домой.",
+    "hazatér – вернуться домой; végül – в конце концов"
+  ],
+  "restaurant-order": [
+    "Kérhetünk külön számlát?",
+    "Можем ли мы попросить отдельные счета?",
+    "külön – отдельно; kérhetünk – можем попросить"
+  ],
+  "city-village": [
+    "A faluban kevesebb a zaj, mint a városban.",
+    "В деревне меньше шума, чем в городе.",
+    "kevesebb – меньше; mint – чем"
+  ],
+  "clothing-description": [
+    "Ezek a cipők kényelmesebbek.",
+    "Эти туфли удобнее.",
+    "kényelmes – удобный; kényelmesebbek – удобнее, мн. ч."
+  ],
+  "hotel-planning": [
+    "Két éjszakára foglaltunk szobát.",
+    "Мы забронировали номер на две ночи.",
+    "foglal – бронировать; -ra/-re: на какой срок"
+  ],
+  "unexpected-meeting": [
+    "Három éve nem láttuk egymást.",
+    "Мы не виделись три года.",
+    "három éve – три года; egymást – друг друга"
+  ],
+  "life-experience": [
+    "Még soha nem jártam Pécsen.",
+    "Я ещё ни разу не был(а) в Пече.",
+    "jár valahol – бывать где-либо; még soha – ещё никогда"
+  ],
+  "library": [
+    "Meghosszabbíthatom a kölcsönzést?",
+    "Могу ли я продлить срок пользования книгой?",
+    "meghosszabbít – продлить; kölcsönzés – пользование взятой книгой"
+  ],
+  "weather-change": [
+    "A vihar miatt elhalasztjuk a programot.",
+    "Из-за грозы мы перенесём мероприятие.",
+    "elhalaszt – отложить; miatt – из-за"
+  ],
+  "moving-home": [
+    "A dobozokat a szekrény mellé tesszük.",
+    "Мы поставим коробки рядом со шкафом.",
+    "mellé – куда?; tesz – класть, ставить"
+  ],
+  "course-enrolment": [
+    "Melyik csoportba jelentkezhetek?",
+    "В какую группу я могу записаться?",
+    "csoportba – в группу; jelentkezhet – может записаться"
+  ],
+  "gift": [
+    "Mit vegyek a testvéremnek?",
+    "Что купить брату или сестре?",
+    "vesz → vegyek; testvéremnek – моему брату / моей сестре"
+  ],
+  "sports": [
+    "Bérelhetünk pályát egy órára?",
+    "Можем арендовать площадку на час?",
+    "bérel – арендовать; egy órára – на час"
+  ],
+  "directions": [
+    "A gyógyszertár a bankkal szemben van.",
+    "Аптека напротив банка.",
+    "valamivel szemben – напротив чего-либо"
+  ],
+  "phone-message": [
+    "Megmondaná neki, hogy kerestem?",
+    "Не могли бы Вы передать, что я звонил(а)?",
+    "keres valakit – искать / пытаться связаться; hogy – что"
+  ],
+  "rules": [
+    "Ide csak jeggyel szabad belépni.",
+    "Сюда можно входить только с билетом.",
+    "jeggyel – с билетом; szabad + инфинитив"
+  ],
+  "shopping-online": [
+    "Mikorra várható a kiszállítás?",
+    "К какому сроку ожидается доставка?",
+    "kiszállítás – доставка; mikorra – к какому сроку"
+  ],
+  "help-neighbour": [
+    "Visszaadom, amint végeztem vele.",
+    "Верну, как только закончу пользоваться.",
+    "amint – как только; végez valamivel – закончить что-либо"
+  ],
+  "a2-recap": [
+    "Ha valamit nem értek, megkérem, hogy ismételje meg.",
+    "Если я чего-то не понимаю, я прошу повторить.",
+    "megkér valakit – попросить кого-либо; ismétel – повторять"
+  ]
+};

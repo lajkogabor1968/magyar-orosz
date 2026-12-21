@@ -1157,6 +1157,19 @@ function renderGrammarExamples(){
  if(level==='A2'){
   target.append(heading,...examples.map(([hu,ru,explanation])=>a2Pair(hu,ru,explanation)));
   const tableLessonId=lessonIndex<3?'core-'+(lessonIndex+1):window.A2Units?.[lessonIndex-3]?.id;
+  // Contextual recall: no score, no new mandatory item and no saved index changes.
+  const phrase=window.A2ContextPhrases?.[tableLessonId];
+  if(phrase){
+   const [hu,ru,tip]=phrase;
+   const drill=el('section',undefined,'a2-learning-pair');drill.id='a2ContextRecall';
+   drill.append(el('h4','Полезная фраза: скажите по-венгерски'));
+   const task=el('p',ru);task.lang='ru';drill.append(task);
+   const answer=el('details',undefined,'a2-reference-table');
+   answer.append(el('summary','Проверить себя'));
+   const model=el('p',hu);model.lang='hu';
+   const hint=el('p',tip);hint.lang='ru';
+   answer.append(model,hint);drill.append(answer);target.append(drill);
+  }
   const tableBank=window.A2GrammarTables;
   for(const key of tableBank?.mapping?.[tableLessonId]||[]){
    const model=tableBank.tables[key];if(!model)continue;

@@ -1,3 +1,4 @@
+import {workshopPanel,workshopPractice} from './test-workshop-navigation.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const base=process.env.A1MAP_URL||'http://127.0.0.1:8765/';
@@ -49,7 +50,7 @@ try{
   assert.match(await current.getAttribute('href'),/a1lesson=1&guided=1/);
   await close();
   await p.waitForFunction(()=>!new URLSearchParams(location.search).has('map'));
-  await p.locator('#landingExtras > summary').click();
+  await workshopPractice(p);
   const recent=p.locator('#recentOpenedA1');
   assert.match(await recent.innerText(),/Последний открытый урок: 8/);
   assert.match(await recent.getAttribute('href'),/a1lesson=8$/);
