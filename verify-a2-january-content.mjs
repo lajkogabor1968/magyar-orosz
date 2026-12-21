@@ -270,3 +270,15 @@ assert.match(propertyLines[4],/^Még nem találtam meg.*tudna segíteni/);
 assert.equal(lostProperty.writingTranslations.length,5);
 assert.equal(lostProperty.lesson.min,5);
 assert.equal(lostProperty.check.a[lostProperty.check.ok],'hívtam');
+
+const imagined=units.find(u=>u.id==='wishes');
+assert.match(imagined.lesson.grammar[1],/elolvasnék egy könyvet.*elolvasnám ezt a könyvet/);
+assert.match(imagined.lesson.composition[1],/пять предложений.*egy.*ezt a.*По желанию, устно: 1\).*2\).*3\)/);
+const wishLines=imagined.lesson.composition[2].split(' / ');
+assert.equal(wishLines.length,5);
+assert.match(wishLines[0],/^Szeretnék többet olvasni/);
+assert.match(wishLines[2],/^Ha több időm lenne, elolvasnék egy/);
+assert.match(wishLines[3],/^Ha lenne egy szabad hétvégém, elolvasnám ezt a könyvet/);
+assert.equal(imagined.writingTranslations.length,5);
+assert.equal(imagined.lesson.min,5);
+assert.equal(imagined.check.a[imagined.check.ok],'ültetnék');
