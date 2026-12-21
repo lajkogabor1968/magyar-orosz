@@ -167,3 +167,14 @@ for(const [i,marker] of [[0,'Kék kabátokat'],[1,'kabátok kékek'],[2,'túl b�
 assert.equal(clothes.writingTranslations.length,5);
 assert.equal(clothes.lesson.min,5);
 assert.equal(clothes.check.a[clothes.check.ok],'kékek');
+
+const restaurant=units.find(u=>u.id==='restaurant-order');
+assert.match(restaurant.lesson.bridge,/Egy zsemlét kérek.*Egy levest kérek.*Ezt a levest kérem/);
+assert.match(restaurant.lesson.grammar[1],/egy levest → kérek.*ezt a levest → kérem/);
+assert.match(restaurant.lesson.composition[1],/пяти реплик.*По желанию, устно: 1\).*2\).*3\)/);
+const orders=restaurant.lesson.composition[2].split(' / ');
+assert.equal(orders.length,5);
+for(const [i,marker] of [[1,'vizet kérek'],[2,'levest kérem'],[3,'Külön szeretnénk fizetni'],[4,'hozom a számlákat']]) assert.ok(orders[i].includes(marker));
+assert.equal(restaurant.writingTranslations.length,5);
+assert.equal(restaurant.lesson.min,5);
+assert.equal(restaurant.check.a[restaurant.check.ok],'kérem');
