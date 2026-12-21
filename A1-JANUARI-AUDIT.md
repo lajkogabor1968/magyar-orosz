@@ -94,3 +94,16 @@ Alap: `af265d9cac2b551c581503e3b56936ccaf6e780a`. A betöltött 31–36. lecke e
 - 36.: négy kártya időpont és tervek témában; a lesz/leszünk külön tanítása, a kirándulás múlt idejű előtanító mintáját a leckéhez illő, már létező jövő idejű kártyapélda váltotta fel.
 
 16 példamondat-pár és hat nyelvtani táblázat változott. A 46 leckés audit mind a 16 párt és a 36. lecke javított előtanító mondatát ellenőrzi. Az eredeti és új betöltött adatokban egyeznek a kártyaazonosságok, a sorrend, ellenőrzőkérdés, párbeszéd, olvasás, fogalmazás és minimum, illetve az A2 leckék. Új hangfelvétel nem készült; nem független anyanyelvi lektorálás. A böngészős teszt külön fut.
+
+## 2026-12-21 – 37–42. A1-lecke: egészségügyi kommunikáció és ismétlés
+
+Alap: `0d7dd212e59ac34949a7c06ee592afb13695621a`. A ténylegesen betöltött 74 kártyát (60 kötelező és 14 opcionális), nyelvtant, ellenőrzőkérdést, párbeszédet, olvasást és fogalmazást tekintettük át. A jól működő példákat megőriztük.
+
+- 37.: birtokos személyjelek, kéz/kezem, száj/szám, első és második személy; elütő előtanító mondat összhangba hozása a szókártyával.
+- 38.: a tünetet megnevező főnév és a természetes magyar tünetleíró szerkezet kapcsolata (szédülés/szédülök, torokfájás/fáj a torkom); tagadás és időtartam.
+- 39.: rendelőben/rendelőbe/orvoshoz, udvarias kérés, természetes orosz fordítás, időpontkérés.
+- 40.: gyógyszertári vásárlási kérdések, tárgyrag, kell + főnévi igenév; az előtanítás és a kártyák összhangja. Nem tanítunk adagolást vagy diagnózist.
+- 41.: szókincs ismétlése esetragokkal, hely- és iránykérdésekkel.
+- 42.: határozott és határozatlan ragozás rövid kontextusban, hely/irány/kiindulópont, birtoklás, kívánság/jövő.
+
+Hét célzott példamondat-pár és hat nyelvtani táblázat változott. A 46 leckés audit sikeres; az eredeti és új betöltött adatokban egyeznek a kártyaazonosságok, a sorrend, ellenőrzőkérdés, párbeszéd, olvasás, fogalmazás és minimum, illetve az A2 leckék. Új hangfelvétel nem készült; nem független anyanyelvi lektorálás. A böngészős teszt külön fut.

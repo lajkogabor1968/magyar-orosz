@@ -43,5 +43,12 @@ for(const [i,word,example,translation] of [[30,"kocsi","Kocsival megyek.","Я е
  const row=units[i].rows.find(r=>r.hu===word);assert.equal(row?.example,example,'A1:'+i+' aligned example '+word);assert.equal(row?.translation,translation,'A1:'+i+' aligned translation '+word);
 }
 assert.ok(units[35].l.preparation.some(r=>r[0]==='Vasárnap kirándulás lesz.'));
+for(const [i,word,example,translation] of [[36,"fáj a fejem","Ma fáj a fejem.","Сегодня у меня болит голова."],[38,"panasz","Mi a panasza?","Что вас беспокоит?"],[38,"időpontot kér","Időpontot kérek a vizsgálatra.","Я записываюсь на обследование."],[39,"tabletta","Ez tabletta vagy kenőcs?","Это таблетка или мазь?"],[39,"kenőcs","Van ilyen kenőcs?","Есть такая мазь?"],[39,"fogkefe","Egy fogkefét kérek.","Зубную щётку, пожалуйста."],[39,"fésű","Van fésű?","Есть расчёска?"]]){
+ const row=units[i].rows.find(r=>r.hu===word);assert.equal(row?.example,example,'A1:'+i+' aligned example '+word);assert.equal(row?.translation,translation,'A1:'+i+' aligned translation '+word);
+}
+assert.ok(units[36].l.preparation.some(r=>r[0]==='Fáj a szám.'));
+assert.ok(units[39].l.preparation.some(r=>r[0]==='Ez tabletta vagy kenőcs?'));
+assert.ok(units[39].l.preparation.some(r=>r[0]==='Van ilyen kenőcs?'));
+assert.ok(units[41].l.grammarTable.some(r=>r[0]==='Olvasod a könyvet? — Igen, olvasom.'));
 assert.equal(headwordHigh.length,24);assert.equal(maxOptional,46);
 console.log('PASS 46 lessons; high new-core lessons:',high.join(', '),'headwords only:',headwordHigh.length,'max optional:',maxOptional);

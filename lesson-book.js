@@ -358,6 +358,63 @@ function alignA1TransportLeisureExamples(){
 }
 alignA1TransportLeisureExamples();
 
+// A1 37–42: health communication and review of familiar grammar.
+function alignA1HealthReviewExamples(){
+ const edits=[[36,{"fáj a fejem":["Ma fáj a fejem.","Сегодня у меня болит голова."]}],[38,{"panasz":["Mi a panasza?","Что вас беспокоит?"],"időpontot kér":["Időpontot kérek a vizsgálatra.","Я записываюсь на обследование."]}],[39,{"tabletta":["Ez tabletta vagy kenőcs?","Это таблетка или мазь?"],"kenőcs":["Van ilyen kenőcs?","Есть такая мазь?"],"fogkefe":["Egy fogkefét kérek.","Зубную щётку, пожалуйста."],"fésű":["Van fésű?","Есть расчёска?"]}]];
+ for(const [index,examples] of edits){
+  const lesson=courses.A1[index];
+  if(!lesson)continue;
+  for(const [word,pair] of Object.entries(examples)){
+   (lesson.examples??={})[word]=pair;
+   if(lesson.senses?.[word])lesson.senses[word]=[lesson.senses[word][0],...pair];
+   for(const cards of [lesson.extra,lesson.supplemental]){
+    const card=cards?.find(r=>r[0]===word);
+    if(card){card[2]=pair[0];card[3]=pair[1];}
+   }
+  }
+ }
+ const body=courses.A1[36];
+ if(body){
+  body.grammar[1]+='\n\nСравните моё и твоё: fej → fejem / fejed; kéz → kezem / kezed; fül → fülem / füled. Száj → szám (мой рот), szád (твой рот); hát → hátam / hátad. A fejem fáj. — У меня болит голова. A fejed fáj? — У тебя болит голова?';
+  const at=body.preparation?.findIndex(r=>r[0]==='Nyisd ki a szádat!');
+  if(at>=0)body.preparation[at]=['Fáj a szám.','У меня болит рот.','száj → szám — мой рот'];
+  body.grammarTable?.push(['fej → fejem / fejed','голова → моя / твоя голова','-em / -ed'],['kéz → kezem / kezed; fül → fülem / füled','рука → моя / твоя; ухо → моё / твоё','изменение основы kéz; гармония гласных'],['száj → szám / szád; hát → hátam / hátad','рот → мой / твой; спина → моя / твоя','особая основа száj → szá-'],['Fáj a fejem. / Fáj a fejed?','У меня болит голова. / У тебя болит голова?','утверждение и вопрос']);
+ }
+ const symptoms=courses.A1[37];
+ if(symptoms){
+  symptoms.grammar[1]+='\n\nНе требуется дословно переводить название симптома. Например, szédülés — головокружение (существительное), а Szédülök. — У меня кружится голова (глагол). Nátha — простуда, náthás — простуженный; torokfájás — боль в горле, Fáj a torkom. — У меня болит горло. В отрицании: Nincs lázam. / Nem köhögök. / Nem vagyok fáradt.';
+  symptoms.grammarTable?.push(['nátha → Náthás vagyok.','простуда → Я простужен(а).','название → прилагательное + vagyok'],['szédülés → Szédülök.','головокружение → У меня кружится голова.','название → глагол'],['torokfájás → Fáj a torkom.','боль в горле → У меня болит горло.','torok → torkom — моё горло'],['Lázam van. / Nincs lázam.','У меня температура. / У меня нет повышенной температуры.','van / nincs'],['Tegnap óta köhögök. / Két napja köhögök.','Я кашляю со вчерашнего дня. / Я кашляю уже два дня.','начальная точка / длительность']);
+ }
+ const doctor=courses.A1[38];
+ if(doctor){
+  doctor.grammar[1]+='\n\nСравните места и направления: a rendelőben — в кабинете (Hol?), a rendelőbe — в кабинет (Hová?), az orvoshoz — к врачу (Hová? к человеку). При обращении к врачу используйте вежливые формы. Mi a panasza? — Что вас беспокоит?';
+  const at=doctor.preparation?.findIndex(r=>r[0]==='Mi a panasza?');
+  if(at>=0)doctor.preparation[at]=['Mi a panasza?','Что вас беспокоит?','panasz → panasza — ваша жалоба (вежливо)'];
+  doctor.grammarTable?.push(['a rendelőben / a rendelőbe / az orvoshoz','в кабинете / в кабинет / к врачу','место / направление к месту / к человеку'],['Időpontot szeretnék kérni. / Mikor tud jönni?','Я хотел(а) бы записаться на приём. / Когда можете прийти?','вежливая просьба и вопрос'],['leülni → Üljön le, kérem!','садиться → Садитесь, пожалуйста!','вежливая команда; приставка после глагола']);
+ }
+ const pharmacy=courses.A1[39];
+ if(pharmacy){
+  pharmacy.grammar[1]+='\n\nДля обычной покупки употребляйте kérek или szeretnék с прямым дополнением: lázmérő → lázmérőt, sebtapasz → sebtapaszt, fogkefe → fogkefét. Для вопроса о наличии используйте van: Van ilyen kenőcs? — Есть такая мазь?';
+  for(const row of pharmacy.preparation||[]){
+   if(row[0]==='Ez egy tabletta.')row.splice(0,3,'Ez tabletta vagy kenőcs?','Это таблетка или мазь?','tabletta — таблетка; vagy — или');
+   if(row[0]==='Ez egy kenőcs.')row.splice(0,3,'Van ilyen kenőcs?','Есть такая мазь?','ilyen — такой; kenőcs — мазь');
+   if(row[0]==='Hol van a betegtájékoztató?')row.splice(1,2,'Где инструкция по применению?','betegtájékoztató — листок-вкладыш, инструкция по применению');
+  }
+  pharmacy.grammarTable?.push(['lázmérő → lázmérőt; fogkefe → fogkefét','термометр; зубная щётка (прямое дополнение)','-t; удлинение конечной e → é'],['Van ilyen kenőcs? / Sebtapaszt szeretnék.','Есть такая мазь? / Я хотел(а) бы лейкопластырь.','наличие / просьба'],['elolvasni → El kell olvasni.','прочитать → Нужно прочитать.','приставка перед kell']);
+ }
+ const vocab=courses.A1[40];
+ if(vocab){
+  vocab.grammar[1]+='\n\nВспоминайте не только слово, но и его форму: Hol vagy? — A boltban vagyok. Hová mész? — A boltba megyek. Honnan jössz? — A boltból jövök. Mivel utazol? — Vonattal utazom.';
+  vocab.grammarTable?.push(['kenyér → kenyeret; víz → vizet; jegy → jegyet','хлеб, вода, билет (прямое дополнение)','Mit kérsz?'],['boltban / boltba / boltból','в магазине / в магазин / из магазина','Hol? / Hová? / Honnan?'],['vonat → vonattal; busz → busszal','на поезде; на автобусе','Mivel?'],['család → családom','семья → моя семья','принадлежность']);
+ }
+ const review=courses.A1[41];
+ if(review){
+  review.grammar[1]+='\n\nПроверяйте контекст: Mit olvasol? — Egy könyvet olvasok. (Какая именно книга, не уточняется.) Olvasod a könyvet? — Igen, olvasom. (Речь об известной собеседникам книге.) В русском переводе оба варианта могут звучать одинаково. Выбирайте венгерскую форму по определённости дополнения, а не по русскому переводу.';
+  review.grammarTable?.push(['Mit olvasol? — Egy könyvet olvasok.','Что ты читаешь? — Книгу.','неопределённое дополнение'],['Olvasod a könyvet? — Igen, olvasom.','Ты читаешь книгу, о которой мы говорили? — Да, читаю.','известная книга; определённое дополнение'],['kertben / kertbe / kertből','в саду / в сад / из сада','Hol? / Hová? / Honnan?'],['Van autóm. / Nincs autóm.','У меня есть машина. / У меня нет машины.','autó → autóm; наличие / отсутствие'],['Szeretnék úszni. / Úszni fogok.','Я хотел(а) бы поплавать. / Я буду плавать.','желание / будущее']);
+ }
+}
+alignA1HealthReviewExamples();
+
 function lessonKey(){return level+':'+lessonIndex}
 function rememberPractice(kind, ok, prompt, answer, choices, hint, suffix='', context){
  const id=['book',level,lessonIndex,kind,suffix].join(':');
