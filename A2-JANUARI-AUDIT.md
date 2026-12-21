@@ -116,3 +116,10 @@ Forráslefedettség: 46 olvasási feladat és írási felhívás, 46 külön hal
 - A meglévő *jövök → jön* példa oroszul elmagyarázza a nézőpontváltást. A *mondta* múlt ideje nem kényszeríti múlt időbe az ezután sorra kerülő érkezést. A helyes válasz visszajelzése az *érkezem → érkezik* különbséget is megmagyarázza. Az írási minimum, kérdés, kulcs, meglévő magyar hangszövegek, mentés, sorrend változatlan.
 - Mindkét Node-ellenőrzés sikeres; a jelölt kurzus Chromium 320/820 px: külön nyitható orosz minta, rossz majd jó válasz, a beszédrész és feladatmegjelenítés. Főágat, A1-et és közös kódot nem módosítottam. Nem volt új hanggenerálás.
 - A [korábbi teljes PR-futás](https://github.com/lajkogabor1968/magyar-orosz/actions/runs/50668638169) nem zöld; az ismert hibák mellett két A1-ellenőrzést is hibásnak jelölt. Az új futás, a hang és az integráció külön ellenőrzendő. Következő: a 43. lecke konkrét szabálytovábbadási feladata; a „nem kell” és „tilos” beszédbeli különbsége.
+
+## 2026. december 21. – 43. lecke: szabad, tilos, nem kell
+
+- Forrás és regressziós teszt: `19ad513c99dd405136db99f2269a8f9e4e6047a3`. A tanuló az olvasótermi helyzetben szóban és írásban is különválasztja, mi megengedett, mi tilos és mi nem kötelező. Az eddigi öt írott szabály közé mindhárom típusból kérünk egyet; szóbeli változatként háromlépéses, opcionális, mikrofon nélküli önellenőrzés van.
+- Orosz kontraszt és válaszmagyarázat: a „Nem kell jegyet venni” nem tiltja meg a jegyvételt; a „Tilos jegyet venni” igen. A magyar kérdés, a válaszlehetőségek, a pontozás, a leckeazonosító, a korábbi hangszövegek és az A1 források nem változtak.
+- Mindkét Node-ellenőrzés sikeres; a jelölt kurzus Chromium 320/820 px-en: nyitható orosz minta, rossz majd jó válasz, a magyarázat és a helyzetfeladat. A főág és a másik asszisztens közös kódja érintetlen. Nem volt új hanggenerálás.
+- A [42. lecke utáni teljes PR-futás](https://github.com/lajkogabor1968/magyar-orosz/actions/runs/50738339580) a módosítás ellenőrzésekor még folyamatban volt. A kiadási kapuk nyitottak. Következő: a 44. lecke rendeléskövetésében az értesítés, csomagszám és „még nem” átvezetése rövid hétköznapi üzenetbe.
