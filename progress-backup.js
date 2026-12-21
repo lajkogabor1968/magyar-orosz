@@ -15,7 +15,9 @@ function closePreview(){pending=null;if(preview)preview.hidden=true;}
 approve?.addEventListener('click',()=>{const apply=pending;closePreview();apply?.();});
 cancel?.addEventListener('click',()=>{closePreview();show('Восстановление отменено. Данные не изменились.');});
 const MAX=2*1024*1024,LIMIT=150;
+const annaScoreKey='magyarorosz.a1-anna-dialogues.v1',annaReviewKey='magyarorosz.a1-anna-dialogues.review.v2',annaLegacyKey='magyarorosz.a1-anna-dialogues.review.v1';
 const studyKeys=new Set([
+ annaScoreKey,annaReviewKey,
  'magyarorosz.v1','magyarorosz.zero-start.v1','magyarorosz.coach.v1',
  'magyarorosz.lesson-route.v1','magyarorosz.lesson-checkpoint.v1','magyarorosz.lesson-game-best.v1',
  'magyarorosz.lesson-quiz.v1','magyarorosz.lesson-reviewed-errors.v1','magyarorosz.lesson-spelling-errors.v1',
@@ -62,6 +64,31 @@ function normalizedFamily(record){
    writing:t.writing,complete:t.complete,mistakes:[...new Set(t.mistakes)]};
  })};
 }
+function annaModel(){const model=window.AnnaDialogueReview;if(!model)throw Error('anna unavailable');return model}
+const annaPoint=v=>Number.isInteger(v)&&v>=0&&v<=3;
+function normalizedAnnaScores(data){
+ const ids=new Set(annaModel().scenarios.map(s=>s.id));if(!object(data))throw Error('anna scores');
+ const result={};for(const [id,value] of Object.entries(data)){if(id==='_modes')continue;if(!ids.has(id)||!annaPoint(value))throw Error('anna score');result[id]=value}
+ if(Object.hasOwn(data,'_modes')){if(!object(data._modes))throw Error('anna modes');result._modes={};for(const [id,modes] of Object.entries(data._modes)){if(!ids.has(id)||!object(modes))throw Error('anna mode');const out={};for(const [mode,value] of Object.entries(modes)){if(mode==='guided'&&typeof value==='boolean'||['standard','listen'].includes(mode)&&annaPoint(value))out[mode]=value;else throw Error('anna mode score')}result._modes[id]=out}}
+ return result;
+}
+function normalizedAnnaSchedule(data){
+ const model=annaModel();if(!Array.isArray(data)||data.length>model.reviewCatalog.size)throw Error('anna review');
+ const seen=new Set();return data.map(entry=>{if(!Array.isArray(entry)||entry.length!==2)throw Error('anna entry');const [id,state]=entry;
+ if(!model.reviewCatalog.has(id)||seen.has(id)||!object(state)||!Number.isInteger(state.stage)||state.stage<0||state.stage>model.reviewIntervals.length||!Number.isSafeInteger(state.day)||state.day<0||state.day>model.reviewToday()+366)throw Error('anna schedule');
+ seen.add(id);return [id,{stage:state.stage,day:state.day}];});
+}
+function mergeAnnaScores(before,incoming){
+ const after=normalizedAnnaScores(before),next=normalizedAnnaScores(incoming);
+ for(const [id,score] of Object.entries(next)){if(id==='_modes')continue;if(!Object.hasOwn(after,id)||score>after[id])after[id]=score}
+ if(next._modes){after._modes??={};for(const [id,modes] of Object.entries(next._modes)){const out=after._modes[id]??={};for(const [mode,v] of Object.entries(modes)){if(mode==='guided')out[mode]=Boolean(out[mode]||v);else out[mode]=Math.max(out[mode]??0,v)}}}
+ return after;
+}
+function mergeAnnaSchedule(before,incoming){
+ const after=new Map(normalizedAnnaSchedule(before));
+ for(const [id,state] of normalizedAnnaSchedule(incoming)){const old=after.get(id);if(!old)after.set(id,state);else after.set(id,{stage:Math.min(old.stage,state.stage),day:Math.min(old.day,state.day)})}
+ return [...after];
+}
 function normalized(k,value){
  if(typeof value!=='string'||value.length>MAX)throw Error('value');
  if(k==='magyarorosz.ui.language'){
@@ -75,6 +102,8 @@ function normalized(k,value){
  const data=JSON.parse(value);
  if(!data||typeof data!=='object')throw Error('json');
  if(k===familyKey)return JSON.stringify(normalizedFamily(data));
+ if(k===annaScoreKey)return JSON.stringify(normalizedAnnaScores(data));
+ if(k===annaReviewKey)return JSON.stringify(normalizedAnnaSchedule(data));
  return scoreKey(k)?JSON.stringify(normalizedScores(data)):value;
 }
 function prepare(){
@@ -83,6 +112,8 @@ function prepare(){
   const value=localStorage.getItem(k);
   if(value!==null)try{data[k]=normalized(k,value);}catch{skipped++;}
  }
+ // Export a pre-upgrade review list in the current format without altering this device.
+ if(localStorage.getItem(annaReviewKey)===null&&localStorage.getItem(annaLegacyKey)!==null){try{const {schedule,migrated}=annaModel().readSchedule();if(migrated)data[annaReviewKey]=JSON.stringify(normalizedAnnaSchedule([...schedule]));else skipped++;}catch{skipped++;}}
  const count=Object.keys(data).length;
  if(!count){show('Пока нет сохранённых данных для переноса.');return null;}
  const exportedAt=new Date().toISOString();
@@ -114,10 +145,17 @@ function restore(raw){
   // Validate the entire recognized portion before writing any entry. Unknown keys are never read from or written to local storage.
   const allowed=entries.filter(([k])=>known(k)).map(([k,v])=>[k,normalized(k,v)]);
   const ignored=entries.length-allowed.length, changes=[];
-  let added=0,improved=0;
+  let added=0,improved=0,annaMerged=0;const guards=[];
   for(const [k,v] of allowed){
    const old=localStorage.getItem(k);
+   if(k===annaReviewKey&&old===null&&localStorage.getItem(annaLegacyKey)!==null){
+    const legacy=localStorage.getItem(annaLegacyKey);guards.push({k:annaLegacyKey,old:legacy});
+    try{const source=JSON.parse(legacy);if(!Array.isArray(source))throw Error('legacy');const {schedule,migrated}=annaModel().readSchedule();if(!migrated)throw Error('legacy');const merged=JSON.stringify(mergeAnnaSchedule([...schedule],JSON.parse(v)));changes.push({k,v:merged,old});added++;annaMerged++;}catch{/* Preserve an unknown legacy record. */}continue;
+   }
    if(old===null){changes.push({k,v,old});added++;continue;}
+   if(k===annaScoreKey||k===annaReviewKey){
+    try{const before=normalized(k,old),after=JSON.stringify(k===annaScoreKey?mergeAnnaScores(JSON.parse(before),JSON.parse(v)):mergeAnnaSchedule(JSON.parse(before),JSON.parse(v)));if(before!==after){changes.push({k,v:after,old});annaMerged++;}}catch{/* Do not replace an invalid existing record. */}continue;
+   }
    if(!scoreKey(k))continue;
    try{
     const before=JSON.parse(old);
@@ -132,15 +170,16 @@ function restore(raw){
   }
   const suffix=ignored?' Неподдерживаемых записей пропущено: '+ignored+'.':'';
   if(!changes.length){show('Нет новых данных для добавления. Существующие результаты не изменились.'+suffix);return;}
-  const message='Перенести данные из копии от '+new Date(date).toISOString().slice(0,10)+'? Новых записей: '+added+'. Новых или улучшенных результатов диалогов B1–B2: '+improved+'. Другие существующие записи и более высокие баллы останутся без изменений.'+suffix;
+  const message='Перенести данные из копии от '+new Date(date).toISOString().slice(0,10)+'? Новых записей: '+added+'. Новых или улучшенных результатов диалогов B1–B2: '+improved+'. Объединено записей Анны A1: '+annaMerged+'. Для её повторений сохраняется более ранний срок и меньший этап. Другие существующие записи и более высокие баллы останутся без изменений.'+suffix;
   const apply=()=>{
    const written=[];
    try{
-    if(changes.some(({k,old})=>localStorage.getItem(k)!==old)){
+    if([...changes,...guards].some(({k,old})=>localStorage.getItem(k)!==old)){
      show('Данные на этом устройстве изменились. Откройте копию заново для проверки.');return;
     }
     for(const change of changes){localStorage.setItem(change.k,change.v);written.push(change);}
-    show('Готово. Добавлено записей: '+added+'. Новых или улучшенных результатов диалогов B1–B2: '+improved+'.'+suffix+' Чтобы увидеть результаты, вернитесь к курсу.');
+    show('Готово. Добавлено записей: '+added+'. Новых или улучшенных результатов диалогов B1–B2: '+improved+'. Объединено записей Анны A1: '+annaMerged+'.'+suffix+' Чтобы увидеть результаты, вернитесь к курсу.');
+    window.dispatchEvent(new Event('tanmuhely-progress-restored'));
    }catch{
     for(const {k,old} of written.reverse())if(old===null)localStorage.removeItem(k);else localStorage.setItem(k,old);
     show('Не удалось сохранить данные. Данные не импортированы.');
