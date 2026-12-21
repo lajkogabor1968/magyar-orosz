@@ -134,3 +134,14 @@ assert.match(hotelModels[3],/^Az ár tartalmazza a reggelit\?$/);
 assert.equal(hotel.writingTranslations.length,5);
 assert.equal(hotel.lesson.min,5);
 assert.equal(hotel.check.a[hotel.check.ok],'ra');
+
+const experience=units.find(u=>u.id==='life-experience');
+assert.match(experience.lesson.bridge,/Tegnap.*Azóta magyarul tanulok/);
+assert.match(experience.lesson.grammar[1],/Még nem voltam Egerben.*Szeretnék elutazni Egerbe/);
+assert.match(experience.lesson.composition[1],/пять фраз.*1\).*2\).*3\)/);
+const experienceModels=experience.lesson.composition[2].split(' / ');
+assert.equal(experienceModels.length,5);
+for(const [i,prefix] of ['Már','Tavaly először','Eddig','Még soha nem','Szeretnék'].entries()) assert.ok(experienceModels[i].startsWith(prefix));
+assert.equal(experience.writingTranslations.length,5);
+assert.equal(experience.lesson.min,5);
+assert.equal(experience.check.a[experience.check.ok],'nem');
