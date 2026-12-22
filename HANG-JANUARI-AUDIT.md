@@ -77,3 +77,18 @@ A nyers első változat átlaga -37,5 dBFS, csúcsa -20,4 dBFS; a másodiké -36
 A kisbetűs anya felvételnél a meglévő MP3 dinamika-korrekciója -25,9-ről -21,1 dBFS-re emelte az átlagot (+4,8 dB), a csúcs -2,9 dBFS, az időtartam változatlan (0,653 s). Az apa referencia -20,3 dBFS átlag; a különbség 0,8 dB. A korábbi Anya. és Anya! változatok szintje -17,5 és -17,1 dBFS, ezért azokhoz nem nyúltunk. Új fájl: `audio/elevenlabs/43c3b6ca2f320fe2213b95c1d0db2660.mp3`; az eredeti MP3 megmaradt. Nem állítjuk, hogy a hangképzés problémája kizárólag hangerő volt, a hallgatási próba és a független minőségellenőrzés még szükséges.
 
 A manifest női-hang szabálya, összefűzött párbeszédei és többi kulcsa változatlan. Az index és a családos YouTube-átirat a friss manifest-verziót tölti. A helyi leltár sikeresen futott, a két új MP3 fájl dekódolható. A böngészős teszt külön fut; az A2 tananyaghoz nem nyúltunk.
+
+## 2026-12-22 – A2 önálló hallásértés, 2–7. lecke
+
+Alap: `e577230e6f0848c875dff623c504e1c694259b3f`. Hat új szöveg, Noémi / eleven_flash_v2_5, két változat szövegenként. Mind a 12 szolgáltatói szóidőzítés teljes szövegegyezést mutatott. A választás a nyers átlaghoz viszonyított kisebb csúcs alapján történt. A fájlok erősítést, csúcskorlátot és MP3-dekódolási vizsgálatot kaptak. A közvetlenül generált 12 felvétel szolgáltatói költsége összesen **367,9632 kredit** (nem a régi GitHub-keretnapló része).
+
+| Lecke | Szöveg | Átlag / csúcs (dBFS) | Idő (s) | Fájl |
+| --- | --- | --- | --- | --- |
+| core-2 | Az új lakásunk a harmadik emeleten van. Sajnos nincs lift. | -21.4 / -2.7 | 3.762 | `audio/elevenlabs/3abe075eaaf34653b9a294a4020c6872.mp3` |
+| core-3 | Tegnap délelőtt dolgoztam, este pedig a barátommal sétáltam. | -21.4 / -2.4 | 3.997 | `audio/elevenlabs/9beb2a54b3065e6798b4ce1fa527ecba.mp3` |
+| parcel | A csomag átvételéhez hozza magával az igazolványát és a kódot! | -21.4 / -4.1 | 4.127 | `audio/elevenlabs/fa3ca76048aee6deb5230a6c94816581.mp3` |
+| appointment | A keddi időpont nem jó nekem. Szerdán kettőtől négyig ráérek. | -21.5 / -2.8 | 4.911 | `audio/elevenlabs/fae675ce2fe395d6830297c620952a24.mp3` |
+| market | A piros alma édesebb, de a zöld alma kétszáz forinttal olcsóbb kilónként. | -21.5 / -2.8 | 5.512 | `audio/elevenlabs/e249d9f8ee6cfb0e52b45e9b73aec307.mp3` |
+| train | A vonat tíz percet késik. Kecskeméten át kell szállni. | -21.4 / -3.2 | 3.997 | `audio/elevenlabs/853cbcb9c3719e62b6c946f5b4a2432c.mp3` |
+
+Csak a hat új pontos női kulcs került hozzáadásra; a meglévő kulcsok, hangfájlok és szövegek változatlanok. Az A2 önálló hallásértés lefedettsége 7/46, 39 hiányzó. A böngészős teszt külön kapu; a természetesség és a valós eszközön való hangminőség független meghallgatása még szükséges.
