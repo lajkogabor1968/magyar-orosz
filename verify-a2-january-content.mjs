@@ -282,3 +282,30 @@ assert.match(wishLines[3],/^Ha lenne egy szabad hétvégém, elolvasnám ezt a k
 assert.equal(imagined.writingTranslations.length,5);
 assert.equal(imagined.lesson.min,5);
 assert.equal(imagined.check.a[imagined.check.ok],'ültetnék');
+
+const techInstructions=units.find(u=>u.id==='technology');
+assert.match(techInstructions.lesson.bridge,/Nem értem.*Tudsz segíteni/);
+assert.match(techInstructions.lesson.grammar[1],/Nyiss meg egy böngészőt.*Nyisd meg az óra linkjét.*Ne kapcsold ki/);
+assert.match(techInstructions.lesson.composition[1],/пять реплик.*По желанию, устно: 1\).*2\).*3\)/);
+const techLines=techInstructions.lesson.composition[2].split(' / ');
+assert.equal(techLines.length,5);
+assert.match(techLines[2],/^Nyiss meg egy böngészőt/);
+assert.match(techLines[3],/^Nyisd meg az óra linkjét/);
+assert.match(techLines[4],/^Ne kapcsold ki/);
+assert.equal(techInstructions.writingTranslations.length,5);
+assert.equal(techInstructions.lesson.min,5);
+assert.equal(techInstructions.check.a[techInstructions.check.ok],'Kapcsold');
+
+const feelings=units.find(u=>u.id==='emotions');
+assert.match(feelings.lesson.bridge,/Miért\?.*Miért vagy ideges/);
+assert.match(feelings.lesson.grammar[1],/Örülök minek\?.*Félek mitől\?.*Büszke vagyok mire\?/);
+assert.match(feelings.lesson.composition[1],/пять реплик.*По желанию, устно: 1\).*2\).*3\)/);
+const feelingLines=feelings.lesson.composition[2].split(' / ');
+assert.equal(feelingLines.length,5);
+assert.match(feelingLines[0],/ideges vagyok, mert/);
+assert.match(feelingLines[1],/^Félek a vizsgától/);
+assert.match(feelingLines[3],/^Örülök a segítségednek/);
+assert.match(feelingLines[4],/megnyugodtam.*büszke vagyok magamra/);
+assert.equal(feelings.writingTranslations.length,5);
+assert.equal(feelings.lesson.min,5);
+assert.equal(feelings.check.a[feelings.check.ok],'nek');

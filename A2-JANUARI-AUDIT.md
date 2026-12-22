@@ -223,3 +223,14 @@ Forráslefedettség: 46 olvasási feladat és írási felhívás, 46 külön hal
 - Forrás és regressziós ellenőrzés: `8b3f06ce3ff8776b8a67eb6dba9806373de5f53c`. A korábbi nyitott kívánságlista helyett öt mondatot vezet végig: vágy (*szeretnék*), jelenlegi helyzet, két elképzelt feltétel és elképzelt következmény, utolsó személyes mondat. A tanuló ugyanazzal az igével gyakorolja az *elolvasnék egy könyvet* és az *elolvasnám ezt a könyvet* alakot. Öt külön nyitható orosz fordítás, három választható szóbeli lépés. Az elképzelt feltétel továbbra is elkülönül a 24. lecke valós esőprogramjától.
 - A két Node-ellenőrzés és a Chromium 320/820 px célzott próba sikeres: öt modell, billentyűvel nyitható orosz, változatlan olvasáskérdés és a 24. lecke visszaellenőrzése. Megmaradt a magyar hangszöveg, kérdéskulcs, minimum, leckeazonosító és mentés. Ellenőrzött főág: `0e5656f6d66dc26ace7fc242f894f1c928189748`, fájlütközés nélkül. Az előző [teljes futás](https://github.com/lajkogabor1968/magyar-orosz/actions/runs/50875600693) a vizsgálat kezdetén még futott; itt nem történt hallható vagy fizikai próba.
 - Következő: a 20. lecke technológiai szókincsének felhasználása rövid problémabejelentésben, a meglévő magyar hangszöveg érintetlenül hagyásával.
+
+## 2026. december 22. – 20. lecke: technikai probléma és útmutatás
+
+- Az A1-es *Nem értem* után közvetlen segítségkérés, öt magyar minta: *Nyiss meg egy böngészőt*, *Nyisd meg az óra linkjét*, *Ne kapcsold ki…*. Orosz magyarázat a határozott és általános felszólító ragozásra, kattintható fordítások és három választható szóbeli lépés.
+- A két Node-ellenőrzés és a Chromium 320/820 px célzott próba sikeres; változatlan olvasáskérdés, leckeazonosító, hangszöveg, kérdéskulcs és mentés.
+
+## 2026. december 22. – 19. lecke: érzelmek és segítségkérés
+
+- Öt HU–RU minta vizsga előtti és utáni érzelmekről: *miért, mert*, *fél a vizsgától*, *örül a segítségnek*, *büszke magára*. Az orosz magyarázat összeveti a vonzatokat az orosz kérdésekkel; a *hírnek* alakot szóspecifikusan tanítja. Választható három szóbeli lépés.
+- A két Node-ellenőrzés és a Chromium 320/820 px célzott próba sikeres; billentyűvel nyitható három fordítás, eredeti olvasáskérdés.
+- A két lecke összevont, tesztelt jelöltjének forrásblobja `954593413209875422c3b939a5dfd4ec590b8d15`, regressziós ellenőrzője `a8599e8238e39f9831e51870018981ee565225e0`. Ellenőrzött main `43db9d4686081915e0d7ac20ed01d24e082a10e4`, fájlütközés nélkül. Az előző [teljes PR-futás](https://github.com/lajkogabor1968/magyar-orosz/actions/runs/50878641717) sikertelen, és a [friss főági teljes teszt](https://github.com/lajkogabor1968/magyar-orosz/actions/runs/51011211157) 28 hibás ellenőrzőt jelez; a külön smoke sikeres. Nem történt új hang, hallható vagy fizikai próba. Következő: a 18. lecke, majd a 19–24. egység közös próba.
