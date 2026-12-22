@@ -67,3 +67,13 @@ Az anya átlagosan 5,6 dB-lel halkabb az apa mintánál, a csúcsszint viszont h
 A betöltött A2 18. lecke (doctor, У врача) 9 magyar párbeszédreplikához csupán 4, cím alapján elért orosz fordítást ad. Az A1 39. lecke ugyanezt az orosz címet használja; a cím alapú kulcs ütközésének gyanúja miatt a párbeszéd sorait és fordításait javító Doti-doki/A2 ág ellenőrzése szükséges. Nem módosítottuk az A2-forrást és nem generálunk végleges hangot az érintett párbeszédhez a javítás előtt.
 
 A script futott és a fenti számokat adta; a tényleges klón fájlellenőrzése és böngészős teszt külön kapu. A felvételek tartalmi lektorálása, megértési feladatok és valós Android lejátszás még hátravan.
+
+## 2026-12-22 – első Noémi hangpróba és az „anya” jelszintjének javítása
+
+Alap: `0e5656f6d66dc26ace7fc242f894f1c928189748`. Az előző munkamenetben az eredeti hangkatalógusban beazonosított Noémi hanggal, eleven_flash_v2_5 modellel két változat készült az A2 1. lecke önálló hallásértési mondatához: „Holnap délután háromkor találkozunk a könyvtár előtt.” A szolgáltató mindkét változatot befejezettnek jelezte; a szóidőzítések a hét szót a megfelelő sorrendben tartalmazzák. A két változat jelentett költsége összesen **52,9947 kredit**. A második munkamenetben nem indítottunk további fizetős generálást. Ez a közvetlenül készült két próba költsége, nem a régebbi GitHub Actions-kreditnapló része.
+
+A nyers első változat átlaga -37,5 dBFS, csúcsa -20,4 dBFS; a másodiké -36,7/-18,1 dBFS. Az elsőt választottuk a tágabb csúcstartalék miatt; kíméletes erősítés és csúcskorlát után -21,0 dBFS átlag, -3,9 dBFS csúcs, 3,422 s. MP3 dekódolási vizsgálat hibamentes. Fájl: `audio/elevenlabs/1acf63420e0c66682840fe699a7553d4.mp3`. Az első önálló A2 hallásértési szöveghez pontos női manifestkulcs került; a leltár most 1/46 pontos kulcsot, 45 hiányzót mutat.
+
+A kisbetűs anya felvételnél a meglévő MP3 dinamika-korrekciója -25,9-ről -21,1 dBFS-re emelte az átlagot (+4,8 dB), a csúcs -2,9 dBFS, az időtartam változatlan (0,653 s). Az apa referencia -20,3 dBFS átlag; a különbség 0,8 dB. A korábbi Anya. és Anya! változatok szintje -17,5 és -17,1 dBFS, ezért azokhoz nem nyúltunk. Új fájl: `audio/elevenlabs/43c3b6ca2f320fe2213b95c1d0db2660.mp3`; az eredeti MP3 megmaradt. Nem állítjuk, hogy a hangképzés problémája kizárólag hangerő volt, a hallgatási próba és a független minőségellenőrzés még szükséges.
+
+A manifest női-hang szabálya, összefűzött párbeszédei és többi kulcsa változatlan. Az index és a családos YouTube-átirat a friss manifest-verziót tölti. A helyi leltár sikeresen futott, a két új MP3 fájl dekódolható. A böngészős teszt külön fut; az A2 tananyaghoz nem nyúltunk.
