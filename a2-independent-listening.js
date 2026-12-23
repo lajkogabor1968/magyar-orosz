@@ -162,7 +162,7 @@ window.A2IndependentListening={
   },
   "culture-leisure": {
     "text": "A koncert pénteken hétkor kezdődik. A bejáratnál fél hétkor találkozunk.",
-    "q": "Когда договорились встретиться?",
+    "q": "Во сколько договорились встретиться?",
     "options": [
       "В половине седьмого.",
       "В семь.",
