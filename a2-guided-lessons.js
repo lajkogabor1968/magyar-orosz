@@ -4551,14 +4551,14 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
       "Хорошая идея, посмотрим часы работы!"
     ],
     "check": {
-      "q": "Az erős szél ___ elmarad a program.",
+      "q": "Укажите причину отмены: Az erős szél ___ elmarad a program.",
       "a": [
         "miatt",
         "után",
         "alatt"
       ],
       "ok": 0,
-      "why": "Miatt выражает причину."
+      "why": "Miatt — причина («из-за»): az erős szél miatt. Után означает «после», alatt — «во время»; они указывают на время, а не на причину отмены."
     },
     "writingTranslations": [
       "Я хотел(а) бы пойти в парк.",
