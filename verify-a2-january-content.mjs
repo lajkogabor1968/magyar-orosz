@@ -464,3 +464,21 @@ for (const u of units) {
  assert.match(u.lesson.composition[1],/По желанию, устно: 1\).*2\).*3\)/,u.id);
 }
 assert.equal(units.reduce((n,u)=>n+u.writingTranslations.length,0),218);
+
+// Long-distance retrieval: reuse taught forms and the existing dialogue/model;
+// these suggestions are optional, not new cards, audio or assessment items.
+const lexicalChains=[
+ {early:'train',late:'travel-personal',n:7,labels:['vágány','átszáll'],anchors:['vágány','átszállás','átszállnunk'],cue:'«железнодорожный путь» и «пересесть»'},
+ {early:'clothes',late:'clothing-description',n:12,labels:['kabát','felpróbál'],anchors:['kabát','Felpróbálom'],cue:'глагол «примерить»'},
+ {early:'parcel',late:'shopping-online',n:4,labels:['csomag','átvesz','kód'],anchors:['csomagszám','vehetem át'],cue:'«посылка» и «забрать посылку»'}
+];
+for(const {early,late,n,labels,anchors,cue} of lexicalChains){
+ const a=lesson(early),b=lesson(late);
+ assert.ok(labels.every(w=>a.words.includes(w)),early);
+ const material=[...b.words,...b.dialogue,b.composition[2]].join(' ');
+ assert.ok(anchors.every(w=>material.includes(w)),late);
+ assert.ok(b.bridge.includes('По желанию, 30 секунд (A2, урок '+n+')')&&b.bridge.includes(cue),late);
+ assert.match(b.composition[1],new RegExp('По желанию, устно: 1\\).*2\\).*3\\).*'),late);
+ assert.match(b.composition[1],new RegExp('урок[ае] '+n),late);
+}
+console.log('PASS: three optional A2 retrieval chains reuse earlier vocabulary and existing materials.');
