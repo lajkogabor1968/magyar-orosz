@@ -441,3 +441,26 @@ for (const id of ['library','weather-change','moving-home','course-enrolment','g
  assert.equal(u.lesson.composition[2].split(' / ').length,5,id);
  assert.equal(u.writingTranslations.length,5,id);
 }
+
+for(const id of ['phone-message','rules','shopping-online','a2-recap']){
+ const u=units.find(x=>x.id===id);
+ assert.match(u.lesson.composition[1],/По желанию, устно: 1\).*2\).*3\)/,id);
+ assert.equal(u.lesson.composition[2].split(' / ').length,id==='a2-recap'?8:5,id);
+ assert.equal(u.writingTranslations.length,id==='a2-recap'?8:5,id);
+}
+assert.match(phone.composition[2],/Márta telefonált.*négykor érkezik.*Engem hív vissza, nem téged/);
+assert.match(rulesLesson.composition[2],/szabad olvasni.*Tilos hangosan telefonálni.*Nem kell jegyet venni/);
+assert.match(order.composition[2],/MINTA123.*még nem érkezett meg/);
+assert.match(recap.composition[2],/Szegedre utaztam.*Jó élmény volt.*Hétvégén oda szeretnék menni.*Tudna segíteni/);
+
+// All 43 A2 extension lessons now follow the same optional three-step scaffold.
+// The first three shared core lessons have a separately reviewed integration script.
+for (const u of units) {
+ const models=u.lesson.composition[2].split(/\s+\/\s+/);
+ const expected=u.id==='a2-recap'?8:5;
+ assert.equal(models.length,expected,u.id);
+ assert.equal(u.writingTranslations.length,expected,u.id);
+ assert.ok(models.every(x=>x.trim().length>0)&&u.writingTranslations.every(x=>x.trim().length>0),u.id);
+ assert.match(u.lesson.composition[1],/По желанию, устно: 1\).*2\).*3\)/,u.id);
+}
+assert.equal(units.reduce((n,u)=>n+u.writingTranslations.length,0),218);
