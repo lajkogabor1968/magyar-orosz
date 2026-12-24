@@ -35,7 +35,7 @@ assert.deepEqual(library.grammarTable.map(row=>row[0]),[
  'Péntekig nálam lehet a könyv.','Péntekre visszahozom.','Két hétre kölcsönzöm ki.'
 ]);
 assert.match(libraryUnit.check.why,/péntekig.*meddig\?.*Péntekre.*mikorra\?/);
-assert.deepEqual(library.composition[2].split(' / ').slice(2,4),['Péntekig …','Péntekre …']);
+assert.deepEqual(library.composition[2].split(' / ').slice(2,4),['Péntekig lehet Önnél.','Péntekre visszahozom.']);
 assert.equal(library.composition[2].split(' / ').length,libraryUnit.writingTranslations.length);
 assert.equal(library.min,5);
 const recap=lesson('a2-recap');
@@ -434,3 +434,10 @@ assert.match(parcelPractice.lesson.composition[1],/Не вводите наст�
 assert.equal(parcelPractice.lesson.composition[2].split(' / ').length,5);
 assert.equal(parcelPractice.writingTranslations.length,5);
 assert.equal(parcelPractice.check.a[parcelPractice.check.ok],'Szeretnék');
+
+for (const id of ['library','weather-change','moving-home','course-enrolment','gift','sports','directions']) {
+ const u=units.find(x=>x.id===id);
+ assert.match(u.lesson.composition[1],/По желанию, устно: 1\).*2\).*3\)/,id);
+ assert.equal(u.lesson.composition[2].split(' / ').length,5,id);
+ assert.equal(u.writingTranslations.length,5,id);
+}
