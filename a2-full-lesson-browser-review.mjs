@@ -1,0 +1,141 @@
+import {chromium} from 'playwright';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+// Real lesson-review entry, six stages, first-attempt score, repeat and best-score check.
+// The candidate is served only to isolated browser profiles, never published.
+const folder=path.resolve(process.env.A2_REVIEW_DIR||'.')+path.sep;
+const read=f=>fs.readFileSync(folder+f,'utf8');
+const book=process.env.A2_FULL_BOOK||(process.env.A2_FULL_EXPECT_BASELINE==='1'?'lesson-book.listening-review.js':'lesson-book.best-score-review.js');
+const source=read(book),core=JSON.parse(source.match(/const courses=(\{[\s\S]*?\});\nconst dialogueTranslations=/)[1]).A2;
+const checks=vm.runInNewContext('('+source.match(/const checks=(\{[\s\S]*?\});/)[1]+')');
+const ctx={window:{}};vm.runInNewContext(read('a2-guided-lessons.js'),ctx);
+const units=[...core.map((lesson,i)=>({lesson,id:'core-'+(i+1),check:checks['A2:'+i]})),...ctx.window.A2Units];
+const selected=(process.env.A2_FULL_NUMBERS||'1,4,46').split(',').map(Number);
+const baseline=process.env.A2_FULL_EXPECT_BASELINE==='1';
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,proxy:process.env.HTTPS_PROXY?{server:new URL(process.env.HTTPS_PROXY).origin}:undefined});
+const cache=new Map(),failures=[];
+try{
+ await Promise.all([320,820].map(async width=>{
+ const c=await browser.newContext({viewport:{width,height:800},serviceWorkers:'block',ignoreHTTPSErrors:true});
+ await c.route('https://lajkogabor1968.github.io/magyar-orosz/**',async r=>{
+  const url=r.request().url(),type=r.request().resourceType();
+  const isIndex=type==='document'&&new URL(url).pathname.endsWith('/index.html');
+  if(!isIndex&&!['script','stylesheet','image','font'].includes(type))return r.continue();
+  const key=isIndex?new URL(url).origin+new URL(url).pathname:url;
+  try{
+   if(!cache.has(key))cache.set(key,(async()=>{const res=await r.fetch({timeout:30000,maxRetries:2});if(!res.ok())throw Error('HTTP '+res.status());return {status:res.status(),headers:res.headers(),body:await res.body()};})());
+   return await r.fulfill(await cache.get(key));
+  }catch(e){cache.delete(key);console.log('ASSET ERROR',url,String(e).slice(0,150));return r.continue();}
+ });
+ for(const f of ['lesson-book.js','a2-guided-lessons.js','a2-independent-listening.js'])
+  await c.route(new RegExp('/'+f.replace('.','\\.')+'(?:\\?|$)'),r=>r.fulfill({path:folder+(f==='lesson-book.js'?book:f),contentType:'application/javascript; charset=utf-8'}));
+ const p=await c.newPage();p.setDefaultTimeout(10000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const next=p.locator('#integratedStepNext'), loc=id=>p.locator('#'+id);
+ async function step(id){await loc(id).waitFor({state:'visible'});}
+ const save=n=>p.evaluate(i=>JSON.parse(localStorage.getItem('magyarorosz.lesson-route.v1')||'{}').completed?.['A2:'+i]||null,n-1);
+ const quiz=n=>p.evaluate(i=>JSON.parse(localStorage.getItem('magyarorosz.lesson-quiz.v1')||'{}')['A2:'+i],n-1);
+ async function open(n,u){
+  await p.goto('https://lajkogabor1968.github.io/magyar-orosz/index.html?review=1&level=A2&lesson='+(n-1)+'&section=words&v=20261220-a2-conditional',{waitUntil:'domcontentloaded',timeout:60000});
+  await p.waitForFunction(({counter,heading})=>document.querySelector('#integratedLessonCounter')?.textContent===counter&&document.querySelector('#integratedLessonHeading')?.textContent===heading,{counter:'Урок '+n+' из 46',heading:u.lesson.title});
+  await step('lessonWords');
+ }
+ async function passLesson(n,u,retake){
+  const l=u.lesson;
+  await open(n,u);const before=await save(n);
+  const cards=new Map(), countText=await loc('a2CardProgress').textContent(), nCards=Number(countText.match(/\/ (\d+)/)[1]);
+  assert.ok(nCards>=3&&nCards<=10);
+  if(!retake){assert.equal(await next.isDisabled(),true);assert.equal(before,null);}
+  // Reopen the already taught cards on a repeat, without setting any hidden state.
+  await loc('integratedFlashcardOpen').click();
+  for(let i=0;i<nCards;i++){
+   const hu=await loc('integratedCardHungarian').textContent();
+   assert.equal(await loc('integratedCardRussian').isVisible(),false);
+   await loc('integratedCardFlip').click();await loc('integratedCardRussian').waitFor({state:'visible'});
+   cards.set(hu,await loc('integratedCardRussian').textContent());
+   if(i<nCards-1)await loc('integratedCardNext').click();
+  }
+  assert.equal(cards.size,nCards);assert.equal(await next.isEnabled(),true);
+  await next.click();await step('lessonGrammar');
+  const g=loc('integratedGrammarOptions').locator('button');
+  if(!retake){
+   assert.equal(await next.isDisabled(),true);
+   await g.getByText(u.check.a.find((_,i)=>i!==u.check.ok),{exact:true}).click();
+   assert.equal(await next.isDisabled(),true);assert.match(await loc('integratedGrammarFeedback').textContent(),/Пока неверно/);
+   await g.getByText(u.check.a[u.check.ok],{exact:true}).click();
+  }else assert.match(await loc('integratedGrammarFeedback').textContent(),/уже решён/);
+  assert.equal(await next.isEnabled(),true);await next.click();await step('lessonDialogue');
+  if(!retake){
+   assert.equal(await next.isDisabled(),true);
+   // Honest self-check path, no actual microphone or pronunciation scoring.
+   await loc('integratedDialogueRepeat').click();
+  }
+  assert.equal(await next.isEnabled(),true);await next.click();await step('lessonWriting');
+  if(!retake){
+   assert.equal(await next.isDisabled(),true);
+   for(let j=0;j<3;j++){
+    const cue=(await loc('integratedWritingPrompt').textContent()).replace('Напишите по-венгерски: ','');
+    const words=[...cards].filter(([,ru])=>ru===cue).map(([hu])=>hu);assert.ok(words.length,'No taught word for '+cue);
+    if(j===0){await loc('integratedWritingInput').fill('zzzz');await loc('integratedWritingCheck').click();assert.equal(await loc('integratedWritingInput').getAttribute('aria-invalid'),'true');assert.equal(await next.isDisabled(),true);}
+    await loc('integratedWritingInput').fill(words[0]);await loc('integratedWritingCheck').click();assert.match(await loc('integratedWritingFeedback').textContent(),/Правильно!/);
+    if(j<2)await loc('integratedWritingNext').click();
+   }
+  }
+  assert.equal(await next.isEnabled(),true);await next.click();await step('lessonComposition');
+  const model=l.composition[2].split(/\s+\/\s+/).join(' ');
+  if(!retake){
+   await loc('integratedCompositionText').fill('Ez egy példa.');
+   await loc('integratedCompositionCheck').click();assert.equal(await next.isDisabled(),true);
+   assert.match(await loc('integratedCompositionFeedback').textContent(),/Добавьте ещё/);
+   const reading=loc('lessonReadingAnswers').locator('button');
+   await reading.getByText(l.reading.options.find((_,i)=>i!==l.reading.answer),{exact:true}).click();
+   assert.match(await loc('lessonReadingFeedback').textContent(),/Пока неверно/);
+   await reading.getByText(l.reading.options[l.reading.answer],{exact:true}).click();
+   assert.match(await loc('lessonReadingFeedback').textContent(),/Верно/);
+   await loc('integratedCompositionText').fill(model);
+  }else assert.equal(await loc('integratedCompositionText').inputValue(),model);
+  await loc('integratedCompositionCheck').click();assert.match(await loc('integratedCompositionFeedback').textContent(),/Формальные условия выполнены/);
+  assert.equal(await next.isEnabled(),true);await next.click();await step('lessonExercise');
+  const missed=[];
+  for(let j=0;j<nCards;j++){
+   const q=loc('integratedQuestion'), hu=await q.locator('p[lang=hu]').textContent(), good=cards.get(hu);
+   assert.ok(good,'Question not from taught cards: '+hu);const opts=q.locator('button');
+   assert.equal(await next.isDisabled(),true);
+   if(retake&&j===0){
+    const wrong=(await opts.allTextContents()).find(x=>x!==good);assert.ok(wrong);
+    await opts.getByText(wrong,{exact:true}).click();assert.match(await loc('integratedAnswerFeedback').textContent(),/Правильный перевод/);missed.push(hu);
+    const first=await quiz(n);assert.equal(first.answers[0],wrong);
+    await loc('integratedWordRepair').locator('summary').click();
+    await loc('integratedWordRepairBody').getByRole('button',{name:hu,exact:true}).click();
+    assert.match(await loc('integratedWordRepairBody').getByRole('status').textContent(),/Баллы не изменились/);
+    assert.deepEqual(await quiz(n),first);await loc('integratedWordRepair').locator('summary').click();
+   }else{await opts.getByText(good,{exact:true}).click();assert.match(await loc('integratedAnswerFeedback').textContent(),/Верно/);}
+   await loc('integratedNextQuestion').click();
+  }
+  const score=nCards-missed.length;
+  assert.ok((await loc('integratedAnswerFeedback').textContent()).includes('Результат: '+score+' / '+nCards));
+  assert.deepEqual(await save(n),before);assert.equal(await next.isEnabled(),true);await next.click();
+  await loc('lessonCompletion').waitFor({state:'visible'});
+  assert.equal(await loc('lessonCompletionCount').textContent(),score+' из '+nCards+' правильных ответов');
+  const record=await save(n);assert.equal(record.score,score);assert.equal(record.max,nCards);assert.deepEqual(record.errors,missed);
+  if(!baseline){assert.equal(record.bestScore,nCards);assert.equal(record.bestMax,nCards);assert.equal(record.attempts,retake?2:1);}
+  if(retake){assert.equal(await loc('lessonCompletionBest').isVisible(),!baseline);
+   const option=await loc('integratedLessonSelect').locator('option[value="'+(n-1)+'"]').textContent();
+   assert.ok(option.endsWith(' · '+(baseline?Math.round(score/nCards*100):100)+'%'),option);
+   if(!baseline)assert.equal(await loc('lessonCompletionBest').textContent(),'Ваш лучший результат: 100%.');
+   else assert.equal(record.bestScore,undefined);
+  }
+  console.log('ATTEMPT',width,n,retake?'RETAKE':'FIRST',score+'/'+nCards,JSON.stringify(record));
+  return record;
+ }
+ for(const n of selected){const u=units[n-1];try{const before=errors.length;await passLesson(n,u,false);
+ if(process.env.A2_FULL_LEGACY==='1'){
+  // Synthetic legacy-format conversion in this isolated test only.
+  await p.evaluate(i=>{const key='magyarorosz.lesson-route.v1',s=JSON.parse(localStorage.getItem(key)),r=s.completed['A2:'+i];delete r.bestScore;delete r.bestMax;delete r.attempts;localStorage.setItem(key,JSON.stringify(s));},n-1);
+ }
+ await passLesson(n,u,true);assert.equal(errors.length,before);console.log('PASS',width,n,u.id,baseline?'baseline loses best':'best and latest retained');}catch(e){const fail={width,n,id:u.id,error:String(e.stack||e).slice(0,1200),pageerrors:errors.slice(-3)};failures.push(fail);console.log('FAIL',JSON.stringify(fail));}}
+ await c.close();
+ }));
+}finally{await browser.close();}
+console.log('FULL SUMMARY',JSON.stringify({expected:selected.length*2,passed:selected.length*2-failures.length,failures}));if(failures.length)process.exitCode=1;
