@@ -14,6 +14,7 @@ const ctx={window:{}};vm.runInNewContext(read('a2-guided-lessons.js'),ctx);
 const units=[...core.map((lesson,i)=>({lesson,id:'core-'+(i+1),check:checks['A2:'+i]})),...ctx.window.A2Units];
 const selected=(process.env.A2_FULL_NUMBERS||'1,4,46').split(',').map(Number);
 const baseline=process.env.A2_FULL_EXPECT_BASELINE==='1';
+const learnerEntry=process.env.A2_FULL_ENTRY==='learner';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,proxy:process.env.HTTPS_PROXY?{server:new URL(process.env.HTTPS_PROXY).origin}:undefined});
 const cache=new Map(),failures=[];
 try{
@@ -37,8 +38,19 @@ try{
  const save=n=>p.evaluate(i=>JSON.parse(localStorage.getItem('magyarorosz.lesson-route.v1')||'{}').completed?.['A2:'+i]||null,n-1);
  const quiz=n=>p.evaluate(i=>JSON.parse(localStorage.getItem('magyarorosz.lesson-quiz.v1')||'{}')['A2:'+i],n-1);
  async function open(n,u){
-  await p.goto('https://lajkogabor1968.github.io/magyar-orosz/index.html?review=1&level=A2&lesson='+(n-1)+'&section=words&v=20261220-a2-conditional',{waitUntil:'domcontentloaded',timeout:60000});
+  const entry=learnerEntry?'?level=A2&lesson='+n:'?review=1&level=A2&lesson='+(n-1)+'&section=words';
+  await p.goto('https://lajkogabor1968.github.io/magyar-orosz/index.html'+entry+'&v=20261220-a2-conditional',{waitUntil:'domcontentloaded',timeout:60000});
   await p.waitForFunction(({counter,heading})=>document.querySelector('#integratedLessonCounter')?.textContent===counter&&document.querySelector('#integratedLessonHeading')?.textContent===heading,{counter:'Урок '+n+' из 46',heading:u.lesson.title});
+  if(learnerEntry&&!(await loc('lessonWords').isVisible())){
+   // Normal learner entry deliberately resumes the saved step. Navigate
+   // back through real UI buttons to start a full voluntary review.
+   assert.ok(await save(n),'Only a previously completed lesson may resume beyond words in this fixture');
+   const before=await save(n);
+   assert.match(await loc('integratedRouteProgress').textContent(),/Этап 6 из 6/);
+   for(let i=0;i<5;i++){await loc('integratedPreviousStep').click();}
+   assert.deepEqual(await save(n),before);
+   console.log('RESUME PASS',width,n,'saved step 6, five back buttons, prior result unchanged');
+  }
   await step('lessonWords');
  }
  async function passLesson(n,u,retake){

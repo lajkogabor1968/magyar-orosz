@@ -490,6 +490,10 @@ for(const [id,expected] of [
  ["neighbourhood",[["térre","A térre megyek","Megyek a térre"],["térről","A térről jövök","Jövök a térről"]]],
  ["restaurant-order",[["kérem","Ezt a desszertet kérem","Kérem ezt a desszertet"],["kérek","Egy előételt kérek","Kérek egy előételt"]]],
  ["moving-home",[["ajtónál","A doboz az ajtónál van","Az ajtónál van a doboz"],["ajtóhoz","A dobozt az ajtóhoz viszem","Az ajtóhoz viszem a dobozt"]]],
+ ["lost-past",[["hívtam","Tegnap nem hívtam fel az eladót","Az eladót tegnap nem hívtam fel"],["találtam","Még nem találtam meg a kulcsot","A kulcsot még nem találtam meg"]]],
+ ["unexpected-meeting",[["óta","Szeptember óta itt élek","Itt élek szeptember óta"],["múlva","Két hét múlva találkozunk","Találkozunk két hét múlva"]]],
+ ["library",[["hétfőig","A könyv hétfőig lehet nálam","Hétfőig lehet nálam a könyv"],["keddtől","Keddtől nálam lesz a könyv","A könyv keddtől nálam lesz"]]],
+ ["shopping-online",[["megérkezett","A rendelésem tegnap megérkezett","Tegnap megérkezett a rendelésem"],["érkezett","A rendelésem még nem érkezett meg","Még nem érkezett meg a rendelésem"]]],
  ['market-quantity',[['kiflit','Kérek két kiflit','Két kiflit kérek'],['sajtot','Fél kiló sajtot kérek','Kérek fél kiló sajtot']]],
  ['clothing-description',[['kényelmesek','A csizmák kényelmesek','Kényelmesek a csizmák'],['szűkek','A kabátok szűkek','Szűkek a kabátok']]]
 ]){
@@ -504,4 +508,4 @@ for(const [id,expected] of [
   assert.ok(Object.entries(r.common).every(([wrong,explanation])=>!r.answers.includes(wrong)&&explanation.trim()));
  }
 }
-console.log('PASS: twelve optional A2 contrast repair entries with explicit equivalent formulations.');
+console.log('PASS: twenty optional A2 contrast repair entries with explicit equivalent formulations.');

@@ -6458,6 +6458,126 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         },
         "why": "Hová? — куда? Ajtó → ajtóhoz."
       }
+    },
+    "lost-past": {
+      "1": {
+        "reason": "Felhívom — настоящее время («я звоню»). В основном вопросе требуется прошлое время (múlt idő), а fel уже стоит после глагола: nem hívtam fel.",
+        "q": "Tegnap nem ___ fel az eladót. (Вчера я не позвонил(а) продавцу.)",
+        "answers": [
+          "hívtam",
+          "Tegnap nem hívtam fel az eladót",
+          "Az eladót tegnap nem hívtam fel"
+        ],
+        "common": {
+          "felhívtam": "Приставка fel уже стоит после пропуска, не повторяйте её.",
+          "hívom": "Tegnap и русская подсказка требуют прошедшего времени."
+        },
+        "why": "Нейтральное отрицание в этой модели: nem + hívtam + fel."
+      },
+      "2": {
+        "reason": "Hívok — неопределённое спряжение настоящего времени. В основном вопросе нужен прошлый звонок конкретному адресату: nem hívtam fel a kávézót.",
+        "q": "Még nem ___ meg a kulcsot. (Я ещё не нашёл / не нашла ключ.)",
+        "answers": [
+          "találtam",
+          "Még nem találtam meg a kulcsot",
+          "A kulcsot még nem találtam meg"
+        ],
+        "common": {
+          "találom": "Форма настоящего времени; здесь сообщаем о том, что ещё не произошло.",
+          "megtaláltam": "Приставка meg уже дана после пропуска."
+        },
+        "why": "Még nem + találtam + meg: ещё не нашёл / не нашла."
+      }
+    },
+    "unexpected-meeting": {
+      "1": {
+        "reason": "Óta — «с какого-то момента»; это начало продолжающегося действия. Két évvel ezelőtt обозначает момент события в прошлом. Теперь обозначьте начало продолжающегося действия.",
+        "q": "Szeptember ___ itt élek. (Я живу здесь с сентября.)",
+        "answers": [
+          "óta",
+          "Szeptember óta itt élek",
+          "Itt élek szeptember óta"
+        ],
+        "common": {
+          "ezelőtt": "Ezelőtt обозначает прошедший момент и употребляется с промежутком, например két évvel ezelőtt.",
+          "múlva": "Múlva обозначает момент через некоторый промежуток времени, а здесь действие началось в сентябре."
+        },
+        "why": "Mióta? — с какого момента? Szeptember óta."
+      },
+      "2": {
+        "reason": "Múlva — «через» некоторый промежуток времени. Основной вопрос относится к прошлому: két évvel ezelőtt. Теперь назовите будущий момент.",
+        "q": "Két hét ___ találkozunk. (Мы встретимся через две недели.)",
+        "answers": [
+          "múlva",
+          "Két hét múlva találkozunk",
+          "Találkozunk két hét múlva"
+        ],
+        "common": {
+          "ezelőtt": "Ezelőtt относится к прошлому; например két héttel ezelőtt.",
+          "óta": "Óta обозначает прошедшее начало продолжающегося действия, не момент будущей встречи."
+        },
+        "why": "Mikor? — когда в будущем? Két hét múlva."
+      }
+    },
+    "library": {
+      "1": {
+        "reason": "Péntekre указывает на срок к пятнице, например когда книга будет возвращена. В основном вопросе важно, до какого момента книга может оставаться у читателя.",
+        "q": "A könyv ___ lehet nálam. (Книга может оставаться у меня до понедельника; hétfő.)",
+        "answers": [
+          "hétfőig",
+          "A könyv hétfőig lehet nálam",
+          "Hétfőig lehet nálam a könyv"
+        ],
+        "common": {
+          "hétfőre": "Hétfőre обозначает срок к понедельнику, а здесь спрашиваем о длительности состояния.",
+          "hétfőtől": "Hétfőtől — с понедельника, это начало периода."
+        },
+        "why": "Meddig? — до какого момента? Hétfőig."
+      },
+      "2": {
+        "reason": "Péntektől указывает на начало периода (с пятницы), а péntekig — на его конец (до пятницы). Теперь укажите начало периода пользования книгой.",
+        "q": "___ nálam lesz a könyv. (Книга будет у меня начиная со вторника; kedd.)",
+        "answers": [
+          "keddtől",
+          "Keddtől nálam lesz a könyv",
+          "A könyv keddtől nálam lesz"
+        ],
+        "common": {
+          "keddig": "Keddig — до вторника, это конец периода.",
+          "keddre": "Keddre — к вторнику, срок, а не начало периода."
+        },
+        "why": "Mikortól? — с какого момента? Keddtől."
+      }
+    },
+    "shopping-online": {
+      "1": {
+        "reason": "Érkezik — настоящее время; el здесь ещё и лишняя приставка. В основном задании посылка ещё не пришла: még nem érkezett meg. Теперь сообщите о состоявшемся событии.",
+        "q": "A rendelésem tegnap ___. (Мой заказ вчера прибыл.)",
+        "answers": [
+          "megérkezett",
+          "A rendelésem tegnap megérkezett",
+          "Tegnap megérkezett a rendelésem"
+        ],
+        "common": {
+          "megérkezik": "Настоящее время; вчера нужно прошедшее.",
+          "megérkeznek": "Настоящее время и множественное число, а rendelés здесь в единственном числе."
+        },
+        "why": "В этой утвердительной модели приставка пишется вместе с глаголом: megérkezett."
+      },
+      "2": {
+        "reason": "Megérkezett правильно в утвердительной фразе, но в основном вопросе meg уже стоит после пропуска. В нейтральном отрицании приставку не повторяют.",
+        "q": "A rendelésem még nem ___ meg. (Мой заказ ещё не прибыл.)",
+        "answers": [
+          "érkezett",
+          "A rendelésem még nem érkezett meg",
+          "Még nem érkezett meg a rendelésem"
+        ],
+        "common": {
+          "megérkezett": "Meg уже стоит после пропуска, не повторяйте приставку.",
+          "érkezik": "Форма настоящего времени; здесь сообщаем, что событие ещё не произошло."
+        },
+        "why": "Még nem + érkezett + meg: ещё не пришёл."
+      }
     }
   };
   for(const [id,repair] of Object.entries(contrastRepairs)) units.find(u=>u.id===id).check.a2Repair=repair;
