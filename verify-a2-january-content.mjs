@@ -486,6 +486,10 @@ console.log('PASS: three optional A2 retrieval chains reuse earlier vocabulary a
 // Targeted A2 contrast repair metadata is optional and attached only to wrong
 // options. It must not replace the required main task or its answer index.
 for(const [id,expected] of [
+ ["parcel",[["szeretnék","Szeretnék megmutatni egy üzenetet","Egy üzenetet szeretnék megmutatni"],["szeretném","Szeretném megmutatni az igazolványomat","Az igazolványomat szeretném megmutatni"]]],
+ ["neighbourhood",[["térre","A térre megyek","Megyek a térre"],["térről","A térről jövök","Jövök a térről"]]],
+ ["restaurant-order",[["kérem","Ezt a desszertet kérem","Kérem ezt a desszertet"],["kérek","Egy előételt kérek","Kérek egy előételt"]]],
+ ["moving-home",[["ajtónál","A doboz az ajtónál van","Az ajtónál van a doboz"],["ajtóhoz","A dobozt az ajtóhoz viszem","Az ajtóhoz viszem a dobozt"]]],
  ['market-quantity',[['kiflit','Kérek két kiflit','Két kiflit kérek'],['sajtot','Fél kiló sajtot kérek','Kérek fél kiló sajtot']]],
  ['clothing-description',[['kényelmesek','A csizmák kényelmesek','Kényelmesek a csizmák'],['szűkek','A kabátok szűkek','Szűkek a kabátok']]]
 ]){
@@ -500,4 +504,4 @@ for(const [id,expected] of [
   assert.ok(Object.entries(r.common).every(([wrong,explanation])=>!r.answers.includes(wrong)&&explanation.trim()));
  }
 }
-console.log('PASS: four optional A2 contrast repair entries with explicit equivalent formulations.');
+console.log('PASS: twelve optional A2 contrast repair entries with explicit equivalent formulations.');

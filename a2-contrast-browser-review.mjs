@@ -8,6 +8,8 @@ const folder=path.resolve(process.env.A2_REVIEW_DIR||'.')+path.sep;
 const read=f=>fs.readFileSync(folder+f,'utf8');
 const book=process.env.A2_CONTRAST_BOOK||'lesson-book.contrast-review.js';
 const short=process.env.A2_CONTRAST_SHORT==='1';
+const numbers=(process.env.A2_CONTRAST_NUMBERS||'4,16,23,29,31,37').split(',').map(Number);
+const total=2*(numbers.length+2);
 const source=read(book),checks=vm.runInNewContext('('+source.match(/const checks=(\{[\s\S]*?\});/)[1]+')');
 const ctx={window:{}};vm.runInNewContext(read('a2-guided-lessons.js'),ctx);
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,proxy:process.env.HTTPS_PROXY?{server:new URL(process.env.HTTPS_PROXY).origin}:undefined});
@@ -31,13 +33,13 @@ try{
  const next=p.locator('#integratedStepNext'),opts=p.locator('#integratedGrammarOptions button'),panel=p.locator('#a2ContrastRepair'),main=p.locator('#integratedGrammarQuestion');
  const snap=()=>p.evaluate(()=>Object.fromEntries(['magyarorosz.lesson-route.v1','magyarorosz.lesson-checkpoint.v1','magyarorosz.lesson-quiz.v1'].map(k=>[k,localStorage.getItem(k)])));
  const open=(level,n)=>p.goto('https://lajkogabor1968.github.io/magyar-orosz/index.html?review=1&level='+level+'&lesson='+(n-1)+'&section=grammar&v=20261225-a2-contrast',{waitUntil:'domcontentloaded',timeout:60000});
- for(const n of [23,31]){
+ for(const n of numbers){
   const u=ctx.window.A2Units[n-4],check=u.check;
   try{
    const before=errors.length;await open('A2',n);
    await p.waitForFunction(({counter,heading})=>document.querySelector('#integratedLessonCounter')?.textContent===counter&&document.querySelector('#integratedLessonHeading')?.textContent===heading,{counter:'Урок '+n+' из 46',heading:u.lesson.title});
    assert.equal(await main.textContent(),check.q);assert.equal(await next.isDisabled(),true);
-   for(const i of [1,2]){
+   for(const i of Object.keys(check.a2Repair).map(Number)){
     await opts.getByText(check.a[i],{exact:true}).click();await panel.waitFor({state:'visible'});
     const repair=check.a2Repair[i],input=panel.getByRole('textbox'),status=panel.getByRole('status'),button=panel.getByRole('button',{name:'Проверить',exact:true});
     assert.ok((await panel.textContent()).includes(repair.reason));
@@ -46,7 +48,7 @@ try{
     assert.equal(await next.isDisabled(),true);
     const previous=await snap(),bad=Object.keys(repair.common)[0];
     await input.fill(bad);await button.click();assert.ok((await status.textContent()).includes(repair.common[bad]));assert.equal(await button.isEnabled(),true);
-    const badSentence=repair.answers[1].split(' ').map(word=>word===repair.answers[0]?bad:word).join(' ');
+    const badSentence=repair.answers[1].split(' ').map(word=>word.toLocaleLowerCase('hu-HU')===repair.answers[0].toLocaleLowerCase('hu-HU')?bad:word).join(' ');
     await input.fill(badSentence+'.');await input.press('Enter');assert.ok((await status.textContent()).includes(repair.common[bad]));assert.equal(await button.isEnabled(),true);
     await input.fill('Más szöveg');await input.press('Enter');assert.match(await status.textContent(),/Возможны другие верные фразы/);assert.equal(await button.isEnabled(),true);
     if(n===31&&i===2){
@@ -88,4 +90,4 @@ try{
  await c.close();
  }));
 }finally{await browser.close();}
-console.log('CONTRAST SUMMARY',JSON.stringify({expected:8,passed:8-failures.length,failures}));if(failures.length)process.exitCode=1;
+console.log('CONTRAST SUMMARY',JSON.stringify({expected:total,passed:total-failures.length,failures}));if(failures.length)process.exitCode=1;

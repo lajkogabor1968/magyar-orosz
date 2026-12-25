@@ -6337,5 +6337,129 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
     ]
   }
 ]);
+  // Optional transfer on the existing wrong answers, with unchanged required checks.
+  const contrastRepairs = {
+    "parcel": {
+      "1": {
+        "reason": "Szeretném требует определённого дополнения, например a csomagomat. В основном вопросе egy csomagot — неопределённое дополнение.",
+        "q": "___ megmutatni egy üzenetet. (Я хотел(а) бы показать одно сообщение.)",
+        "answers": [
+          "szeretnék",
+          "Szeretnék megmutatni egy üzenetet",
+          "Egy üzenetet szeretnék megmutatni"
+        ],
+        "common": {
+          "szeretném": "Egy üzenetet — неопределённое дополнение, нужна форма szeretnék.",
+          "szeretnél": "Szeretnél — форма второго лица («ты хотел(а) бы»)."
+        },
+        "why": "Первое лицо с неопределённым дополнением: szeretnék."
+      },
+      "2": {
+        "reason": "Szeretnél — это «ты хотел(а) бы», а в вопросе говорит сам человек: én. С определённым дополнением в первом лице нужна форма szeretném.",
+        "q": "___ megmutatni az igazolványomat. (Я хотел(а) бы показать своё удостоверение.)",
+        "answers": [
+          "szeretném",
+          "Szeretném megmutatni az igazolványomat",
+          "Az igazolványomat szeretném megmutatni"
+        ],
+        "common": {
+          "szeretnél": "Здесь речь о себе (én), а не о собеседнике (te).",
+          "szeretnék": "Az igazolványomat — определённое дополнение с притяжательным суффиксом."
+        },
+        "why": "Первое лицо с определённым дополнением: szeretném."
+      }
+    },
+    "neighbourhood": {
+      "1": {
+        "reason": "A piacon — на рынке (где?). В основном вопросе megyek обозначает движение к месту: куда? A piacra.",
+        "q": "A ___ megyek. (tér — площадь; иду на площадь.)",
+        "answers": [
+          "térre",
+          "A térre megyek",
+          "Megyek a térre"
+        ],
+        "common": {
+          "téren": "Téren отвечает на hol? — где?",
+          "térről": "Térről отвечает на honnan? — откуда?"
+        },
+        "why": "Hová? — куда? Tér → térre."
+      },
+      "2": {
+        "reason": "A piacról — с рынка (откуда?). В основном вопросе нужен пункт назначения: a piacra. Сравните с движением в обратном направлении.",
+        "q": "A ___ jövök. (tér — площадь; иду с площади.)",
+        "answers": [
+          "térről",
+          "A térről jövök",
+          "Jövök a térről"
+        ],
+        "common": {
+          "térre": "Térre обозначает направление к площади.",
+          "téren": "Téren обозначает нахождение на площади."
+        },
+        "why": "Honnan? — откуда? Tér → térről."
+      }
+    },
+    "restaurant-order": {
+      "1": {
+        "reason": "Kérek употребляется с неопределённым дополнением, например egy levest. Ezt a levest — конкретный суп, поэтому kérem.",
+        "q": "Ezt a desszertet ___. (Я хочу именно этот десерт.)",
+        "answers": [
+          "kérem",
+          "Ezt a desszertet kérem",
+          "Kérem ezt a desszertet"
+        ],
+        "common": {
+          "kérek": "Ezt a desszertet — определённое дополнение.",
+          "kérsz": "Kérsz — второе лицо, а здесь én."
+        },
+        "why": "Конкретный предмет с ezt a требует определённого спряжения: kérem."
+      },
+      "2": {
+        "reason": "Kérsz — «ты просишь». В основном вопросе én — «я». С неопределённым дополнением в первом лице употребляется kérek.",
+        "q": "Egy előételt ___. (Мне одну закуску, пожалуйста.)",
+        "answers": [
+          "kérek",
+          "Egy előételt kérek",
+          "Kérek egy előételt"
+        ],
+        "common": {
+          "kérsz": "В заказе вы говорите о себе, поэтому нужно первое лицо.",
+          "kérem": "Egy előételt — неопределённое дополнение, нужна форма kérek."
+        },
+        "why": "Egy + предмет: kérek в первом лице."
+      }
+    },
+    "moving-home": {
+      "1": {
+        "reason": "Az ablakhoz — к окну (куда?). В основном вопросе van указывает на место: az ablaknál (где?).",
+        "q": "A doboz az ___ van. (ajtó — дверь; коробка у двери.)",
+        "answers": [
+          "ajtónál",
+          "A doboz az ajtónál van",
+          "Az ajtónál van a doboz"
+        ],
+        "common": {
+          "ajtóhoz": "Ajtóhoz — к двери (куда?).",
+          "ajtótól": "Ajtótól — от двери (откуда?)."
+        },
+        "why": "Hol? — где? Ajtó → ajtónál."
+      },
+      "2": {
+        "reason": "Az ablaktól — от окна (откуда?). В основном вопросе кресло находится у окна: az ablaknál. Теперь обозначьте направление к другому предмету.",
+        "q": "A dobozt az ___ viszem. (ajtó — дверь; несу коробку к двери.)",
+        "answers": [
+          "ajtóhoz",
+          "A dobozt az ajtóhoz viszem",
+          "Az ajtóhoz viszem a dobozt"
+        ],
+        "common": {
+          "ajtótól": "Ajtótól — от двери, не к ней.",
+          "ajtónál": "Ajtónál — у двери (место, не направление)."
+        },
+        "why": "Hová? — куда? Ajtó → ajtóhoz."
+      }
+    }
+  };
+  for(const [id,repair] of Object.entries(contrastRepairs)) units.find(u=>u.id===id).check.a2Repair=repair;
   return units;
 })();
