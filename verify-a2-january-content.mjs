@@ -482,3 +482,22 @@ for(const {early,late,n,labels,anchors,cue} of lexicalChains){
  assert.match(b.composition[1],new RegExp('урок[ае] '+n),late);
 }
 console.log('PASS: three optional A2 retrieval chains reuse earlier vocabulary and existing materials.');
+
+// Targeted A2 contrast repair metadata is optional and attached only to wrong
+// options. It must not replace the required main task or its answer index.
+for(const [id,expected] of [
+ ['market-quantity',[['kiflit','Kérek két kiflit','Két kiflit kérek'],['sajtot','Fél kiló sajtot kérek','Kérek fél kiló sajtot']]],
+ ['clothing-description',[['kényelmesek','A csizmák kényelmesek','Kényelmesek a csizmák'],['szűkek','A kabátok szűkek','Szűkek a kabátok']]]
+]){
+ const u=units.find(x=>x.id===id);assert.equal(u.check.ok,0);
+ assert.deepEqual(Object.keys(u.check.a2Repair),['1','2']);
+ for(const [i,answers] of expected.entries()){
+  const r=u.check.a2Repair[i+1];
+  assert.ok(r.reason.trim()&&r.q.includes('___')&&r.why.trim(),id);
+  assert.deepEqual(r.answers,answers,id);
+  assert.equal(new Set(r.answers).size,3);
+  assert.equal(Object.keys(r.common).length,2);
+  assert.ok(Object.entries(r.common).every(([wrong,explanation])=>!r.answers.includes(wrong)&&explanation.trim()));
+ }
+}
+console.log('PASS: four optional A2 contrast repair entries with explicit equivalent formulations.');

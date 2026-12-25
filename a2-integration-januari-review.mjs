@@ -10,6 +10,7 @@ import {applyCoreReview} from './a2-core-januari-review.mjs';
 import {applyDialogueReview} from './a2-dialogue-januari-review.mjs';
 import {applyListeningStopReview} from './a2-listening-stop-januari-review.mjs';
 import {applyBestScoreReview} from './a2-best-score-januari-review.mjs';
+import {applyGrammarFeedbackReview} from './a2-grammar-feedback-januari-review.mjs';
 export const gitBlobSha=source=>{
  const bytes=Buffer.from(source,'utf8');
  return createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
@@ -18,7 +19,7 @@ export function applyA2IntegrationReview(source,expectedSha){
  assert.match(expectedSha,/^[0-9a-f]{40}$/,'Use the freshly verified original file Git blob SHA');
  assert.equal(gitBlobSha(source),expectedSha,'Original source differs from the verified blob. Review fresh main; do not overwrite.');
  let candidate=source;
- for(const recipe of [applyCoreReview,applyDialogueReview,applyListeningStopReview,applyBestScoreReview]){
+ for(const recipe of [applyCoreReview,applyDialogueReview,applyListeningStopReview,applyBestScoreReview,applyGrammarFeedbackReview]){
   const next=recipe(candidate);assert.notEqual(next,candidate,recipe.name+' must create an explicit change');
   candidate=next;
  }
