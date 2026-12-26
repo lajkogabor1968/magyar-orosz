@@ -12,7 +12,7 @@ window.A2IndependentListening={
   },
   "core-2": {
     "text": "Az új lakásunk a harmadik emeleten van. Sajnos nincs lift.",
-    "q": "На каком этаже квартира?",
+    "q": "Какой номер этажа назван по венгерскому счёту?",
     "options": [
       "На третьем этаже.",
       "На первом этаже.",
@@ -162,7 +162,7 @@ window.A2IndependentListening={
   },
   "culture-leisure": {
     "text": "A koncert pénteken hétkor kezdődik. A bejáratnál fél hétkor találkozunk.",
-    "q": "Когда договорились встретиться?",
+    "q": "Во сколько договорились встретиться?",
     "options": [
       "В половине седьмого.",
       "В семь.",
@@ -242,7 +242,7 @@ window.A2IndependentListening={
   },
   "travel-personal": {
     "text": "Pécsre utazunk, de előtte át kell szállnunk. Húsz percünk lesz a csatlakozásig.",
-    "q": "Сколько времени будет до следующего поезда?",
+    "q": "Сколько времени будет на пересадку?",
     "options": [
       "Двадцать минут.",
       "Десять минут.",
@@ -252,7 +252,7 @@ window.A2IndependentListening={
   },
   "professions-role": {
     "text": "Öt évig szakácsként dolgoztam. Most olyan állást keresek, ahol délelőttös műszak van.",
-    "q": "Какой график ищет говорящий?",
+    "q": "Какая смена нужна говорящему?",
     "options": [
       "Утренняя смена.",
       "Вечерняя смена.",
@@ -422,7 +422,7 @@ window.A2IndependentListening={
   },
   "rules": {
     "text": "A teremben szabad fényképezni, de vakut használni tilos. Enni csak az előtérben lehet.",
-    "q": "Что запрещено в зале?",
+    "q": "Чего нельзя делать при фотосъёмке в зале?",
     "options": [
       "Использовать вспышку.",
       "Фотографировать без вспышки.",
@@ -442,7 +442,7 @@ window.A2IndependentListening={
   },
   "help-neighbour": {
     "text": "A szomszédom kölcsönadta a létráját. Este visszaviszem neki.",
-    "q": "Что одолжил сосед?",
+    "q": "Что сосед дал говорящему на время?",
     "options": [
       "Лестницу.",
       "Молоток.",
