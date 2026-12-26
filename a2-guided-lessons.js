@@ -6698,6 +6698,126 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         },
         "why": "Könyvem — одна моя книга; -em обозначает владельца «я»."
       }
+    },
+    "pharmacy": {
+      "1": {
+        "reason": "Olvasol — «ты читаешь», форма настоящего времени. Olvassa el — вежливая просьба или инструкция на «вы». Теперь попросите показать коробку.",
+        "q": "___ meg a dobozt! (Покажите коробку!; megmutat.)",
+        "answers": [
+          "mutassa",
+          "Mutassa meg a dobozt",
+          "Kérem, mutassa meg a dobozt"
+        ],
+        "common": {
+          "mutatja": "Это форма настоящего времени: он/она показывает, не просьба.",
+          "mutasson": "Вежливая просьба, но без определённого дополнения; здесь a dobozt."
+        },
+        "why": "Mutassa meg — вежливая просьба с определённым дополнением; meg стоит после глагола."
+      },
+      "2": {
+        "reason": "Olvastam — «я прочитал(а)», прошедшее время. В основном вопросе требуется обращение на «вы» в повелительном наклонении. Теперь попросите объяснить одно предложение текста.",
+        "q": "___ el egy mondatot! (Объясните одно предложение!; elmagyaráz.)",
+        "answers": [
+          "magyarázzon",
+          "Magyarázzon el egy mondatot",
+          "Kérem, magyarázzon el egy mondatot"
+        ],
+        "common": {
+          "magyarázza": "Это определённое спряжение; egy mondatot — неопределённое дополнение.",
+          "magyaráztam": "Это «я объяснил(а)», прошедшее время."
+        },
+        "why": "Magyarázzon el egy mondatot: обращение на «вы» + неопределённое дополнение."
+      }
+    },
+    "technology": {
+      "1": {
+        "reason": "Kapcsolj — повелительное наклонение на «ты» с неопределённым дополнением; kapcsold — с определённым. Перенесите это различие на знакомое действие «открыть».",
+        "q": "___ meg a linket! (Открой ссылку!; megnyit.)",
+        "answers": [
+          "nyisd",
+          "Nyisd meg a linket",
+          "Kérlek, nyisd meg a linket"
+        ],
+        "common": {
+          "nyiss": "Это неопределённая форма, например nyiss meg egy böngészőt. Здесь a linket.",
+          "nyitod": "Это настоящее время, а здесь инструкция."
+        },
+        "why": "Nyisd meg a linket — определённое дополнение. С приставкой после глагола."
+      },
+      "2": {
+        "reason": "Kapcsolsz — настоящее время «ты включаешь», а Kapcsold be! — инструкция. Попробуйте дать другую инструкцию с определённым дополнением.",
+        "q": "___ fel a telefont! (Заряди телефон!; feltölt.)",
+        "answers": [
+          "töltsd",
+          "Töltsd fel a telefont",
+          "Kérlek, töltsd fel a telefont"
+        ],
+        "common": {
+          "töltöd": "Это настоящее время: ты заряжаешь; здесь нужно повелительное наклонение.",
+          "tölts": "Это неопределённая форма, а a telefont — определённое дополнение."
+        },
+        "why": "Töltsd fel a telefont: повелительное наклонение на «ты», определённое дополнение."
+      }
+    },
+    "gift": {
+      "1": {
+        "reason": "Pétertől — от Петера (источник); Péternek — Петеру (получатель). В русском «Анне» и в венгерском Annának указывают, кому достаётся подарок.",
+        "q": "___ adok egy könyvet. (Я дарю Анне книгу; Anna.)",
+        "answers": [
+          "annának",
+          "Annának adok egy könyvet",
+          "Egy könyvet adok Annának"
+        ],
+        "common": {
+          "annától": "Это «от Анны»; здесь Анна получает книгу.",
+          "annához": "Это «к Анне», направление, а не получатель."
+        },
+        "why": "Kinek adok könyvet? Annának. Anna + -nak, конечное a становится á."
+      },
+      "2": {
+        "reason": "Péterhez — к Петеру (направление); Péternek — Петеру (получатель). В предложении о подарке спросите, кому он предназначен, а не к кому идут.",
+        "q": "A ___ választok ajándékot. (Я выбираю подарок своему брату/сестре; testvérem.)",
+        "answers": [
+          "testvéremnek",
+          "A testvéremnek választok ajándékot",
+          "Ajándékot választok a testvéremnek"
+        ],
+        "common": {
+          "testvéremhez": "Это «к моему брату/моей сестре»; здесь получатель подарка.",
+          "testvéremtől": "Это «от моего брата/моей сестры»; здесь подарок для него/неё."
+        },
+        "why": "Kinek? A testvéremnek; сначала принадлежность -em, затем -nek."
+      }
+    },
+    "help-neighbour": {
+      "1": {
+        "reason": "Egymástól — друг от друга (источник), egymásnak — друг другу. Segítünk egymásnak, но kérünk segítséget egymástól. Выберите форму для просьбы о помощи.",
+        "q": "___ kérünk segítséget. (Мы просим помощи друг у друга.)",
+        "answers": [
+          "egymástól",
+          "Egymástól kérünk segítséget",
+          "Segítséget kérünk egymástól"
+        ],
+        "common": {
+          "egymásnak": "Это «друг другу». При просьбе о помощи спрашиваем: kitől? — у кого?",
+          "egymáshoz": "Это «друг к другу», направление, не источник помощи."
+        },
+        "why": "Kitől kérünk segítséget? Egymástól. Kinek segítünk? Egymásnak."
+      },
+      "2": {
+        "reason": "Egymáshoz — друг к другу (направление), egymásnak — друг другу (получатель). При разговоре друг с другом нужен ещё один падеж: egymással.",
+        "q": "___ beszélgetünk. (Мы разговариваем друг с другом.)",
+        "answers": [
+          "egymással",
+          "Egymással beszélgetünk",
+          "Beszélgetünk egymással"
+        ],
+        "common": {
+          "egymáshoz": "Это «друг к другу», направление; beszélget valakivel — разговаривать с кем-то.",
+          "egymásnak": "Это «друг другу», а здесь «друг с другом»."
+        },
+        "why": "Kivel beszélgetünk? Egymással. -val/-vel уподобляется конечной согласной."
+      }
     }
   };
   for(const [id,repair] of Object.entries(contrastRepairs)) units.find(u=>u.id===id).check.a2Repair=repair;

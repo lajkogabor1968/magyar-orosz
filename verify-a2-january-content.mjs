@@ -491,6 +491,11 @@ for(const [id,expected] of [
  ["doctor", [["torkom", "Fáj a torkom", "A torkom fáj"], ["lábaim", "Fájnak a lábaim", "A lábaim fájnak"]]],
  ["travel-personal", [["vennünk", "Meg kell vennünk a jegyet", "A jegyet meg kell vennünk"], ["átszállnod", "Hol kell átszállnod", "Neked hol kell átszállnod"]]],
  ["family-possessive", [["testvéreim", "Ők a testvéreim", "Ők az én testvéreim"], ["könyvem", "Ez a könyvem", "Ez az én könyvem"]]],
+
+ ["pharmacy", [["mutassa", "Mutassa meg a dobozt", "Kérem, mutassa meg a dobozt"], ["magyarázzon", "Magyarázzon el egy mondatot", "Kérem, magyarázzon el egy mondatot"]]],
+ ["technology", [["nyisd", "Nyisd meg a linket", "Kérlek, nyisd meg a linket"], ["töltsd", "Töltsd fel a telefont", "Kérlek, töltsd fel a telefont"]]],
+ ["gift", [["annának", "Annának adok egy könyvet", "Egy könyvet adok Annának"], ["testvéremnek", "A testvéremnek választok ajándékot", "Ajándékot választok a testvéremnek"]]],
+ ["help-neighbour", [["egymástól", "Egymástól kérünk segítséget", "Segítséget kérünk egymástól"], ["egymással", "Egymással beszélgetünk", "Beszélgetünk egymással"]]],
  ["parcel",[["szeretnék","Szeretnék megmutatni egy üzenetet","Egy üzenetet szeretnék megmutatni"],["szeretném","Szeretném megmutatni az igazolványomat","Az igazolványomat szeretném megmutatni"]]],
  ["neighbourhood",[["térre","A térre megyek","Megyek a térre"],["térről","A térről jövök","Jövök a térről"]]],
  ["restaurant-order",[["kérem","Ezt a desszertet kérem","Kérem ezt a desszertet"],["kérek","Egy előételt kérek","Kérek egy előételt"]]],
@@ -513,4 +518,4 @@ for(const [id,expected] of [
   assert.ok(Object.entries(r.common).every(([wrong,explanation])=>!r.answers.includes(wrong)&&explanation.trim()));
  }
 }
-console.log('PASS: twenty-eight optional A2 contrast repair entries with explicit equivalent formulations.');
+console.log('PASS: thirty-six optional A2 contrast repair entries with explicit equivalent formulations.');

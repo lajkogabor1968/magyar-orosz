@@ -8,7 +8,7 @@ const folder=path.resolve(process.env.A2_REVIEW_DIR||'.')+path.sep;
 const read=f=>fs.readFileSync(folder+f,'utf8');
 const book=process.env.A2_CONTRAST_BOOK||'lesson-book.contrast-review.js';
 const short=process.env.A2_CONTRAST_SHORT==='1';
-const numbers=(process.env.A2_CONTRAST_NUMBERS||'4,13,16,18,22,23,25,27,29,31,33,35,37,44').split(',').map(Number);
+const numbers=(process.env.A2_CONTRAST_NUMBERS||'4,11,13,16,18,20,22,23,25,27,29,31,33,35,37,39,44,45').split(',').map(Number);
 const total=2*(numbers.length+2);
 const source=read(book),checks=vm.runInNewContext('('+source.match(/const checks=(\{[\s\S]*?\});/)[1]+')');
 const ctx={window:{}};vm.runInNewContext(read('a2-guided-lessons.js'),ctx);
@@ -46,10 +46,13 @@ try{
     assert.ok((await panel.textContent()).includes(repair.q));
     assert.ok((await panel.textContent()).includes('По желанию. Это тренировка без баллов.'));
     assert.equal(await next.isDisabled(),true);
-    const previous=await snap(),bad=Object.keys(repair.common)[0];
-    await input.fill(bad);await button.click();assert.ok((await status.textContent()).includes(repair.common[bad]));assert.equal(await button.isEnabled(),true);
-    const badSentence=repair.answers[1].split(' ').map(word=>word.toLocaleLowerCase('hu-HU')===repair.answers[0].toLocaleLowerCase('hu-HU')?bad:word).join(' ');
-    await input.fill(badSentence+'.');await input.press('Enter');assert.ok((await status.textContent()).includes(repair.common[bad]));assert.equal(await button.isEnabled(),true);
+    const previous=await snap();
+    // Check both authored common-error explanations, not just the first one.
+    for(const bad of Object.keys(repair.common)){
+     await input.fill(bad);await button.click();assert.ok((await status.textContent()).includes(repair.common[bad]));assert.equal(await button.isEnabled(),true);
+     const badSentence=repair.answers[1].split(' ').map(word=>word.toLocaleLowerCase('hu-HU')===repair.answers[0].toLocaleLowerCase('hu-HU')?bad:word).join(' ');
+     await input.fill(badSentence+'.');await input.press('Enter');assert.ok((await status.textContent()).includes(repair.common[bad]));assert.equal(await button.isEnabled(),true);
+    }
     await input.fill('Más szöveg');await input.press('Enter');assert.match(await status.textContent(),/Возможны другие верные фразы/);assert.equal(await button.isEnabled(),true);
     if(n===31&&i===2){
      await input.fill('szukek');await button.click();assert.match(await status.textContent(),/гласных/);
