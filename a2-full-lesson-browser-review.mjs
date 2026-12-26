@@ -111,6 +111,18 @@ try{
     assert.equal(await row.getByRole('button',{name:'Прослушать: Viktor szeret főzni, ezért Liza egy szakácskönyvet választ.',exact:true}).count(),1);
     console.log('READING SUBJECT PASS',width,n);
    }
+   if(n===6)assert.equal(await loc('lessonReadingQuestion').textContent(),'Какие яблоки выбрать, если важнее цена?');
+   for(const [lessonNumber,hungarian,russian] of [
+    [17,'A múlt héten a kollégája, Ági meghívta egy szabadtéri zenei estre.','На прошлой неделе Аги, коллега Кати, пригласила её на музыкальный вечер под открытым небом.'],
+    [18,'A recepciós megkérdezte, mióta vannak panaszai.','Администратор спросил, как давно её беспокоят симптомы.']
+   ])if(n===lessonNumber){
+    const row=loc('lessonReadingLines').locator('.lesson-reading-line').filter({hasText:hungarian});
+    const hu=row.locator('p[lang=hu]'),ru=row.locator('p[lang=ru]');
+    assert.equal(await hu.textContent(),hungarian);assert.equal(await ru.isVisible(),false);
+    await row.locator('summary').focus();await row.locator('summary').press('Enter');
+    await ru.waitFor({state:'visible'});assert.equal(await ru.textContent(),russian);
+    console.log('READING RUSSIAN PASS',width,n);
+   }
    const reading=loc('lessonReadingAnswers').locator('button');
    await reading.getByText(l.reading.options.find((_,i)=>i!==l.reading.answer),{exact:true}).click();
    assert.match(await loc('lessonReadingFeedback').textContent(),/Пока неверно/);

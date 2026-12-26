@@ -105,6 +105,10 @@ assert.match(listening['help-neighbour'].q,/дал говорящему на в�
 const giftReading=lesson('gift').reading;
 assert.ok(giftReading.lines.some(([hu,ru])=>hu==='Viktor szeret főzni, ezért Liza egy szakácskönyvet választ.'&&ru==='Виктор любит готовить, поэтому Лиза выбирает кулинарную книгу.'));
 assert.equal(giftReading.options[giftReading.answer],'Кулинарную книгу.');
+assert.equal(lesson('market').reading.q,'Какие яблоки выбрать, если важнее цена?');
+assert.ok(lesson('culture-leisure').reading.lines.some(([,ru])=>ru==='На прошлой неделе Аги, коллега Кати, пригласила её на музыкальный вечер под открытым небом.'));
+assert.ok(lesson('doctor').reading.lines.some(([,ru])=>ru==='Администратор спросил, как давно её беспокоят симптомы.'));
+
 if(process.env.A2_VERIFY_BASE==='1'){
  const a=read('../');
  assert.deepEqual(units.map(u=>u.id),a.A2Units.map(u=>u.id));
