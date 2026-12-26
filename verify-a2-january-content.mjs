@@ -101,16 +101,23 @@ assert.equal(listening['travel-personal'].q,'Сколько времени бу�
 assert.match(listening['core-2'].q,/по венгерскому счёту/);
 assert.match(listening.rules.q,/при фотосъёмке/);
 assert.match(listening['help-neighbour'].q,/дал говорящему на время/);
+// #39: explicit subject in an unrecorded reading sentence; answers stay unchanged.
+const giftReading=lesson('gift').reading;
+assert.ok(giftReading.lines.some(([hu,ru])=>hu==='Viktor szeret főzni, ezért Liza egy szakácskönyvet választ.'&&ru==='Виктор любит готовить, поэтому Лиза выбирает кулинарную книгу.'));
+assert.equal(giftReading.options[giftReading.answer],'Кулинарную книгу.');
 if(process.env.A2_VERIFY_BASE==='1'){
  const a=read('../');
  assert.deepEqual(units.map(u=>u.id),a.A2Units.map(u=>u.id));
- assert.deepEqual(units.map(u=>[u.lesson.dialogue,u.lesson.reading.lines.map(row=>row[0]),u.lesson.extra.map(row=>row[2]),u.check.ok]),a.A2Units.map(u=>[u.lesson.dialogue,u.lesson.reading.lines.map(row=>row[0]),u.lesson.extra.map(row=>row[2]),u.check.ok]));
+ // Allow only the attested #39 subject clarification when comparing an older baseline.
+ const normalizedReading=u=>u.lesson.reading.lines.map(([hu])=>u.id==='gift'&&hu==='Viktor szeret főzni, ezért Liza egy szakácskönyvet választ.'?'Viktor szeret főzni, ezért egy szakácskönyvet választ.':hu);
+ const audioFields=u=>[u.lesson.dialogue,normalizedReading(u),u.lesson.extra.map(row=>row[2]),u.check.ok];
+ assert.deepEqual(units.map(audioFields),a.A2Units.map(audioFields));
  for(const [id,q] of Object.entries(listening)){
   assert.equal(q.text,a.A2IndependentListening[id].text);
   assert.equal(q.answer,a.A2IndependentListening[id].answer);
  }
 }
-console.log('PASS: 46 stable A2 lessons, aligned reading/listening, Hungarian audio texts and listening keys unchanged against optional baseline.');
+console.log('PASS: 46 stable A2 lessons, aligned reading/listening, audio texts and listening keys unchanged against optional baseline (except one unrecorded reading clarification).');
 
 const meeting=units.find(u=>u.id==='unexpected-meeting');
 assert.match(meeting.lesson.bridge,/Mikor\?.*Tegnap.*Mióta élsz itt/);

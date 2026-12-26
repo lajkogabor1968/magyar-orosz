@@ -5080,8 +5080,8 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
             "Лиза хочет купить ему подарок."
           ],
           [
-            "Viktor szeret főzni, ezért egy szakácskönyvet választ.",
-            "Виктор любит готовить, поэтому она выбирает кулинарную книгу."
+            "Viktor szeret főzni, ezért Liza egy szakácskönyvet választ.",
+            "Виктор любит готовить, поэтому Лиза выбирает кулинарную книгу."
           ],
           [
             "A könyvet becsomagoltatja a boltban.",

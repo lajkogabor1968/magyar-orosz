@@ -15,6 +15,8 @@ const units=[...core.map((lesson,i)=>({lesson,id:'core-'+(i+1),check:checks['A2:
 const selected=(process.env.A2_FULL_NUMBERS||'1,4,46').split(',').map(Number);
 const baseline=process.env.A2_FULL_EXPECT_BASELINE==='1';
 const learnerEntry=process.env.A2_FULL_ENTRY==='learner';
+const firstOnly=process.env.A2_FULL_FIRST_ONLY==='1';
+if(firstOnly&&(!learnerEntry||baseline||process.env.A2_FULL_LEGACY==='1'))throw Error('First-only requires the normal candidate learner route.');
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,proxy:process.env.HTTPS_PROXY?{server:new URL(process.env.HTTPS_PROXY).origin}:undefined});
 const cache=new Map(),failures=[];
 try{
@@ -100,6 +102,15 @@ try{
    await loc('integratedCompositionText').fill('Ez egy példa.');
    await loc('integratedCompositionCheck').click();assert.equal(await next.isDisabled(),true);
    assert.match(await loc('integratedCompositionFeedback').textContent(),/Добавьте ещё/);
+   if(n===39){
+    const row=loc('lessonReadingLines').locator('.lesson-reading-line').filter({hasText:'Viktor szeret főzni'}); 
+    const hu=row.locator('p[lang=hu]'),ru=row.locator('p[lang=ru]');
+    assert.equal(await hu.textContent(),'Viktor szeret főzni, ezért Liza egy szakácskönyvet választ.');
+    assert.equal(await ru.isVisible(),false);await row.locator('summary').focus();await row.locator('summary').press('Enter');
+    await ru.waitFor({state:'visible'});assert.equal(await ru.textContent(),'Виктор любит готовить, поэтому Лиза выбирает кулинарную книгу.');
+    assert.equal(await row.getByRole('button',{name:'Прослушать: Viktor szeret főzni, ezért Liza egy szakácskönyvet választ.',exact:true}).count(),1);
+    console.log('READING SUBJECT PASS',width,n);
+   }
    const reading=loc('lessonReadingAnswers').locator('button');
    await reading.getByText(l.reading.options.find((_,i)=>i!==l.reading.answer),{exact:true}).click();
    assert.match(await loc('lessonReadingFeedback').textContent(),/Пока неверно/);
@@ -141,7 +152,16 @@ try{
   console.log('ATTEMPT',width,n,retake?'RETAKE':'FIRST',score+'/'+nCards,JSON.stringify(record));
   return record;
  }
- for(const n of selected){const u=units[n-1];try{const before=errors.length;await passLesson(n,u,false);
+ for(const n of selected){const u=units[n-1];try{const before=errors.length;const first=await passLesson(n,u,false);
+ if(firstOnly){
+  // Fresh full completion, and real normal-route return without doing a retake.
+  const option=await loc('integratedLessonSelect').locator('option[value="'+(n-1)+'"]').textContent();
+  assert.ok(option.endsWith(' · 100%'),option);
+  await open(n,u); // checks saved stage 6, five visible back buttons and preserved score
+  assert.deepEqual(await save(n),first);assert.equal(errors.length,before);
+  console.log('PASS',width,n,u.id,'first full lesson, best retained on return');
+  continue;
+ }
  if(process.env.A2_FULL_LEGACY==='1'){
   // Synthetic legacy-format conversion in this isolated test only.
   await p.evaluate(i=>{const key='magyarorosz.lesson-route.v1',s=JSON.parse(localStorage.getItem(key)),r=s.completed['A2:'+i];delete r.bestScore;delete r.bestMax;delete r.attempts;localStorage.setItem(key,JSON.stringify(s));},n-1);
