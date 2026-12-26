@@ -72,6 +72,8 @@ try{
   }
   assert.equal(cards.size,nCards);assert.equal(await next.isEnabled(),true);
   await next.click();await step('lessonGrammar');
+  assert.equal(await loc('integratedGrammarQuestion').textContent(),u.check.q);
+  if(n===18){assert.equal(u.check.q,'Fáj a ___. (У меня болит голова.)');assert.ok(!u.check.q.includes(u.check.a[u.check.ok]));}
   const g=loc('integratedGrammarOptions').locator('button');
   if(!retake){
    assert.equal(await next.isDisabled(),true);
@@ -122,6 +124,14 @@ try{
     await row.locator('summary').focus();await row.locator('summary').press('Enter');
     await ru.waitFor({state:'visible'});assert.equal(await ru.textContent(),russian);
     console.log('READING RUSSIAN PASS',width,n);
+   }
+   if(n===26)for(const [hungarian,russian] of [
+    ['A következő héten személyes beszélgetésre hívják.','На следующей неделе его приглашают на собеседование.'],
+    ['Előtte a feleségével gyakorolja, hogyan mutassa be magyarul a korábbi munkáját.','Перед собеседованием он вместе с женой тренируется рассказывать по-венгерски о своей прежней работе.']
+   ]){
+    const row=loc('lessonReadingLines').locator('.lesson-reading-line').filter({hasText:hungarian}),ru=row.locator('p[lang=ru]');
+    assert.equal(await ru.isVisible(),false);await row.locator('summary').focus();await row.locator('summary').press('Enter');
+    await ru.waitFor({state:'visible'});assert.equal(await ru.textContent(),russian);
    }
    const reading=loc('lessonReadingAnswers').locator('button');
    await reading.getByText(l.reading.options.find((_,i)=>i!==l.reading.answer),{exact:true}).click();

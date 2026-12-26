@@ -530,3 +530,25 @@ for(const [id,expected] of [
  }
 }
 console.log('PASS: thirty-six optional A2 contrast repair entries with explicit equivalent formulations.');
+
+// Russian-language task cues must not give the inflected Hungarian answer away.
+for(const [n,prompt,answer] of [
+ [18,'Fáj a ___. (У меня болит голова.)','fejem'],
+ [20,'___ be a telefont! (Включи телефон! Обращение на «ты».)','Kapcsold'],
+ [21,'Ha lenne kertem, virágokat ___. (Если бы у меня был сад, я бы посадил(а) цветы.)','ültetnék'],
+ [22,'Nem ___ fel a kávézót. (Я не позвонил(а) в кафе.)','hívtam'],
+ [25,'Át kell ___. (Нам нужно пересесть.)','szállnunk'],
+ [27,'Ők az én ___. (Это мои друзья.)','barátaim'],
+ [29,'Ezt a levest ___. (Мне вот этот суп, пожалуйста.)','kérem'],
+ [46,'Tegnap ___ a jegyet. (Вчера я купил(а) билет.)','megvettem']
+]){
+ const c=all[n-1].check;
+ assert.equal(c.q,prompt,'Russian task cue, lesson '+n);
+ assert.equal(c.a[c.ok],answer);
+ assert.ok(!c.q.toLowerCase().includes(answer.toLowerCase()),'Answer visible before solving: '+n);
+}
+assert.deepEqual(lesson('professions-role').reading.lines.slice(-2),[
+ ['A következő héten személyes beszélgetésre hívják.','На следующей неделе его приглашают на собеседование.'],
+ ['Előtte a feleségével gyakorolja, hogyan mutassa be magyarul a korábbi munkáját.','Перед собеседованием он вместе с женой тренируется рассказывать по-венгерски о своей прежней работе.']
+]);
+console.log('PASS: eight Russian grammar cues without pre-revealed Hungarian inflection, two interview reading translations.');
