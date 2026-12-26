@@ -8,7 +8,7 @@ const folder=path.resolve(process.env.A2_REVIEW_DIR||'.')+path.sep;
 const read=f=>fs.readFileSync(folder+f,'utf8');
 const book=process.env.A2_CONTRAST_BOOK||'lesson-book.contrast-review.js';
 const short=process.env.A2_CONTRAST_SHORT==='1';
-const numbers=(process.env.A2_CONTRAST_NUMBERS||'4,16,22,23,29,31,33,35,37,44').split(',').map(Number);
+const numbers=(process.env.A2_CONTRAST_NUMBERS||'4,13,16,18,22,23,25,27,29,31,33,35,37,44').split(',').map(Number);
 const total=2*(numbers.length+2);
 const source=read(book),checks=vm.runInNewContext('('+source.match(/const checks=(\{[\s\S]*?\});/)[1]+')');
 const ctx={window:{}};vm.runInNewContext(read('a2-guided-lessons.js'),ctx);
