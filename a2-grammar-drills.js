@@ -1381,3 +1381,374 @@ window.A2GrammarDrills={
     ]
   ]
 };
+
+// Optional contextual lexical selection; original four grammar tasks remain first.
+(function(){
+ const extra={
+  "core-1": [
+    [
+      "Nyárra egy utazást ___. (планирую)",
+      "tervezek",
+      "várok",
+      "mutatok",
+      "Nyárra egy utazást tervezek. — На лето я планирую поездку. tervezek — планирую; nyárra — на лето."
+    ],
+    [
+      "___ találkozunk. (на следующей неделе)",
+      "Jövő héten",
+      "Múlt héten",
+      "Tegnap",
+      "Jövő héten találkozunk. — Мы встретимся на следующей неделе. hét → héten; jövő héten — на следующей неделе."
+    ],
+    [
+      "Holnap időpontot ___. (согласуем)",
+      "egyeztetünk",
+      "elfelejtünk",
+      "olvasunk",
+      "Holnap időpontot egyeztetünk. — Завтра согласуем время встречи. egyeztetünk — согласуем; időpontot — время встречи."
+    ],
+    [
+      "___, hogy holnap ráérek. (не уверен)",
+      "Nem vagyok benne biztos",
+      "Már úton vagyok",
+      "Nagyon örülök",
+      "Nem vagyok benne biztos, hogy holnap ráérek. — Я не уверен(а), что завтра буду свободен(-на). benne biztos — уверен в этом."
+    ]
+  ],
+  "core-2": [
+    [
+      "A ___ van a lift. (в подъезде)",
+      "lépcsőházban",
+      "kertben",
+      "boltban",
+      "A lépcsőházban van a lift. — Лифт находится в подъезде. Hol? — lépcsőházban; -ban указывает место."
+    ],
+    [
+      "Hol van a ___? (договор аренды квартиры)",
+      "lakásbérleti szerződés",
+      "vonatjegy",
+      "órarend",
+      "Hol van a lakásbérleti szerződés? — Где договор аренды квартиры? lakásbérleti szerződés — договор аренды жилья."
+    ],
+    [
+      "Megbeszéljük a ___? (дату заселения)",
+      "beköltözési dátumot",
+      "fizetési napot",
+      "születésnapot",
+      "Megbeszéljük a beköltözési dátumot? — Обсудим дату заселения? beköltözési dátum → dátumot (прямое дополнение)."
+    ],
+    [
+      "Mennyi a ___ havonta? (плата за содержание дома)",
+      "közös költség",
+      "vonatjegy",
+      "szállítási díj",
+      "Mennyi a közös költség havonta? — Какова ежемесячная плата за содержание дома? közös költség — плата за содержание дома; havonta — ежемесячно."
+    ]
+  ],
+  "core-3": [
+    [
+      "___ új helyen dolgoztam. (на прошлой неделе)",
+      "Múlt héten",
+      "Jövő héten",
+      "Holnap",
+      "Múlt héten új helyen dolgoztam. — На прошлой неделе я работал(а) на новом месте. múlt héten указывает на прошлое."
+    ],
+    [
+      "Tegnap ___. (уехал)",
+      "elutaztam",
+      "maradtam",
+      "főztem",
+      "Tegnap elutaztam. — Вчера я уехал(а). elutazik → elutaztam, прошедшее время первого лица."
+    ],
+    [
+      "Tegnap szobát ___. (забронировал)",
+      "foglaltam",
+      "kerestem",
+      "takarítottam",
+      "Tegnap szobát foglaltam. — Вчера я забронировал(а) номер. foglal → foglaltam; szobát — номер (объект)."
+    ],
+    [
+      "A pályaudvaron egy ___ találkoztam. (со знакомым)",
+      "ismerőssel",
+      "pincérrel",
+      "orvossal",
+      "A pályaudvaron egy ismerőssel találkoztam. — На вокзале я встретился(-лась) со знакомым человеком. ismerős здесь существительное; -sel — с кем?."
+    ]
+  ],
+  "parcel": [
+    [
+      "Szeretnék ___ egy csomagot. (отправить почтой)",
+      "feladni",
+      "átvenni",
+      "kinyitni",
+      "Szeretnék feladni egy csomagot. — Я хотел(а) бы отправить посылку. feladni — отправлять, átvenni — получать."
+    ],
+    [
+      "Mennyibe kerül a ___? (ускоренная доставка)",
+      "gyorsított szállítás",
+      "normál szállítás",
+      "közös költség",
+      "Mennyibe kerül a gyorsított szállítás? — Сколько стоит ускоренная доставка? gyorsított — ускоренный; szállítás — доставка."
+    ],
+    [
+      "Megadom a ___. (адрес доставки)",
+      "kézbesítési címet",
+      "szobaszámot",
+      "telefonszámot",
+      "Megadom a kézbesítési címet. — Я сообщу адрес доставки. cím → címet; megadom — сообщу."
+    ],
+    [
+      "Holnap ___ a csomagot. (доставят)",
+      "kézbesítik",
+      "feladják",
+      "becsomagolják",
+      "Holnap kézbesítik a csomagot. — Завтра доставят посылку. kézbesítik — доставят; feladják — отправят."
+    ]
+  ],
+  "pharmacy": [
+    [
+      "Fáj a ___. (зуб)",
+      "fogam",
+      "fejem",
+      "hátam",
+      "Fáj a fogam. — У меня болит зуб. fog — зуб; fogam — мой зуб. Не путайте с fog + инфинитив для будущего времени."
+    ],
+    [
+      "Melyik polcon van a ___? (зубная паста)",
+      "fogkrém",
+      "szappan",
+      "sampon",
+      "Melyik polcon van a fogkrém? — На какой полке зубная паста? fogkrém — зубная паста."
+    ],
+    [
+      "A ___ szeretnék időpontot kérni. (к стоматологу)",
+      "fogorvoshoz",
+      "szemorvoshoz",
+      "szerelőhöz",
+      "A fogorvoshoz szeretnék időpontot kérni. — Я хотел(а) бы записаться к стоматологу. fogorvos → fogorvoshoz: к стоматологу."
+    ],
+    [
+      "Mit jelent az, hogy ___? (два раза в день)",
+      "napi kétszer",
+      "hetente egyszer",
+      "naponta háromszor",
+      "Mit jelent az, hogy napi kétszer? — Что означает «два раза в день»? napi kétszer — два раза в день. Это языковой пример, не указание по дозировке."
+    ]
+  ],
+  "workhelp": [
+    [
+      "Köszönöm a magyarázatot, most már ___. (понятно)",
+      "világos",
+      "sötét",
+      "üres",
+      "Köszönöm a magyarázatot, most már világos. — Спасибо за объяснение, теперь всё понятно. világos здесь понятно, в отличие от светлой комнаты."
+    ],
+    [
+      "Meg tudnád ___ ezt a mondatot? (повторить)",
+      "ismételni",
+      "írni",
+      "mutatni",
+      "Meg tudnád ismételni ezt a mondatot? — Не мог(ла) бы ты повторить это предложение? megismételni → meg tudnád ismételni; приставка отделяется."
+    ],
+    [
+      "Azt hiszem, ___ a kérdést. (неправильно понял)",
+      "félreértettem",
+      "megválaszoltam",
+      "feltettem",
+      "Azt hiszem, félreértettem a kérdést. — Думаю, я неправильно понял(а) вопрос. félreértettem — неправильно понял(а)."
+    ],
+    [
+      "Szeretném ___ ezt az adatot. (уточнить)",
+      "pontosítani",
+      "törölni",
+      "elfelejteni",
+      "Szeretném pontosítani ezt az adatot. — Я хотел(а) бы уточнить эти данные. pontosítani — уточнить; ezt az adatot — определённый объект."
+    ]
+  ],
+  "doctor": [
+    [
+      "Megcsúsztam, és a földre ___. (упал)",
+      "estem",
+      "néztem",
+      "ültem",
+      "Megcsúsztam, és a földre estem. — Я поскользнулся(-лась) и упал(а) на землю. esik — падать; estem — я упал(а) в прошедшем времени. Не esik az eső."
+    ],
+    [
+      "Mi a ___? (жалоба, симптом)",
+      "panasza",
+      "neve",
+      "címe",
+      "Mi a panasza? — Что вас беспокоит? panasza — ваша жалоба (вежливое обращение)."
+    ],
+    [
+      "A barátom rosszul ___ magát. (чувствует себя)",
+      "érzi",
+      "nézi",
+      "mutatja",
+      "A barátom rosszul érzi magát. — Мой друг плохо себя чувствует. rosszul érzi magát — плохо себя чувствует."
+    ],
+    [
+      "Tegnap rosszul volt, ma már ___. (ему лучше)",
+      "jobban van",
+      "úton van",
+      "otthon van",
+      "Tegnap rosszul volt, ma már jobban van. — Вчера ему было плохо, сегодня ему уже лучше. jobban van — ему или ей лучше."
+    ]
+  ],
+  "market-quantity": [
+    [
+      "Ez a paprika túl ___ nekem. (острый)",
+      "erős",
+      "édes",
+      "sós",
+      "Ez a paprika túl erős nekem. — Этот перец слишком острый для меня. erős о еде — острый; erős szél — сильный ветер."
+    ],
+    [
+      "Nekem ___ ez a sajt. (нравится на вкус)",
+      "ízlik",
+      "fáj",
+      "hiányzik",
+      "Nekem ízlik ez a sajt. — Мне нравится вкус этого сыра. ízlik valakinek — нравится на вкус; nekem — мне."
+    ],
+    [
+      "Szeretnék friss ___ venni. (овощи)",
+      "zöldséget",
+      "kenyeret",
+      "húst",
+      "Szeretnék friss zöldséget venni. — Я хотел(а) бы купить свежие овощи. zöldség → zöldséget; общее название овощей."
+    ],
+    [
+      "Milyen ___ kapható itt? (сладость)",
+      "édesség",
+      "szerszám",
+      "ruházat",
+      "Milyen édesség kapható itt? — Какие сладости здесь продаются? édesség — сладкое; kapható — можно купить."
+    ]
+  ],
+  "restaurant-order": [
+    [
+      "Nem szeretem a ___. (фастфуд)",
+      "gyorsételt",
+      "gyümölcsöt",
+      "levest",
+      "Nem szeretem a gyorsételt. — Я не люблю фастфуд. gyorsétel → gyorsételt, винительный падеж."
+    ],
+    [
+      "Egy adag ___ krumplit kérek. (жареный)",
+      "sült",
+      "nyers",
+      "hideg",
+      "Egy adag sült krumplit kérek. — Мне порцию жареного картофеля, пожалуйста. sült — жареный или запечённый."
+    ],
+    [
+      "A céges ebéd után ___ kérek. (счёт-фактуру)",
+      "számlát",
+      "étlapot",
+      "asztalt",
+      "A céges ebéd után számlát kérek. — После обеда за счёт компании я попрошу счёт-фактуру. számlát kér — просить счёт-фактуру при оформлении покупки."
+    ],
+    [
+      "Az ___ országonként különböznek. (пищевые привычки)",
+      "étkezési szokások",
+      "bérleti díjak",
+      "menetrendek",
+      "Az étkezési szokások országonként különböznek. — Пищевые привычки различаются в разных странах. étkezési szokás → szokások."
+    ]
+  ],
+  "moving-home": [
+    [
+      "Holnap ___ a szerződést. (подпишем)",
+      "aláírjuk",
+      "megkeressük",
+      "elolvassuk",
+      "Holnap aláírjuk a szerződést. — Завтра мы подпишем договор. aláírjuk — подпишем; a szerződést — определённый объект."
+    ],
+    [
+      "Mennyi a ___? (ежемесячная арендная плата)",
+      "havi bérleti díj",
+      "parkolójegy",
+      "szállítási díj",
+      "Mennyi a havi bérleti díj? — Какова ежемесячная арендная плата? havi — ежемесячный; bérleti díj — арендная плата."
+    ],
+    [
+      "A ___ külön fizetjük. (коммунальные расходы)",
+      "rezsiköltséget",
+      "vonatjegyet",
+      "reggelit",
+      "A rezsiköltséget külön fizetjük. — Коммунальные расходы мы оплачиваем отдельно. rezsiköltség → rezsiköltséget."
+    ],
+    [
+      "Hol vannak a ___? (счётчики коммунальных услуг)",
+      "közműórák",
+      "ébresztőórák",
+      "székek",
+      "Hol vannak a közműórák? — Где счётчики коммунальных услуг? közműóra → közműórák, множественное число."
+    ]
+  ],
+  "course-enrolment": [
+    [
+      "Röviden ___ a szöveget. (пересказываю вкратце)",
+      "összefoglalom",
+      "lemásolom",
+      "megkeresem",
+      "Röviden összefoglalom a szöveget. — Я кратко перескажу текст. összefoglalom — кратко передаю содержание."
+    ],
+    [
+      "Meg tudja ___ a válaszát? (обосновать)",
+      "indokolni",
+      "ismételni",
+      "változtatni",
+      "Meg tudja indokolni a válaszát? — Можете обосновать свой ответ? megindokolni → meg tudja indokolni."
+    ],
+    [
+      "Szeretnék ___ mondani. (мнение)",
+      "véleményt",
+      "számot",
+      "nevet",
+      "Szeretnék véleményt mondani. — Я хотел(а) бы высказать мнение. véleményt mond — высказывать мнение."
+    ],
+    [
+      "___ ezzel a javaslattal. (согласен)",
+      "Egyetértek",
+      "Találkozom",
+      "Versenyzem",
+      "Egyetértek ezzel a javaslattal. — Я согласен (согласна) с этим предложением. egyetért valamivel; ezzel — с этим."
+    ]
+  ],
+  "phone-message": [
+    [
+      "Szeretném ___ az ügyfélszolgálatot. (позвонить)",
+      "felhívni",
+      "megírni",
+      "megvenni",
+      "Szeretném felhívni az ügyfélszolgálatot. — Я хотел(а) бы позвонить в службу поддержки. felhívni valakit — позвонить кому-либо."
+    ],
+    [
+      "Szeretnék ___ tenni. (подать жалобу)",
+      "panaszt",
+      "rendet",
+      "kávét",
+      "Szeretnék panaszt tenni. — Я хотел(а) бы подать жалобу. panaszt tesz — подаёт жалобу."
+    ],
+    [
+      "Tudna ___ javasolni? (решение)",
+      "megoldást",
+      "címet",
+      "időpontot",
+      "Tudna megoldást javasolni? — Не могли бы вы предложить решение? megoldást javasol — предлагать решение."
+    ],
+    [
+      "E-mailben kapok ___. (уведомление)",
+      "értesítést",
+      "jegyet",
+      "fényképet",
+      "E-mailben kapok értesítést. — Я получу уведомление по электронной почте. értesítés → értesítést; értesítést kap — получать уведомление."
+    ]
+  ]
+};
+ for(const [id,items] of Object.entries(extra)){
+  const original=window.A2GrammarDrills[id];
+  if(!original||original.length!==4)throw new Error("A2 sprint conflict: "+id);
+  window.A2GrammarDrills[id]=[...original,...items];
+ }
+})();
