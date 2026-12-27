@@ -118,3 +118,48 @@ A #56 változatlan `097c1e2074066393be74dc2a3eff24a7a843ce2e`, #57 előző head 
 - Forrás `e566ff9f7630297c5514b752968efddcf5b8264b`, leltár `72aad7de99f22ae2bd9b60911422e2c696829b44`, teszt `1b8694b9cbccbe03a396450c636d37beeb1b2f6e` és böngésző `78233e5f767c94cb0c9aae980f120e3e6df7cb15`, pontos blobok ellenőrizve. Node új negatív/pozitív fixture-k, korábbi 6 ellenőrző teszt, szintaxis zöld. Baseline JSON változatlan az egyetlen opcionális RU mondatalkotási utasítás visszaállítása után. Chromium 320/820 **2/2** a valódi #46 composition nézetben: új RU feladat, mind a nyolc régi kétnyelvű minta (billentyűs megnyitás), nulla pont/mentés változás vagy konzolhiba. Nem tanulói próba, nem automatikus beszéd/írásértékelés. Nincs A1/shared/main/#56 módosítás vagy audio/credit/merge.
 
 Következő: a friss #56/#57-ből #9–10 és #14–23 hiányzó témaszókincsének aktív használata. Minden új célsorhoz HU/RU szövegpár, jelentésre helyes index; leckénként kis csomag, lehetőség szerint későbbi opcionális, modell előtti retrieval. A 43 olvasást vagy #7→25→46 láncot ne ismételd. A 208/156/4 értékeket külön növeld, ne pusztán a 406/247 alakjelöltet. A 7 CI-hiba, 39 hallásanyag, független orosz lektor/pilot, eszközpróba és fizetés továbbra nyitott.
+
+
+## 2026-12-27 17:20 – #9–10 és #14–23: 85 aktív szókapcsolat és négy új ismétlési lánc
+
+Friss #56 `097c1e2074066393be74dc2a3eff24a7a843ce2e`, #57 előző head `0c6ef1c4257f9e9475e64603d06de4352addd76a`. 12 leckéhez 4–4 rövid, eredeti magyar mondat és orosz fordítás/magyarázat, a létező opcionális mondatalkotási felületen. 85 különböző indexelt szemantikai hozzárendelés, 84 új kétnyelvű jelentéskapcsolat (a desszert már meglévő jelentés, most aktív előhívható modell). Nem növeli a kötelező kártyákat és nem ad új hangos előkészítést.
+
+| Lecke | Célsor | Példák |
+|---|---:|---|
+| 9 | 6 | ha ráérsz, cukrászda, citromtorta, különleges étel, desszert, meglepetés |
+| 10 | 6 | elfelejt, irodakulcs, bőrönd, napszemüveg, személyi igazolvány, keres |
+| 14 | 6 | munkaszerződés, teljes munkaidő, műszak, munkarend, túlóra, szabadság |
+| 15 | 7 | felkel, rendet rak, házimunka, mosogat, porszívózik, takarít, rendszeresen mozog |
+| 16 | 9 | kiadó lakás, lakást keres, négyzetméter, berendezett, bérleti díj, rezsi, parkolóhely, kaució és fizetése |
+| 17 | 7 | vígjáték, színházi előadás, szabadidő, természetfotózás, magyar hagyomány, podcast, tájékozódik |
+| 18 | 8 | orrfolyás, torokfájás, vizsgálat, vérnyomás, tünet, testhő, igazolás, betegszabadság (kitalált nyelvi szituáció, nem tanács) |
+| 19 | 8 | ideges, vizsga, szerencsére, ne haragudj, rosszkedvű, nyugodt, jókedvű, mosolyog |
+| 20 | 7 | fájlletöltés, melléklet, bejelentkezési adatok (nem megosztani), kapcsolat, videóhívás, belépés, jelszó |
+| 21 | 5 | külföldön él, parton sétál, munkahelyet vált, dönt, jövőbeli terv |
+| 22 | 8 | pénztár, szatyor, hiányzik, visszamegy, könyvtáros, megtalál, készpénz, zsebkendő |
+| 23 | 8 | deka, uborka, sárgabarack, fokhagyma, zöldséges, szilva, kártyával fizet, nyugta |
+
+Négy új, a példák megtekintése előtt megoldható opcionális RU önellenőrző felszólítás, mindegyik három ponttal és későbbi, eltérő helyzetben:
+- #9→17: meghívás előadás után, ha ráérsz, desszert/cukrászda (3 index).
+- #5→18: fiktív orvosi időpont áthelyezése, lemondása, új időpont (3).
+- #10→22: buszon felejtett bőrönd, napszemüveg, igazolvány (3).
+- #6→23: két árus, ár-összehasonlítás, nem éri meg, fizetési mód (3).
+A tanuló szabadon fogalmazhat, megjelölt korábbi leckében ellenőrizheti magát; a példák továbbra hozzáférhetők, az előzetes modellmentesség nem kényszerített, nem mért elsajátítás. A #7→25→46 eredeti lánc változatlan.
+
+### Mérési eredmények
+| Jelentés/alkalmazás mutató | előző #57 | jelen |
+|---|---:|---:|
+| Megerősített HU/RU jelentéskapcsolat | 208 | **292** |
+| Megerősített aktív mondatmodell | 156 | **241** |
+| Későbbi, példák előtti opcionális felidéző felszólításhoz kötött sor | 4 | **16** |
+| Raw alak/kézi kártya vagy kontextusjelölt | 406 | 480 |
+| Raw aktív mintajelölt | 247 | 337 |
+| Tisztított pontos kártya/kontextus | 306 | 320 |
+
+Raw aktív jelöltekből 298 egy lecke, 39 legalább két lecke, 36 legalább négynyi leckeindex-távolság; a gyakorlók közötti idő és tanulói előhívás nincs mért adatban. 908 sor jelentése még nem igazolt ezen feltételekkel, nem automatikusan tanítatlan. 43 külön olvasás, 289 kötelező +6 opcionális kártya, korábbi 101 produktív/olvasás és 49 korai modellkapcsolat, homonima és szereplőcímke-negatív kontrollok megőrizve.
+
+### Tesztek, átadás
+- Az új grammarTable mindenhol új tömb, a hangos preparation nem módosul. Új statikus tesztben a 48 modell és négy opcionális RU felszólítás eltávolítása után az összes korábbi A2-adat JSON-azonos; leckeazonosító, hangszöveg, mandatory score, régi szöveg és mentés érintetlen. Node szintaxis, hét korábbi/új ellenőrző és leltár zöld; az első ellenőrző két csak HU alakból álló magyarázatot jelzett, ezekbe tényleges RU ragmagyarázat került és az egész mátrix újra futott.
+- Chromium valódi #56 könyv/index, elkülönített végleges A2 jelölt, 320/820 **24/24**; 96 hibás beírás→egyező modell, 96 új magyar első / RU billentyűs megnyitás, 8 composition újhelyzetű RU felszólítás és 40 régi kétnyelvű minta (billentyűs megnyitás), nulla konzolhiba és mentésváltozás. Fizikai eszköz/pilot/automatikus értékelés nem igazolt. A forrás commit `7bbc56379ee415895e55ccfe71cc3809dcb163f1`, audit `5dd17ffe0a60d5949e70b7ec6d23f48cbb212bce`, statikus teszt `1392790bc01356bc1eb5f1a97cc2fd2149370d9f`, böngésző `b8a1acab0e223bfc3eca11ea3173f8de0e8b883a`, pontos blobok visszaellenőrizve. #56 CI 7 hiba változatlan, #57 előző headhez PR CI nem látható; nincs main/#56/A1/shared/audio/kredit/fizetés módosítás.
+
+Következő: a friss #56/#57 alapján ne ismételd újra #4–46 kész olvasásait vagy a 20 korai/middle lecke 4–4 új mondatát. A nagy fennmaradó szókincshez tényleges rövid, témánként elkülöníthető aktív gyakorlócsomagok szükségesek, nem vég nélkül hosszabb grammarTable. Vizsgálandó a már létező, A2 saját `a2-grammar-drills.js` opcionális 4 formaválasztása (#1–3 is támogatott) és a közös rendererhez kötött kis csoportosítás; konkrét többletaktív mondat- és RU magyarázat csak a valódi tanulói felületen, megőrzött kötelező kártyákkal. Különösen a most még nem igazolt ellentétes szójelentések (erős étel, világos magyarázat, fog mint testrész, esik mint fizikai esés) jól körülhatárolt A2 hiányok. Az új tananyaghoz későbbi előhívó kapcsolatokat, jelentésbizonyítékot és ellenőrzött tanulási adagot készíts; 39 hang, 7 közös CI-hiba, független lektor, fizikai eszköz/pilot, fizetési kapu nyitott.
