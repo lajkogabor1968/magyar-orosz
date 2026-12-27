@@ -8941,3 +8941,192 @@ window.A2IndependentReading = {
   window.A2IndependentReading[id]=reading;
  }
 })();
+
+// A2-only early thematic vocabulary: optional grammar production, no checkpoint or audio changes.
+(function(){
+ const models={
+  "parcel": [
+    [
+      "Megmutatná az átvételi értesítőt és az igazolványát?",
+      "Не могли бы вы показать почтовое извещение и удостоверение личности?",
+      "átvételi értesítő → értesítőt; оба объекта определённые, поэтому megmutatná."
+    ],
+    [
+      "Itt van a csomagkövetési szám. A címzett én vagyok.",
+      "Вот номер отслеживания посылки. Получатель — я.",
+      "címzett — тот, кому адресована посылка; én vagyok — это я."
+    ],
+    [
+      "Szeretnék feladni egy ajánlott levelet.",
+      "Я хотел(а) бы отправить заказное письмо.",
+      "szeretnék + инфинитив; feladni — отправлять почтой."
+    ],
+    [
+      "Mennyibe kerül a csomag feladása normál szállítással?",
+      "Сколько стоит отправка посылки обычной доставкой?",
+      "-val/-vel: способ, которым отправляют посылку."
+    ]
+  ],
+  "appointment": [
+    [
+      "Szeretném módosítani az orvosi időpontomat.",
+      "Я хотел(а) бы перенести запись к врачу.",
+      "szeretném + инфинитив + определённый объект: az időpontomat."
+    ],
+    [
+      "Ha nem érek rá kedden, lemondom az időpontot.",
+      "Если во вторник я занят(а), отменю запись.",
+      "lemondom — отменю; в условии ha используется настоящее время."
+    ],
+    [
+      "Kérhetek új időpontot szerdára?",
+      "Можно записаться на другое время, на среду?",
+      "kérhetek — могу ли попросить; szerdára — на среду."
+    ],
+    [
+      "Megfelel az időpont, de mennyi a várakozási idő?",
+      "Время подходит, но сколько придётся ждать?",
+      "megfelel — подходит; várakozási idő — время ожидания."
+    ]
+  ],
+  "market": [
+    [
+      "Összehasonlítom a két árus árait.",
+      "Я сравню цены у двух продавцов.",
+      "összehasonlítom — определённое спряжение; ár → árait."
+    ],
+    [
+      "Ez drágább, nem éri meg megvenni.",
+      "Это дороже, покупать не стоит.",
+      "nem éri meg + инфинитив — не стоит делать."
+    ],
+    [
+      "Milyen fizetési módot fogadnak el?",
+      "Какие способы оплаты вы принимаете?",
+      "fizetési mód → módot; elfogad — принимать."
+    ],
+    [
+      "Kérek egy kiló szőlőt és fél kiló málnát.",
+      "Мне, пожалуйста, килограмм винограда и полкило малины.",
+      "После указания количества существительное остаётся в единственном числе; -t: прямой объект."
+    ]
+  ],
+  "train": [
+    [
+      "Van közvetlen járat Szegedre?",
+      "Есть прямой рейс в Сегед?",
+      "közvetlen járat — без пересадки; Szegedre — направление."
+    ],
+    [
+      "Megnézem a menetrendet a kijelzőn.",
+      "Я посмотрю расписание на табло.",
+      "megnézem a menetrendet — определённое спряжение; kijelzőn — на табло."
+    ],
+    [
+      "Ha lekésem a járatot, új jegyet kell vennem?",
+      "Если я опоздаю на рейс, нужно будет купить новый билет?",
+      "lekésem a járatot — не успею на рейс; kell + vennem."
+    ],
+    [
+      "Másodosztályú jegyet kérek. Hol kell érvényesíteni?",
+      "Мне билет второго класса, пожалуйста. Где его нужно компостировать?",
+      "másodosztályú — второго класса; érvényesíteni a jegyet — валидировать билет (если это требуется)."
+    ]
+  ],
+  "repair": [
+    [
+      "Nem folyik a víz, ezért megnézem a vízóraállást.",
+      "Вода не течёт, поэтому я посмотрю показания счётчика воды.",
+      "ezért — поэтому; vízóraállás → vízóraállást."
+    ],
+    [
+      "Tegnap áramszünet volt, ma már megfelelően működik a készülék.",
+      "Вчера отключали электричество, сегодня прибор уже работает исправно.",
+      "volt — было; már — уже; megfelelően működik — работает исправно."
+    ],
+    [
+      "A bojler nem melegíti fel a vizet.",
+      "Водонагреватель не нагревает воду.",
+      "felmelegíti → nem melegíti fel; при отрицании приставка после глагола."
+    ],
+    [
+      "A készülék meghibásodott. Lehetséges még a garanciális javítás?",
+      "Прибор сломался. Ещё возможен гарантийный ремонт?",
+      "meghibásodott — вышел из строя (прошедшее время); garanciális javítás — гарантийный ремонт."
+    ]
+  ],
+  "pharmacy": [
+    [
+      "Szeretném kiváltani ezt a gyógyszert.",
+      "Я хотел(а) бы получить это лекарство по рецепту.",
+      "kiváltani a gyógyszert — получить лекарство по рецепту; ezt a gyógyszert — определённый объект."
+    ],
+    [
+      "Receptre kapható? Hol olvashatok a gyógyszer adagolásáról?",
+      "Оно отпускается по рецепту? Где можно прочитать о дозировке лекарства?",
+      "kapható — можно получить; adagolás → adagolásáról: о дозировке."
+    ],
+    [
+      "Hol vannak felsorolva a lehetséges mellékhatások?",
+      "Где перечислены возможные побочные эффекты?",
+      "mellékhatás → mellékhatások — множественное число."
+    ],
+    [
+      "A tájékoztatón az áll, hogy étkezés után. Mit jelent ez?",
+      "В инструкции написано: «после еды». Что это означает?",
+      "étkezés után — после еды; это упражнение на язык, не указание по применению лекарства."
+    ]
+  ],
+  "clothes": [
+    [
+      "Felpróbálhatok egy másik ruhát?",
+      "Можно примерить другое платье?",
+      "felpróbálhatok — неопределённое спряжение, egy másik ruhát."
+    ],
+    [
+      "Kiárusítás van, de ez a termék hibás.",
+      "Идёт распродажа, но этот товар бракованный.",
+      "kiárusítás — распродажа; hibás termék — бракованный товар."
+    ],
+    [
+      "Visszavihetem a hibás terméket?",
+      "Могу я вернуть бракованный товар в магазин?",
+      "visszavihetem — определённое спряжение; a terméket."
+    ],
+    [
+      "Pénzvisszatérítést szeretnék kérni.",
+      "Я хотел(а) бы попросить вернуть деньги.",
+      "pénzvisszatérítés → pénzvisszatérítést; вежливая просьба, не обещание возврата."
+    ]
+  ],
+  "workhelp": [
+    [
+      "Új feladatot kaptam. Mikor kell elvégeznem?",
+      "Мне дали новое задание. Когда я должен (должна) его выполнить?",
+      "feladatot kapni — получить задание; elvégeznem — мне выполнить."
+    ],
+    [
+      "Ma délután részt veszek egy megbeszélésen.",
+      "Сегодня днём я участвую в совещании.",
+      "részt vesz + -n/-on/-en/-ön (в чём?); megbeszélésen."
+    ],
+    [
+      "Tudnál visszajelzést adni? Kijavítom a hibákat.",
+      "Можешь дать обратную связь? Я исправлю ошибки.",
+      "visszajelzést adni — дать обратную связь; kijavítom a hibákat."
+    ],
+    [
+      "Holnapra kivehetek egy szabadnapot?",
+      "Можно взять выходной на завтра?",
+      "holnapra — на завтра; szabadnapot vesz ki — брать выходной."
+    ]
+  ]
+};
+ for(const [id,rows] of Object.entries(models)){
+  const unit=window.A2Units.find(u=>u.id===id);
+  if(!unit)throw new Error("Missing A2 unit: "+id);
+  // Early lessons share their original grammarTable/preparation array.
+  // Copy before appending so the spoken preparation and its audio keys stay unchanged.
+  unit.lesson.grammarTable=[...unit.lesson.grammarTable,...rows];
+ }
+})();
