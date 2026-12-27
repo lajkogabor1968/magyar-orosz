@@ -163,3 +163,44 @@ Raw aktív jelöltekből 298 egy lecke, 39 legalább két lecke, 36 legalább n�
 - Chromium valódi #56 könyv/index, elkülönített végleges A2 jelölt, 320/820 **24/24**; 96 hibás beírás→egyező modell, 96 új magyar első / RU billentyűs megnyitás, 8 composition újhelyzetű RU felszólítás és 40 régi kétnyelvű minta (billentyűs megnyitás), nulla konzolhiba és mentésváltozás. Fizikai eszköz/pilot/automatikus értékelés nem igazolt. A forrás commit `7bbc56379ee415895e55ccfe71cc3809dcb163f1`, audit `5dd17ffe0a60d5949e70b7ec6d23f48cbb212bce`, statikus teszt `1392790bc01356bc1eb5f1a97cc2fd2149370d9f`, böngésző `b8a1acab0e223bfc3eca11ea3173f8de0e8b883a`, pontos blobok visszaellenőrizve. #56 CI 7 hiba változatlan, #57 előző headhez PR CI nem látható; nincs main/#56/A1/shared/audio/kredit/fizetés módosítás.
 
 Következő: a friss #56/#57 alapján ne ismételd újra #4–46 kész olvasásait vagy a 20 korai/middle lecke 4–4 új mondatát. A nagy fennmaradó szókincshez tényleges rövid, témánként elkülöníthető aktív gyakorlócsomagok szükségesek, nem vég nélkül hosszabb grammarTable. Vizsgálandó a már létező, A2 saját `a2-grammar-drills.js` opcionális 4 formaválasztása (#1–3 is támogatott) és a közös rendererhez kötött kis csoportosítás; konkrét többletaktív mondat- és RU magyarázat csak a valódi tanulói felületen, megőrzött kötelező kártyákkal. Különösen a most még nem igazolt ellentétes szójelentések (erős étel, világos magyarázat, fog mint testrész, esik mint fizikai esés) jól körülhatárolt A2 hiányok. Az új tananyaghoz későbbi előhívó kapcsolatokat, jelentésbizonyítékot és ellenőrzött tanulási adagot készíts; 39 hang, 7 közös CI-hiba, független lektor, fizikai eszköz/pilot, fizetési kapu nyitott.
+
+
+## 2026-12-27 20:20 – Opcionális szókincs-sprint, a három törzslecke és a jelentéskülönbségek
+
+Friss #56 `097c1e2074066393be74dc2a3eff24a7a843ce2e`, #57 előző head `233a217084b97ac0cbce09c1422ba6eb072c3753`. A meglévő közös rendererhez nem nyúltunk: az A2 saját `a2-grammar-drills.js` minden kiválasztott leckében az eredeti négy feladat után négy új, kontextusos, RU jelentésjelzéssel ellátott, háromválasztásos szó-/alakfelidézést ad. Egyszerre egy feladat látszik; az opcionális sprint 8 kérdéses, nem növeli a kötelező kártyákat, nem ír leckeeredményt. A visszajelzés teljes HU mondat + RU fordítás + nyelvi magyarázat, így az indexelt szótári jelentések tényleges felületen jelennek meg, nem szótári listaként. A megoldás kiválasztása **nem** szabad írás/beszéd vagy aktív mondatmodell, ezért külön `reviewedSelection` mérőszám.
+
+| Lecke | Új célsorok |
+|---|---|
+| 1 törzs | 834 tervez, 385 jövő hét, 961 egyeztet, 1194 nem vagyok benne biztos |
+| 2 törzs | 500 lépcsőház, 1044 lakásbérleti szerződés, 1049 beköltözési dátum, 1050 közös költség |
+| 3 törzs | 590 múlt héten, 164 elutazik, 242 foglal, 371 ismerős (személy) |
+| 4 posta | 982 csomagot felad, 983 gyorsított szállítás, 1039 kézbesítési cím, 1040 csomagot kézbesít |
+| 11 gyógyszertár | 239 fog (testrész), 241 fogkrém, 243 fogorvos, 1118 napi kétszer (nyelvi példa, nem adagolási útmutató) |
+| 13 munkahely | 928 világos (érthető), 1177 mondatot megismétel, 1180 félreért, 1181 pontosít |
+| 18 orvos | 181 esik (fizikai esés), 995 panasz, 1122 rosszul érzi magát, 1123 jobban van |
+| 23 piac | 177 erős (csípős étel), 374 ízlik, 948 zöldség, 126 édesség |
+| 29 étterem | 294 gyorsétel, 752 sült, 1075 számlát kér, 1008 étkezési szokás |
+| 37 lakás | 1045 szerződést aláír, 1046 havi bérleti díj, 1047 rezsiköltség, 1051 közműóra |
+| 38 tanulás | 1166 szöveget összefoglal, 1168 választ megindokol, 1169 véleményt mond, 1170 egyetért |
+| 42 telefon | 1072 ügyfélszolgálatot felhív, 1073 panaszt tesz, 1074 megoldást javasol, 1159 értesítést kap |
+
+A 48 sor mind új jelentésbizonyíték; mindhárom törzslecke új, valóban megjelenő kiegészítést kapott. A négy eredetileg tévesen azonosítható homonima explicit új kontextusban szerepel (*fáj a fogam* vs jövő segédige; *most már világos* vs fény; *a földre estem* vs eső; *paprika túl erős* vs erős szél). A negatív kontroll továbbra is kizárja a korábbi puszta címszó-találatot, csak az új teljes HU/RU választ fogadja el az eltérő jelentéshez. A három szereplőcímke-negatív kontroll és minden korábbi audit megmaradt.
+
+Négy új későbbi, előzetes példák nélküli önkéntes RU felszólítás (+8 index): #11→18 fog/fogorvos, #18→40 esés/jobban van, #23→29 erős (étel)/ízlik, #13→38 világos/megismétel. Ezek a felismerő feladatból önálló, újhelyzetű szóbeli megfogalmazást kérnek, a korábbi sprinthez irányítanak ellenőrzésre. A #18 meglévő másik opcionális felszólítás és minden minta megmaradt. A no-model teljesítés tanulói választás, nem zárt technikai vizsga.
+
+| Mutató | előző | jelen |
+|---|---:|---:|
+| Megerősített HU/RU jelentés | 292 | **340** |
+| Aktív mondatmodell-jelentés | 241 | **241** |
+| Új kontextusos választásban igazolt jelentés | 0 | **48** |
+| Későbbi példák előtti felidéző felszólításhoz kötött sor | 16 | **24** |
+| Külön választás→későbbi szabad megfogalmazás | 0 | **8** |
+
+Raw kártya/kontextus/aktív modellek 480/337 jelölt, tisztított pontos 320 változatlan: a sprintet külön mérjük, nem infláljuk vele a korábbi modellmutatókat. 860 jelentés még nem igazolt (nem automatikusan tanítatlan). 43 önálló olvasás, 289 kötelező + 6 opcionális kártya, szabad írás/beszéd modellek és korábbi feladatok érintetlenek.
+
+### Teszt és átadás
+- Új Node statikus ellenőrzés: az eredeti 46×4 sprintpont és sorrend teljes JSON-egyezés a 48 tétel törlése után; a teljes A2 forrás az egyetlen négy opcionális RU felszólítás kivételével JSON-azonos. Szintaxis, nyolc korábbi/új ellenőrző teszt, HU/RU jelentés- és korábbi/későbbi horgonyok zöld.
+- Chromium tényleges #56 index/könyv és jelölt A2/sprint adat, **26/26** 320/820 próba: 24 lecke–méret párban 96 eredeti helyes és 96 új hibás→helyes választás, 24 elsőre 4/8 helyi összegzés és újrakezdés, 8 composition új felidéző felszólítás és 40 régi kétnyelvű minta (billentyűs megnyitás), nulla konzolhiba. Az első próba 25/26: a már létező tanulási időmérő létrehozta az üres vendég napi rekordot. A végleges teszt csak az `ms/end` időmezőket és kizárólag üres alapértelmezett napi rekordot normalizálja; minden cél, válasz, gyakorlásjelző, review, lecke pont és egyéb mentés változatlanságát továbbra is ellenőrzi. Nem kapcsoltuk ki a működő időmérőt, runtime változtatás nem történt.
+- Forrás `4f724430659fd913820924977e4132cd34405b95`, sprint `dae86c98ddffaa5e158fcf6c651f3843b67794d4`, audit `ea52d9eee1f2aaf5d3fbe3891632e92a9d1ad540`, teszt `ffe7ef7584cca4e451bcbbc3b3e7786e99005d04`, böngésző `e8d337566a2f8e04866301ef4d4de57213f755cd`, pontos blobok ellenőrizve. #56 CI 7 hiba red, #57 előző headhez PR CI nem látható. Nincs A1/shared/main/#56, új hang/kredit vagy élesítés; integrátori cache-verzió/final CI/pilot/lektor/39 hang fizetési kapu hátra.
+
+Következő: a friss #56/#57-ből a még 34 négypontos, eredeti A2 sprint közül a legfontosabbak (pl. időpont, bank/ügyintézés ahol a téma illik, közlekedés, szállás, vásárlás, munka, kapcsolattartás) új négyes csomagjai. A 12 nyolckérdéses sprintet ne ismételd és ne növeld mechanikusan; az új jelentések későbbi szabad szóbeli/írásos felszólításához is köss bizonyítékot. A választás nem önálló mondatalkotás; a 340/241/48/24 mutatókat külön kezelni. A három törzslecke külön olvasása változatlanul integrátori rendererhez kötött.
