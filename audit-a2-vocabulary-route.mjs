@@ -484,6 +484,518 @@ const earlyProduction = [
   "kivehetek egy szabadnapot"
  ]
 ];
+const middleProduction = [
+ [
+  9,
+  1192,
+  "ha ráérsz",
+  "Ha ráérsz"
+ ],
+ [
+  9,
+  82,
+  "cukrászda",
+  "cukrászdában"
+ ],
+ [
+  9,
+  80,
+  "citromtorta",
+  "citromtortát"
+ ],
+ [
+  9,
+  964,
+  "különleges étel",
+  "Különleges ételt"
+ ],
+ [
+  9,
+  104,
+  "desszert",
+  "desszert"
+ ],
+ [
+  9,
+  552,
+  "meglepetés",
+  "meglepetés"
+ ],
+ [
+  10,
+  153,
+  "elfelejt valamit (felejt)",
+  "Elfelejtettem"
+ ],
+ [
+  10,
+  367,
+  "irodakulcs",
+  "irodakulcsomat"
+ ],
+ [
+  10,
+  68,
+  "bőrönd",
+  "bőröndöm"
+ ],
+ [
+  10,
+  604,
+  "napszemüveg",
+  "napszemüveg"
+ ],
+ [
+  10,
+  778,
+  "személyi igazolvány",
+  "személyi igazolványomat"
+ ],
+ [
+  10,
+  407,
+  "keres valamit",
+  "keresem"
+ ],
+ [
+  14,
+  1140,
+  "munkaszerződés",
+  "munkaszerződésemet"
+ ],
+ [
+  14,
+  1134,
+  "teljes munkaidő",
+  "teljes munkaidőben"
+ ],
+ [
+  14,
+  1135,
+  "műszakban dolgozik",
+  "dolgozom, váltott műszakban"
+ ],
+ [
+  14,
+  1131,
+  "munkarend",
+  "munkarendem"
+ ],
+ [
+  14,
+  1136,
+  "túlórázik",
+  "túlóráztam"
+ ],
+ [
+  14,
+  1137,
+  "szabadságot kér",
+  "szabadságot kérek"
+ ],
+ [
+  15,
+  215,
+  "felkel (kel)",
+  "felkelek"
+ ],
+ [
+  15,
+  963,
+  "rendet rak",
+  "rendet rakok"
+ ],
+ [
+  15,
+  962,
+  "házimunkát végez",
+  "házimunkát szoktam végezni"
+ ],
+ [
+  15,
+  586,
+  "mosogat",
+  "mosogatok"
+ ],
+ [
+  15,
+  679,
+  "porszívózik",
+  "porszívózom"
+ ],
+ [
+  15,
+  810,
+  "takarít",
+  "takarítok"
+ ],
+ [
+  15,
+  1125,
+  "rendszeresen mozog",
+  "rendszeresen mozgok"
+ ],
+ [
+  16,
+  965,
+  "kiadó lakás",
+  "kiadó lakást"
+ ],
+ [
+  16,
+  1041,
+  "lakást keres",
+  "lakást keresek"
+ ],
+ [
+  16,
+  966,
+  "négyzetméter",
+  "négyzetméteres"
+ ],
+ [
+  16,
+  968,
+  "berendezett",
+  "berendezett"
+ ],
+ [
+  16,
+  969,
+  "bérleti díj",
+  "bérleti díj"
+ ],
+ [
+  16,
+  970,
+  "rezsi",
+  "rezsi"
+ ],
+ [
+  16,
+  960,
+  "parkolóhely",
+  "parkolóhely"
+ ],
+ [
+  16,
+  1048,
+  "kauciót fizet",
+  "kauciót kell fizetni"
+ ],
+ [
+  16,
+  971,
+  "kaució",
+  "kauciót"
+ ],
+ [
+  17,
+  988,
+  "vígjáték",
+  "vígjátékokat"
+ ],
+ [
+  17,
+  987,
+  "színházi előadás",
+  "színházi előadást"
+ ],
+ [
+  17,
+  1005,
+  "szabadidejét tölti",
+  "szabadidőmet gyakran természetfotózással töltöm"
+ ],
+ [
+  17,
+  1003,
+  "természetfotózás",
+  "természetfotózással"
+ ],
+ [
+  17,
+  1007,
+  "magyar hagyomány",
+  "magyar hagyományról"
+ ],
+ [
+  17,
+  1001,
+  "podcast",
+  "podcastot"
+ ],
+ [
+  17,
+  1002,
+  "tájékozódik",
+  "tájékozódom"
+ ],
+ [
+  18,
+  996,
+  "orrfolyás",
+  "Orrfolyásom"
+ ],
+ [
+  18,
+  997,
+  "torokfájás",
+  "torokfájásom"
+ ],
+ [
+  18,
+  994,
+  "orvosi vizsgálat",
+  "orvosi vizsgálat"
+ ],
+ [
+  18,
+  1107,
+  "vérnyomást mér",
+  "megmérik a vérnyomásomat"
+ ],
+ [
+  18,
+  1109,
+  "tünetet leír",
+  "Leírom a tüneteket"
+ ],
+ [
+  18,
+  1108,
+  "testhőmérséklet",
+  "testhőmérsékletem"
+ ],
+ [
+  18,
+  1121,
+  "orvosi igazolás",
+  "orvosi igazolást"
+ ],
+ [
+  18,
+  1120,
+  "betegszabadság",
+  "betegszabadsághoz"
+ ],
+ [
+  19,
+  349,
+  "ideges",
+  "Ideges vagyok"
+ ],
+ [
+  19,
+  942,
+  "vizsga",
+  "vizsga"
+ ],
+ [
+  19,
+  785,
+  "szerencsére",
+  "szerencsére"
+ ],
+ [
+  19,
+  607,
+  "Ne haragudj!",
+  "Ne haragudj"
+ ],
+ [
+  19,
+  713,
+  "rosszkedvű",
+  "rosszkedvű voltam"
+ ],
+ [
+  19,
+  627,
+  "nyugodt",
+  "nyugodt vagyok"
+ ],
+ [
+  19,
+  383,
+  "jókedvű",
+  "Jókedvű"
+ ],
+ [
+  19,
+  587,
+  "mosolyog",
+  "mosolygok"
+ ],
+ [
+  20,
+  1151,
+  "fájlt letölt",
+  "Töltsd le a fájlt"
+ ],
+ [
+  20,
+  1150,
+  "mellékletet csatol",
+  "csatold a mellékletet"
+ ],
+ [
+  20,
+  1155,
+  "bejelentkezési adat",
+  "bejelentkezési adataidat"
+ ],
+ [
+  20,
+  1156,
+  "internetkapcsolat megszakad",
+  "megszakad az internetkapcsolat"
+ ],
+ [
+  20,
+  1158,
+  "videóhívást indít",
+  "indítsd újra a videóhívást"
+ ],
+ [
+  20,
+  1161,
+  "nem sikerül belépni",
+  "Nem sikerül belépnem"
+ ],
+ [
+  20,
+  1153,
+  "jelszót megváltoztat",
+  "megváltoztatom a jelszavamat"
+ ],
+ [
+  21,
+  952,
+  "külföldön él",
+  "külföldön élnék"
+ ],
+ [
+  21,
+  959,
+  "a parton sétál",
+  "a parton sétálnék"
+ ],
+ [
+  21,
+  1126,
+  "munkahelyet vált",
+  "munkahelyet váltani"
+ ],
+ [
+  21,
+  119,
+  "dönt",
+  "döntöttem el"
+ ],
+ [
+  21,
+  955,
+  "jövőbeli terv",
+  "jövőbeli terveim"
+ ],
+ [
+  22,
+  665,
+  "pénztár",
+  "pénztárnál"
+ ],
+ [
+  22,
+  770,
+  "szatyor",
+  "szatyromat"
+ ],
+ [
+  22,
+  328,
+  "hiányzik",
+  "hiányzik a szatyrom"
+ ],
+ [
+  22,
+  940,
+  "visszamegy (megy)",
+  "visszamentem"
+ ],
+ [
+  22,
+  460,
+  "könyvtáros",
+  "könyvtáros"
+ ],
+ [
+  22,
+  557,
+  "megtalál (talál)",
+  "megtaláltam"
+ ],
+ [
+  22,
+  415,
+  "készpénz",
+  "készpénz"
+ ],
+ [
+  22,
+  950,
+  "zsebkendő",
+  "zsebkendő"
+ ],
+ [
+  23,
+  102,
+  "deka",
+  "húsz deka"
+ ],
+ [
+  23,
+  866,
+  "uborka",
+  "uborkát"
+ ],
+ [
+  23,
+  722,
+  "sárgabarack",
+  "sárgabarackot"
+ ],
+ [
+  23,
+  246,
+  "fokhagyma",
+  "fokhagymát"
+ ],
+ [
+  23,
+  949,
+  "zöldséges",
+  "zöldséges"
+ ],
+ [
+  23,
+  789,
+  "szilva",
+  "szilvát"
+ ],
+ [
+  23,
+  977,
+  "kártyával fizet",
+  "Kártyával fizetek"
+ ],
+ [
+  23,
+  1059,
+  "vásárlást igazoló blokk",
+  "vásárlást igazoló blokkot"
+ ]
+];
 const existingActive = [
  [
   7,
@@ -561,6 +1073,13 @@ if(!process.env.A2_VOCAB_SOURCE){
   assert(courses.A2[lesson-1].grammarTable.slice(-4).some(r=>inText(form,r[0])),head+' new production');
   byEntry[index].reviewedProduction={lesson,form};
  }
+ assert.equal(new Set(middleProduction.map(r=>r[1])).size,middleProduction.length);
+ for(const [lesson,index,head,form] of middleProduction){
+  assert.equal(base[index][0],head);
+  assert(courses.A2[lesson-1].grammarTable.slice(-4).some(r=>inText(form,r[0])),head+' middle production');
+  byEntry[index].reviewedMiddleProduction={lesson,form};
+ }
+ console.error('PASS: '+middleProduction.length+' middle production links.');
  for(const [lesson,index,head,form] of existingActive){
   assert.equal(base[index][0],head);
   assert(materials[lesson-1].active.some(t=>inText(form,t)),head+' existing production');
@@ -576,10 +1095,11 @@ if(!process.env.A2_VOCAB_SOURCE){
 if(!process.env.A2_VOCAB_SOURCE){
  report.base.reviewedEntries=reviewed.length;
  report.base.reviewedProductionOnly=earlyProduction.length;
+ report.base.reviewedMiddleProduction=middleProduction.length;
  report.base.reviewedExistingActive=existingActive.length;
  report.base.reviewedExistingContext=existingContext.length;
- report.base.cardContextOrReviewed=byEntry.slice(0,1200).filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed||r.reviewedProduction||r.reviewedExistingActive||r.reviewedExistingContext).length;
- report.base.activeExactOrReviewed=byEntry.slice(0,1200).filter(r=>r.active.length||r.reviewed||r.reviewedProduction||r.reviewedExistingActive).length;
+ report.base.cardContextOrReviewed=byEntry.slice(0,1200).filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive||r.reviewedExistingContext).length;
+ report.base.activeExactOrReviewed=byEntry.slice(0,1200).filter(r=>r.active.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive).length;
 }
 // A headword hit is a discovery lead, never sufficient for sense confirmation.
 // Confirm only exact bilingual cards or explicitly reviewed HU/RU examples.
@@ -601,7 +1121,7 @@ if(!process.env.A2_VOCAB_SOURCE){
   evidence(index,lesson,'reviewed-active-model',model,materials[lesson-1].modelPairs);
   evidence(index,lesson,'reviewed-reading',reading,materials[lesson-1].readingPairs);
  }
- for(const [lesson,index,head,form] of [...earlyProduction,...existingActive])evidence(index,lesson,'reviewed-active-model',form,materials[lesson-1].modelPairs);
+ for(const [lesson,index,head,form] of [...earlyProduction,...middleProduction,...existingActive])evidence(index,lesson,'reviewed-active-model',form,materials[lesson-1].modelPairs);
  for(const [lesson,index,head,form] of existingContext)evidence(index,lesson,'reviewed-reading',form,materials[lesson-1].readingPairs);
  // Homonym fixtures: the exact same written form cannot confirm a different meaning.
  const senseFixtures=[
@@ -629,6 +1149,18 @@ if(!process.env.A2_VOCAB_SOURCE){
  // More than one occurrence is not the same as a later retrieval task.
  // A later optional prompt explicitly asks for a new-situation formulation BEFORE examples.
  const recall=[
+  [1192, 9, 17, "прежде чем смотреть на примеры", "Скажите «если у тебя есть время»", "Ha ráérsz, gyere át hozzánk vacsorára!", "Если у тебя есть время, приходи к нам на ужин!"],
+  [82, 9, 17, "прежде чем смотреть на примеры", "предложите купить десерт в кондитерской", "A cukrászdában veszek egy citromtortát.", "Я куплю лимонный торт в кондитерской."],
+  [104, 9, 17, "прежде чем смотреть на примеры", "предложите купить десерт в кондитерской", "A desszert legyen meglepetés!", "Пусть десерт будет сюрпризом!"],
+  [1009, 5, 18, "прежде чем смотреть на примеры", "Попросите перенести запись", "Szeretném módosítani az orvosi időpontomat.", "Я хотел(а) бы перенести запись к врачу."],
+  [1010, 5, 18, "прежде чем смотреть на примеры", "отмените старое время", "Ha nem érek rá kedden, lemondom az időpontot.", "Если во вторник я занят(а), отменю запись."],
+  [1011, 5, 18, "прежде чем смотреть на примеры", "попросите записать на другое", "Kérhetek új időpontot szerdára?", "Можно записаться на другое время, на среду?"],
+  [68, 10, 22, "прежде чем смотреть на примеры", "Назовите вещь", "A bőröndöm barna, a fogantyúja fekete.", "Мой чемодан коричневый, его ручка чёрная."],
+  [604, 10, 22, "прежде чем смотреть на примеры", "уточните, что внутри солнцезащитные очки", "Az enyémben van egy napszemüveg.", "В моём есть солнцезащитные очки."],
+  [778, 10, 22, "прежде чем смотреть на примеры", "скажите, что ищете удостоверение личности", "A személyi igazolványomat is keresem.", "Я также ищу своё удостоверение личности."],
+  [1076, 6, 23, "прежде чем смотреть на примеры", "Скажите, что сравниваете цены", "Összehasonlítom a két árus árait.", "Я сравню цены у двух продавцов."],
+  [1077, 6, 23, "прежде чем смотреть на примеры", "объясните, почему покупать более дорогие яблоки не стоит", "Ez drágább, nem éri meg megvenni.", "Это дороже, покупать не стоит."],
+  [1078, 6, 23, "прежде чем смотреть на примеры", "спросите, какие способы оплаты принимают", "Milyen fizetési módot fogadnak el?", "Какие способы оплаты вы принимаете?"],
   [25,7,25,'Сверьте вопросы с диалогом и моделями.','вспомните вопрос из урока 7 и спросите, где нам пересесть','Hol kell átszállni?','Где нужно пересесть?'],
   [975,7,25,'Сверьте вопросы с диалогом и моделями.','уточните путь отправления и время на пересадку','Melyik vágányról indul a vonat?','С какого пути отправляется поезд?'],
   [25,7,46,'прежде чем смотреть на примеры','где нужно пересесть','Hol kell átszállni?','Где нужно пересесть?'],
@@ -644,10 +1176,10 @@ if(!process.env.A2_VOCAB_SOURCE){
   const source=materials[earlier-1].modelPairs.find(r=>inText(hu,r[0])&&norm(r[1])===norm(ru));
   assert(source,'previous bilingual model missing: '+hu);
   evidence(index,earlier,'reviewed-active-model',hu,[source]);
-  (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source[0],ru:source[1],beforeExamples:later===46});
+  (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source[0],ru:source[1],beforeExamples:orderMarker==='прежде чем смотреть на примеры'});
  }
  const rows=byEntry.slice(0,1200);
- const modelLessons=r=>new Set([...r.active,r.reviewed?.lesson,r.reviewedProduction?.lesson,r.reviewedExistingActive?.lesson].filter(Boolean));
+ const modelLessons=r=>new Set([...r.active,r.reviewed?.lesson,r.reviewedProduction?.lesson,r.reviewedMiddleProduction?.lesson,r.reviewedExistingActive?.lesson].filter(Boolean));
  const candidates=rows.filter(r=>modelLessons(r).size);
  report.base.meaningAndRecall={
   rawActiveCandidates:candidates.length,
