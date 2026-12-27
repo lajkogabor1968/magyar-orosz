@@ -1614,8 +1614,370 @@ if(!process.env.A2_VOCAB_SOURCE){
   "Я получу уведомление по электронной почте."
  ]
 ];
- assert.equal(sprintSelection.length,48);
- assert.equal(new Set(sprintSelection.map(r=>r[1])).size,48);
+ sprintSelection.push(...[
+  [
+    5,
+    1012,
+    "szabad időpont",
+    "Van holnap ___? (свободное время для приёма)",
+    "szabad időpont",
+    "Van holnap szabad időpont?",
+    "Есть ли свободное время для приёма завтра?"
+  ],
+  [
+    5,
+    1015,
+    "ügyfélfogadás",
+    "Mikor kezdődik az ___? (приём посетителей)",
+    "ügyfélfogadás",
+    "Mikor kezdődik az ügyfélfogadás?",
+    "Когда начинается приём посетителей?"
+  ],
+  [
+    5,
+    1016,
+    "sorszámot húz",
+    "Először ___ kell húzni. (талон электронной очереди)",
+    "sorszámot",
+    "Először sorszámot kell húzni.",
+    "Сначала нужно взять талон электронной очереди."
+  ],
+  [
+    5,
+    1017,
+    "űrlapot kitölt",
+    "Ki kell töltenem az ___. (бланк)",
+    "űrlapot",
+    "Ki kell töltenem az űrlapot.",
+    "Мне нужно заполнить бланк."
+  ],
+  [
+    6,
+    108,
+    "dió",
+    "Kérek húsz deka ___. (грецких орехов)",
+    "diót",
+    "Kérek húsz deka diót.",
+    "Мне, пожалуйста, двести граммов грецких орехов."
+  ],
+  [
+    6,
+    276,
+    "gomba",
+    "Mennyibe kerül egy kiló ___? (грибов)",
+    "gomba",
+    "Mennyibe kerül egy kiló gomba?",
+    "Сколько стоит килограмм грибов?"
+  ],
+  [
+    6,
+    455,
+    "kóstol",
+    "Szabad ___ ebből a sajtból? (попробовать на вкус)",
+    "kóstolni",
+    "Szabad kóstolni ebből a sajtból?",
+    "Можно попробовать этот сыр?"
+  ],
+  [
+    6,
+    905,
+    "vásárló",
+    "A ___ két kiló almát kér. (покупатель)",
+    "vásárló",
+    "A vásárló két kiló almát kér.",
+    "Покупатель просит два килограмма яблок."
+  ],
+  [
+    7,
+    1085,
+    "jegyellenőr",
+    "A ___ elkéri a jegyet. (контролёр)",
+    "jegyellenőr",
+    "A jegyellenőr elkéri a jegyet.",
+    "Контролёр просит предъявить билет."
+  ],
+  [
+    7,
+    1086,
+    "végállomás",
+    "A ___ szállunk le. (на конечной остановке)",
+    "végállomáson",
+    "A végállomáson szállunk le.",
+    "Мы выходим на конечной остановке."
+  ],
+  [
+    7,
+    1088,
+    "forgalmi dugó",
+    "A ___ miatt késik a busz. (дорожная пробка)",
+    "forgalmi dugó",
+    "A forgalmi dugó miatt késik a busz.",
+    "Автобус опаздывает из-за пробки."
+  ],
+  [
+    7,
+    908,
+    "vasútállomás",
+    "Gyalog megyek a ___. (на железнодорожную станцию)",
+    "vasútállomásra",
+    "Gyalog megyek a vasútállomásra.",
+    "Я иду пешком на железнодорожную станцию."
+  ],
+  [
+    8,
+    1055,
+    "csöpög a csap",
+    "A fürdőszobában ___ a csap. (капает)",
+    "csöpög",
+    "A fürdőszobában csöpög a csap.",
+    "В ванной капает кран."
+  ],
+  [
+    8,
+    163,
+    "elromlik (romlik)",
+    "Tegnap ___ a mosógép. (сломалась)",
+    "elromlott",
+    "Tegnap elromlott a mosógép.",
+    "Вчера сломалась стиральная машина."
+  ],
+  [
+    8,
+    932,
+    "villanyszerelő",
+    "A hiba miatt ___ hívok. (электрика)",
+    "villanyszerelőt",
+    "A hiba miatt villanyszerelőt hívok.",
+    "Я вызову электрика из-за неисправности."
+  ],
+  [
+    8,
+    214,
+    "felkapcsolja (kapcsol) a villanyt",
+    "Este ___ a villanyt. (включаю)",
+    "felkapcsolom",
+    "Este felkapcsolom a villanyt.",
+    "Вечером я включаю свет."
+  ],
+  [
+    9,
+    92,
+    "csokitorta",
+    "Holnap ___ sütök. (шоколадный торт)",
+    "csokitortát",
+    "Holnap csokitortát sütök.",
+    "Завтра я испеку шоколадный торт."
+  ],
+  [
+    9,
+    674,
+    "pogácsa",
+    "Hozok néhány ___. (солёных булочек)",
+    "pogácsát",
+    "Hozok néhány pogácsát.",
+    "Я принесу несколько погач."
+  ],
+  [
+    9,
+    614,
+    "névnap",
+    "Szombaton lesz Anna ___. (именины)",
+    "névnapja",
+    "Szombaton lesz Anna névnapja.",
+    "В субботу у Анны именины."
+  ],
+  [
+    9,
+    69,
+    "buli",
+    "Pénteken ___ megyünk. (на вечеринку)",
+    "buliba",
+    "Pénteken buliba megyünk.",
+    "В пятницу мы идём на вечеринку."
+  ],
+  [
+    10,
+    169,
+    "enyém",
+    "Ez a fekete táska az ___. (моя)",
+    "enyém",
+    "Ez a fekete táska az enyém.",
+    "Эта чёрная сумка моя."
+  ],
+  [
+    10,
+    838,
+    "tied",
+    "Ez a kulcs a ___? (твой)",
+    "tied",
+    "Ez a kulcs a tied?",
+    "Этот ключ твой?"
+  ],
+  [
+    10,
+    575,
+    "miénk",
+    "Ez a két bőrönd a ___. (наши)",
+    "miénk",
+    "Ez a két bőrönd a miénk.",
+    "Эти два чемодана наши."
+  ],
+  [
+    10,
+    811,
+    "talál",
+    "Az utcán ___ egy kulcsot. (нашёл/нашла)",
+    "találtam",
+    "Az utcán találtam egy kulcsot.",
+    "Я нашёл/нашла ключ на улице."
+  ],
+  [
+    12,
+    111,
+    "divatos",
+    "A kirakatban ___ ruhák vannak. (модные)",
+    "divatos",
+    "A kirakatban divatos ruhák vannak.",
+    "В витрине модные платья."
+  ],
+  [
+    12,
+    149,
+    "elegáns",
+    "Egy ___ blúzt keresek. (элегантную)",
+    "elegáns",
+    "Egy elegáns blúzt keresek.",
+    "Я ищу элегантную блузку."
+  ],
+  [
+    12,
+    720,
+    "sál",
+    "Kérek egy meleg ___. (шарф)",
+    "sálat",
+    "Kérek egy meleg sálat.",
+    "Мне, пожалуйста, тёплый шарф."
+  ],
+  [
+    12,
+    762,
+    "szakadt",
+    "Sajnos ___ a nadrág. (порваны)",
+    "szakadt",
+    "Sajnos szakadt a nadrág.",
+    "К сожалению, брюки порваны."
+  ],
+  [
+    14,
+    1129,
+    "állásinterjún részt vesz",
+    "Holnap egy állásinterjún ___ részt. (участвую)",
+    "veszek",
+    "Holnap egy állásinterjún veszek részt.",
+    "Завтра я буду проходить собеседование."
+  ],
+  [
+    14,
+    1132,
+    "rugalmas munkaidő",
+    "A cégnél ___ van. (гибкий рабочий график)",
+    "rugalmas munkaidő",
+    "A cégnél rugalmas munkaidő van.",
+    "В компании гибкий рабочий график."
+  ],
+  [
+    14,
+    1139,
+    "fizetési nap",
+    "Mikor van a ___? (день выплаты зарплаты)",
+    "fizetési nap",
+    "Mikor van a fizetési nap?",
+    "Когда день выплаты зарплаты?"
+  ],
+  [
+    14,
+    235,
+    "fizetés",
+    "Mennyi a havi ___? (зарплата)",
+    "fizetés",
+    "Mennyi a havi fizetés?",
+    "Какова месячная зарплата?"
+  ],
+  [
+    15,
+    123,
+    "ébred",
+    "Mindennap hatkor ___. (просыпаюсь)",
+    "ébredek",
+    "Mindennap hatkor ébredek.",
+    "Каждый день я просыпаюсь в шесть."
+  ],
+  [
+    15,
+    219,
+    "felöltözik (öltözik)",
+    "Reggeli előtt ___. (одеваюсь)",
+    "felöltözöm",
+    "Reggeli előtt felöltözöm.",
+    "Перед завтраком я одеваюсь."
+  ],
+  [
+    15,
+    488,
+    "lefekszik (fekszik)",
+    "Este tízkor ___. (ложусь спать)",
+    "lefekszem",
+    "Este tízkor lefekszem.",
+    "Вечером я ложусь спать в десять."
+  ],
+  [
+    15,
+    495,
+    "lekapcsolja (kapcsol) a villanyt",
+    "Elalvás előtt ___ a villanyt. (выключаю)",
+    "lekapcsolom",
+    "Elalvás előtt lekapcsolom a villanyt.",
+    "Перед сном я выключаю свет."
+  ],
+  [
+    16,
+    257,
+    "földszint",
+    "A bolt a ___ van. (на первом этаже, на уровне земли)",
+    "földszinten",
+    "A bolt a földszinten van.",
+    "Магазин на первом этаже (на уровне земли)."
+  ],
+  [
+    16,
+    43,
+    "belváros",
+    "A ___ sétálunk. (в центр города)",
+    "belvárosba",
+    "A belvárosba sétálunk.",
+    "Мы идём пешком в центр города."
+  ],
+  [
+    16,
+    172,
+    "épület",
+    "A posta egy magas ___ mellett van. (здание)",
+    "épület",
+    "A posta egy magas épület mellett van.",
+    "Почта находится рядом с высоким зданием."
+  ],
+  [
+    16,
+    660,
+    "parkoló",
+    "Hol van a legközelebbi ___? (парковка)",
+    "parkoló",
+    "Hol van a legközelebbi parkoló?",
+    "Где ближайшая парковка?"
+  ]
+]);
+ assert.equal(sprintSelection.length,88);
+ assert.equal(new Set(sprintSelection.map(r=>r[1])).size,88);
  for(const [lesson,index,head,prompt,right,hu,ru] of sprintSelection){
   assert.equal(base[index][0],head);
   const items=env.window.A2GrammarDrills[ids[lesson-1]];
@@ -1642,6 +2004,56 @@ if(!process.env.A2_VOCAB_SOURCE){
   [181,18,40,'вы поскользнулись и упали на землю'],
   [1123,18,40,'теперь вам лучше']
  ];
+ selectionRecall.push(...[
+  [
+    1129,
+    14,
+    26,
+    "завтра будете проходить собеседование"
+  ],
+  [
+    1132,
+    14,
+    26,
+    "есть ли в компании гибкий рабочий график"
+  ],
+  [
+    720,
+    12,
+    31,
+    "попросите тёплый шарф"
+  ],
+  [
+    762,
+    12,
+    31,
+    "брюки порваны"
+  ],
+  [
+    257,
+    16,
+    41,
+    "магазин находится на первом этаже"
+  ],
+  [
+    43,
+    16,
+    41,
+    "идёте пешком в центр города"
+  ],
+  [
+    1055,
+    8,
+    45,
+    "в ванной капает кран"
+  ],
+  [
+    932,
+    8,
+    45,
+    "помочь найти электрика"
+  ]
+]);
  for(const [index,earlier,later,prompt] of selectionRecall){
   const source=byEntry[index].reviewedSelection;
   assert(source&&source.lesson===earlier&&later>earlier);
@@ -1649,7 +2061,7 @@ if(!process.env.A2_VOCAB_SOURCE){
   assert(target.includes('прежде чем смотреть на примеры')&&target.includes(prompt),prompt);
   (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'selection-feedback'});
  }
- console.error('PASS: 48 separate lexical selections and 8 later oral recall links; four formerly ambiguous meanings have explicit new evidence.');
+ console.error('PASS: 88 separate lexical selections and 16 later oral recall links; four formerly ambiguous meanings have explicit new evidence.');
  const rows=byEntry.slice(0,1200);
  const modelLessons=r=>new Set([...r.active,r.reviewed?.lesson,r.reviewedProduction?.lesson,r.reviewedMiddleProduction?.lesson,r.reviewedExistingActive?.lesson].filter(Boolean));
  const candidates=rows.filter(r=>modelLessons(r).size);
