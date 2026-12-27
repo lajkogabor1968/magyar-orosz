@@ -9441,3 +9441,22 @@ window.A2IndependentReading = {
   if(p.recall)unit.lesson.composition[1]+=" "+p.recall;
  }
 })();
+
+// Optional later recall from contextual lexical selection, before models.
+(function(){
+ const prompts={
+  "doctor": "Проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, сообщите, что у вас болит зуб, и попросите записать вас к стоматологу. Сравните с дополнительным спринтом урока 11. Ситуация вымышленная.",
+  "restaurant-order": "Проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, скажите, что перец для вас слишком острый, но вкус блюда вам нравится. Сравните с дополнительным спринтом урока 23.",
+  "course-enrolment": "Проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, поблагодарите преподавателя за объяснение, скажите, что теперь понятно, и попросите повторить ещё одно предложение. Сравните с дополнительным спринтом урока 13.",
+  "sports": "Проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, расскажите о вымышленной тренировке: вы поскользнулись и упали на землю, но теперь вам лучше. Сравните с дополнительным спринтом урока 18."
+};
+ for(const [id,prompt] of Object.entries(prompts)){
+  const unit=window.A2Units.find(u=>u.id===id);
+  if(!unit)throw new Error("Missing A2 unit: "+id);
+  const original=unit.lesson.composition[1];
+  // Preserve the existing optional middle-pack prompt as the final suffix.
+  const marker=" Дополнительно, по желанию: прежде чем смотреть на примеры,";
+  const i=original.indexOf(marker);
+  unit.lesson.composition[1]=i<0?original+" "+prompt:original.slice(0,i)+" "+prompt+original.slice(i);
+ }
+})();
