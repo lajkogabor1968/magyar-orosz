@@ -20,7 +20,9 @@ assert.match(source,/const distractors=quizDistractorPool\(w,testOrder\)/);
 assert.match(source,/if\(step===0\)return requiredCardsSeen\(\)/,
  'Both levels require the taught set, not just arbitrary cards');
 
-const functions=[required,chunks,seen,order,pool,canAdvance,nextCard].join('\n');
+const blockSeen=source.match(/function blockSeen\(first,last\)\{[\s\S]*?\n\}/)?.[0];
+assert.ok(blockSeen);
+const functions=[required,chunks,seen,order,pool,canAdvance,blockSeen,nextCard].join('\n');
 const words=Array.from({length:20},(_,i)=>({hu:`word-${i}`}));
 const make=(level,flippedWords,checked=[],step=0,cardIndex=0,wordCount=20)=>runInNewContext(`${functions}\n({count:requiredCardCount(),passed:canAdvance(),order:initialTestOrder(),next:nextCardIndex()})`,{
  level,flippedWords:new Set(flippedWords),checkedBatches:new Set(checked),cardIndex,step,rows:()=>words.slice(0,wordCount),randomOrder:a=>[...a].reverse(),
@@ -56,7 +58,7 @@ assert.equal(a2.passed,false,'Five arbitrary words cannot unlock the next stage'
 assert.deepEqual([...a2.order.slice(0,10)].sort((a,b)=>a-b),allCore,'New A2 quizzes use only the taught words');
 assert.equal(make('A2',allCore).passed,true,'Ten assessed cards unlock A2 grammar');
 assert.equal(make('A2',[...allCore.slice(0,9),19]).passed,false,'Optional cards cannot replace assessed cards');
-assert.equal(make('A2',allCore.slice(0,5),[],0,9).next,0,'Optional words wait until core study is complete');
+assert.equal(make('A2',allCore.slice(0,5),[],0,9).next,5,'Optional words wait until core study is complete');
 assert.equal(make('A2',allCore,[],0,9).next,10,'Optional cards remain available after the required set');
 assert.equal(make('A2',[0,1,2,3,4],[],0,4,6).passed,false,'Six-word lessons require all six cards');
 assert.equal(make('A2',[0,1,2,3,4,5],[],0,5,6).passed,true,'Six-word lessons do not invent four extra words');

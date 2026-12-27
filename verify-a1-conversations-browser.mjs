@@ -1,3 +1,4 @@
+import {workshopPanel} from './test-workshop-navigation.mjs';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
@@ -12,7 +13,7 @@ const page = await browser.newPage({ viewport: {width: 360, height: 760}, reduce
 page.setDefaultTimeout(5000);
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
-const extras=async()=>{if(await page.locator('#landingExtras').getAttribute('open')===null)await page.locator('#landingExtras > summary').click();};
+const extras=()=>workshopPanel(page,'route');
 const click = async id => { if(id==='landingChooseLesson')await extras();return page.locator('#' + id).click(); };
 const pressClose = () => page.keyboard.press('Escape');
 const text = id => page.locator('#' + id).textContent();

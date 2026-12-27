@@ -24,7 +24,7 @@ const renderer=book.match(/function rows\(\)\{[\s\S]*?\nreturn result\}/)?.[0];
 if(!renderer)throw Error('Cannot locate card renderer');
 const required=new Set(),visible=new Set(),locations=new Map();
 for(const [i,l] of courses.A1.entries()){
- const rows=runInNewContext(renderer+';rows()',{window:ctx.window,level:'A1',lessonIndex:i,lesson:()=>l});
+ const rows=runInNewContext('const courses={A1:{[lessonIndex]:lesson()}};\n'+renderer+';rows()',{window:ctx.window,level:'A1',lessonIndex:i,lesson:()=>l});
  for(const [j,r] of rows.entries()){
   const k=norm(r.hu);visible.add(k);
   if(j<10)required.add(k);

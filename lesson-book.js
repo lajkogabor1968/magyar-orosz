@@ -1188,11 +1188,45 @@ function dialogueStudyPairs(hu,ru){
  const left=split(hu,'hu'),right=split(ru,'ru');
  return left.length===right.length?left.map((sentence,i)=>[sentence,right[i]]):[[hu,ru]];
 }
+function renderA2IndependentReading(feedback){
+ document.getElementById('a2IndependentReading')?.remove();
+ if(level!=='A2'||!feedback)return;
+ const id=window.A2Units?.[lessonIndex-3]?.id;
+ const reading=window.A2IndependentReading?.[id];
+ if(!reading)return;
+ const panel=el('details',undefined,'lesson-reference');panel.id='a2IndependentReading';
+ panel.append(el('summary','Дополнительное чтение — новая ситуация (без аудио)'));
+ const instruction=el('p','Прочитайте текст по-венгерски. Если нужно, откройте перевод. Затем выберите ответ.');
+ instruction.lang='ru';panel.append(instruction);
+ for(const [hu,ru] of reading.lines)panel.append(a2Pair(hu,ru));
+ const question=el('p',reading.q);question.lang='ru';panel.append(question);
+ const answers=el('div',undefined,'lesson-answer-options');
+ const response=el('p');response.lang='ru';response.setAttribute('aria-live','polite');
+ let mistakes=0,solved=false;
+ for(const {option,index} of randomOrder(reading.options.map((option,index)=>({option,index})))){
+  const btn=el('button',option,'integrated-answer');btn.type='button';
+  btn.onclick=()=>{
+   if(solved)return;
+   if(index===reading.answer||++mistakes>=reading.options.length-1){
+    const correct=index===reading.answer;
+    solved=true;highlightAnswerButtons(answers,btn,reading.options[reading.answer]);
+    answers.querySelectorAll('button').forEach(button=>button.disabled=true);
+    response.textContent=(correct?'✓ Верно! ':'Правильный ответ: '+reading.options[reading.answer]+' ')+reading.explanation;
+   }else{
+    btn.disabled=true;btn.classList.add('wrong');btn.setAttribute('aria-pressed','true');
+    response.textContent='Пока неверно. Перечитайте текст и попробуйте ещё раз.';
+   }
+  };
+  answers.append(btn);
+ }
+ panel.append(answers,response);feedback.after(panel);
+}
 function renderReading(){
  const reading=lesson().reading;
  const box=$('lessonReadingLines'),answers=$('lessonReadingAnswers');
  if(!box||!answers)return;
  box.replaceChildren();answers.replaceChildren();
+ renderA2IndependentReading($('lessonReadingFeedback'));
  if(!reading||!Array.isArray(reading.lines)){ $('lessonReadingQuestion').textContent='';return; }
  let line=0;const audioSentences=[];
  for(const [wholeHungarian,wholeRussian] of reading.lines){
@@ -1302,6 +1336,19 @@ function renderGrammarExamples(){
  if(level==='A2'){
   target.append(heading,...examples.map(([hu,ru,explanation])=>a2Pair(hu,ru,explanation)));
   const tableLessonId=lessonIndex<3?'core-'+(lessonIndex+1):window.A2Units?.[lessonIndex-3]?.id;
+  // Contextual recall: no score, no new mandatory item and no saved index changes.
+  const phrase=window.A2ContextPhrases?.[tableLessonId];
+  if(phrase){
+   const [hu,ru,tip]=phrase;
+   const drill=el('section',undefined,'a2-learning-pair');drill.id='a2ContextRecall';
+   drill.append(el('h4','Полезная фраза: скажите по-венгерски'));
+   const task=el('p',ru);task.lang='ru';drill.append(task);
+   const answer=el('details',undefined,'a2-reference-table');
+   answer.append(el('summary','Проверить себя'));
+   const model=el('p',hu);model.lang='hu';
+   const hint=el('p',tip);hint.lang='ru';
+   answer.append(model,hint);drill.append(answer);target.append(drill);
+  }
   const tableBank=window.A2GrammarTables;
   for(const key of tableBank?.mapping?.[tableLessonId]||[]){
    const model=tableBank.tables[key];if(!model)continue;

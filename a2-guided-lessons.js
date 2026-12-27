@@ -28,9 +28,9 @@ aláír|подписывать|Itt írok alá.|Я распишусь здесь.
   unit('appointment','Перенос встречи','Időpont-módosítás','Предложите другое время и объясните причину.','Вспомните A1: Mikor? — «Когда?», Kedden — «во вторник». Теперь предложите другой день и точное время.',
 `időpont|назначенное время|Van szabad időpont?|Есть свободное время для записи?
 módosít|изменять|Módosítom a foglalást.|Я изменяю бронирование.
-délelőtt|до полудня|Délelőtt dolgozom.|До обеда я работаю.
-délután|после обеда|Délután ráérek.|После обеда я свободен.
-ráér|иметь свободное время|Mikor érsz rá?|Когда ты свободен?
+délelőtt|до полудня, в первой половине дня|Délelőtt dolgozom.|Я работаю в первой половине дня.
+délután|после полудня, во второй половине дня|Délután ráérek.|После полудня я свободен / свободна.
+ráér|быть свободным, иметь время|Mikor érsz rá?|Когда ты свободен / свободна?
 megfelel|подходить|Megfelel a kedd?|Вторник подойдёт?`,
   ['От и до · -tól/-től, -ig','Для начала интервала используйте -tól/-től, для конца — -ig: Kettőtől négyig — с двух до четырёх. Mikortól? — с какого времени? Meddig? — до какого времени? Háromkor — в три часа (точка, а не промежуток). Kedden — во вторник; a keddi időpont — запись на вторник.'],
   [['Módosíthatjuk a keddi időpontot?','Можем перенести встречу, назначенную на вторник?','-hat — возможность'],['Mikor ér rá szerdán?','Когда вы свободны в среду?','szerdán — в среду'],['Kettőtől négyig ráérek.','Я свободен с двух до четырёх.','kettő → kettőtől'],['Akkor találkozzunk háromkor!','Тогда встретимся в три!','-kor — в указанное время']],
@@ -93,12 +93,12 @@ szívesen|с удовольствием|Szívesen megyek.|С удовольст�
   unit('lost','В бюро находок','Talált tárgyak','Опишите потерянную вещь и отличите её от похожей.','Вспомните A1: Hol a kulcsom? — «Где мой ключ?». Теперь не просто назовите пропажу, а отличите свою вещь от чужой.',
 `táska|сумка|Ez a táskám.|Это моя сумка.
 kulcs|ключ|Hol a kulcsom?|Где мой ключ?
-elveszít|терять|Elveszítettem a táskámat.|Я потерял сумку.
-talál|находить|Találtam egy kulcsot.|Я нашёл ключ.
+elveszít|терять|Elveszítettem a táskámat.|Я потерял(а) сумку.
+talál|находить|Találtam egy kulcsot.|Я нашёл / нашла ключ.
 fekete|чёрный|A táskám fekete.|Моя сумка чёрная.
 zseb|карман|A zsebemben van.|Это у меня в кармане.`,
   ['Принадлежность · az enyém','A táskám — моя сумка. Вместо повторения существительного: Ez az enyém — это моё; Ez a tiéd? — это твоё?; Ez az öné? — это ваше (вежливо)? Род не различается. Az enyémen két zseb van — на моей два кармана: к enyém присоединяется окончание -en, отвечающее на hol? (где?). Rajta — на нём/ней.'],
-  [['Elveszítettem a fekete táskámat.','Я потерял свою чёрную сумку.','táska → táskám → táskámat'],['Ez a táska az öné?','Это ваша сумка?','az öné — ваша'],['Nem, az enyémen két zseb van.','Нет, на моей два кармана.','enyém + -en — на моей'],['Akkor nézze meg ezt a másikat!','Тогда посмотрите на другую сумку!','ezt a másikat — эту другую']],
+  [['Elveszítettem a fekete táskámat.','Я потерял(а) свою чёрную сумку.','táska → táskám → táskámat'],['Ez a táska az öné?','Это ваша сумка?','az öné — ваша'],['Nem, az enyémen két zseb van.','Нет, у моей сумки два кармана.','enyém + -en — на моей'],['Akkor nézze meg ezt a másikat!','Тогда посмотрите на другую сумку!','ezt a másikat — эту другую']],
   ['Как отличить нужную сумку?','На ней два кармана.','У неё нет карманов.','Она красная.'],
   ['Ez a táska ___. (Эта сумка моя.)','az enyém','az öné','a tiéd','Az enyém обозначает принадлежность говорящему.'],
   ['Опознание пропавшей вещи','Представьте, что в бюро находок вам показывают похожую сумку, но она не ваша. Назовите пропажу и место, где оставили вещь, объясните, что показанная сумка чужая, и назовите две особые приметы своей. По желанию, устно: 1) сообщите о пропаже; 2) отличите чужую вещь от своей с enyém; 3) назовите две приметы.','Tegnap elveszítettem a táskámat. / A buszon hagytam. / Ez nem az enyém. / Az enyémen két zseb van. / Egy piros kulcstartó is van rajta.']);
@@ -138,7 +138,7 @@ elmagyaráz|объяснять|Elmagyarázom a szabályt.|Я объясню пр
 perc|минута|Van öt perced?|У тебя есть пять минут?
 befejez|заканчивать|Befejezem a munkát.|Я закончу работу.`,
   ['Вежливая просьба · -na/-ne','Tudnál segíteni? — Не мог бы ты помочь? При обращении на «вы»: Tudna segíteni? Megmutatnál egy példát? — Не мог бы ты показать какой-нибудь пример? Megmutatnád a példát? — Не мог бы ты показать этот пример? При определённом прямом дополнении меняется форма глагола. При обращении на «вы»: Megmutatná a példát?'],
-  [['Tudnál egy percre segíteni?','Мог бы ты помочь минутку?','tudnál — обращение на ты'],['Persze. Mi a probléma?','Конечно. В чём проблема?','mi — что'],['Megmutatnád a példát?','Не мог бы ты показать пример?','megmutatnád — определённое спряжение'],['Igen, utána befejezheted a feladatot.','Да, потом сможешь закончить задание.','-het — возможность']],
+  [['Tudnál egy percre segíteni?','Не мог(ла) бы ты помочь на минутку?','tudnál — обращение на ты'],['Persze. Mi a probléma?','Конечно. В чём проблема?','mi — что'],['Megmutatnád a példát?','Не мог(ла) бы ты показать этот пример?','megmutatnád — определённое спряжение'],['Igen, utána befejezheted a feladatot.','Да, потом сможешь закончить задание.','-het — возможность']],
   ['О чём просит коллега?','Показать пример.','Купить билет.','Перенести встречу.'],
   ['___ segíteni? (Не мог бы ты помочь?)','Tudnál','Tudna','Tudnék','Tudnál — условное наклонение, второе лицо единственного числа; обращение на ты.'],
   ['Просьба коллеге','Представьте, что вы не поняли задание. Обратитесь к коллеге на «ты»: спросите, есть ли минутка, попросите помочь, объясните затруднение, попросите показать пример и поблагодарите. По желанию, устно: 1) произнесите просьбу на «ты»; 2) повторите её на «вы»; 3) проверьте, правильно ли выбрали форму для a példát.','Van egy perced? / Tudnál segíteni? / Nem értem ezt a feladatot. / Megmutatnád a példát? / Köszönöm szépen!']);
@@ -171,7 +171,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
           "érkezik",
           "прибывать",
           "Hétfőn érkezett.",
-          "Он приехал в понедельник."
+          "Он приехал / она приехала в понедельник."
         ],
         [
           "pékség",
@@ -855,7 +855,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
           ],
           [
             "A zenekar vidám dalokat játszott, és a közönség is együtt énekelt.",
-            "Группа играла весёлые песни, и зрители подпевали."
+            "Музыкальная группа играла весёлые песни, а публика подпевала."
           ],
           [
             "Katja nem értette az összes magyar szót, de nagyon tetszett neki a zene.",
@@ -1056,7 +1056,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
           ],
           [
             "A rendelőben az orvos megvizsgálta, és megkérdezte, szed-e valamilyen gyógyszert, illetve allergiás-e valamire.",
-            "В поликлинике врач осмотрел её и спросил, принимает ли она лекарства и есть ли у неё на что-либо аллергия."
+            "В поликлинике врач осмотрел её и спросил, принимает ли она какие-либо лекарства и есть ли у неё аллергия на что-либо."
           ],
           [
             "Irina megmutatta a nála lévő gyógyszer dobozát.",
@@ -1097,7 +1097,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
     },
     "translations": [
       "Пациент: Добрый день!",
-      "Я хотел бы записаться на приём.",
+      "Я хотел(а) бы записаться на приём.",
       "Регистратор: На что жалуетесь?",
       "Пациент: Со вчерашнего дня болит горло и есть кашель.",
       "Регистратор: Можем принять вас в три часа дня.",
@@ -1179,7 +1179,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
           "izgatott",
           "взволнованный",
           "Izgatottan várja a találkozót.",
-          "Он с волнением ждёт встречи."
+          "Он / она с волнением ждёт встречи."
         ]
       ],
       "grammar": [
@@ -1300,7 +1300,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
       "Ева: Привет, Аня!",
       "Что случилось?",
       "Вижу, ты очень нервничаешь.",
-      "Аня: После обеда мне нужно выступать перед коллегами по-венгерски.",
+      "Аня: Во второй половине дня мне нужно выступать перед коллегами по-венгерски.",
       "Ева: Не переживай!",
       "Давай потренируемся вместе!",
       "Аня: Буду очень рада.",
@@ -1373,9 +1373,9 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ],
         [
           "tárhely",
-          "память устройства",
+          "место для хранения данных (память устройства)",
           "Nincs elég tárhely.",
-          "Недостаточно памяти."
+          "Недостаточно свободного места для хранения данных."
         ],
         [
           "alkalmazás",
@@ -1893,7 +1893,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
       "Ольга: Добрый день!",
       "Вы не находили синюю сумку?",
       "Продавец: Когда вы здесь были?",
-      "Ольга: Сегодня утром.",
+      "Ольга: Сегодня в первой половине дня.",
       "В ней был и мой ключ.",
       "Продавец: Одну минуту!",
       "Вы имеете в виду эту сумку?",
@@ -3194,7 +3194,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Kérek és kérem",
+        "Неопределённое и определённое спряжение · Kérek és kérem",
         "По-русски оба заказа можно начать со слова «мне». По-венгерски форма меняется: egy levest → kérek (один суп), ezt a levest → kérem (вот этот суп). Ebből и abból обозначают, из чего выбирают: «из этого» и «из того».",
         "Kérek egy levest. — Kérem ezt a levest."
       ],
@@ -3383,7 +3383,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Fokozás: jobb, több, legjobb",
+        "Степени сравнения · jobb, több, legjobb",
         "Для сравнения используйте форму на -bb и mint («чем»): csendesebb, mint a város. Jó → jobb, sok → több. Sokkal означает «намного», viszont противопоставляет два факта («зато», «однако»). Legjobb — «лучший», когда вы выбираете из нескольких вариантов.",
         "A falu csendesebb, mint a város. — Itt sokkal jobb a levegő."
       ],
@@ -3568,7 +3568,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Melléknév többes számban",
+        "Прилагательное во множественном числе · Melléknév többes számban",
         "В русском «синие» имеет форму множественного числа и в «синие пальто», и в «пальто синие». В венгерском перед существительным прилагательное не меняется: kék kabátok. Если прилагательное само сообщает признак, нужна форма множественного числа: A kabátok kékek. Jól áll neked значит «тебе идёт», а túl bő — «слишком свободный».",
         "Kék kabátokat keresek. — A kabátok kékek."
       ],
@@ -3783,7 +3783,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Időtartam: -ra/-re",
+        "На какой срок? · -ra/-re",
         "Pénteken — «в пятницу», день приезда; két éjszakára — «на две ночи», срок бронирования; péntektől vasárnapig — «с пятницы до воскресенья», границы проживания. Чтобы уточнить, входит ли завтрак в цену, спросите: Az ár tartalmazza a reggelit?",
         "Három napra utazunk. — Két éjszakára foglalok szobát."
       ],
@@ -3972,7 +3972,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Ezelőtt és -ja/-je",
+        "Как давно? · ezelőtt и -ja/-je",
         "Вопрос Mikor? — «когда?»: Két évvel ezelőtt érkeztem. Вопрос Mióta? — «как давно?»: Két éve itt élek. Форма két éve сама по себе может означать и «два года назад», и «уже два года»: с érkeztem это момент в прошлом, с itt élek — срок, который продолжается сейчас. Azóta связывает эти моменты: «с тех пор».",
         "Két évvel ezelőtt érkeztem. — Két éve itt élek."
       ],
@@ -4157,7 +4157,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Már, még, még soha",
+        "Уже, ещё, ещё ни разу · már, még, még soha",
         "Когда речь о том, что вы сделали или не сделали к настоящему моменту, здесь используется прошедшее время. Már — «уже», még nem — «ещё не», még soha nem — «ещё ни разу не». Eddig помогает подвести итог: «к настоящему моменту». Не путайте Még nem voltam Egerben («я ещё не был(а) в Эгере») с Szeretnék elutazni Egerbe («я хотел(а) бы поехать в Эгер»): первое — об опыте, второе — о желании.",
         "Már jártam Pécsen. — Még nem voltam Egerben."
       ],
@@ -4687,7 +4687,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Helyragok: -hoz, -nál, -tól",
+        "Местные окончания · -hoz, -nál, -tól",
         "-hoz/-hez/-höz — направление к объекту; -nál/-nél — нахождение у объекта; -tól/-től — движение от объекта.",
         "Az ablakhoz teszem a széket. — A szék az ablaknál van."
       ],
@@ -4856,7 +4856,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Igevonzatok: jelentkezik valamire",
+        "Управление глаголов · jelentkezik valamire",
         "Учите глагол вместе с окончанием: jelentkezik tanfolyamra, részt vesz tanfolyamon, érdeklődik valami iránt.",
         "Jelentkezem egy tanfolyamra. — Részt veszek a tanfolyamon."
       ],
@@ -5025,7 +5025,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Részeshatározó: -nak/-nek",
+        "Кому? · -nak/-nek",
         "-nak/-nek обозначает получателя: Annának veszek könyvet. Личные формы: nekem, neked, neki, nekünk, nektek, nekik.",
         "Annának veszek virágot. — Péternek adok egy könyvet."
       ],
@@ -5194,7 +5194,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Tud, lehet, -hat/-het",
+        "Умение и возможность · tud, lehet, -hat/-het",
         "Tudok úszni — умею плавать; lehet úszni — можно плавать; úszhatok — могу плавать (возможность или разрешение).",
         "Tudok úszni. — Itt lehet úszni."
       ],
@@ -5363,7 +5363,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Névutók: előtt, mögött, mellett, között",
+        "Послелоги · előtt, mögött, mellett, között",
         "Венгерские послелоги стоят после существительного: a ház előtt, a bolt mellett. Для направления используются elé, mögé, mellé, közé.",
         "A ház előtt állok. — A ház elé megyek."
       ],
@@ -5463,7 +5463,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         "közül"
       ],
       "ok": 0,
-      "why": "Hol? — között; hová? — közé."
+      "why": "Hol? — где? között (между); hová? — куда? közé (в пространство между)."
     },
     "writingTranslations": [
       "Где магазин?",
@@ -5532,7 +5532,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Függő közlés: hogy",
+        "Косвенная речь · hogy",
         "Azt mondta, hogy … передаёт содержание речи. Когда Анна говорит о себе, она говорит jövök («я приду»). Когда вы передаёте её слова, говорите jön («она придёт»). Azt mondta стоит в прошедшем, но приход ещё впереди: jön не нужно заменять прошедшим временем.",
         "Anna: „Később jövök.” — Anna azt mondta, hogy később jön."
       ],
@@ -5701,7 +5701,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Szabad, tilos, nem kell",
+        "Разрешение, запрет и отсутствие необходимости · szabad, tilos, nem kell",
         "Szabad + инфинитив — «можно»; tilos + инфинитив — «нельзя, запрещено»; nem kell + инфинитив — «не нужно, необязательно». Не путайте «не нужно покупать билет» с «запрещено покупать билет»: в первом случае обязанности нет, во втором действие запрещено.",
         "Itt szabad fényképezni. — Itt tilos enni."
       ],
@@ -6039,7 +6039,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Egymás és -val/-vel",
+        "Взаимные действия и совместность · egymás és -val/-vel",
         "Egymásnak — друг другу; egymással — друг с другом. -val/-vel обычно уподобляется конечной согласной: szomszéd → szomszéddal.",
         "A szomszédommal beszélgetek. — Segítünk egymásnak."
       ],
@@ -6139,7 +6139,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         "egymáshoz"
       ],
       "ok": 0,
-      "why": "Segít valakinek: -nak/-nek."
+      "why": "Глагол segít требует формы «кому?» с -nak/-nek: segít valakinek, segítünk egymásnak."
     },
     "writingTranslations": [
       "Можно взять книгу на время?",
@@ -6208,7 +6208,7 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
         ]
       ],
       "grammar": [
-        "Ismétlés: múlt, jövő, feltételes",
+        "Повторение: прошедшее, будущее, условное наклонение · múlt, jövő, feltételes",
         "Tegnap dolgoztam — прошлое; holnap dolgozni fogok — будущее; szeretnék pihenni — желание. Szeretnék выражает ваше желание, а Tudna segíteni? — вежливая просьба к собеседнику, с которым вы на «вы».",
         "Tegnap megvettem a jegyet. — Holnap utazni fogok."
       ],
@@ -6823,3 +6823,881 @@ befejez|заканчивать|Befejezem a munkát.|Я закончу работ
   for(const [id,repair] of Object.entries(contrastRepairs)) units.find(u=>u.id===id).check.a2Repair=repair;
   return units;
 })();
+
+// Optional, lesson-specific A2 phrase retrieval. The original card and quiz IDs remain unchanged.
+window.A2ContextPhrases = {
+  "core-1": [
+    "Visszahívnál később?",
+    "Ты мог(ла) бы перезвонить позже?",
+    "visszahív – перезвонить; -nál выражает просьбу"
+  ],
+  "core-2": [
+    "Mikor költözhetünk be?",
+    "Когда мы можем въехать?",
+    "beköltözik – въезжать; -het указывает на возможность"
+  ],
+  "core-3": [
+    "Tegnap korábban értem haza.",
+    "Вчера я вернулся(-ась) домой раньше.",
+    "hazaér – добираться домой; korábban – раньше"
+  ],
+  "parcel": [
+    "Hol vehetem át a csomagot?",
+    "Где я могу забрать посылку?",
+    "átvesz – забрать, получить; hol? – где?"
+  ],
+  "appointment": [
+    "Áttehetnénk az időpontot péntekre?",
+    "Могли бы мы перенести запись на пятницу?",
+    "áttesz – перенести; péntekre – на пятницу"
+  ],
+  "market": [
+    "Mennyibe kerül egy kiló körte?",
+    "Сколько стоит килограмм груш?",
+    "mennyibe kerül – сколько стоит"
+  ],
+  "train": [
+    "Melyik vágányról indul a vonat?",
+    "С какого пути отправляется поезд?",
+    "vágányról: откуда? -ról/-ről"
+  ],
+  "repair": [
+    "Csöpög a csap, ezért szerelőt hívtam.",
+    "Кран капает, поэтому я вызвал(а) мастера.",
+    "csöpög – капать; ezért – поэтому"
+  ],
+  "invitation": [
+    "Mit vigyek magammal a vacsorára?",
+    "Что мне взять с собой на ужин?",
+    "magammal – с собой; vigyek – форма просьбы о совете"
+  ],
+  "lost": [
+    "Nem találom a pénztárcámat.",
+    "Я не могу найти свой кошелёк.",
+    "pénztárca – кошелёк; -mat – мой предмет как дополнение"
+  ],
+  "pharmacy": [
+    "El tudná magyarázni az utasítást?",
+    "Не могли бы вы объяснить инструкцию?",
+    "elmagyaráz – объяснить; tudná – вежливая просьба"
+  ],
+  "clothes": [
+    "Van ebből egy nagyobb méret?",
+    "Есть ли это на размер больше?",
+    "ebből – из этого / этой модели; nagyobb – больше"
+  ],
+  "workhelp": [
+    "Meg tudnád mutatni, hogyan működik?",
+    "Можешь показать, как это работает?",
+    "működik – работать; hogyan – как"
+  ],
+  "new-colleague": [
+    "Bemutatom az új kollégát a többieknek.",
+    "Я представлю нового коллегу остальным.",
+    "bemutat valakit valakinek – знакомить кого-то с кем-то"
+  ],
+  "weekday": [
+    "Munka után bevásárolni szoktam.",
+    "После работы я обычно хожу за покупками.",
+    "bevásárol – покупать продукты; szoktam + инфинитив"
+  ],
+  "neighbourhood": [
+    "Gyalog tíz perc a megálló.",
+    "До остановки десять минут пешком.",
+    "gyalog – пешком; megálló – остановка"
+  ],
+  "culture-leisure": [
+    "Elfogytak a jegyek a koncertre.",
+    "Билеты на концерт закончились.",
+    "elfogy – закончиться; koncertre – на концерт"
+  ],
+  "doctor": [
+    "Két napja fáj a torkom.",
+    "У меня уже два дня болит горло.",
+    "torkom – моё горло; két napja – уже два дня"
+  ],
+  "emotions": [
+    "Örülök a jó hírnek.",
+    "Я рад(а) хорошей новости.",
+    "örül valaminek – радоваться чему-либо"
+  ],
+  "technology": [
+    "Nem csatlakozik a telefonom a hálózathoz.",
+    "Мой телефон не подключается к сети.",
+    "csatlakozik valamihez – подключаться к чему-либо"
+  ],
+  "wishes": [
+    "Szívesen laknék egy kertes házban.",
+    "Я с удовольствием жил(а) бы в доме с садом.",
+    "laknék – жил(а) бы; kertes ház – дом с садом"
+  ],
+  "lost-past": [
+    "Csak otthon vettem észre, hogy nincs meg a kulcsom.",
+    "Только дома я заметил(а), что ключа нет.",
+    "észrevesz – заметить; nincs meg – не находится"
+  ],
+  "market-quantity": [
+    "Készpénzzel vagy kártyával fizethetünk?",
+    "Можем заплатить наличными или картой?",
+    "készpénz – наличные; kártyával – картой"
+  ],
+  "weekend-future": [
+    "Ha jó idő lesz, kirándulni fogunk.",
+    "Если будет хорошая погода, мы поедем на прогулку.",
+    "kirándul – отправляться на прогулку; fogunk + инфинитив"
+  ],
+  "travel-personal": [
+    "Mikor kell átszállnom?",
+    "Когда мне нужно пересесть?",
+    "átszállnom – мне пересесть; kell + личный инфинитив"
+  ],
+  "professions-role": [
+    "Pincérként dolgoztam két évig.",
+    "Я работал(а) официантом два года.",
+    "pincérként – в качестве официанта; két évig – два года"
+  ],
+  "family-possessive": [
+    "A nagyszüleim vidéken élnek.",
+    "Мои бабушка и дедушка живут за городом.",
+    "nagyszüleim – мои бабушка и дедушка; vidéken – вне столицы, в провинции"
+  ],
+  "memorable-day": [
+    "A séta után végül hazatértünk.",
+    "После прогулки мы в конце концов вернулись домой.",
+    "hazatér – вернуться домой; végül – в конце концов"
+  ],
+  "restaurant-order": [
+    "Kérhetünk külön számlát?",
+    "Можем ли мы попросить отдельные счета?",
+    "külön – отдельно; kérhetünk – можем попросить"
+  ],
+  "city-village": [
+    "A faluban kevesebb a zaj, mint a városban.",
+    "В деревне меньше шума, чем в городе.",
+    "kevesebb – меньше; mint – чем"
+  ],
+  "clothing-description": [
+    "Ezek a cipők kényelmesebbek.",
+    "Эти туфли удобнее.",
+    "kényelmes – удобный; kényelmesebbek – удобнее, мн. ч."
+  ],
+  "hotel-planning": [
+    "Két éjszakára foglaltunk szobát.",
+    "Мы забронировали номер на две ночи.",
+    "foglal – бронировать; -ra/-re: на какой срок"
+  ],
+  "unexpected-meeting": [
+    "Három éve nem láttuk egymást.",
+    "Мы не виделись три года.",
+    "három éve – три года; egymást – друг друга"
+  ],
+  "life-experience": [
+    "Még soha nem jártam Pécsen.",
+    "Я ещё ни разу не был(а) в Пече.",
+    "jár valahol – бывать где-либо; még soha – ещё никогда"
+  ],
+  "library": [
+    "Meghosszabbíthatom a kölcsönzést?",
+    "Могу ли я продлить срок пользования книгой?",
+    "meghosszabbít – продлить; kölcsönzés – пользование взятой книгой"
+  ],
+  "weather-change": [
+    "A vihar miatt elhalasztjuk a programot.",
+    "Из-за грозы мы перенесём мероприятие.",
+    "elhalaszt – отложить; miatt – из-за"
+  ],
+  "moving-home": [
+    "A dobozokat a szekrény mellé tesszük.",
+    "Мы поставим коробки рядом со шкафом.",
+    "mellé – куда?; tesz – класть, ставить"
+  ],
+  "course-enrolment": [
+    "Melyik csoportba jelentkezhetek?",
+    "В какую группу я могу записаться?",
+    "csoportba – в группу; jelentkezhet – может записаться"
+  ],
+  "gift": [
+    "Mit vegyek a testvéremnek?",
+    "Что купить брату или сестре?",
+    "vesz → vegyek; testvéremnek – моему брату / моей сестре"
+  ],
+  "sports": [
+    "Bérelhetünk pályát egy órára?",
+    "Можем арендовать площадку на час?",
+    "bérel – арендовать; egy órára – на час"
+  ],
+  "directions": [
+    "A gyógyszertár a bankkal szemben van.",
+    "Аптека напротив банка.",
+    "valamivel szemben – напротив чего-либо"
+  ],
+  "phone-message": [
+    "Megmondaná neki, hogy kerestem?",
+    "Не могли бы Вы передать, что я звонил(а)?",
+    "keres valakit – искать / пытаться связаться; hogy – что"
+  ],
+  "rules": [
+    "Ide csak jeggyel szabad belépni.",
+    "Сюда можно входить только с билетом.",
+    "jeggyel – с билетом; szabad + инфинитив"
+  ],
+  "shopping-online": [
+    "Mikorra várható a kiszállítás?",
+    "К какому сроку ожидается доставка?",
+    "kiszállítás – доставка; mikorra – к какому сроку"
+  ],
+  "help-neighbour": [
+    "Visszaadom, amint végeztem vele.",
+    "Верну, как только закончу пользоваться.",
+    "amint – как только; végez valamivel – закончить что-либо"
+  ],
+  "a2-recap": [
+    "Ha valamit nem értek, megkérem, hogy ismételje meg.",
+    "Если я чего-то не понимаю, я прошу повторить.",
+    "megkér valakit – попросить кого-либо; ismétel – повторять"
+  ]
+};
+
+// Optional independent reading; the dialogue and its recorded sentences are unchanged.
+window.A2IndependentReading = {
+  "parcel": {
+    "lines": [
+      [
+        "Anna üzenetet kapott, hogy megérkezett a csomagja.",
+        "Анна получила сообщение о том, что пришла её посылка."
+      ],
+      [
+        "A posta délután ötig van nyitva.",
+        "Почта открыта до пяти вечера."
+      ],
+      [
+        "Anna négykor végez a munkahelyén, ezért rögtön a postára megy.",
+        "Анна заканчивает работу в четыре, поэтому сразу идёт на почту."
+      ],
+      [
+        "A kód a telefonján van, de az igazolványát is magával viszi.",
+        "Код у неё в телефоне, но она берёт с собой и удостоверение личности."
+      ],
+      [
+        "A csomagot még aznap át tudja venni.",
+        "Она сможет забрать посылку в тот же день."
+      ]
+    ],
+    "q": "Почему Анна идёт на почту сразу после работы?",
+    "options": [
+      "Почта закрывается в пять.",
+      "Она забыла телефон дома.",
+      "Ей нужно выйти на работу в пять."
+    ],
+    "answer": 0,
+    "explanation": "В тексте сказано, что Анна заканчивает работу в четыре, а почта открыта только до пяти."
+  },
+  "appointment": {
+    "lines": [
+      [
+        "Péter kedden délelőtt tízre kapott időpontot a rendelőbe.",
+        "Петер записался на приём в поликлинику на вторник, на десять утра."
+      ],
+      [
+        "Kedden azonban dolgoznia kell.",
+        "Однако во вторник ему нужно работать."
+      ],
+      [
+        "Telefonon megkérdezi, van-e szabad időpont szerdára.",
+        "По телефону он спрашивает, есть ли свободное время на среду."
+      ],
+      [
+        "Szerdán délelőtt nem ér rá, de kettőtől négyig szabad.",
+        "В среду утром он занят, но с двух до четырёх свободен."
+      ],
+      [
+        "A rendelőben szerdán háromra tudnak neki időpontot adni.",
+        "В поликлинике ему могут назначить приём на среду, на три часа."
+      ]
+    ],
+    "q": "Какой новый час приёма подходит Петеру?",
+    "options": [
+      "В среду в три часа дня.",
+      "В среду в десять утра.",
+      "Во вторник в три часа дня."
+    ],
+    "answer": 0,
+    "explanation": "В среду Петер свободен с двух до четырёх, а поликлиника предлагает три часа."
+  },
+  "market": {
+    "lines": [
+      [
+        "Júlia a piacon kétféle almát néz.",
+        "Юлия смотрит на рынке два сорта яблок."
+      ],
+      [
+        "A piros alma édesebb, de egy kiló hatszáz forintba kerül.",
+        "Красные яблоки слаще, но килограмм стоит шестьсот форинтов."
+      ],
+      [
+        "A zöld alma kilója négyszáz forint.",
+        "Килограмм зелёных яблок стоит четыреста форинтов."
+      ],
+      [
+        "Júlia süteményt szeretne sütni, ezért nem fontos neki, hogy édes legyen az alma.",
+        "Юлия хочет испечь пирог, поэтому ей неважно, чтобы яблоки были сладкими."
+      ],
+      [
+        "Két kiló zöld almát vesz.",
+        "Она покупает два килограмма зелёных яблок."
+      ]
+    ],
+    "q": "Сколько Юлия заплатит за яблоки?",
+    "options": [
+      "800 форинтов.",
+      "1200 форинтов.",
+      "400 форинтов."
+    ],
+    "answer": 0,
+    "explanation": "Килограмм зелёных яблок стоит 400 форинтов, а Юлия берёт два килограмма."
+  },
+  "train": {
+    "lines": [
+      [
+        "Bálint vonattal utazik Szegedre.",
+        "Балинт едет на поезде в Сегед."
+      ],
+      [
+        "Kecskeméten át kell szállnia.",
+        "В Кечкемете ему нужно сделать пересадку."
+      ],
+      [
+        "Az első vonat tíz percet késik.",
+        "Первый поезд опаздывает на десять минут."
+      ],
+      [
+        "A következő vonat csak fél óra múlva indul, így még van ideje.",
+        "Следующий поезд отправляется только через полчаса, так что у него ещё есть время."
+      ],
+      [
+        "Megnézi a kijelzőt, és elindul a harmadik vágányhoz.",
+        "Он смотрит на табло и идёт к третьему пути."
+      ]
+    ],
+    "q": "Почему Балинт не беспокоится из-за задержки?",
+    "options": [
+      "До отправления следующего поезда ещё полчаса.",
+      "Его поезд идёт без пересадки.",
+      "Его поезд отправляется с первого пути."
+    ],
+    "answer": 0,
+    "explanation": "Он успевает пересесть: следующий поезд отправится только через полчаса."
+  },
+  "repair": {
+    "lines": [
+      [
+        "Eszter reggel észreveszi, hogy csöpög a konyhai csap.",
+        "Утром Эстер замечает, что на кухне капает кран."
+      ],
+      [
+        "Azért hívja a szerelőt, mert nem tudja megjavítani.",
+        "Она вызывает мастера, потому что сама не может его починить."
+      ],
+      [
+        "A szerelő négykor tudna jönni, de Eszter akkor még dolgozik.",
+        "Мастер мог бы прийти в четыре, но Эстер в это время ещё работает."
+      ],
+      [
+        "Megbeszélik, hogy a szerelő este hat után érkezik.",
+        "Они договариваются, что мастер придёт после шести вечера."
+      ],
+      [
+        "Eszter addig elzárja a vizet.",
+        "До этого Эстер перекрывает воду."
+      ]
+    ],
+    "q": "Почему мастер придёт после шести?",
+    "options": [
+      "В четыре Эстер ещё на работе.",
+      "Утром мастер уже починил кран.",
+      "Эстер хочет купить новый кран в шесть."
+    ],
+    "answer": 0,
+    "explanation": "Мастер предложил четыре часа, но Эстер в это время ещё работает."
+  },
+  "invitation": {
+    "lines": [
+      [
+        "Anna szombat estére meghívja Dórát vacsorára.",
+        "Анна приглашает Дору на ужин в субботу вечером."
+      ],
+      [
+        "Dóra szívesen elmegy, de szombaton délután dolgozik.",
+        "Дора с удовольствием придёт, но в субботу днём она работает."
+      ],
+      [
+        "Ha ötkor végez, otthon süt egy süteményt.",
+        "Если она закончит в пять, дома испечёт пирог."
+      ],
+      [
+        "Ha később végez, a cukrászdában vesz desszertet.",
+        "Если закончит позже, купит десерт в кондитерской."
+      ],
+      [
+        "Anna azt mondja, hogy mindkét megoldás jó.",
+        "Анна говорит, что оба варианта подходят."
+      ]
+    ],
+    "q": "Что сделает Дора, если закончит работу позже пяти?",
+    "options": [
+      "Купит десерт в кондитерской.",
+      "Испечёт пирог дома.",
+      "Откажется от приглашения."
+    ],
+    "answer": 0,
+    "explanation": "Дора планирует печь только в том случае, если закончит в пять; иначе она купит десерт."
+  },
+  "lost": {
+    "lines": [
+      [
+        "Márk a buszon felejtette a táskáját.",
+        "Марк забыл свою сумку в автобусе."
+      ],
+      [
+        "A táska fekete, két zsebe van, és egy kék kulcstartó van rajta.",
+        "Сумка чёрная, у неё два кармана и на ней синий брелок."
+      ],
+      [
+        "A talált tárgyak irodájában két fekete táskát mutatnak neki.",
+        "В бюро находок ему показывают две чёрные сумки."
+      ],
+      [
+        "Az egyiken piros, a másikon kék kulcstartó van.",
+        "На одной красный брелок, на другой синий."
+      ],
+      [
+        "Márk a másodikat ismeri fel.",
+        "Марк узнаёт вторую сумку."
+      ]
+    ],
+    "q": "По какому признаку Марк отличает свою сумку от другой чёрной сумки?",
+    "options": [
+      "По синему брелоку.",
+      "По красному брелоку.",
+      "По чёрному цвету."
+    ],
+    "answer": 0,
+    "explanation": "Обе сумки чёрные, но у сумки Марка синий брелок."
+  },
+  "pharmacy": {
+    "lines": [
+      [
+        "Irina a gyógyszertárban kapott egy doboz gyógyszert.",
+        "Ирина получила в аптеке упаковку лекарства."
+      ],
+      [
+        "Otthon megpróbálja elolvasni a magyar nyelvű tájékoztatót.",
+        "Дома она пытается прочитать инструкцию на венгерском языке."
+      ],
+      [
+        "Néhány szót nem ért, ezért nem biztos benne, jól értette-e.",
+        "Она не понимает нескольких слов, поэтому не уверена, правильно ли поняла инструкцию."
+      ],
+      [
+        "Visszamegy a gyógyszertárba, és megkérdezi a gyógyszerészt.",
+        "Она возвращается в аптеку и спрашивает фармацевта."
+      ],
+      [
+        "Megkéri, hogy magyarázza el neki az utasítást egyszerűen.",
+        "Она просит объяснить ей инструкцию простыми словами."
+      ]
+    ],
+    "q": "Зачем Ирина возвращается в аптеку?",
+    "options": [
+      "Чтобы уточнить непонятную инструкцию.",
+      "Чтобы купить новую коробку для лекарства.",
+      "Чтобы вернуть лекарство, потому что оно ей не нравится."
+    ],
+    "answer": 0,
+    "explanation": "Ирина не поняла несколько слов и хочет удостовериться, что правильно поняла инструкцию."
+  },
+  "clothes": {
+    "lines": [
+      [
+        "Kata téli kabátot keres egy ruhaboltban.",
+        "Ката ищет зимнее пальто в магазине одежды."
+      ],
+      [
+        "A barna kabát tetszik neki, de a negyvenes méret túl szűk.",
+        "Ей нравится коричневое пальто, но сороковой размер слишком тесен."
+      ],
+      [
+        "Az eladó hoz egy ugyanilyen kabátot negyvenkettes méretben.",
+        "Продавец приносит такое же пальто сорок второго размера."
+      ],
+      [
+        "Kata felpróbálja, és ez már kényelmes.",
+        "Ката примеряет его, и оно уже удобное."
+      ],
+      [
+        "Végül ezt veszi meg, nem a drágább kék kabátot.",
+        "В итоге она покупает его, а не более дорогое синее пальто."
+      ]
+    ],
+    "q": "Какое пальто покупает Ката?",
+    "options": [
+      "Коричневое, 42-го размера.",
+      "Коричневое, 40-го размера.",
+      "Синее, более дорогое."
+    ],
+    "answer": 0,
+    "explanation": "Коричневое пальто 40-го размера было тесным, а 42-го — удобным."
+  },
+  "workhelp": {
+    "lines": [
+      [
+        "András új feladatot kapott a munkahelyén.",
+        "Андраш получил новое задание на работе."
+      ],
+      [
+        "A feladatot délután háromig be kell fejeznie.",
+        "Ему нужно закончить задание к трём часам дня."
+      ],
+      [
+        "Nem érti az egyik szabályt, ezért segítséget kér a kollégájától.",
+        "Он не понимает одно правило и поэтому просит коллегу о помощи."
+      ],
+      [
+        "A kollégája kettőkor ér rá, és megmutat neki egy példát.",
+        "Коллега свободен в два часа и показывает ему пример."
+      ],
+      [
+        "András ezután önállóan fejezi be a munkát.",
+        "После этого Андраш самостоятельно заканчивает работу."
+      ]
+    ],
+    "q": "Какую именно помощь получает Андраш?",
+    "options": [
+      "Коллега показывает ему пример.",
+      "Коллега выполняет за него всё задание.",
+      "Коллега переносит срок выполнения на завтра."
+    ],
+    "answer": 0,
+    "explanation": "Коллега объясняет на примере, после чего Андраш заканчивает работу самостоятельно."
+  },
+  "new-colleague": {
+    "lines": [
+      [
+        "Üzenet az új kollégának: hétfőn nyolckor kezdünk.",
+        "Сообщение новому коллеге: в понедельник мы начинаем в восемь."
+      ],
+      [
+        "Az öltöző a konyha mellett van.",
+        "Раздевалка находится рядом с кухней."
+      ],
+      [
+        "Délelőtt megmutatom neked a pékséget, és elmagyarázom a feladataidat.",
+        "В первой половине дня я покажу тебе пекарню и объясню твои задачи."
+      ],
+      [
+        "Délben fél óra ebédszünetünk lesz.",
+        "В полдень у нас будет получасовой обеденный перерыв."
+      ],
+      [
+        "Kérlek, hétfőn érkezz tíz perccel korábban!",
+        "Пожалуйста, в понедельник приходи на десять минут раньше!"
+      ]
+    ],
+    "q": "Во сколько новому коллеге нужно прийти?",
+    "options": [
+      "В 7:50.",
+      "В 8:10.",
+      "В 12:00."
+    ],
+    "answer": 0,
+    "explanation": "Работа начинается в восемь, но коллегу просят прийти на десять минут раньше."
+  },
+  "weekday": {
+    "lines": [
+      [
+        "Hétfőn és szerdán Judit nyolctól négyig dolgozik.",
+        "По понедельникам и средам Юдит работает с восьми до четырёх."
+      ],
+      [
+        "Kedden és csütörtökön korábban kezd, és háromkor végez.",
+        "По вторникам и четвергам она начинает раньше и заканчивает в три."
+      ],
+      [
+        "Kedden munka után magyarórára jár.",
+        "По вторникам после работы она ходит на занятия по венгерскому."
+      ],
+      [
+        "Csütörtökön általában otthon főz, mert aznap nincs órája.",
+        "По четвергам она обычно готовит дома, потому что в этот день у неё нет занятий."
+      ],
+      [
+        "A barátja csütörtök délután négykor szeretne találkozni vele.",
+        "Её друг хочет встретиться с ней в четверг в четыре часа дня."
+      ]
+    ],
+    "q": "Почему встреча в четверг в четыре возможна?",
+    "options": [
+      "Юдит в четверг не работает.",
+      "Юдит заканчивает работу в три, и занятий у неё нет.",
+      "Её занятие по венгерскому заканчивается в четыре."
+    ],
+    "answer": 1,
+    "explanation": "В четверг работа заканчивается в три, а языковых занятий в этот день нет."
+  },
+  "neighbourhood": {
+    "lines": [
+      [
+        "Kiadó lakás egy csendes utcában, a második emeleten.",
+        "Сдаётся квартира на тихой улице, на третьем этаже по российскому счёту (második emelet)."
+      ],
+      [
+        "Az épület földszintjén egy kis élelmiszerbolt működik.",
+        "На уровне земли в здании работает небольшой продуктовый магазин."
+      ],
+      [
+        "A buszmegálló az utca túloldalán van.",
+        "Автобусная остановка находится на противоположной стороне улицы."
+      ],
+      [
+        "A lakás közelében nincs parkolóhely, de a főtér öt perc gyalog.",
+        "Рядом с квартирой нет места для парковки, зато до главной площади пять минут пешком."
+      ],
+      [
+        "A lakás olyan embernek ideális, aki gyalog vagy busszal közlekedik.",
+        "Квартира идеально подходит тому, кто передвигается пешком или на автобусе."
+      ]
+    ],
+    "q": "Кому больше всего подойдёт эта квартира?",
+    "options": [
+      "Человеку, которому обязательно нужна парковка возле дома.",
+      "Человеку, которому нужна квартира на уровне земли.",
+      "Человеку, который ездит на автобусе и часто ходит пешком."
+    ],
+    "answer": 2,
+    "explanation": "Остановка рядом, до площади можно дойти пешком, но парковки поблизости нет."
+  },
+  "culture-leisure": {
+    "lines": [
+      [
+        "Szombaton szabadtéri koncert lesz a városi parkban.",
+        "В субботу в городском парке состоится концерт под открытым небом."
+      ],
+      [
+        "A bejáratot délután ötkor nyitják ki, a zene hatkor kezdődik.",
+        "Вход открывают в пять часов дня, музыка начинается в шесть."
+      ],
+      [
+        "Jó időben a koncertet megtartják, rossz idő esetén a művelődési házban lesz.",
+        "В хорошую погоду концерт пройдёт на улице, при плохой погоде — в доме культуры."
+      ],
+      [
+        "A már megvásárolt jegyek mindkét helyszínen érvényesek.",
+        "Уже купленные билеты действительны в обоих местах."
+      ],
+      [
+        "Eső esetén az új helyszínt a város honlapján is közzéteszik.",
+        "В случае дождя новое место проведения также объявят на сайте города."
+      ]
+    ],
+    "q": "Что делать человеку, который купил билет, если в субботу дождь?",
+    "options": [
+      "Проверить место проведения, не покупая новый билет.",
+      "Купить второй билет в дом культуры.",
+      "Считать, что концерт обязательно отменён."
+    ],
+    "answer": 0,
+    "explanation": "При плохой погоде концерт перенесут в дом культуры, а уже купленные билеты останутся действительными."
+  },
+  "doctor": {
+    "lines": [
+      [
+        "Időpont-emlékeztető: vizsgálata kedd délután kettőkor lesz.",
+        "Напоминание о записи: ваш осмотр состоится во вторник в два часа дня."
+      ],
+      [
+        "Kérjük, érkezzen tíz perccel korábban a rendelőbe!",
+        "Пожалуйста, приходите в поликлинику на десять минут раньше!"
+      ],
+      [
+        "Hozza magával az igazolványát és a szükséges iratait!",
+        "Возьмите с собой удостоверение личности и необходимые документы!"
+      ],
+      [
+        "Ha nem tud jönni, telefonon jelezze a rendelőnek!",
+        "Если вы не можете прийти, сообщите об этом в поликлинику по телефону!"
+      ],
+      [
+        "A recepción mondja meg a nevét és az időpontját!",
+        "В регистратуре назовите своё имя и время записи!"
+      ]
+    ],
+    "q": "Что нужно сделать, если пациент не сможет прийти?",
+    "options": [
+      "Прийти в среду без записи.",
+      "Позвонить в поликлинику.",
+      "Отправить документы другому пациенту."
+    ],
+    "answer": 1,
+    "explanation": "В напоминании прямо сказано, что при невозможности прийти нужно сообщить об этом по телефону."
+  },
+  "emotions": {
+    "lines": [
+      [
+        "Réka egész délelőtt ideges volt a magyar nyelvi feladat miatt.",
+        "Река всю первую половину дня нервничала из-за задания по венгерскому языку."
+      ],
+      [
+        "A barátnője felajánlotta, hogy ebéd után együtt gyakorolnak.",
+        "Подруга предложила вместе потренироваться после обеда."
+      ],
+      [
+        "Réka először félt a hibáktól, de a gyakorlás után már nyugodtabb lett.",
+        "Сначала Река боялась ошибок, но после тренировки стала спокойнее."
+      ],
+      [
+        "Délután sikerült önállóan elmondania a mondatokat.",
+        "Днём ей удалось самостоятельно произнести предложения."
+      ],
+      [
+        "Este büszke volt magára, és megköszönte a segítséget.",
+        "Вечером она гордилась собой и поблагодарила за помощь."
+      ]
+    ],
+    "q": "Что помогло Реке стать спокойнее?",
+    "options": [
+      "Отмена языкового задания.",
+      "Покупка нового учебника.",
+      "Совместная тренировка с подругой."
+    ],
+    "answer": 2,
+    "explanation": "В тексте сказано, что после совместной тренировки Река стала спокойнее и смогла говорить самостоятельно."
+  },
+  "technology": {
+    "lines": [
+      [
+        "Kati új képet szeretne készíteni a telefonjával.",
+        "Кати хочет сделать новую фотографию на телефоне."
+      ],
+      [
+        "Az akkumulátor teljesen fel van töltve.",
+        "Аккумулятор полностью заряжен."
+      ],
+      [
+        "A készülék azt jelzi, hogy nincs elég szabad tárhely.",
+        "Устройство сообщает, что свободного места для хранения данных недостаточно."
+      ],
+      [
+        "Kati a régi fényképeket először átmásolja a számítógépére.",
+        "Кати сначала копирует старые фотографии на компьютер."
+      ],
+      [
+        "Ezután töröl néhány már átmásolt képet a telefonjáról, és újra próbálkozik.",
+        "Затем она удаляет с телефона несколько уже скопированных фотографий и пробует снова."
+      ]
+    ],
+    "q": "Почему Кати вначале не могла сделать новую фотографию?",
+    "options": [
+      "На телефоне не хватало свободного места.",
+      "Аккумулятор был разряжен.",
+      "Она забыла телефон на работе."
+    ],
+    "answer": 0,
+    "explanation": "Аккумулятор заряжен, а устройство сообщает, что не хватает свободного места."
+  },
+  "wishes": {
+    "lines": [
+      [
+        "Andrej egy erkélyes lakásban él, de saját kertre vágyik.",
+        "Андрей живёт в квартире с балконом, но мечтает о собственном саде."
+      ],
+      [
+        "Ha lenne kertje, zöldségeket és gyümölcsfákat ültetne.",
+        "Если бы у него был сад, он посадил бы овощи и фруктовые деревья."
+      ],
+      [
+        "Most még nem tudna kertes házat venni.",
+        "Пока он не смог бы купить дом с садом."
+      ],
+      [
+        "A szomszédja mutatott neki egy közösségi kertet a közelben.",
+        "Сосед показал ему общественный сад поблизости."
+      ],
+      [
+        "Andrej úgy döntött, hogy tavasszal ott kezd kertészkedni.",
+        "Андрей решил, что весной начнёт заниматься садоводством там."
+      ]
+    ],
+    "q": "Как Андрей может приблизиться к своей мечте уже весной?",
+    "options": [
+      "Купить большой дом с садом.",
+      "Начать заниматься садоводством в общественном саду.",
+      "Отказаться от выращивания растений."
+    ],
+    "answer": 1,
+    "explanation": "Пока он не может купить дом, но поблизости есть общественный сад, где он решил начать работу весной."
+  },
+  "lost-past": {
+    "lines": [
+      [
+        "Nóra tegnap a könyvtárban olvasott, majd beült egy kávézóba.",
+        "Вчера Нора читала в библиотеке, а затем зашла в кафе."
+      ],
+      [
+        "Otthon észrevette, hogy nincs nála a pénztárcája.",
+        "Дома она заметила, что кошелька при ней нет."
+      ],
+      [
+        "Felidézte, hogy a kávézóban a telefonjával fizetett, a pénztárcáját elő sem vette.",
+        "Она вспомнила, что в кафе платила телефоном и даже не доставала кошелёк."
+      ],
+      [
+        "Emlékezett arra is, hogy a könyvtárban a pultra tette a tagsági kártyáját és a pénztárcáját.",
+        "Она также вспомнила, что в библиотеке положила на стойку читательский билет и кошелёк."
+      ],
+      [
+        "Visszament a könyvtárba, ahol a könyvtáros már félretette a pénztárcát.",
+        "Она вернулась в библиотеку, где библиотекарь уже отложил кошелёк для неё."
+      ]
+    ],
+    "q": "Почему Нора вернулась в библиотеку?",
+    "options": [
+      "В кафе она оплачивала заказ наличными.",
+      "Она нашла кошелёк дома.",
+      "Она вспомнила, что положила кошелёк на стойку в библиотеке."
+    ],
+    "answer": 2,
+    "explanation": "Нора платила в кафе телефоном, но вспомнила, что в библиотеке положила кошелёк на стойку."
+  },
+  "market-quantity": {
+    "lines": [
+      [
+        "Zsófi két vendéget vár vacsorára.",
+        "Зофи ждёт двух гостей на ужин."
+      ],
+      [
+        "A piacon három paradicsomot és két fej hagymát vesz.",
+        "На рынке она покупает три помидора и две луковицы."
+      ],
+      [
+        "A sajt kilója négyezer forint, ő pedig csak húsz dekát kér.",
+        "Килограмм сыра стоит четыре тысячи форинтов, а она просит только двести граммов."
+      ],
+      [
+        "A pékségben hat kiflit vásárol, mert mindenki kettőt eszik majd.",
+        "В пекарне она покупает шесть рогаликов, потому что каждый съест по два."
+      ],
+      [
+        "A pénztárnál kártyával fizet.",
+        "На кассе она расплачивается картой."
+      ]
+    ],
+    "q": "Сколько Зофи заплатит только за сыр?",
+    "options": [
+      "800 форинтов.",
+      "4000 форинтов.",
+      "2000 форинтов."
+    ],
+    "answer": 0,
+    "explanation": "Двадцать декаграммов — это 200 граммов, то есть пятая часть килограмма. 4000 ÷ 5 = 800."
+  }
+};
