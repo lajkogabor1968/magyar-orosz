@@ -9130,3 +9130,10 @@ window.A2IndependentReading = {
   unit.lesson.grammarTable=[...unit.lesson.grammarTable,...rows];
  }
 })();
+
+// A2 recap: retrieval from lessons 7 and 25 in a different fictional journey.
+// This is an optional unscored task; the eight existing writing examples stay intact.
+(function(){
+ const recap=window.A2Units.find(u=>u.id==='a2-recap').lesson;
+ recap.composition[1]+=' Дополнительная проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, представьте, что едете в незнакомый город. 1) Спросите по-венгерски, где нужно пересесть и с какого пути отправляется следующий поезд. 2) Уточните, сколько времени у вас на пересадку. 3) Напишите одно короткое предложение о том, почему вам нужно отправиться раньше (например, из-за пересадки). Затем сравните свои фразы с примерами уроков 7 и 25 и с грамматическими моделями этого урока. Допустимы разные правильные ответы.';
+})();
