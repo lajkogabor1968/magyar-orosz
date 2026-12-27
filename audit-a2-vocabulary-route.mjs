@@ -19,24 +19,34 @@ const norm=s=>String(s||'').normalize('NFC').toLocaleLowerCase('hu-HU').trim().r
 const tokens=s=>norm(s).match(/[\p{L}\p{M}\p{N}]+/gu)||[];
 const inText=(label,text)=>{const a=tokens(label),b=tokens(text);return a.length>0&&b.some((_,i)=>a.every((t,j)=>t===b[i+j]))};
 const ids=courses.A2.map((_,i)=>i<3?'core-'+(i+1):units[i-3].id);
+// Text before a dialogue colon identifies the speaker, not spoken lexical content.
+// Keep historical raw headword metrics separately from cleaned candidate hits.
+const stripSpeaker=s=>String(s||'').replace(/^[\p{L}\p{M}][\p{L}\p{M} .-]{0,40}:\s+/u,'');
+assert.equal(stripSpeaker('Beteg: Jó napot kívánok!'),'Jó napot kívánok!');
+assert.equal(stripSpeaker('A beteg vár.'),'A beteg vár.');
 function material(l,i){
  const id=ids[i],rows=rowsFor(i,'A2'),required=rows.slice(0,10),optional=rows.slice(10);
  const active=[...(l.grammarTable||[]).map(r=>r[0]),phrases?.[id]?.[0],...l.composition[2].split(/\s+\/\s+/)];
  const context=[...active,...l.dialogue,...l.reading.lines.map(r=>r[0]),...(l.preparation||[]).map(r=>r[0]),...rows.map(r=>r.example),...(independent?.[id]?.lines||[]).map(r=>r[0])];
- return {rows,required,optional,active,context,listen:listening?.[id]?.text};
+ const modelPairs=[...(l.grammarTable||[]),phrases?.[id],...l.composition[2].split(/\s+\/\s+/).map((hu,j)=>[hu,units[i-3]?.writingTranslations?.[j]])].filter(r=>r?.[0]&&r?.[1]);
+ const readingPairs=independent?.[id]?.lines||[];
+ const visiblePairs=[...modelPairs,...l.reading.lines,...(l.preparation||[]),...rows.map(r=>[r.example,r.translation]),...readingPairs,...l.dialogue.map((hu,j)=>[stripSpeaker(hu),stripSpeaker(units[i-3]?.translations?.[j])])].filter(r=>r?.[0]&&r?.[1]);
+ const cleanContext=[...active,...l.dialogue.map(stripSpeaker),...l.reading.lines.map(r=>r[0]),...(l.preparation||[]).map(r=>r[0]),...rows.map(r=>r.example),...readingPairs.map(r=>r[0])];
+ return {rows,required,optional,active,context,cleanContext,modelPairs,readingPairs,visiblePairs,listen:listening?.[id]?.text};
 }
 const materials=courses.A2.map(material);
 const byEntry=db.A2.map((r,i)=>{
- const head=norm(r[0]),sense=norm(r[1]),required=[],optional=[],exactSense=[],active=[],context=[],listeningText=[];
+ const head=norm(r[0]),sense=norm(r[1]),required=[],optional=[],exactSense=[],active=[],context=[],cleanContext=[],listeningText=[];
  for(const [j,l] of materials.entries()){
   if(l.required.some(x=>norm(x.hu)===head))required.push(j+1);
   if(l.optional.some(x=>norm(x.hu)===head))optional.push(j+1);
   if(l.rows.some(x=>norm(x.hu)===head&&norm(x.ru)===sense))exactSense.push(j+1);
   if(l.active.some(t=>inText(head,t)))active.push(j+1);
   if(l.context.some(t=>inText(head,t)))context.push(j+1);
+  if(l.cleanContext.some(t=>inText(head,t)))cleanContext.push(j+1);
   if(inText(head,l.listen))listeningText.push(j+1);
  }
- return {index:i,head:r[0],meaning:r[1],required,optional,exactSense,active,context,listeningText};
+ return {index:i,head:r[0],meaning:r[1],required,optional,exactSense,active,context,cleanContext,listeningText};
 });
 function counts(entries){
  const count=f=>entries.filter(f).length;
@@ -570,6 +580,87 @@ if(!process.env.A2_VOCAB_SOURCE){
  report.base.reviewedExistingContext=existingContext.length;
  report.base.cardContextOrReviewed=byEntry.slice(0,1200).filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed||r.reviewedProduction||r.reviewedExistingActive||r.reviewedExistingContext).length;
  report.base.activeExactOrReviewed=byEntry.slice(0,1200).filter(r=>r.active.length||r.reviewed||r.reviewedProduction||r.reviewedExistingActive).length;
+}
+// A headword hit is a discovery lead, never sufficient for sense confirmation.
+// Confirm only exact bilingual cards or explicitly reviewed HU/RU examples.
+if(!process.env.A2_VOCAB_SOURCE){
+ const evidence=(index,lesson,kind,form,pairs)=>{
+  const pair=pairs.find(r=>inText(form,r[0]));
+  assert(pair&&pair[1],byEntry[index].head+' / '+form+' bilingual evidence');
+  const obj={lesson,kind,hu:pair[0],ru:pair[1]};
+  const e=byEntry[index].senseEvidence??=[];
+  if(!e.some(x=>x.lesson===lesson&&x.kind===kind&&x.hu===obj.hu&&x.ru===obj.ru))e.push(obj);
+  return obj;
+ };
+ for(const e of byEntry.slice(0,1200))for(const lesson of e.exactSense){
+  const card=materials[lesson-1].rows.find(r=>norm(r.hu)===norm(e.head)&&norm(r.ru)===norm(e.meaning));
+  assert(card);
+  (e.senseEvidence??=[]).push({lesson,kind:'card',hu:card.hu,ru:card.ru});
+ }
+ for(const [lesson,index,head,model,reading] of reviewed){
+  evidence(index,lesson,'reviewed-active-model',model,materials[lesson-1].modelPairs);
+  evidence(index,lesson,'reviewed-reading',reading,materials[lesson-1].readingPairs);
+ }
+ for(const [lesson,index,head,form] of [...earlyProduction,...existingActive])evidence(index,lesson,'reviewed-active-model',form,materials[lesson-1].modelPairs);
+ for(const [lesson,index,head,form] of existingContext)evidence(index,lesson,'reviewed-reading',form,materials[lesson-1].readingPairs);
+ // Homonym fixtures: the exact same written form cannot confirm a different meaning.
+ const senseFixtures=[
+  [178,36,'reviewed-active-model','Ma erős szél fúj','Сегодня дует сильный ветер.'],
+  [182,24,'reviewed-active-model','Ha esik az eső, otthon maradunk','Если пойдёт дождь, останемся дома.'],
+  [182,36,'reviewed-active-model','Esik az eső, ezért otthon maradunk','Идёт дождь, поэтому мы останемся дома.'],
+  [240,24,'reviewed-reading','Szása süteményt fog sütni','Саша испечёт пирог, а Анна купит цветы.'],
+  [929,2,'reviewed-context','A lakás világos','Квартира светлая.']
+ ];
+ for(const [index,lesson,kind,form,ru] of senseFixtures){
+  const pairs=kind==='reviewed-active-model'?materials[lesson-1].modelPairs:materials[lesson-1].visiblePairs;
+  const e=evidence(index,lesson,kind,form,pairs.filter(p=>p[1]===ru));
+  assert.equal(e.ru,ru);
+ }
+ for(const [wrong,right] of [[177,178],[181,182],[239,240],[928,929]]){
+  assert(byEntry[wrong].context.length,'fixture must exercise ambiguous raw headword');
+  assert(!byEntry[wrong].senseEvidence?.length,byEntry[wrong].meaning+' incorrectly confirmed');
+  assert(byEntry[right].senseEvidence?.length,byEntry[right].meaning+' missing verified HU/RU evidence');
+ }
+ for(const [index,lesson] of [[52,18],[53,18],[905,23]]){
+  assert(byEntry[index].context.includes(lesson),'historical label-only hit fixture');
+  assert(!byEntry[index].cleanContext.includes(lesson),'speaker label counted as spoken vocabulary');
+  assert(!byEntry[index].senseEvidence?.length);
+ }
+ // More than one occurrence is not the same as a later retrieval task.
+ // A later optional prompt explicitly asks for a new-situation formulation BEFORE examples.
+ const recall=[
+  [25,7,25,'Сверьте вопросы с диалогом и моделями.','вспомните вопрос из урока 7 и спросите, где нам пересесть','Hol kell átszállni?','Где нужно пересесть?'],
+  [975,7,25,'Сверьте вопросы с диалогом и моделями.','уточните путь отправления и время на пересадку','Melyik vágányról indul a vonat?','С какого пути отправляется поезд?'],
+  [25,7,46,'прежде чем смотреть на примеры','где нужно пересесть','Hol kell átszállni?','Где нужно пересесть?'],
+  [975,7,46,'прежде чем смотреть на примеры','с какого пути отправляется следующий поезд','Melyik vágányról indul a vonat?','С какого пути отправляется поезд?'],
+  [1083,25,46,'прежде чем смотреть на примеры','сколько времени у вас на пересадку','Az átszállási idő tíz perc, ezért sietnünk kell.','Время на пересадку — десять минут, поэтому нам нужно спешить.'],
+  [1082,25,46,'прежде чем смотреть на примеры','почему вам нужно отправиться раньше (например, из-за пересадки)','A csatlakozás miatt korábban kell indulnunk','Из-за стыковки нам нужно отправиться раньше.']
+ ];
+ for(const [index,earlier,later,orderMarker,prompt,hu,ru] of recall){
+  assert(later>earlier);
+  const target=courses.A2[later-1].composition[1];
+  assert(target.includes(orderMarker)&&target.includes(prompt),prompt);
+  // Only confirm a previous bilingual example with the same intended sense.
+  const source=materials[earlier-1].modelPairs.find(r=>inText(hu,r[0])&&norm(r[1])===norm(ru));
+  assert(source,'previous bilingual model missing: '+hu);
+  evidence(index,earlier,'reviewed-active-model',hu,[source]);
+  (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source[0],ru:source[1],beforeExamples:later===46});
+ }
+ const rows=byEntry.slice(0,1200);
+ const modelLessons=r=>new Set([...r.active,r.reviewed?.lesson,r.reviewedProduction?.lesson,r.reviewedExistingActive?.lesson].filter(Boolean));
+ const candidates=rows.filter(r=>modelLessons(r).size);
+ report.base.meaningAndRecall={
+  rawActiveCandidates:candidates.length,
+  rawActiveOneLesson:candidates.filter(r=>modelLessons(r).size===1).length,
+  rawActiveMultipleLessons:candidates.filter(r=>modelLessons(r).size>=2).length,
+  rawActiveSpanFourLessons:candidates.filter(r=>{const a=[...modelLessons(r)];return Math.max(...a)-Math.min(...a)>=4}).length,
+  cleanHeadwordCardOrContext:rows.filter(r=>r.required.length||r.optional.length||r.cleanContext.length).length,
+  confirmedBilingualSense:rows.filter(r=>r.senseEvidence?.length).length,
+  confirmedActiveModelSense:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model')).length,
+  reviewedLaterRecallRows:rows.filter(r=>r.laterRecall?.length).length,
+  beforeExamplesRecallRows:rows.filter(r=>r.laterRecall?.some(x=>x.beforeExamples)).length
+ };
+ console.error('PASS: bilingual meaning fixtures, speaker-label negative controls, rail retrieval prompt; raw candidates not mastery.');
 }
 if(process.argv.includes('--json'))console.log(JSON.stringify({report,entries:byEntry},null,2));
 else console.log(JSON.stringify(report,null,2));
