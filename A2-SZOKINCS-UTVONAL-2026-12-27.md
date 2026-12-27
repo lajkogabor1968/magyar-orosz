@@ -41,3 +41,40 @@ A 20 kézzel kötött szócikket (a ragozott alakokat is) beleszámítva a kárt
 
 ## Következő konkrét feladat
 A friss #56 és ennek a külön A2 PR-nak az állapotából folytasd: #29–33 önálló olvasása és legalább 20 új, előző pontos/ellenőrzött lefedettséggel nem rendelkező, témához illő szó aktív használata. Étterem/fizetés, város és falu, ruházat, szállás, időviszonyok. Már megszerzett eredmény és az előző 20 hozzárendelés megőrzése. A leltárt az új forráson újrafuttatni, a bizonyítható manuális ragozott alakokat bővíteni; az 1200-as útvonal lezárását csak ezt követően, a teljes szemantikai audit és tényleges tanulói ellenőrzés után szabad állítani.
+
+## 2026-12-27 11:20 – #29–46 önálló olvasás és 81 további, kézileg hozzárendelt szótári sor
+
+Bázis: #57 `353c1c635299275bf8955c2c6e64abe40937b537` (továbbra #56 `097c1e2074066393be74dc2a3eff24a7a843ce2e`). A korábbi 20 célzott szótári sor és 25 önálló olvasás megmaradt. Az eredeti kötelező leckekártyák, olvasás, hallás, dialógus, pontszámok, ID-k, mentés és minden más adat ugyanaz; a három blokk külön-külön és együtt JSON-azonos, ha a kizárólag új opcionális grammarTable-sorokat és olvasmányokat eltávolítjuk.
+
+| Új blokk | Új olvasás | Új produktív mondat | Új, korábban nem igazolt szótári sor |
+|---|---:|---:|---:|
+| #29–33 | 5 | 18 | 26 |
+| #34–38 | 5 | 18 | 25 |
+| #39–45 + 46 ismétlés | 8 | 28 | 30 |
+| Összesen | 18 | 64 | 81 |
+
+Minden új szótári sor két tényleges tanulási elemhez kötődik: a meglévő opcionális mondatalkotási mintában és az új, önálló, ötsoros szövegben található. A ragozott és igekötős alakot a szótári sorszámmal együtt kézzel megfeleltettük, majd a leltár program mindkét szövegben ellenőrzi. Példák:
+- #29 étterem: *gulyásleves, halászlé, rántott hús, bankkártya, kifizet*; #30 *vidék, lakást bérel, lakótárs, lakó, közlekedési lámpa*; #31 *pulóver, farmernadrág, ruhadarab, esőkabát, másik méretet kér*; #32 *szállásfoglalás, be-/kijelentkezik a szállodába/-ból, reggelit tartalmaz, szobakulcsot kér*; #33 *régen, találkozik, időközben, még mindig, már nem, találkozót egyeztet*.
+- #34 *megtanul, elolvas, megpróbál, sikerül*; #35 *regény, visszaad, határidőt betart/módosít*; #36 *időjárás-előrejelzés, esős, hűvös, napos idő várható, áttesz egy programot*; #37 *polc, dolgozószoba, konyhaasztal, előszoba, bútorozott, beköltözik*; #38 *nyelviskola, nyelvtan, szavakat ismétel, mondatot alkot, kérdést feltesz, lassabban beszél*.
+- #39–45: virág- és ékszerbolt, ajándék becsomagolása; edző, úszás és bérlet; járda, gyalogosátkelő és útvonal; telefonos üzenet, visszahívás; diákigazolvány, ruhatár és fényképezés; online rendelés, rendelésszám, szállítási díj, visszaigazolás és követés; szerelőt hív, előre szól, segítséget ajánl és megköszöni. A #43 múzeumi szabály kifejezetten kitalált, nem valós intézményi előírás.
+- #46 nem növeli az új szókincset: a #25/#26/#34/#44 korábbi kifejezéseinek aktív, távoli ismétlése a múlt, jövő, udvarias kérés és tapasztalat összefoglalásában. Kézzel ellenőrzött horgonyok: *megtanultam magyarul időpontot kérni, álláshirdetéseket, visszaigazolták a rendelést, csatlakozás miatt*; a szövegben még *önéletrajzot küldött*. Nem új szótári célpont.
+
+### Aktuális leltár (1200 alap-sor / 1227 runtime sor)
+| Mutató | #56 alap | #57 korábbi | #29–33 | #34–38 | #39–46 |
+|---|---:|---:|---:|---:|---:|
+| Kötelező kártya címszó | 79 | 79 | 79 | 79 | 79 |
+| Kártya pontos HU+RU | 49 | 49 | 49 | 49 | 49 |
+| Aktív minta pontos alak | 81 | 94 | 105 | 112 | 118 |
+| Látható szöveg pontos alak | 212 | 229 | 248 | 256 | 270 |
+| Kártya vagy látható szöveg pontos alak | 239 | 255 | 274 | 282 | 294 |
+| Kártya/kontextus vagy célzott kézi megfeleltetés | 239 | 262 | 294 | 321 | **353** |
+| Aktív minta pontos vagy kézi megfeleltetés | 81 | 104 | 133 | 160 | **192** |
+| Kézileg hozzárendelt szócikk | 0 | 20 | 46 | 71 | **101** |
+
+A fenti mutató továbbra is szigorú egyezési és kézi megfeleltetési bizonyíték, **nem elsajátítás vagy teljes szemantikai lefedettség**. 906 alap-sor nem egyezik pontosan a látható kártya vagy kontextus címszavával, a kézi inflexiók után 847 sor nincs még ezeken a feltételeken igazolva. Ezeket nem szabad mind tanítatlannak nevezni. A 289 kötelező és 6 opcionális létező kártya nem nőtt; a hangforrás hiányát nem számoltuk látható tanításnak. A teljes runtime szótári sorok pontos kártya/kontextus mutatója 249→304; 55 külön hallásszöveg pontos címszóegyezés változatlan.
+
+### Teszteredmény és kiadási helyzet
+- Node öt ellenőrző + szintaxis zöld. A 35. lecke eredeti három nyelvtani mintáját védő exact assertet a három új mintával kiegészítettük; a 46. összefoglaló eredeti négy mintáját prefixként változatlanul ellenőrizzük és a három új ismétlő mondatot külön pontosan ellenőrizzük. A 101 egyedi, indexelt kézi megfeleltetés és az új szintzáró ismétlés is zöld.
+- Chromium 320/820, ugyanaz a #56 integrált index és könyv, elkülönített A2 adat: **36/36** új lecke–méret pár (#29–33 10/10; #34–38 10/10; #39–42 8/8; #43–46 8/8), 128 produktív mondat hibás→egyező minta, 180 billentyűs RU megnyitás, 36 önálló olvasás hibás→helyes, változatlan helyi mentés, konzolhiba 0. Az #29–38 korábbi fokozatos jelöltjein bizonyított minták és szövegek a végső forrásban változatlanok. Összesen a #57 két szakasza 23 új ötsoros szöveget és 81 új opcionális produktív mondatot tartalmaz; 43 független olvasás a 43 bővítési leckében (#4–46). Az eredeti 3 törzslecke külön olvasása nem része ennek a banknak, a renderer csak extension-ID alapján nyitja. Az új olvasás nem kötelező és nem pontozott.
+- [#56 CI](https://github.com/lajkogabor1968/magyar-orosz/actions/runs/52078899201/job/161032795875) 28 helyett 7 hibás ellenőrzés, továbbra red: A1 conversations/listening recall, A2/B1/B2 five-minute, mission-spacing, trainer-review-links. A2 five-minute 390px rendben, 820-nál a „Пять минут A2: разобрать ошибки” review-link várakozása lejár; trainer-review-links link létezik, de rejtett; mission-spacing A1 link létezik, de rejtett. Ez közös navigációs/teszthám kivizsgálás az integrátor hatókörében, nem saját A2 tartalomjavítás. A #57 korábbi headhez nem látszik külön Actions PR-futás (az integrációs base nem main). Kiadási kapuk változatlanul nyitottak: 39 hallásanyag, teljes közös regresszió, valós eszköz és orosz lektor/pilot, élő fizetés. Nem módosítottunk A1-et, hangmotort, közös felületet, main-t vagy #56-ot.
+- Következő: a friss #56/#57 állapotát ellenőrizd. Az A2 1200 tétel tényleges, fokozatos gyakorlására a következő legfontosabb munka az eddigi pontos egyezés nélküli, ragozott/igekötős, már tényleges példákban megjelenő kifejezések kézi szemantikai auditja; emellett a még nem tanított hétköznapi kifejezések csoportosítása és opcionális, rövid aktív ismétlése. A szótári 1200 célt nem érjük el pusztán a 43 olvasmány kipipálásával; több differenciált, leckénként 4–6 szavas kis csomaghoz meglévő tanulói felület újrafelhasználása vagy egyeztetett integráció kell, a kötelező 6–10 kártya és pontozás módosítása nélkül. A három törzslecke opcionális második olvasása a közös renderer egyedi core-ID feloldását igényli, integrátornak átadva.
