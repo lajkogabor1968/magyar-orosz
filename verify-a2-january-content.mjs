@@ -32,7 +32,8 @@ const libraryUnit=units.find(u=>u.id==='library');
 assert.match(library.bridge,/Mikor\?.*pénteken/);
 assert.match(library.grammar[1],/Péntekig — до пятницы\..*Péntekre — к пятнице/);
 assert.deepEqual(library.grammarTable.map(row=>row[0]),[
- 'Péntekig nálam lehet a könyv.','Péntekre visszahozom.','Két hétre kölcsönzöm ki.'
+ 'Péntekig nálam lehet a könyv.','Péntekre visszahozom.','Két hétre kölcsönzöm ki.',
+ 'A regényt hétfőig olvasom, keddre visszaadom.','A könyvtári határidőt mindig betartom.','Szeretném módosítani a határidőt péntekről hétfőre.'
 ]);
 assert.match(libraryUnit.check.why,/péntekig.*meddig\?.*Péntekre.*mikorra\?/);
 assert.deepEqual(library.composition[2].split(' / ').slice(2,4),['Péntekig lehet Önnél.','Péntekre visszahozom.']);
@@ -41,7 +42,12 @@ assert.equal(library.min,5);
 const recap=lesson('a2-recap');
 const recapUnit=units.find(u=>u.id==='a2-recap');
 assert.ok(recap.grammarTable.some(([hu,ru])=>hu==='Tudna segíteni?'&&ru==='Не могли бы вы помочь?'));
-assert.deepEqual(recap.grammarTable,recap.preparation);
+assert.deepEqual(recap.grammarTable.slice(0,recap.preparation.length),recap.preparation);
+assert.deepEqual(recap.grammarTable.slice(recap.preparation.length).map(row=>row[0]),[
+ 'A múlt héten megtanultam magyarul időpontot kérni, holnap álláshirdetéseket fogok olvasni.',
+ 'Már visszaigazolták a rendelést, de még nem érkezett meg a csomag.',
+ 'Tudna segíteni? A csatlakozás miatt korábban kell indulnom.'
+]);
 assert.match(recap.composition[1],/вежливую просьбу.*По желанию, устно: 1\).*2\).*3\)/);
 assert.equal(recap.composition[2].split(' / ').length,recapUnit.writingTranslations.length);
 assert.equal(recap.min,8);
