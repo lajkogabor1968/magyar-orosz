@@ -9137,3 +9137,307 @@ window.A2IndependentReading = {
  const recap=window.A2Units.find(u=>u.id==='a2-recap').lesson;
  recap.composition[1]+=' Дополнительная проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, представьте, что едете в незнакомый город. 1) Спросите по-венгерски, где нужно пересесть и с какого пути отправляется следующий поезд. 2) Уточните, сколько времени у вас на пересадку. 3) Напишите одно короткое предложение о том, почему вам нужно отправиться раньше (например, из-за пересадки). Затем сравните свои фразы с примерами уроков 7 и 25 и с грамматическими моделями этого урока. Допустимы разные правильные ответы.';
 })();
+
+// A2 thematic practice, 4 short contextual models per lesson. Never mutate the spoken preparation array.
+(function(){
+ const pack={
+  "invitation": {
+    "models": [
+      [
+        "Ha ráérsz, gyere át hozzánk vacsorára!",
+        "Если у тебя есть время, приходи к нам на ужин!",
+        "ha ráérsz — если ты свободен(-на); gyere — приходи."
+      ],
+      [
+        "A cukrászdában veszek egy citromtortát.",
+        "Я куплю лимонный торт в кондитерской.",
+        "cukrászda → cukrászdában (где?); citromtorta → citromtortát (что?)."
+      ],
+      [
+        "Különleges ételt készítek a vendégeknek.",
+        "Я приготовлю особенное блюдо для гостей.",
+        "különleges étel → ételt; vendégeknek — для гостей."
+      ],
+      [
+        "A desszert legyen meglepetés!",
+        "Пусть десерт будет сюрпризом!",
+        "legyen — пусть будет; meglepetés — сюрприз."
+      ]
+    ]
+  },
+  "lost": {
+    "models": [
+      [
+        "Elfelejtettem, hová tettem az irodakulcsomat.",
+        "Я забыл(а), куда положил(а) ключ от офиса.",
+        "elfelejtettem — забыл(а); irodakulcsom → irodakulcsomat."
+      ],
+      [
+        "A bőröndöm barna, a fogantyúja fekete.",
+        "Мой чемодан коричневый, его ручка чёрная.",
+        "bőröndöm — мой чемодан; fogantyúja — его ручка."
+      ],
+      [
+        "Az enyémben van egy napszemüveg.",
+        "В моём есть солнцезащитные очки.",
+        "az enyémben — в моём; napszemüveg — солнцезащитные очки."
+      ],
+      [
+        "A személyi igazolványomat is keresem.",
+        "Я также ищу своё удостоверение личности.",
+        "keresem — определённое спряжение; személyi igazolványom → igazolványomat."
+      ]
+    ]
+  },
+  "new-colleague": {
+    "models": [
+      [
+        "Tegnap aláírtam a munkaszerződésemet.",
+        "Вчера я подписал(а) свой трудовой договор.",
+        "munkaszerződésem → munkaszerződésemet; aláírtam — подписал(а)."
+      ],
+      [
+        "Most teljes munkaidőben dolgozom, váltott műszakban.",
+        "Сейчас я работаю полный рабочий день по сменному графику.",
+        "teljes munkaidőben — с полной занятостью; váltott műszakban — по сменам."
+      ],
+      [
+        "A munkarendem rugalmas: néha később kezdek.",
+        "У меня гибкий график работы: иногда я начинаю позже.",
+        "munkarendem — мой график; rugalmas — гибкий."
+      ],
+      [
+        "Múlt héten túlóráztam, holnap szabadságot kérek.",
+        "На прошлой неделе я работал(а) сверхурочно, завтра попрошу отпуск.",
+        "túlóráztam — прошедшее время; holnap + настоящее время выражает будущее."
+      ]
+    ]
+  },
+  "weekday": {
+    "models": [
+      [
+        "Reggelente korán felkelek, és rendet rakok.",
+        "По утрам я рано встаю и навожу порядок.",
+        "felkelek — встаю; reggelente — по утрам."
+      ],
+      [
+        "Munka után házimunkát szoktam végezni.",
+        "После работы я обычно занимаюсь домашними делами.",
+        "szoktam + инфинитив; házimunkát végez — заниматься домашними делами."
+      ],
+      [
+        "Hétfőn mosogatok, kedden porszívózom.",
+        "В понедельник я мою посуду, во вторник пылесошу.",
+        "-n обозначает день недели; mosogatok, porszívózom — формы первого лица."
+      ],
+      [
+        "Szombatonként takarítok, és rendszeresen mozgok.",
+        "По субботам я убираюсь и регулярно занимаюсь физической активностью.",
+        "szombatonként — по субботам; rendszeresen mozgok — регулярно двигаюсь."
+      ]
+    ]
+  },
+  "neighbourhood": {
+    "models": [
+      [
+        "A környéken kiadó lakást keresek.",
+        "Я ищу квартиру в аренду в этом районе.",
+        "kiadó lakás → kiadó lakást; környéken — в районе."
+      ],
+      [
+        "A lakás hatvan négyzetméteres és bútorral berendezett.",
+        "Квартира площадью шестьдесят квадратных метров и обставлена мебелью.",
+        "négyzetméter → négyzetméteres — площадью; berendezett — обставленный."
+      ],
+      [
+        "Mennyi a bérleti díj és mennyi a rezsi?",
+        "Сколько стоит аренда и сколько составляют коммунальные платежи?",
+        "bérleti díj — арендная плата; rezsi — коммунальные платежи."
+      ],
+      [
+        "A ház előtt van parkolóhely. A lakásért kauciót kell fizetni.",
+        "Перед домом есть парковочное место. За квартиру нужно внести залог.",
+        "parkolóhely — парковочное место; kauciót fizetni — внести залог."
+      ]
+    ]
+  },
+  "culture-leisure": {
+    "models": [
+      [
+        "Szeretem a vígjátékokat, de a színházi előadást is megnézném.",
+        "Я люблю комедии, но и театральное представление посмотрел(а) бы.",
+        "vígjáték → vígjátékokat (множественное число, объект); színházi előadás → előadást (единственное число, объект)."
+      ],
+      [
+        "A szabadidőmet gyakran természetfotózással töltöm.",
+        "Я часто провожу свободное время за съёмкой природы.",
+        "szabadidőmet töltöm — провожу своё свободное время; -val/-vel: занятие."
+      ],
+      [
+        "Egy magyar hagyományról szóló podcastot hallgatok.",
+        "Я слушаю подкаст об одной венгерской традиции.",
+        "-ról/-ről — о чём; podcast → podcastot."
+      ],
+      [
+        "Az előadás előtt tájékozódom a programról.",
+        "Перед представлением я узнаю подробности о программе.",
+        "tájékozódom valamiről — узнаю информацию о чём-либо."
+      ]
+    ],
+    "recall": "Дополнительно, по желанию: прежде чем смотреть на примеры, пригласите друга на ужин после спектакля. 1) Скажите «если у тебя есть время»; 2) предложите купить десерт в кондитерской; 3) сравните фразы с уроком 9. Это самопроверка без оценки."
+  },
+  "doctor": {
+    "models": [
+      [
+        "Orrfolyásom és torokfájásom van.",
+        "У меня насморк и боль в горле.",
+        "orrfolyásom, torokfájásom — мои симптомы; в русском: у меня."
+      ],
+      [
+        "Az orvosi vizsgálat előtt megmérik a vérnyomásomat.",
+        "Перед медицинским осмотром мне измерят давление.",
+        "orvosi vizsgálat — осмотр; vérnyomásomat — моё давление (объект)."
+      ],
+      [
+        "Leírom a tüneteket, és elmondom, mennyi a testhőmérsékletem.",
+        "Я опишу симптомы и скажу, какая у меня температура тела.",
+        "leírom — определённое спряжение; testhőmérsékletem — моя температура тела."
+      ],
+      [
+        "Szeretnék orvosi igazolást kérni a betegszabadsághoz.",
+        "Я хотел(а) бы попросить справку от врача для больничного.",
+        "orvosi igazolás → igazolást; betegszabadsághoz — для больничного."
+      ]
+    ],
+    "recall": "Дополнительно, по желанию: прежде чем смотреть на примеры, представьте, что больше не можете прийти на назначенный приём. 1) Попросите перенести запись; 2) отмените старое время и попросите записать на другое; 3) сравните с уроком 5. Это вымышленная языковая ситуация, без оценки."
+  },
+  "emotions": {
+    "models": [
+      [
+        "Ideges vagyok a vizsga előtt, de szerencsére van időm készülni.",
+        "Я нервничаю перед экзаменом, но, к счастью, у меня есть время готовиться.",
+        "ideges vagyok — я нервничаю; vizsga előtt — перед экзаменом."
+      ],
+      [
+        "Ne haragudj! Nem akartalak megbántani.",
+        "Прости! Я не хотел(а) тебя обидеть.",
+        "Ne haragudj! — просьба не сердиться, извинение."
+      ],
+      [
+        "Tegnap rosszkedvű voltam, ma már nyugodt vagyok.",
+        "Вчера я был(а) не в духе, сегодня уже спокоен (спокойна).",
+        "volt — прошедшее; vagyok — настоящее."
+      ],
+      [
+        "Jókedvű vagyok, ezért sokat mosolygok.",
+        "Я в хорошем настроении, поэтому много улыбаюсь.",
+        "ezért — поэтому; mosolygok — я улыбаюсь."
+      ]
+    ]
+  },
+  "technology": {
+    "models": [
+      [
+        "Töltsd le a fájlt, majd csatold a mellékletet!",
+        "Скачай файл, затем прикрепи вложение!",
+        "töltsd le, csatold — повелительные формы с определённым объектом."
+      ],
+      [
+        "Ne oszd meg a bejelentkezési adataidat!",
+        "Не сообщай никому свои данные для входа!",
+        "ne oszd meg — отрицание, приставка после глагола."
+      ],
+      [
+        "Ha megszakad az internetkapcsolat, indítsd újra a videóhívást!",
+        "Если прервётся интернет-соединение, начни видеозвонок заново!",
+        "megszakad — прерывается; indítsd — начни."
+      ],
+      [
+        "Nem sikerül belépnem, ezért megváltoztatom a jelszavamat.",
+        "Мне не удаётся войти, поэтому я изменю свой пароль.",
+        "belépnem — мне войти; jelszavamat — мой пароль (объект)."
+      ]
+    ]
+  },
+  "wishes": {
+    "models": [
+      [
+        "Ha külföldön élnék, új nyelvet tanulnék.",
+        "Если бы я жил(а) за границей, я бы выучил(а) новый язык.",
+        "él-né-k, tanul-né-k — условное наклонение первого лица."
+      ],
+      [
+        "Ha lenne több időm, a parton sétálnék.",
+        "Если бы у меня было больше времени, я бы гулял(а) по берегу.",
+        "lenne — было бы; sétálnék — гулял(а) бы."
+      ],
+      [
+        "A jövőben szeretnék munkahelyet váltani.",
+        "В будущем я хотел(а) бы сменить место работы.",
+        "szeretnék + инфинитив; munkahelyet váltani — сменить место работы."
+      ],
+      [
+        "Vannak jövőbeli terveim, de még nem döntöttem el, mikor utazom el.",
+        "У меня есть планы на будущее, но я ещё не решил(а), когда уеду.",
+        "terveim — мои планы; nem döntöttem el — не решил(а)."
+      ]
+    ]
+  },
+  "lost-past": {
+    "models": [
+      [
+        "A pénztárnál hagytam a szatyromat.",
+        "Я оставил(а) свою хозяйственную сумку у кассы.",
+        "pénztárnál — у кассы; szatyromat — мою хозяйственную сумку."
+      ],
+      [
+        "Amikor észrevettem, hogy hiányzik a szatyrom, visszamentem.",
+        "Когда я заметил(а), что моей сумки нет, вернулся(-лась) обратно.",
+        "hiányzik — отсутствует, не хватает; visszamentem — вернулся(-лась) туда."
+      ],
+      [
+        "A könyvtáros segített, és megtaláltam a szatyromat.",
+        "Библиотекарь помог, и я нашёл (нашла) свою сумку.",
+        "megtaláltam — нашёл (нашла), определённое спряжение."
+      ],
+      [
+        "Nem volt benne készpénz, csak egy zsebkendő.",
+        "В ней не было наличных, только носовой платок.",
+        "benne — в ней; csak — только."
+      ]
+    ],
+    "recall": "Дополнительно, по желанию: прежде чем смотреть на примеры, представьте, что забыли чемодан в автобусе. 1) Назовите вещь; 2) уточните, что внутри солнцезащитные очки; 3) скажите, что ищете удостоверение личности. Сравните с уроком 10. Это самопроверка без оценки."
+  },
+  "market-quantity": {
+    "models": [
+      [
+        "Kérek húsz deka sajtot és fél kiló uborkát.",
+        "Мне, пожалуйста, двести граммов сыра и полкило огурцов.",
+        "egy deka = 10 граммов; после количества существительное в единственном числе."
+      ],
+      [
+        "Kérek három sárgabarackot és két fej fokhagymát.",
+        "Мне, пожалуйста, три абрикоса и две головки чеснока.",
+        "sárgabarack → sárgabarackot; fej — головка."
+      ],
+      [
+        "Hol van a zöldséges? Szeretnék egy kiló szilvát venni.",
+        "Где овощная лавка? Я хотел(а) бы купить килограмм слив.",
+        "zöldséges — овощная лавка; szilva → szilvát."
+      ],
+      [
+        "Kártyával fizetek, és szeretnék vásárlást igazoló blokkot kérni.",
+        "Я плачу картой и хотел(а) бы попросить чек, подтверждающий покупку.",
+        "kártyával — картой; blokkot kérni — попросить чек."
+      ]
+    ],
+    "recall": "Дополнительно, по желанию: прежде чем смотреть на примеры, представьте, что два продавца предлагают разные цены на яблоки. 1) Скажите, что сравниваете цены; 2) объясните, почему покупать более дорогие яблоки не стоит; 3) спросите, какие способы оплаты принимают. Сравните с уроком 6. Это самопроверка без оценки."
+  }
+};
+ for(const [id,p] of Object.entries(pack)){
+  const unit=window.A2Units.find(u=>u.id===id);
+  if(!unit)throw new Error("Missing A2 unit: "+id);
+  unit.lesson.grammarTable=[...unit.lesson.grammarTable,...p.models];
+  if(p.recall)unit.lesson.composition[1]+=" "+p.recall;
+ }
+})();
