@@ -177,10 +177,399 @@ if(!process.env.A2_VOCAB_SOURCE){
  console.error('PASS: recap retrieves earlier reviewed vocabulary without new targeted entries.');
 }
 
+// Production-only additions are independently counted; do not imply a second reading occurrence.
+const earlyProduction = [
+ [
+  4,
+  1036,
+  "átvételi értesítő",
+  "átvételi értesítőt"
+ ],
+ [
+  4,
+  1035,
+  "csomagkövetési szám",
+  "csomagkövetési szám"
+ ],
+ [
+  4,
+  986,
+  "címzett",
+  "címzett"
+ ],
+ [
+  4,
+  1037,
+  "ajánlott levél",
+  "ajánlott levelet"
+ ],
+ [
+  4,
+  1038,
+  "csomag feladása",
+  "csomag feladása"
+ ],
+ [
+  4,
+  984,
+  "normál szállítás",
+  "normál szállítással"
+ ],
+ [
+  4,
+  357,
+  "igazolvány",
+  "igazolványát"
+ ],
+ [
+  4,
+  554,
+  "megmutat (mutat) valamit",
+  "Megmutatná"
+ ],
+ [
+  5,
+  1009,
+  "időpontot módosít",
+  "módosítani az orvosi időpontomat"
+ ],
+ [
+  5,
+  1106,
+  "orvosi időpont",
+  "orvosi időpontomat"
+ ],
+ [
+  5,
+  1010,
+  "időpontot lemond",
+  "lemondom az időpontot"
+ ],
+ [
+  5,
+  1011,
+  "új időpontot kér",
+  "Kérhetek új időpontot"
+ ],
+ [
+  5,
+  1013,
+  "megfelel az időpont",
+  "Megfelel az időpont"
+ ],
+ [
+  5,
+  1014,
+  "várakozási idő",
+  "várakozási idő"
+ ],
+ [
+  6,
+  1076,
+  "árat összehasonlít",
+  "Összehasonlítom a két árus árait"
+ ],
+ [
+  6,
+  1077,
+  "nem éri meg",
+  "nem éri meg"
+ ],
+ [
+  6,
+  1078,
+  "fizetési mód",
+  "fizetési módot"
+ ],
+ [
+  6,
+  522,
+  "málna",
+  "málnát"
+ ],
+ [
+  7,
+  973,
+  "közvetlen járat",
+  "közvetlen járat"
+ ],
+ [
+  7,
+  1080,
+  "menetrendet megnéz",
+  "Megnézem a menetrendet"
+ ],
+ [
+  7,
+  976,
+  "kijelző",
+  "kijelzőn"
+ ],
+ [
+  7,
+  1081,
+  "járatot lekésik",
+  "lekésem a járatot"
+ ],
+ [
+  7,
+  974,
+  "másodosztályú jegy",
+  "Másodosztályú jegyet"
+ ],
+ [
+  7,
+  1084,
+  "jegyet érvényesít",
+  "Hol kell érvényesíteni"
+ ],
+ [
+  8,
+  1054,
+  "nem folyik a víz",
+  "Nem folyik a víz"
+ ],
+ [
+  8,
+  1052,
+  "vízóraállás",
+  "vízóraállást"
+ ],
+ [
+  8,
+  1053,
+  "áramszünet",
+  "áramszünet"
+ ],
+ [
+  8,
+  978,
+  "megfelelően működik",
+  "megfelelően működik"
+ ],
+ [
+  8,
+  979,
+  "felmelegíti a vizet",
+  "nem melegíti fel a vizet"
+ ],
+ [
+  8,
+  1057,
+  "készülék meghibásodik",
+  "A készülék meghibásodott"
+ ],
+ [
+  8,
+  1058,
+  "garanciális javítás",
+  "garanciális javítás"
+ ],
+ [
+  11,
+  1113,
+  "gyógyszert kivált",
+  "kiváltani ezt a gyógyszert"
+ ],
+ [
+  11,
+  1114,
+  "receptre kapható",
+  "Receptre kapható"
+ ],
+ [
+  11,
+  1115,
+  "gyógyszer adagolása",
+  "gyógyszer adagolásáról"
+ ],
+ [
+  11,
+  1116,
+  "mellékhatás",
+  "mellékhatások"
+ ],
+ [
+  11,
+  1117,
+  "étkezés után",
+  "étkezés után"
+ ],
+ [
+  12,
+  1064,
+  "felpróbál egy ruhát",
+  "Felpróbálhatok egy másik ruhát"
+ ],
+ [
+  12,
+  220,
+  "felpróbál (próbál) valamit",
+  "Felpróbálhatok"
+ ],
+ [
+  12,
+  1065,
+  "kiárusítás",
+  "Kiárusítás"
+ ],
+ [
+  12,
+  1060,
+  "hibás termék",
+  "a hibás terméket"
+ ],
+ [
+  12,
+  1061,
+  "terméket visszavisz",
+  "Visszavihetem a hibás terméket"
+ ],
+ [
+  12,
+  1062,
+  "pénzvisszatérítést kér",
+  "Pénzvisszatérítést szeretnék kérni"
+ ],
+ [
+  13,
+  1141,
+  "feladatot kap",
+  "feladatot kaptam"
+ ],
+ [
+  13,
+  1142,
+  "feladatot elvégez",
+  "Mikor kell elvégeznem"
+ ],
+ [
+  13,
+  1145,
+  "megbeszélésen részt vesz",
+  "részt veszek egy megbeszélésen"
+ ],
+ [
+  13,
+  542,
+  "megbeszélés",
+  "megbeszélésen"
+ ],
+ [
+  13,
+  1162,
+  "visszajelzést ad",
+  "visszajelzést adni"
+ ],
+ [
+  13,
+  1163,
+  "hibát kijavít",
+  "Kijavítom a hibákat"
+ ],
+ [
+  13,
+  1138,
+  "szabadnapot vesz ki",
+  "kivehetek egy szabadnapot"
+ ]
+];
+const existingActive = [
+ [
+  7,
+  25,
+  "átszáll (száll)",
+  "át kell szállni"
+ ],
+ [
+  44,
+  544,
+  "megérkezik (érkezik)",
+  "Már megérkezett a csomag"
+ ],
+ [
+  12,
+  559,
+  "megvesz (vesz) valamit",
+  "ezt megveszem"
+ ]
+];
+const existingContext = [
+ [
+  11,
+  1176,
+  "elmagyaráz valamit",
+  "magyarázza el neki az utasítást"
+ ],
+ [
+  7,
+  976,
+  "kijelző",
+  "Megnézi a kijelzőt"
+ ],
+ [
+  13,
+  1141,
+  "feladatot kap",
+  "új feladatot kapott"
+ ],
+ [
+  12,
+  220,
+  "felpróbál (próbál) valamit",
+  "Kata felpróbálja"
+ ],
+ [
+  4,
+  544,
+  "megérkezik (érkezik)",
+  "megérkezett a csomagja"
+ ],
+ [
+  46,
+  1080,
+  "menetrendet megnéz",
+  "megnézi a menetrendet"
+ ],
+ [
+  4,
+  357,
+  "igazolvány",
+  "igazolványát"
+ ],
+ [
+  7,
+  25,
+  "átszáll (száll)",
+  "át kell szállnia"
+ ]
+];
+if(!process.env.A2_VOCAB_SOURCE){
+ assert.equal(new Set(earlyProduction.map(r=>r[1])).size,earlyProduction.length);
+ for(const [lesson,index,head,form] of earlyProduction){
+  assert.equal(base[index][0],head);
+  assert(courses.A2[lesson-1].grammarTable.slice(-4).some(r=>inText(form,r[0])),head+' new production');
+  byEntry[index].reviewedProduction={lesson,form};
+ }
+ for(const [lesson,index,head,form] of existingActive){
+  assert.equal(base[index][0],head);
+  assert(materials[lesson-1].active.some(t=>inText(form,t)),head+' existing production');
+  byEntry[index].reviewedExistingActive={lesson,form};
+ }
+ for(const [lesson,index,head,form] of existingContext){
+  assert.equal(base[index][0],head);
+  assert(independent[ids[lesson-1]].lines.some(r=>inText(form,r[0])),head+' existing independent reading');
+  byEntry[index].reviewedExistingContext={lesson,form};
+ }
+ console.error('PASS: '+earlyProduction.length+' early production links; '+existingActive.length+' existing active / '+existingContext.length+' contextual inflections, kept separate.');
+}
 if(!process.env.A2_VOCAB_SOURCE){
  report.base.reviewedEntries=reviewed.length;
- report.base.cardContextOrReviewed=byEntry.slice(0,1200).filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed).length;
- report.base.activeExactOrReviewed=byEntry.slice(0,1200).filter(r=>r.active.length||r.reviewed).length;
+ report.base.reviewedProductionOnly=earlyProduction.length;
+ report.base.reviewedExistingActive=existingActive.length;
+ report.base.reviewedExistingContext=existingContext.length;
+ report.base.cardContextOrReviewed=byEntry.slice(0,1200).filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed||r.reviewedProduction||r.reviewedExistingActive||r.reviewedExistingContext).length;
+ report.base.activeExactOrReviewed=byEntry.slice(0,1200).filter(r=>r.active.length||r.reviewed||r.reviewedProduction||r.reviewedExistingActive).length;
 }
 if(process.argv.includes('--json'))console.log(JSON.stringify({report,entries:byEntry},null,2));
 else console.log(JSON.stringify(report,null,2));
