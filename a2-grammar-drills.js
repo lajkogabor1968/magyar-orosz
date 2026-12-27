@@ -1752,3 +1752,314 @@ window.A2GrammarDrills={
   window.A2GrammarDrills[id]=[...original,...items];
  }
 })();
+
+// Additional A2 lexical sprint: separate optional tasks; original core and previous sprint packs stay intact.
+(function(){
+ const extra={
+  "appointment": [
+    [
+      "Van holnap ___? (свободное время для приёма)",
+      "szabad időpont",
+      "szabad időpontot",
+      "szabad időpontban",
+      "Van holnap szabad időpont? — Есть ли свободное время для приёма завтра? После van без окончания: наличие свободного времени."
+    ],
+    [
+      "Mikor kezdődik az ___? (приём посетителей)",
+      "ügyfélfogadás",
+      "ügyfélfogadásra",
+      "ügyfélfogadást",
+      "Mikor kezdődik az ügyfélfogadás? — Когда начинается приём посетителей? Подлежащее не получает -t."
+    ],
+    [
+      "Először ___ kell húzni. (талон электронной очереди)",
+      "sorszámot",
+      "sorszámmal",
+      "sorszámra",
+      "Először sorszámot kell húzni. — Сначала нужно взять талон электронной очереди. sorszámot húz — взять талон; -t обозначает объект."
+    ],
+    [
+      "Ki kell töltenem az ___. (бланк)",
+      "űrlapot",
+      "űrlapban",
+      "űrlapból",
+      "Ki kell töltenem az űrlapot. — Мне нужно заполнить бланк. kitölt + прямое дополнение на -t; kell разъединяет приставку ki."
+    ]
+  ],
+  "market": [
+    [
+      "Kérek húsz deka ___. (грецких орехов)",
+      "diót",
+      "diók",
+      "dióban",
+      "Kérek húsz deka diót. — Мне, пожалуйста, двести граммов грецких орехов. После количества существительное в единственном числе; -t обозначает объект."
+    ],
+    [
+      "Mennyibe kerül egy kiló ___? (грибов)",
+      "gomba",
+      "gombát",
+      "gombák",
+      "Mennyibe kerül egy kiló gomba? — Сколько стоит килограмм грибов? После egy kiló здесь форма единственного числа без -t."
+    ],
+    [
+      "Szabad ___ ebből a sajtból? (попробовать на вкус)",
+      "kóstolni",
+      "kóstolok",
+      "kóstolt",
+      "Szabad kóstolni ebből a sajtból? — Можно попробовать этот сыр? После szabad нужен инфинитив; ebből — из этого."
+    ],
+    [
+      "A ___ két kiló almát kér. (покупатель)",
+      "vásárló",
+      "vásárlót",
+      "vásárlóval",
+      "A vásárló két kiló almát kér. — Покупатель просит два килограмма яблок. Подлежащее без -t; vásárló — покупатель."
+    ]
+  ],
+  "train": [
+    [
+      "A ___ elkéri a jegyet. (контролёр)",
+      "jegyellenőr",
+      "jegyellenőrt",
+      "jegyellenőrnek",
+      "A jegyellenőr elkéri a jegyet. — Контролёр просит предъявить билет. Подлежащее без -t; elkéri — просит предъявить."
+    ],
+    [
+      "A ___ szállunk le. (на конечной остановке)",
+      "végállomáson",
+      "végállomásra",
+      "végállomásról",
+      "A végállomáson szállunk le. — Мы выходим на конечной остановке. Hol? — végállomáson, место действия; le — приставка глагола leszáll."
+    ],
+    [
+      "A ___ miatt késik a busz. (дорожная пробка)",
+      "forgalmi dugó",
+      "forgalmi dugót",
+      "forgalmi dugóban",
+      "A forgalmi dugó miatt késik a busz. — Автобус опаздывает из-за пробки. miatt употребляется после существительного без окончания -t."
+    ],
+    [
+      "Gyalog megyek a ___. (на железнодорожную станцию)",
+      "vasútállomásra",
+      "vasútállomáson",
+      "vasútállomásról",
+      "Gyalog megyek a vasútállomásra. — Я иду пешком на железнодорожную станцию. Hová? — направление, -ra."
+    ]
+  ],
+  "repair": [
+    [
+      "A fürdőszobában ___ a csap. (капает)",
+      "csöpög",
+      "csöpögnek",
+      "csöpögni",
+      "A fürdőszobában csöpög a csap. — В ванной капает кран. A csap — единственное число, поэтому csöpög."
+    ],
+    [
+      "Tegnap ___ a mosógép. (сломалась)",
+      "elromlott",
+      "elromlik",
+      "elromlani",
+      "Tegnap elromlott a mosógép. — Вчера сломалась стиральная машина. Tegnap требует прошедшего времени: elromlott."
+    ],
+    [
+      "A hiba miatt ___ hívok. (электрика)",
+      "villanyszerelőt",
+      "villanyszerelő",
+      "villanyszerelővel",
+      "A hiba miatt villanyszerelőt hívok. — Я вызову электрика из-за неисправности. hív + объект на -t; неопределённое спряжение hívok."
+    ],
+    [
+      "Este ___ a villanyt. (включаю)",
+      "felkapcsolom",
+      "felkapcsolok",
+      "felkapcsolni",
+      "Este felkapcsolom a villanyt. — Вечером я включаю свет. a villanyt — определённый объект; felkapcsolom."
+    ]
+  ],
+  "invitation": [
+    [
+      "Holnap ___ sütök. (шоколадный торт)",
+      "csokitortát",
+      "csokitorta",
+      "csokitortával",
+      "Holnap csokitortát sütök. — Завтра я испеку шоколадный торт. Объект на -t: csokitorta → csokitortát."
+    ],
+    [
+      "Hozok néhány ___. (солёных булочек)",
+      "pogácsát",
+      "pogácsák",
+      "pogácsával",
+      "Hozok néhány pogácsát. — Я принесу несколько погач. После néhány единственное число; объект на -t."
+    ],
+    [
+      "Szombaton lesz Anna ___. (именины)",
+      "névnapja",
+      "névnapot",
+      "névnapján",
+      "Szombaton lesz Anna névnapja. — В субботу у Анны именины. Принадлежность: Anna névnapja, именины Анны."
+    ],
+    [
+      "Pénteken ___ megyünk. (на вечеринку)",
+      "buliba",
+      "buliban",
+      "buliból",
+      "Pénteken buliba megyünk. — В пятницу мы идём на вечеринку. Hová? — buliba, направление."
+    ]
+  ],
+  "lost": [
+    [
+      "Ez a fekete táska az ___. (моя)",
+      "enyém",
+      "tied",
+      "miénk",
+      "Ez a fekete táska az enyém. — Эта чёрная сумка моя. enyém — моё, tied — твоё, miénk — наше; без существительного."
+    ],
+    [
+      "Ez a kulcs a ___? (твой)",
+      "tied",
+      "enyém",
+      "miénk",
+      "Ez a kulcs a tied? — Этот ключ твой? tied (также tiéd) обозначает принадлежность собеседнику."
+    ],
+    [
+      "Ez a két bőrönd a ___. (наши)",
+      "miénk",
+      "enyém",
+      "tied",
+      "Ez a két bőrönd a miénk. — Эти два чемодана наши. miénk — принадлежит нам; после két bőrönd существительное в единственном числе."
+    ],
+    [
+      "Az utcán ___ egy kulcsot. (нашёл/нашла)",
+      "találtam",
+      "találok",
+      "találni",
+      "Az utcán találtam egy kulcsot. — Я нашёл/нашла ключ на улице. találtam — прошедшее время, первое лицо; egy kulcsot — неопределённый объект."
+    ]
+  ],
+  "clothes": [
+    [
+      "A kirakatban ___ ruhák vannak. (модные)",
+      "divatos",
+      "divatosak",
+      "divatosat",
+      "A kirakatban divatos ruhák vannak. — В витрине модные платья. Определение перед существительным не получает окончание множественного числа."
+    ],
+    [
+      "Egy ___ blúzt keresek. (элегантную)",
+      "elegáns",
+      "elegánsat",
+      "elegánsak",
+      "Egy elegáns blúzt keresek. — Я ищу элегантную блузку. Определение elegáns не меняется перед blúzt."
+    ],
+    [
+      "Kérek egy meleg ___. (шарф)",
+      "sálat",
+      "sál",
+      "sállal",
+      "Kérek egy meleg sálat. — Мне, пожалуйста, тёплый шарф. sál + -at обозначает прямое дополнение."
+    ],
+    [
+      "Sajnos ___ a nadrág. (порваны)",
+      "szakadt",
+      "szakadtak",
+      "szakadtat",
+      "Sajnos szakadt a nadrág. — К сожалению, брюки порваны. В венгерском nadrág — единственное число, поэтому szakadt."
+    ]
+  ],
+  "new-colleague": [
+    [
+      "Holnap egy állásinterjún ___ részt. (участвую)",
+      "veszek",
+      "veszem",
+      "venni",
+      "Holnap egy állásinterjún veszek részt. — Завтра я буду проходить собеседование. részt vesz valamin — участвовать в чём-либо; veszek — первое лицо."
+    ],
+    [
+      "A cégnél ___ van. (гибкий рабочий график)",
+      "rugalmas munkaidő",
+      "rugalmas munkaidőt",
+      "rugalmas munkaidőben",
+      "A cégnél rugalmas munkaidő van. — В компании гибкий рабочий график. При van форма без -t."
+    ],
+    [
+      "Mikor van a ___? (день выплаты зарплаты)",
+      "fizetési nap",
+      "fizetési napot",
+      "fizetési napon",
+      "Mikor van a fizetési nap? — Когда день выплаты зарплаты? fizetési nap — подлежащее без окончания."
+    ],
+    [
+      "Mennyi a havi ___? (зарплата)",
+      "fizetés",
+      "fizetést",
+      "fizetéssel",
+      "Mennyi a havi fizetés? — Какова месячная зарплата? havi fizetés — зарплата в месяц; здесь подлежащее."
+    ]
+  ],
+  "weekday": [
+    [
+      "Mindennap hatkor ___. (просыпаюсь)",
+      "ébredek",
+      "ébredsz",
+      "ébredni",
+      "Mindennap hatkor ébredek. — Каждый день я просыпаюсь в шесть. ébredek — первое лицо настоящего времени."
+    ],
+    [
+      "Reggeli előtt ___. (одеваюсь)",
+      "felöltözöm",
+      "felöltözöl",
+      "felöltözni",
+      "Reggeli előtt felöltözöm. — Перед завтраком я одеваюсь. felöltözöm — первое лицо; перед előtt существительное без окончания."
+    ],
+    [
+      "Este tízkor ___. (ложусь спать)",
+      "lefekszem",
+      "lefekszel",
+      "lefeküdni",
+      "Este tízkor lefekszem. — Вечером я ложусь спать в десять. lefekszem — первое лицо настоящего времени."
+    ],
+    [
+      "Elalvás előtt ___ a villanyt. (выключаю)",
+      "lekapcsolom",
+      "lekapcsolok",
+      "lekapcsolni",
+      "Elalvás előtt lekapcsolom a villanyt. — Перед сном я выключаю свет. a villanyt — определённый объект, поэтому lekapcsolom."
+    ]
+  ],
+  "neighbourhood": [
+    [
+      "A bolt a ___ van. (на первом этаже, на уровне земли)",
+      "földszinten",
+      "földszintre",
+      "földszintről",
+      "A bolt a földszinten van. — Магазин на первом этаже (на уровне земли). Hol? — földszinten; венгерский földszint соответствует российскому первому этажу."
+    ],
+    [
+      "A ___ sétálunk. (в центр города)",
+      "belvárosba",
+      "belvárosban",
+      "belvárosból",
+      "A belvárosba sétálunk. — Мы идём пешком в центр города. Hová? — belvárosba; -ban означает место."
+    ],
+    [
+      "A posta egy magas ___ mellett van. (здание)",
+      "épület",
+      "épületet",
+      "épületben",
+      "A posta egy magas épület mellett van. — Почта находится рядом с высоким зданием. mellett стоит после существительного без окончания."
+    ],
+    [
+      "Hol van a legközelebbi ___? (парковка)",
+      "parkoló",
+      "parkolót",
+      "parkolóba",
+      "Hol van a legközelebbi parkoló? — Где ближайшая парковка? parkoló — подлежащее после Hol van…?"
+    ]
+  ]
+};
+ for(const [id,items] of Object.entries(extra)){
+  const original=window.A2GrammarDrills[id];
+  if(!original||original.length!==4)throw new Error("A2 sprint conflict: "+id);
+  window.A2GrammarDrills[id]=[...original,...items];
+ }
+})();
