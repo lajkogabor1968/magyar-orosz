@@ -9460,3 +9460,19 @@ window.A2IndependentReading = {
   unit.lesson.composition[1]=i<0?original+" "+prompt:original.slice(0,i)+" "+prompt+original.slice(i);
  }
 })();
+
+// Optional later recall, prior A2 content unchanged.
+(function(){
+ const prompts={
+  "professions-role": "Проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, скажите, что завтра будете проходить собеседование, и спросите, есть ли в компании гибкий рабочий график. Сравните с дополнительным спринтом урока 14.",
+  "clothing-description": "Проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, попросите тёплый шарф и скажите продавцу, что брюки порваны. Сравните с дополнительным спринтом урока 12.",
+  "directions": "Проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, объясните, что магазин находится на первом этаже (на уровне земли), и скажите, что затем идёте пешком в центр города. Сравните с дополнительным спринтом урока 16.",
+  "help-neighbour": "Проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, разыграйте два отдельных обращения к соседу: сообщите, что в ванной капает кран, а затем попросите помочь найти электрика для другой неисправности. Сравните с дополнительным спринтом урока 8."
+};
+ for(const [id,prompt] of Object.entries(prompts)){
+  const unit=window.A2Units.find(u=>u.id===id);
+  if(!unit||unit.lesson.composition[1].includes(prompt))throw new Error("A2 recall conflict: "+id);
+  unit.lesson.composition=[...unit.lesson.composition];
+  unit.lesson.composition[1]+=" "+prompt;
+ }
+})();
