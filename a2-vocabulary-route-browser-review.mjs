@@ -9,6 +9,9 @@ vm.runInNewContext(fs.readFileSync(folder+'a2-guided-lessons.js','utf8'),context
 const units=context.window.A2Units,readings=context.window.A2IndependentReading;
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,proxy:process.env.HTTPS_PROXY?{server:new URL(process.env.HTTPS_PROXY).origin}:undefined});
 const cache=new Map(),failures=[];
+const first=Number(process.env.A2_VOCAB_FIRST||24),last=Number(process.env.A2_VOCAB_LAST||28);
+assert.ok(first>=24&&last>=first&&last<=46);
+const expected=(last-first+1)*2;
 const origin='https://lajkogabor1968.github.io/magyar-orosz/';
 const local=['index.html','lesson-book.js','a2-guided-lessons.js','data.js','ecl-vocab.js','quizlet-reviewed.js','quizlet-reviewed-2.js','quizlet-reviewed-3.js','quizlet-lesson-links.js','a1a2-tankonyvi-kiegeszites.js','a2-independent-listening.js'];
 try {
@@ -29,9 +32,9 @@ try {
    await p.goto(origin+'index.html?review=1&level=A2&lesson='+(n-1)+'&section='+section,{waitUntil:'domcontentloaded',timeout:60000});
    await p.waitForFunction(n=>document.querySelector('#integratedLessonCounter')?.textContent==='Урок '+n+' из 46',n);
   };
-  for(let n=24;n<=28;n++){
+  for(let n=first;n<=last;n++){
    try{
-    const u=units[n-4],r=readings[u.id],added=u.lesson.grammarTable.slice(3);
+    const u=units[n-4],r=readings[u.id],added=u.lesson.grammarTable.slice(n===46?4:3);
     await open(n,'grammar');await p.locator('#lessonGrammar').waitFor({state:'visible'});
     const practice=p.locator('#a2GrammarProduction');await practice.locator(':scope > summary').click();
     const before=await snap();
@@ -60,4 +63,4 @@ try {
   await c.close();
  }));
 } finally{await browser.close();}
-console.log('SUMMARY',JSON.stringify({expected:10,passed:10-failures.length,failures}));assert.equal(failures.length,0);
+console.log('SUMMARY',JSON.stringify({expected,passed:expected-failures.length,failures}));assert.equal(failures.length,0);
