@@ -72,6 +72,13 @@ try{
   }
   assert.equal(cards.size,nCards);assert.equal(await next.isEnabled(),true);
   await next.click();await step('lessonGrammar');
+  if(n===2&&l.grammar[1].includes('á в основе уже долгая')){
+   assert.ok((await loc('integratedGrammar').textContent()).includes('Lakásba — «в квартиру»: к lakás прибавляется -ba; á в основе уже долгая.'));
+   assert.ok((await loc('integratedGrammar').textContent()).includes('В слове szoba конечное a удлиняется перед этим суффиксом: szobába — «в комнату».'));
+   assert.ok((await loc('lessonPrerequisite').textContent()).includes('Egyidősek vagyunk. — Мы ровесники.'));
+   assert.equal(await loc('integratedGrammar').isVisible(),true);
+   console.log('HOUSING LANGUAGE PASS',width,n);
+  }
   assert.equal(await loc('integratedGrammarQuestion').textContent(),u.check.q);
   if(n===18){assert.equal(u.check.q,'Fáj a ___. (У меня болит голова.)');assert.ok(!u.check.q.includes(u.check.a[u.check.ok]));}
   const g=loc('integratedGrammarOptions').locator('button');
