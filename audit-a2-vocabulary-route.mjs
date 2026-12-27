@@ -7,6 +7,7 @@ for(const name of ['data.js','ecl-vocab.js'])runInNewContext(read(name),env);
 const base=JSON.parse(JSON.stringify(env.window.MAGYAR_OROSZ_DATA.A2));
 assert.equal(base.length,1200,'Declared A2 base dictionary changed; review scope');
 for(const name of ['quizlet-reviewed.js','quizlet-reviewed-2.js','quizlet-reviewed-3.js','quizlet-lesson-links.js','a1a2-tankonyvi-kiegeszites.js',process.env.A2_VOCAB_SOURCE||'a2-guided-lessons.js','a2-independent-listening.js'])runInNewContext(read(name),env);
+if(!process.env.A2_VOCAB_SOURCE)runInNewContext(read('a2-grammar-drills.js'),env);
 const db=env.window.MAGYAR_OROSZ_DATA,book=read('lesson-book.js');
 const courses=JSON.parse(book.match(/const courses=(\{[\s\S]*?\});\nconst dialogueTranslations=/)[1]);
 env.window.TanmuhelyLinkQuizletLessons(courses);env.window.TanmuhelyEnrichA1A2(courses);
@@ -1178,6 +1179,477 @@ if(!process.env.A2_VOCAB_SOURCE){
   evidence(index,earlier,'reviewed-active-model',hu,[source]);
   (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source[0],ru:source[1],beforeExamples:orderMarker==='прежде чем смотреть на примеры'});
  }
+ // Selection is not free production. Confirm only the authored, rendered bilingual item.
+ const sprintSelection = [
+ [
+  1,
+  834,
+  "tervez",
+  "Nyárra egy utazást ___. (планирую)",
+  "tervezek",
+  "Nyárra egy utazást tervezek.",
+  "На лето я планирую поездку."
+ ],
+ [
+  1,
+  385,
+  "jövő hét",
+  "___ találkozunk. (на следующей неделе)",
+  "Jövő héten",
+  "Jövő héten találkozunk.",
+  "Мы встретимся на следующей неделе."
+ ],
+ [
+  1,
+  961,
+  "egyeztet",
+  "Holnap időpontot ___. (согласуем)",
+  "egyeztetünk",
+  "Holnap időpontot egyeztetünk.",
+  "Завтра согласуем время встречи."
+ ],
+ [
+  1,
+  1194,
+  "nem vagyok benne biztos",
+  "___, hogy holnap ráérek. (не уверен)",
+  "Nem vagyok benne biztos",
+  "Nem vagyok benne biztos, hogy holnap ráérek.",
+  "Я не уверен(а), что завтра буду свободен(-на)."
+ ],
+ [
+  2,
+  500,
+  "lépcsőház",
+  "A ___ van a lift. (в подъезде)",
+  "lépcsőházban",
+  "A lépcsőházban van a lift.",
+  "Лифт находится в подъезде."
+ ],
+ [
+  2,
+  1044,
+  "lakásbérleti szerződés",
+  "Hol van a ___? (договор аренды квартиры)",
+  "lakásbérleti szerződés",
+  "Hol van a lakásbérleti szerződés?",
+  "Где договор аренды квартиры?"
+ ],
+ [
+  2,
+  1049,
+  "beköltözési dátum",
+  "Megbeszéljük a ___? (дату заселения)",
+  "beköltözési dátumot",
+  "Megbeszéljük a beköltözési dátumot?",
+  "Обсудим дату заселения?"
+ ],
+ [
+  2,
+  1050,
+  "közös költség",
+  "Mennyi a ___ havonta? (плата за содержание дома)",
+  "közös költség",
+  "Mennyi a közös költség havonta?",
+  "Какова ежемесячная плата за содержание дома?"
+ ],
+ [
+  3,
+  590,
+  "múlt héten",
+  "___ új helyen dolgoztam. (на прошлой неделе)",
+  "Múlt héten",
+  "Múlt héten új helyen dolgoztam.",
+  "На прошлой неделе я работал(а) на новом месте."
+ ],
+ [
+  3,
+  164,
+  "elutazik (utazik)",
+  "Tegnap ___. (уехал)",
+  "elutaztam",
+  "Tegnap elutaztam.",
+  "Вчера я уехал(а)."
+ ],
+ [
+  3,
+  242,
+  "foglal",
+  "Tegnap szobát ___. (забронировал)",
+  "foglaltam",
+  "Tegnap szobát foglaltam.",
+  "Вчера я забронировал(а) номер."
+ ],
+ [
+  3,
+  371,
+  "ismerős",
+  "A pályaudvaron egy ___ találkoztam. (со знакомым)",
+  "ismerőssel",
+  "A pályaudvaron egy ismerőssel találkoztam.",
+  "На вокзале я встретился(-лась) со знакомым человеком."
+ ],
+ [
+  4,
+  982,
+  "csomagot felad",
+  "Szeretnék ___ egy csomagot. (отправить почтой)",
+  "feladni",
+  "Szeretnék feladni egy csomagot.",
+  "Я хотел(а) бы отправить посылку."
+ ],
+ [
+  4,
+  983,
+  "gyorsított szállítás",
+  "Mennyibe kerül a ___? (ускоренная доставка)",
+  "gyorsított szállítás",
+  "Mennyibe kerül a gyorsított szállítás?",
+  "Сколько стоит ускоренная доставка?"
+ ],
+ [
+  4,
+  1039,
+  "kézbesítési cím",
+  "Megadom a ___. (адрес доставки)",
+  "kézbesítési címet",
+  "Megadom a kézbesítési címet.",
+  "Я сообщу адрес доставки."
+ ],
+ [
+  4,
+  1040,
+  "csomagot kézbesít",
+  "Holnap ___ a csomagot. (доставят)",
+  "kézbesítik",
+  "Holnap kézbesítik a csomagot.",
+  "Завтра доставят посылку."
+ ],
+ [
+  11,
+  239,
+  "fog",
+  "Fáj a ___. (зуб)",
+  "fogam",
+  "Fáj a fogam.",
+  "У меня болит зуб."
+ ],
+ [
+  11,
+  241,
+  "fogkrém",
+  "Melyik polcon van a ___? (зубная паста)",
+  "fogkrém",
+  "Melyik polcon van a fogkrém?",
+  "На какой полке зубная паста?"
+ ],
+ [
+  11,
+  243,
+  "fogorvos",
+  "A ___ szeretnék időpontot kérni. (к стоматологу)",
+  "fogorvoshoz",
+  "A fogorvoshoz szeretnék időpontot kérni.",
+  "Я хотел(а) бы записаться к стоматологу."
+ ],
+ [
+  11,
+  1118,
+  "napi kétszer",
+  "Mit jelent az, hogy ___? (два раза в день)",
+  "napi kétszer",
+  "Mit jelent az, hogy napi kétszer?",
+  "Что означает «два раза в день»?"
+ ],
+ [
+  13,
+  928,
+  "világos",
+  "Köszönöm a magyarázatot, most már ___. (понятно)",
+  "világos",
+  "Köszönöm a magyarázatot, most már világos.",
+  "Спасибо за объяснение, теперь всё понятно."
+ ],
+ [
+  13,
+  1177,
+  "megismétel egy mondatot",
+  "Meg tudnád ___ ezt a mondatot? (повторить)",
+  "ismételni",
+  "Meg tudnád ismételni ezt a mondatot?",
+  "Не мог(ла) бы ты повторить это предложение?"
+ ],
+ [
+  13,
+  1180,
+  "félreért valamit",
+  "Azt hiszem, ___ a kérdést. (неправильно понял)",
+  "félreértettem",
+  "Azt hiszem, félreértettem a kérdést.",
+  "Думаю, я неправильно понял(а) вопрос."
+ ],
+ [
+  13,
+  1181,
+  "pontosít egy adatot",
+  "Szeretném ___ ezt az adatot. (уточнить)",
+  "pontosítani",
+  "Szeretném pontosítani ezt az adatot.",
+  "Я хотел(а) бы уточнить эти данные."
+ ],
+ [
+  18,
+  181,
+  "esik",
+  "Megcsúsztam, és a földre ___. (упал)",
+  "estem",
+  "Megcsúsztam, és a földre estem.",
+  "Я поскользнулся(-лась) и упал(а) на землю."
+ ],
+ [
+  18,
+  995,
+  "panasz",
+  "Mi a ___? (жалоба, симптом)",
+  "panasza",
+  "Mi a panasza?",
+  "Что вас беспокоит?"
+ ],
+ [
+  18,
+  1122,
+  "rosszul érzi magát",
+  "A barátom rosszul ___ magát. (чувствует себя)",
+  "érzi",
+  "A barátom rosszul érzi magát.",
+  "Мой друг плохо себя чувствует."
+ ],
+ [
+  18,
+  1123,
+  "jobban van",
+  "Tegnap rosszul volt, ma már ___. (ему лучше)",
+  "jobban van",
+  "Tegnap rosszul volt, ma már jobban van.",
+  "Вчера ему было плохо, сегодня ему уже лучше."
+ ],
+ [
+  23,
+  177,
+  "erős",
+  "Ez a paprika túl ___ nekem. (острый)",
+  "erős",
+  "Ez a paprika túl erős nekem.",
+  "Этот перец слишком острый для меня."
+ ],
+ [
+  23,
+  374,
+  "ízlik",
+  "Nekem ___ ez a sajt. (нравится на вкус)",
+  "ízlik",
+  "Nekem ízlik ez a sajt.",
+  "Мне нравится вкус этого сыра."
+ ],
+ [
+  23,
+  948,
+  "zöldség",
+  "Szeretnék friss ___ venni. (овощи)",
+  "zöldséget",
+  "Szeretnék friss zöldséget venni.",
+  "Я хотел(а) бы купить свежие овощи."
+ ],
+ [
+  23,
+  126,
+  "édesség",
+  "Milyen ___ kapható itt? (сладость)",
+  "édesség",
+  "Milyen édesség kapható itt?",
+  "Какие сладости здесь продаются?"
+ ],
+ [
+  29,
+  294,
+  "gyorsétel",
+  "Nem szeretem a ___. (фастфуд)",
+  "gyorsételt",
+  "Nem szeretem a gyorsételt.",
+  "Я не люблю фастфуд."
+ ],
+ [
+  29,
+  752,
+  "sült",
+  "Egy adag ___ krumplit kérek. (жареный)",
+  "sült",
+  "Egy adag sült krumplit kérek.",
+  "Мне порцию жареного картофеля, пожалуйста."
+ ],
+ [
+  29,
+  1075,
+  "számlát kér",
+  "A céges ebéd után ___ kérek. (счёт-фактуру)",
+  "számlát",
+  "A céges ebéd után számlát kérek.",
+  "После обеда за счёт компании я попрошу счёт-фактуру."
+ ],
+ [
+  29,
+  1008,
+  "étkezési szokás",
+  "Az ___ országonként különböznek. (пищевые привычки)",
+  "étkezési szokások",
+  "Az étkezési szokások országonként különböznek.",
+  "Пищевые привычки различаются в разных странах."
+ ],
+ [
+  37,
+  1045,
+  "szerződést aláír",
+  "Holnap ___ a szerződést. (подпишем)",
+  "aláírjuk",
+  "Holnap aláírjuk a szerződést.",
+  "Завтра мы подпишем договор."
+ ],
+ [
+  37,
+  1046,
+  "havi bérleti díj",
+  "Mennyi a ___? (ежемесячная арендная плата)",
+  "havi bérleti díj",
+  "Mennyi a havi bérleti díj?",
+  "Какова ежемесячная арендная плата?"
+ ],
+ [
+  37,
+  1047,
+  "rezsiköltség",
+  "A ___ külön fizetjük. (коммунальные расходы)",
+  "rezsiköltséget",
+  "A rezsiköltséget külön fizetjük.",
+  "Коммунальные расходы мы оплачиваем отдельно."
+ ],
+ [
+  37,
+  1051,
+  "közműóra",
+  "Hol vannak a ___? (счётчики коммунальных услуг)",
+  "közműórák",
+  "Hol vannak a közműórák?",
+  "Где счётчики коммунальных услуг?"
+ ],
+ [
+  38,
+  1166,
+  "szöveget összefoglal",
+  "Röviden ___ a szöveget. (пересказываю вкратце)",
+  "összefoglalom",
+  "Röviden összefoglalom a szöveget.",
+  "Я кратко перескажу текст."
+ ],
+ [
+  38,
+  1168,
+  "választ megindokol",
+  "Meg tudja ___ a válaszát? (обосновать)",
+  "indokolni",
+  "Meg tudja indokolni a válaszát?",
+  "Можете обосновать свой ответ?"
+ ],
+ [
+  38,
+  1169,
+  "véleményt mond",
+  "Szeretnék ___ mondani. (мнение)",
+  "véleményt",
+  "Szeretnék véleményt mondani.",
+  "Я хотел(а) бы высказать мнение."
+ ],
+ [
+  38,
+  1170,
+  "egyetért valamivel",
+  "___ ezzel a javaslattal. (согласен)",
+  "Egyetértek",
+  "Egyetértek ezzel a javaslattal.",
+  "Я согласен (согласна) с этим предложением."
+ ],
+ [
+  42,
+  1072,
+  "ügyfélszolgálatot felhív",
+  "Szeretném ___ az ügyfélszolgálatot. (позвонить)",
+  "felhívni",
+  "Szeretném felhívni az ügyfélszolgálatot.",
+  "Я хотел(а) бы позвонить в службу поддержки."
+ ],
+ [
+  42,
+  1073,
+  "panaszt tesz",
+  "Szeretnék ___ tenni. (подать жалобу)",
+  "panaszt",
+  "Szeretnék panaszt tenni.",
+  "Я хотел(а) бы подать жалобу."
+ ],
+ [
+  42,
+  1074,
+  "megoldást javasol",
+  "Tudna ___ javasolni? (решение)",
+  "megoldást",
+  "Tudna megoldást javasolni?",
+  "Не могли бы вы предложить решение?"
+ ],
+ [
+  42,
+  1159,
+  "értesítést kap",
+  "E-mailben kapok ___. (уведомление)",
+  "értesítést",
+  "E-mailben kapok értesítést.",
+  "Я получу уведомление по электронной почте."
+ ]
+];
+ assert.equal(sprintSelection.length,48);
+ assert.equal(new Set(sprintSelection.map(r=>r[1])).size,48);
+ for(const [lesson,index,head,prompt,right,hu,ru] of sprintSelection){
+  assert.equal(base[index][0],head);
+  const items=env.window.A2GrammarDrills[ids[lesson-1]];
+  assert.equal(items.length,8,'four original + four optional lexical selections');
+  const item=items.slice(4).find(x=>x[0]===prompt&&x[1]===right);
+  assert(item&&new Set(item.slice(1,-1)).size===3);
+  assert.equal(prompt.split(' (')[0].replace('___',right),hu,head+' completed sentence');
+  assert(item.at(-1).startsWith(hu+' — '+ru+' '),head+' exact bilingual feedback');
+  evidence(index,lesson,'reviewed-selection',hu,[[hu,ru]]);
+  byEntry[index].reviewedSelection={lesson,prompt,right,hu,ru};
+ }
+ // An earlier token collision is still not evidence for the other sense;
+ // now the previously missing sense has its own explicit selection feedback.
+ for(const [index,lesson] of [[177,23],[181,18],[239,11],[928,13]]){
+  assert.deepEqual(byEntry[index].senseEvidence.map(e=>[e.lesson,e.kind]),[[lesson,'reviewed-selection']]);
+ }
+ const selectionRecall=[
+  [239,11,18,'что у вас болит зуб'],
+  [243,11,18,'попросите записать вас к стоматологу'],
+  [177,23,29,'что перец для вас слишком острый'],
+  [374,23,29,'вкус блюда вам нравится'],
+  [928,13,38,'что теперь понятно'],
+  [1177,13,38,'попросите повторить ещё одно предложение'],
+  [181,18,40,'вы поскользнулись и упали на землю'],
+  [1123,18,40,'теперь вам лучше']
+ ];
+ for(const [index,earlier,later,prompt] of selectionRecall){
+  const source=byEntry[index].reviewedSelection;
+  assert(source&&source.lesson===earlier&&later>earlier);
+  const target=courses.A2[later-1].composition[1];
+  assert(target.includes('прежде чем смотреть на примеры')&&target.includes(prompt),prompt);
+  (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'selection-feedback'});
+ }
+ console.error('PASS: 48 separate lexical selections and 8 later oral recall links; four formerly ambiguous meanings have explicit new evidence.');
  const rows=byEntry.slice(0,1200);
  const modelLessons=r=>new Set([...r.active,r.reviewed?.lesson,r.reviewedProduction?.lesson,r.reviewedMiddleProduction?.lesson,r.reviewedExistingActive?.lesson].filter(Boolean));
  const candidates=rows.filter(r=>modelLessons(r).size);
@@ -1189,6 +1661,8 @@ if(!process.env.A2_VOCAB_SOURCE){
   cleanHeadwordCardOrContext:rows.filter(r=>r.required.length||r.optional.length||r.cleanContext.length).length,
   confirmedBilingualSense:rows.filter(r=>r.senseEvidence?.length).length,
   confirmedActiveModelSense:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model')).length,
+  confirmedSelectionSense:rows.filter(r=>r.reviewedSelection).length,
+  selectionToLaterRecallRows:rows.filter(r=>r.laterRecall?.some(x=>x.sourceKind==='selection-feedback')).length,
   reviewedLaterRecallRows:rows.filter(r=>r.laterRecall?.length).length,
   beforeExamplesRecallRows:rows.filter(r=>r.laterRecall?.some(x=>x.beforeExamples)).length
  };
