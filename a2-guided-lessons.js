@@ -7701,3 +7701,272 @@ window.A2IndependentReading = {
     "explanation": "Двадцать декаграммов — это 200 граммов, то есть пятая часть килограмма. 4000 ÷ 5 = 800."
   }
 };
+
+// PR56 A2 vocabulary route: original short texts and optional productive models.
+// Existing grammar/reading, scored questions, audio texts and card indices are unchanged.
+(()=>{
+ const additions={
+  "weekend-future": {
+    "models": [
+      [
+        "A közös program attól függ, milyen lesz az idő.",
+        "Совместная программа зависит от того, какая будет погода.",
+        "közös program — совместное мероприятие; attól függ — зависит от этого."
+      ],
+      [
+        "Ha esik az eső, Dima elhalasztja a kirándulást.",
+        "Если пойдёт дождь, Дима отложит поездку.",
+        "elhalasztja a kirándulást — отложит поездку; в реальном условии ha + настоящее время."
+      ],
+      [
+        "Vasárnap kulturális programot választunk.",
+        "В воскресенье мы выберем культурное мероприятие.",
+        "kulturális program → kulturális programot: винительный падеж; настоящее время с будущим значением."
+      ]
+    ],
+    "lines": [
+      [
+        "Judit és Oleg hétvégére közös programot terveznek.",
+        "Юдит и Олег планируют совместное мероприятие на выходные."
+      ],
+      [
+        "Szombatra szabadtéri kirándulást szeretnének szervezni.",
+        "На субботу они хотят организовать прогулку на природе."
+      ],
+      [
+        "A döntés attól függ, milyen lesz az idő.",
+        "Решение зависит от того, какая будет погода."
+      ],
+      [
+        "Ha esik az eső, Judit elhalasztja a kirándulást.",
+        "Если пойдёт дождь, Юдит отложит поездку."
+      ],
+      [
+        "Vasárnap akkor is lesz kulturális program: elmennek egy kiállításra.",
+        "В воскресенье в любом случае будет культурное мероприятие: они пойдут на выставку."
+      ]
+    ],
+    "q": "Что они сделают в субботу, если пойдёт дождь?",
+    "options": [
+      "Пойдут на пляж.",
+      "Отложат поездку на природу.",
+      "Отменят воскресную выставку."
+    ],
+    "answer": 1,
+    "explanation": "Judit elhalasztja a kirándulást — Юдит отложит прогулку. Воскресная выставка остаётся в плане."
+  },
+  "travel-personal": {
+    "models": [
+      [
+        "A késés miatt át kell szállnunk egy másik vonatra.",
+        "Из-за задержки нам нужно пересесть на другой поезд.",
+        "késés miatt — из-за задержки; átszállnunk — нам нужно пересесть."
+      ],
+      [
+        "Az átszállási idő tíz perc, ezért sietnünk kell.",
+        "Время на пересадку — десять минут, поэтому нам нужно спешить.",
+        "átszállási idő — время на пересадку; sietnünk — нам спешить."
+      ],
+      [
+        "A csatlakozás miatt korábban kell indulnunk.",
+        "Из-за стыковки нам нужно отправиться раньше.",
+        "csatlakozás — стыковка, пересадка; indulnunk — нам отправиться."
+      ],
+      [
+        "Visszaútra is jegyet kell vennünk.",
+        "Нам нужно купить билет и на обратный путь.",
+        "visszaútra jegyet vesz — покупать обратный билет; vennünk — нам купить."
+      ]
+    ],
+    "lines": [
+      [
+        "Tamás és Olga egy másik városba utaznak vonattal.",
+        "Тамаш и Ольга едут на поезде в другой город."
+      ],
+      [
+        "A késés miatt nem érik el az eredeti csatlakozást.",
+        "Из-за задержки они не успевают на первоначальную пересадку."
+      ],
+      [
+        "A pénztárnál másik útvonalat javasolnak nekik.",
+        "В кассе им предлагают другой маршрут."
+      ],
+      [
+        "Az új átszállási idő húsz perc.",
+        "Новое время на пересадку — двадцать минут."
+      ],
+      [
+        "A visszaútra is jegyet kell venniük, ezért a pénztárnál maradnak.",
+        "Им также нужно купить билет обратно, поэтому они остаются у кассы."
+      ]
+    ],
+    "q": "Сколько времени у них будет на новую пересадку?",
+    "options": [
+      "Десять минут.",
+      "Один час.",
+      "Двадцать минут."
+    ],
+    "answer": 2,
+    "explanation": "Az új átszállási idő húsz perc — новое время на пересадку составляет двадцать минут."
+  },
+  "professions-role": {
+    "models": [
+      [
+        "Az álláshirdetés szerint raktárosként dolgozhatok.",
+        "Согласно объявлению о вакансии, я могу работать кладовщиком.",
+        "álláshirdetés — объявление о вакансии; raktárosként — в качестве кладовщика."
+      ],
+      [
+        "Van munkatapasztalatom, ezért szerelőként szeretnék dolgozni.",
+        "У меня есть опыт работы, поэтому я хотел(а) бы работать механиком.",
+        "munkatapasztalat → munkatapasztalatom — мой опыт работы; -ként обозначает роль."
+      ],
+      [
+        "Részmunkaidőben szeretnék dolgozni.",
+        "Я хотел(а) бы работать неполный рабочий день.",
+        "részmunkaidő → részmunkaidőben — в режиме неполной занятости."
+      ],
+      [
+        "Holnap önéletrajzot küldök.",
+        "Завтра я отправлю резюме.",
+        "önéletrajzot küld — отправлять резюме; küldök — я отправлю."
+      ]
+    ],
+    "lines": [
+      [
+        "Jelena állást keres egy kisebb üzletben.",
+        "Елена ищет работу в небольшом магазине."
+      ],
+      [
+        "Az álláshirdetés szerint eladót keresnek részmunkaidőben.",
+        "Согласно объявлению о вакансии, ищут продавца на неполный рабочий день."
+      ],
+      [
+        "Jelenának van munkatapasztalata, mert korábban piacon dolgozott.",
+        "У Елены есть опыт работы, потому что раньше она работала на рынке."
+      ],
+      [
+        "A hirdetésben e-mail-címet is talál.",
+        "В объявлении она также находит адрес электронной почты."
+      ],
+      [
+        "Még ma önéletrajzot küld, és várja a választ.",
+        "Сегодня же она отправляет резюме и ждёт ответа."
+      ]
+    ],
+    "q": "Какой режим работы предлагают в объявлении?",
+    "options": [
+      "Неполный рабочий день.",
+      "Только ночные смены.",
+      "Полный рабочий день."
+    ],
+    "answer": 0,
+    "explanation": "Részmunkaidőben — на условиях неполной занятости."
+  },
+  "family-possessive": {
+    "models": [
+      [
+        "Az unokáim is eljönnek vasárnap.",
+        "Мои внуки тоже придут в воскресенье.",
+        "unoka → unokáim — мои внуки; a → á перед притяжательным окончанием."
+      ],
+      [
+        "Az unokatestvéreim az esküvőn találkoznak.",
+        "Мои двоюродные братья и сёстры встретятся на свадьбе.",
+        "unokatestvér → unokatestvéreim — мои двоюродные братья и сёстры; esküvőn — на свадьбе."
+      ],
+      [
+        "Ezek az esküvői fényképeim.",
+        "Это мои свадебные фотографии.",
+        "fénykép → fényképeim — мои фотографии; esküvő → esküvői — свадебный."
+      ]
+    ],
+    "lines": [
+      [
+        "Erzsi családjában szombaton esküvő lesz.",
+        "В субботу в семье Эржи будет свадьба."
+      ],
+      [
+        "Az unokái már péntek este megérkeznek hozzá.",
+        "Её внуки приедут к ней уже в пятницу вечером."
+      ],
+      [
+        "Az egyik unokatestvére messziről utazik, ezért csak szombaton jön.",
+        "Один из её двоюродных братьев или сестёр едет издалека, поэтому приедет только в субботу."
+      ],
+      [
+        "Erzsi régi családi fényképeket tesz az asztalra.",
+        "Эржи кладёт на стол старые семейные фотографии."
+      ],
+      [
+        "A vendégek együtt nézik meg a képeket, amikor megérkeznek.",
+        "Когда гости приезжают, они вместе рассматривают фотографии."
+      ]
+    ],
+    "q": "Что Эржи приготовила, чтобы гости могли вместе посмотреть?",
+    "options": [
+      "Старые семейные фотографии.",
+      "Новые учебники.",
+      "Билеты на поезд."
+    ],
+    "answer": 0,
+    "explanation": "A családi fényképek az asztalon vannak; гости могут рассмотреть их вместе."
+  },
+  "memorable-day": {
+    "models": [
+      [
+        "Útközben váratlanul elromlott a busz.",
+        "По дороге неожиданно сломался автобус.",
+        "útközben — по дороге; váratlanul — неожиданно."
+      ],
+      [
+        "Időben odaértünk, mert korán indultunk.",
+        "Мы добрались вовремя, потому что рано отправились.",
+        "időben odaér → időben odaértünk — мы добрались вовремя; mert вводит причину."
+      ],
+      [
+        "Mindenképpen meg akartuk nézni a múzeumot, ezért gyalog mentünk tovább.",
+        "Мы непременно хотели посмотреть музей, поэтому пошли дальше пешком.",
+        "mindenképpen — непременно; ezért вводит следствие."
+      ]
+    ],
+    "lines": [
+      [
+        "Bori és Mihály reggel korán indultak egy városi múzeumba.",
+        "Бори и Михай отправились в городской музей рано утром."
+      ],
+      [
+        "Útközben váratlanul elromlott a buszuk.",
+        "По дороге их автобус неожиданно сломался."
+      ],
+      [
+        "A múzeumot mindenképpen meg akarták nézni, ezért inkább gyalog mentek tovább.",
+        "Они непременно хотели посмотреть музей, поэтому решили продолжить путь пешком."
+      ],
+      [
+        "Szerencsére időben odaértek, mert nem volt messze a múzeum.",
+        "К счастью, они добрались вовремя, потому что музей был недалеко."
+      ],
+      [
+        "Este elmesélték a barátaiknak, hogy milyen jó volt a kiállítás.",
+        "Вечером они рассказали друзьям, какой хорошей была выставка."
+      ]
+    ],
+    "q": "Почему они пошли дальше пешком?",
+    "options": [
+      "Они хотели купить новый автобус.",
+      "Автобус сломался, а музей они всё равно хотели посетить.",
+      "Музей был закрыт."
+    ],
+    "answer": 1,
+    "explanation": "Elromlott a buszuk — их автобус сломался. Они всё равно хотели побывать в музее, поэтому пошли пешком."
+  }
+};
+ for(const [id,entry] of Object.entries(additions)){
+  const unit=window.A2Units.find(u=>u.id===id);
+  if(!unit||window.A2IndependentReading[id])throw new Error("A2 vocabulary route conflict: "+id);
+  const {models,...reading}=entry;
+  unit.lesson.grammarTable.push(...models);
+  window.A2IndependentReading[id]=reading;
+ }
+})();
