@@ -10,7 +10,9 @@ vm.runInNewContext(fs.readFileSync(folder+'a2-grammar-drills.js','utf8'),context
 const units=context.window.A2Units,drills=context.window.A2GrammarDrills;
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,proxy:process.env.HTTPS_PROXY?{server:new URL(process.env.HTTPS_PROXY).origin}:undefined});
 const cache=new Map(),failures=[];
-const selected=[1,2,3,4,11,13,18,23,29,37,38,40,42];
+const previous=[1,2,3,4,11,13,18,23,29,37,38,40,42];
+const next=[5,6,7,8,9,10,12,14,15,16,26,31,41,45];
+const selected=process.env.A2_SPRINT_WAVE==="next"?next:[...previous,...next];
 const expected=selected.length*2;
 const origin='https://lajkogabor1968.github.io/magyar-orosz/';
 const local=['index.html','lesson-book.js','a2-guided-lessons.js','data.js','ecl-vocab.js','quizlet-reviewed.js','quizlet-reviewed-2.js','quizlet-reviewed-3.js','quizlet-lesson-links.js','a1a2-tankonyvi-kiegeszites.js','a2-independent-listening.js','a2-grammar-drills.js'];
@@ -50,7 +52,7 @@ try {
   for(const n of selected){
    try{
     const u=units[n-4],id=n<4?'core-'+n:u.id,items=drills[id];
-    if(n!==40){
+    if(![26,31,40,41,45].includes(n)){
      await open(n,'grammar');const panel=p.locator('#a2GrammarDrill');
      await panel.locator(':scope > summary').click();const before=await snap();
      assert.equal(items.length,8);
@@ -74,7 +76,7 @@ try {
      assert.equal(await panel.locator('p[role=status]').textContent(),'Вопрос 1 / 8');
      assert.deepEqual(await snap(),before,'Sprint cannot write lesson scores or progress');
     }
-    if([18,29,38,40].includes(n)){
+    if([18,29,38,40,26,31,41,45].includes(n)){
      await open(n,'composition');const prompt=p.locator('#integratedCompositionPrompt');await prompt.waitFor({state:'visible'});
      assert.ok((await prompt.textContent()).includes(u.lesson.composition[1]));
      assert.match(await prompt.textContent(),/Проверка памяти \(по желанию, без оценки\): прежде чем смотреть на примеры/);
@@ -90,7 +92,7 @@ try {
      }
      assert.deepEqual(await snap(),stored);
     }
-    assert.deepEqual(errors,[]);console.log('PASS',width,n,n===40?'optional recall only':'4 original + 4 extra sprint items, wrong→right, first-try count, retry, no writes');
+    assert.deepEqual(errors,[]);console.log('PASS',width,n,[26,31,40,41,45].includes(n)?'optional recall only':'4 original + 4 extra sprint items, wrong→right, first-try count, retry, no writes');
    }catch(e){failures.push({width,n,error:String(e)});console.log('FAIL',width,n,String(e));}
   }
   await c.close();
