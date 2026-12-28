@@ -320,3 +320,42 @@ Négy önkéntes, példák előtti szabad orosz felszólítás (+8 céljelentés
 - Commitok: `a2-guided-lessons.js` 0d7b39b825ef8449883a4ea5f56fa29ee72e2726; `a2-grammar-drills.js` 83d5e77eedc3ca28d4d628ebba42c1593a55438f; `audit-a2-vocabulary-route.mjs` b2f8e3b7b8bb3afd29f85d687acf24c868b6eb5d; `verify-a2-vocabulary-sprint.mjs` 52805e9eb2e9b0b53228ebac544e7457f3ed60b5; `a2-vocabulary-sprint-browser-review.mjs` 3dc438be706135004614cb7a2758f1c897a37d50. #56, main, A1, közös felület és audio, fizetés, új kredit, élesítés nem érintett. #56 CI utolsó ellenőrzés 52078899201 failure, 7 közös hiba; 39 hang, független lektor, fizikai eszköz, pilot, fizetési kapu hátra.
 
 **Következő**: a 46 bővített sprintet ne ismételd és ne növeld mechanikusan; váltás aktív előhívásra. A 472 jelentéshez (külön 241 aktív modellben) és a 728 még nem igazolt sorhoz válassz következő tematikus csomagot: 2–3 eredeti magyar mondatmodell, amely több hétköznapi, még nem igazolt jelentést és korábbi sprint-szót új természetes helyzetben használ, orosz fordítással és kontrasztív magyarázattal. Meglévő A2-only grammarTable/typed production felület, másolt tömb, a hanghoz kötött preparation és teljes régi modellek megőrzése; a korábbi tesztek modellhorgonyait ne lazítsd, ellenőrizd a korábbi sorok sorrendjét és teljes JSON baseline-t. Lehetőleg külön szabad előhívás és önálló szövegértés, a tanuló választása szerint. A három törzslecke külön olvasása integrátori rendererhez kötött.
+
+
+## 2026. december 28. 14:20 – aktív szókincselőhívás #24–33
+
+Kiindulás: változatlan #56 `097c1e2074066393be74dc2a3eff24a7a843ce2e`, #57 előző head `dcd93a0484833c470b4c78b6ed7f135ecb9289c6` és friss fejlesztési napló. A 46 nyolckérdéses sprintet változatlanul hagytuk; az aktív előhívás és természetes hétköznapi mondatok felé váltottunk. Tíz tematikus leckében 3–3 új, eredeti magyar–orosz mondatmodell, orosz kontrasztív grammatikai magyarázattal. A meglévő magyar első, RU kattintásra, válaszmezős modell-összevetésben elérhető; más helyes megfogalmazások megengedettek. Az új modellek nem kerülnek a kötelező szókártyákba vagy a hanghoz kötött preparation tömbbe, nincs új kredit. A mondatmodell megértése és reprodukálása nem automatikusan szabad beszédkészség.
+
+| Lecke | Új modellek témái (válogatott tényleges indexhorgonyok) |
+|---|---|
+| 24 Hétvége | tó mellett napozni; erős szél, sátor; Tisza-parton pihen |
+| 25 Utazás | repülőtér, útlevél, beszállókártya, biztonsági ellenőrzés; buszra felszáll/buszról leszáll, végállomás |
+| 26 Munka | szerződés aláírása, összes oldal; programozó, számítógép előtt dolgozik; fizetési nap, ebédszünet, főnök |
+| 27 Család | nyugdíjas nagyszülők látogatása; sógor, kisgyerek, óvoda; aranyos babák, néha éjjel |
+| 28 Események | baleset miatt megáll, azonnal; másnap megint elkésik, hall; megkérdez rendőrt |
+| 29 Étterem | pincérnő, szalvéta, villa; főtt/sült krumpli, rendel; szénsavas/szénsavmentes víz |
+| 30 Város és falu | tér, templom, belváros; parkol, garázs; troli, több turista, utazik |
+| 31 Ruházat | szandál, papucs; vastag/vékony sál; öltöny, sportos, öltözik |
+| 32 Szállás | piszkos/tiszta törölköző; klíma, elektromos ventilátor; mosdó, tükör |
+| 33 Találkozás | körülbelül két éve; Mióta?, tavaly; magyarul tanul, megszokik, városi élet |
+
+85 explicit HU/RU modellhorgony, 84 külön szótári sor (a belváros két modellhelyen), közülük 68 új jelentésigazolás és 16 korábbi sprint-jelentés aktív modellben is. Három új önkéntes, példák előtti orosz, szabad szóbeli/írásos felszólítás (+6 sor): #24→36 sátor/erős szél; #30→41 tér/templom; #33→34 Mióta?/tavaly. A példák hozzáférhetők, nincs automatikus értékelés vagy pontozás; valódi új helyzetű előhívási ajánlat.
+
+| Mutató | előző | jelen |
+|---|---:|---:|
+| Megerősített HU/RU jelentés | 472 | **540** |
+| Aktív mondatmodell-jelentés | 241 | **325** |
+| Új kontextusos választásban igazolt külön jelentések | 180 | **180** |
+| Külön záró választásos ismétlés | 4 | **4** |
+| Későbbi példák előtti felidéző felszólításhoz kötött sor | 48 | **54** |
+| Választás→későbbi szabad megfogalmazás | 32 | **32** |
+| Korábbi választás → új aktív modell ebben a hullámban | 0 | **16** |
+
+660 sor még nem jelentésigazolt; ez nem jelenti automatikusan, hogy egyik sem tanított. Raw kártya/kontextus/kézileg igazolt forma 547, raw aktív jelölt 415 (külön a 325 kétnyelvű aktív jelentéstől), tisztított pontos 342. A 43 külön olvasás, 184+184 sprintkérdés, 289 kötelező és 6 opcionális kártya változatlan.
+
+### Ellenőrzés
+- A grammarTable mindenütt másolt tömb; a 30 új modell és három RU felszólítás eltávolítása után a teljes előző A2 adat JSON-azonos. A korábbi modellek sorrendje, ID, HU audiókulcs, kötelező pontok, tanulói mentések változatlanok. Node szintaxis + 9 kapcsolódó ellenőrző teszt + teljes jelentésaudit zöld. Az audit első próbája a ragozott orosz «у церкви» horgonyt eltérő alak miatt jelezte; az eredeti tényleges prompt pontos kifejezésére javítva újrafuttattuk, végleges zöld.
+- Chromium tényleges #56 index/data/lesson-book és jelölt A2 snapshot 320/820 **26/26**: 20 új modell-lecke/méret (60 hibás modell→egyezés, 60 külön RU fordítás billentyűs megnyitása), 6 új composition próba régi HU/RU mintákkal és fordításmegnyitással; konzolhiba 0, pont/haladás/answer/review változatlan (vendég időmérő korábban dokumentált normalizálás). Nincs A1/shared/main/#56, új hang/kredit vagy élesítés. A korábbi négy sprint-hullám és 43 külön olvasás nem ismétlődött.
+- Commitok: `a2-guided-lessons.js` 02dc5811d4a697c694b2457084d2bc2229cc026b; `audit-a2-vocabulary-route.mjs` 4d519e9c8fbcf540d60cd88dae8d4b5104fdf7c1; `verify-a2-active-production.mjs` c66a9fa47926c85b360687ebe69858e0bd082ea4; `a2-active-production-browser-review.mjs` 16e220b0348b383a16da620f154e721c09e2fff6. #56 CI utolsó ellenőrzés 52078899201 failure/7 közös hiba; 39 hang, független lektor, fizikai eszköz, pilot, fizetési kapu hátra.
+
+**Következő**: a 10 most bővített #24–33 leckét, 46 sprintet, 43 külön olvasást ne ismételd. Válassz következő #34–45 tematikus csomagot, de #35 és #46 modelleinek korábbi pontos listáját csak koordinált új, szigorú baseline-teszttel módosítsd (ne lazítsd a horgonyokat). 2–3 új HU/RU aktív mondat modellenként több értelmes, még nem igazolt szó és korábbi kiválasztott jelentés, pl. digitális, hivatali/banki ügyek, könyvtár, időjárás, kölcsönzés, vásárlás, beszéd/írás. Külön szabad felidézés, lehetőleg meglévő útvonalakon és kevés új terheléssel. A három törzslecke külön olvasása integrátori rendererhez kötött.
