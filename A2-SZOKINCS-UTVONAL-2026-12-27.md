@@ -241,3 +241,42 @@ Négy későbbi, önkéntes, példák előtti szabad orosz felszólítás (+8 c�
 - Commitok: `a2-guided-lessons.js` c292042369cf5baa19b5b9f7a008e164700c51df; `a2-grammar-drills.js` 85dcec92d93a79390825d35b4cd9b1bc953d55f7; `audit-a2-vocabulary-route.mjs` 9ae2bab48581e19e7c5295ff35b3feca20931d4b; `verify-a2-vocabulary-sprint.mjs` f632f328d87f176970916060b4c3bb4be40d28a4; `a2-vocabulary-sprint-browser-review.mjs` 219b671b60bcae977359d1fa158549dc8e5dc9a9. #56, main, A1, közös felület és audio, fizetés, új kredit, élesítés nem érintett. A teljes integrált CI korábban 7 hibás; 39 hang, független lektor, fizikai eszköz, pilot, fizetési kapu hátra.
 
 **Következő**: a 24 még alap négykérdéses sprintből új témacsomagok, különösen technológia/ügyintézés ahol illeszkedik, élethelyzetek, utazás, munka, szállás, szabályok és online vásárlás. A már 22 nyolckérdéses sprintet ne ismételd; az új jelentések későbbi szabad megfogalmazási horgonyait bővítsd. Ezzel párhuzamosan a szabad mondatalkotás és önálló szövegértés tényleges szókincsbeépítése; ne téveszd össze a jelentésigazolást, választást, aktív modellt és elsajátítást. Három törzslecke külön olvasása integrátori rendererhez kötött.
+
+
+## 2026. december 28. 08:20 – harmadik opcionális szókincs-sprint
+
+Kiindulás: változatlan #56 `097c1e2074066393be74dc2a3eff24a7a843ce2e`, #57 előző head `e6c54c1123bc152d29ae81525ebf069bd3a189fd` és friss fejlesztési napló. A 22 meglévő nyolckérdéses sprintet változatlanul hagytuk; 12 új négyes csomag készült a meglévő, összecsukható, egyenként megjelenő, pontozatlan A2 gyakorlatban. A RU jelentésjelzés és a teljes HU/RU mondat, orosz nyelvtani magyarázat valódi tanulási kapcsolatot ad, nem pusztán szótári jelenlét.
+
+| Lecke | Új, külön indexelt szótári jelentések |
+|---|---|
+| 17 Kultúra | gitározik, klasszikus zene, zenész, színész |
+| 19 Érzelmek | mérges, örül, büszke, borzalmas |
+| 20 Technológia | fájlt feltölt, képernyőt megoszt, elfelejtett jelszó, alkalmazást frissít |
+| 21 Vágyak | külföldön, nyaral, tengerpart, ötlet |
+| 22 Elveszett tárgy | hagy, sehol, letesz, valahol |
+| 24 Hétvége | kirándul, biciklis, erdő, napos |
+| 25 Utazás | lefoglal, poggyászt felad, kézipoggyász, útlevél |
+| 26 Munka | cég, gyár, mérnök, munkaruha |
+| 27 Család | édesapa, ötéves, baba, meglátogat |
+| 28 Események | elindul, másnap, hamarabb, siet |
+| 30 Város és falu | falu, városi, széles, troli |
+| 31 Ruházat | dzseki, öltöny, visel, vékony |
+
+Négy új későbbi önkéntes, példák előtti szabad orosz felszólítás (+8 céljelentés): #19→33 örül/büszke új találkozáskor; #20→44 fájlfeltöltés/alkalmazás frissítése; #22→35 hagy/sehol a könyvtárban; #25→32 lefoglal/kézipoggyász szálláshelyzetben. A minták továbbra hozzáférhetők, a felidézés szabad és nem pontozott. A választás nem önálló mondatalkotás vagy automatikus beszédértékelés.
+
+| Mutató | előző | jelen |
+|---|---:|---:|
+| Megerősített HU/RU jelentés | 380 | **428** |
+| Aktív mondatmodell-jelentés | 241 | **241** |
+| Új kontextusos választásban igazolt jelentések | 88 | **136** |
+| Későbbi példák előtti felidéző felszólításhoz kötött sor | 32 | **40** |
+| Választás→későbbi szabad megfogalmazás | 16 | **24** |
+
+772 sor még nem jelentésigazolt; ez nem jelenti automatikusan, hogy egyik sem tanított. A nyers modell/kontextus/kártya jelöltek, 43 külön olvasás, 289 kötelező és 6 opcionális kártya változatlan. 34 nyolckérdéses sprint, 12 eredeti négypontos hátra.
+
+### Ellenőrzés
+- Node szintaxis + nyolc tartalmi/szerkezeti teszt + teljes jelentésaudit zöld. Az új 48 kérdés és négy RU felszólítás eltávolítása után az előző, #57 teljes A2/sprint adat JSON-azonos; a 46 lecke eredeti kérdései és a korábbi 88 új kérdés megtartva. ID, HU audiókulcs, kötelező pontozás, mentés nem módosult. Az audit egy utólag pontosított jelszó-kérdésnél kimutatta az eltérő válaszhorgonyt; az indexelt horgonyt az új valós kérdéshez igazítottuk, végső teljes audit zöld.
+- Chromium tényleges #56 index/data/lesson-book és jelölt A2 snapshot 320/820 **32/32**: 24 sprint-lecke/méret (96 eredeti helyes, 96 új hibás→helyes, 24 helyi 4/8 összegzés és újrakezdés), 8 új composition próba plusz 4 korábban ellenőrzött #26/#31 composition próba, régi HU/RU mintákkal és billentyűs fordításmegnyitással; konzolhiba 0, pont/haladás/answer/review változatlan. A vendég időmérő korábban dokumentált normalizálása maradt. Default browser-regresszió most mindhárom hullámot tartalmazza; ebben a körben a harmadik hullám futott.
+- Commitok: `a2-guided-lessons.js` 1149f95662523641521cc9214cb80049dc434715; `a2-grammar-drills.js` 7261a894786384499067d52fee5901f75af94227; `audit-a2-vocabulary-route.mjs` 334bea881776f5226caee8f6ac988684a17a52ac; `verify-a2-vocabulary-sprint.mjs` 91e3c42be214becd03ba542a65f20537d817c004; `a2-vocabulary-sprint-browser-review.mjs` c647e2d1dd47476698aa85562ad9e53a7a8b9ed9. #56, main, A1, közös felület és audio, fizetés, új kredit, élesítés nem érintett. Friss #56 CI futás 52078899201 továbbra failure, korábban igazolt 7 hiba; #57 előző headhez PR workflow nem látható. 39 hang, független lektor, fizikai eszköz, pilot, fizetési kapu hátra.
+
+**Következő**: a 12 még négykérdéses sprint (#32–36, #39–41, #43–46) közül a témához illeszkedő új négyes csomagok; a 34 bővítettet és 43 külön olvasást ne ismételd. Az utolsó tizenkettő után a választás helyett legyen nagyobb hangsúly a saját magyar mondat tényleges előhívásán: meglévő aktív modellben a szókincs, önálló olvasás, majd új kontextusban szabad beszéd/írás, a HU hangkulcsok, kötelező pontok és közös felület megőrzésével. A 428/241/136/40 különböző mutatók, nem elsajátítás. Három törzslecke külön olvasása integrátori rendererhez kötött.
