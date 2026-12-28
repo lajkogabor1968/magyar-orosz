@@ -280,3 +280,43 @@ Négy új későbbi önkéntes, példák előtti szabad orosz felszólítás (+8
 - Commitok: `a2-guided-lessons.js` 1149f95662523641521cc9214cb80049dc434715; `a2-grammar-drills.js` 7261a894786384499067d52fee5901f75af94227; `audit-a2-vocabulary-route.mjs` 334bea881776f5226caee8f6ac988684a17a52ac; `verify-a2-vocabulary-sprint.mjs` 91e3c42be214becd03ba542a65f20537d817c004; `a2-vocabulary-sprint-browser-review.mjs` c647e2d1dd47476698aa85562ad9e53a7a8b9ed9. #56, main, A1, közös felület és audio, fizetés, új kredit, élesítés nem érintett. Friss #56 CI futás 52078899201 továbbra failure, korábban igazolt 7 hiba; #57 előző headhez PR workflow nem látható. 39 hang, független lektor, fizikai eszköz, pilot, fizetési kapu hátra.
 
 **Következő**: a 12 még négykérdéses sprint (#32–36, #39–41, #43–46) közül a témához illeszkedő új négyes csomagok; a 34 bővítettet és 43 külön olvasást ne ismételd. Az utolsó tizenkettő után a választás helyett legyen nagyobb hangsúly a saját magyar mondat tényleges előhívásán: meglévő aktív modellben a szókincs, önálló olvasás, majd új kontextusban szabad beszéd/írás, a HU hangkulcsok, kötelező pontok és közös felület megőrzésével. A 428/241/136/40 különböző mutatók, nem elsajátítás. Három törzslecke külön olvasása integrátori rendererhez kötött.
+
+
+## 2026. december 28. 11:20 – mind a 46 opcionális szókincs-sprint bővítve
+
+Kiindulás: változatlan #56 `097c1e2074066393be74dc2a3eff24a7a843ce2e`, #57 előző head `19f188c3c5616cfc8eb74bfaa36253a6df510f7b` és friss fejlesztési napló. A 34 korábban bővített sprintet változatlanul hagytuk; az utolsó 12 az eredeti négy kérdés után négy rövid HU/RU kontextusos formaválasztást kapott. Az utolsó összefoglaló egység szándékosan nem tanít új szavakat: négy, korábban tanított szót új helyzetben idéz fel.
+
+| Lecke | Új, külön indexelt szótári jelentések / #46 ismétlés |
+|---|---|
+| 32 Szállás | panzió, törölköző, szobát cserél, folyosó |
+| 33 Találkozás | nemrég, utoljára, régóta, ezelőtt |
+| 34 Tapasztalat | elkezd, abbahagy, él, sikeres |
+| 35 Könyvtár | szótár, oldal, fordít, rész |
+| 36 Időjárás | felhős, havazik, szeles, évszak |
+| 39 Ajándék | gyűrű, fülbevaló, csokor, váza |
+| 40 Sport | fut, konditerem, teniszezik, uszoda |
+| 41 Útbaigazítás | Merre?, fordul, mögött, átmegy |
+| 43 Szabályok | tilos, szabad, látogató, használ |
+| 44 Online vásárlás | vásárlói vélemény, ingyenes szállítás, részletre fizet, banki átutalás |
+| 45 Szomszéd | egymás, visszajön, zavar, nyugodtan |
+| 46 Összefoglaló – **nem új jelentés** | űrlapot kitölt (#5), jegyellenőr (#7), rugalmas munkaidő (#14), fájlt feltölt (#20) |
+
+Négy önkéntes, példák előtti szabad orosz felszólítás (+8 céljelentés): #33→39 nemrég/régóta; #34→37 elkezd/abbahagy; #35→43 szótár/oldal; #36→42 havazik/szeles. A minták továbbra hozzáférhetők, a felidézés szabad és nem pontozott. A #46 négy új helyzetű választása külön mérőszám; nem számít új jelentésnek vagy szabad mondatalkotásnak.
+
+| Mutató | előző | jelen |
+|---|---:|---:|
+| Megerősített HU/RU jelentés | 428 | **472** |
+| Aktív mondatmodell-jelentés | 241 | **241** |
+| Új kontextusos választásban igazolt külön jelentések | 136 | **180** |
+| Külön záró választásos ismétlés | 0 | **4** |
+| Későbbi példák előtti felidéző felszólításhoz kötött sor | 40 | **48** |
+| Választás→későbbi szabad megfogalmazás | 24 | **32** |
+
+728 sor még nem jelentésigazolt; ez nem jelenti automatikusan, hogy egyik sem tanított. A nyers modell/kontextus/kártya jelöltek, 43 külön olvasás, 289 kötelező és 6 opcionális kártya változatlan. **Mind a 46 sprint 8 kérdéses** (184 eredeti + 184 hozzáadott, ebből 180 külön új jelentés és 4 összefoglaló ismétlés). Nem elsajátítási mérőszám.
+
+### Ellenőrzés
+- Node szintaxis + nyolc tartalmi/szerkezeti teszt + teljes jelentésaudit zöld. Az új 48 kérdés és négy RU felszólítás eltávolítása után az előző, #57 teljes A2/sprint adat JSON-azonos; a 46 lecke eredeti kérdései és a korábbi 136 új kérdés megtartva. ID, HU audiókulcs, kötelező pontozás, mentés nem módosult. Az audit a #46 négy ismétlését külön, az eredeti korábbi jelentéshorgony megőrzésével igazolja.
+- Chromium tényleges #56 index/data/lesson-book és jelölt A2 snapshot 320/820 **28/28**: 24 új sprint-lecke/méret és 4 korábban már tesztelt #37/#42 sprint, összesen 112 eredeti helyes, 112 új hibás→helyes (a most hozzáadott 96 és regresszió 16), 28 helyi 4/8 összegzés és újrakezdés. Nyolc új composition próba és tizennégy korábbi composition ellenőrzés, régi HU/RU mintákkal és billentyűs fordításmegnyitással; konzolhiba 0, pont/haladás/answer/review változatlan. A vendég időmérő korábban dokumentált normalizálása maradt. Mind a 46 sprint két méretben végigpróbálva a négy fejlesztési hullámban, a végleges snapshot teljes 92-es újrafuttatása az integrációs regresszió része, jelen körben nem futott.
+- Commitok: `a2-guided-lessons.js` 0d7b39b825ef8449883a4ea5f56fa29ee72e2726; `a2-grammar-drills.js` 83d5e77eedc3ca28d4d628ebba42c1593a55438f; `audit-a2-vocabulary-route.mjs` b2f8e3b7b8bb3afd29f85d687acf24c868b6eb5d; `verify-a2-vocabulary-sprint.mjs` 52805e9eb2e9b0b53228ebac544e7457f3ed60b5; `a2-vocabulary-sprint-browser-review.mjs` 3dc438be706135004614cb7a2758f1c897a37d50. #56, main, A1, közös felület és audio, fizetés, új kredit, élesítés nem érintett. #56 CI utolsó ellenőrzés 52078899201 failure, 7 közös hiba; 39 hang, független lektor, fizikai eszköz, pilot, fizetési kapu hátra.
+
+**Következő**: a 46 bővített sprintet ne ismételd és ne növeld mechanikusan; váltás aktív előhívásra. A 472 jelentéshez (külön 241 aktív modellben) és a 728 még nem igazolt sorhoz válassz következő tematikus csomagot: 2–3 eredeti magyar mondatmodell, amely több hétköznapi, még nem igazolt jelentést és korábbi sprint-szót új természetes helyzetben használ, orosz fordítással és kontrasztív magyarázattal. Meglévő A2-only grammarTable/typed production felület, másolt tömb, a hanghoz kötött preparation és teljes régi modellek megőrzése; a korábbi tesztek modellhorgonyait ne lazítsd, ellenőrizd a korábbi sorok sorrendjét és teljes JSON baseline-t. Lehetőleg külön szabad előhívás és önálló szövegértés, a tanuló választása szerint. A három törzslecke külön olvasása integrátori rendererhez kötött.
