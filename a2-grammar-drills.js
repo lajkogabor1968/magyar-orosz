@@ -2434,3 +2434,374 @@ window.A2GrammarDrills={
   window.A2GrammarDrills[id]=[...original,...items];
  }
 })();
+
+// Fourth optional A2 lexical sprint: last 12 units; recap revisits earlier words.
+(function(){
+ const extra={
+  "hotel-planning": [
+    [
+      "Két éjszakát töltünk egy ___. (в пансионе)",
+      "panzióban",
+      "panzióba",
+      "panzióból",
+      "Két éjszakát töltünk egy panzióban. — Мы проведём две ночи в пансионе. Hol? — panzióban."
+    ],
+    [
+      "Kaphatnék még egy ___? (полотенце)",
+      "törölközőt",
+      "törölköző",
+      "törölközővel",
+      "Kaphatnék még egy törölközőt? — Можно мне ещё одно полотенце? kaphatnék + объект на -t."
+    ],
+    [
+      "Szeretnénk ___ cserélni. (номер)",
+      "szobát",
+      "szobában",
+      "szobával",
+      "Szeretnénk szobát cserélni. — Мы хотели бы поменять номер. szobát cserél — менять номер; объект на -t."
+    ],
+    [
+      "A szobánkból a ___ megyünk ki. (в коридор)",
+      "folyosóra",
+      "folyosón",
+      "folyosóról",
+      "A szobánkból a folyosóra megyünk ki. — Мы выходим из номера в коридор. Hová? — направление, folyosóra."
+    ]
+  ],
+  "unexpected-meeting": [
+    [
+      "___ költöztem ide. (недавно)",
+      "Nemrég",
+      "Régóta",
+      "Utoljára",
+      "Nemrég költöztem ide. — Я недавно переехал(а) сюда. nemrég — недавно; обычно об уже произошедшем событии."
+    ],
+    [
+      "Mikor beszéltünk ___? (в последний раз)",
+      "utoljára",
+      "régóta",
+      "hamarosan",
+      "Mikor beszéltünk utoljára? — Когда мы разговаривали в последний раз? utoljára — последний раз."
+    ],
+    [
+      "___ itt dolgozom. (давно)",
+      "Régóta",
+      "Nemrég",
+      "Utoljára",
+      "Régóta itt dolgozom. — Я давно здесь работаю. régóta — действие началось давно и продолжается."
+    ],
+    [
+      "Öt évvel ___ találkoztunk először. (назад)",
+      "ezelőtt",
+      "múlva",
+      "óta",
+      "Öt évvel ezelőtt találkoztunk először. — Мы впервые встретились пять лет назад. öt évvel ezelőtt — пять лет назад; öt év múlva — через пять лет."
+    ]
+  ],
+  "life-experience": [
+    [
+      "Tavaly ___ magyarul tanulni. (начал/начала)",
+      "elkezdtem",
+      "elkezdem",
+      "elkezdeni",
+      "Tavaly elkezdtem magyarul tanulni. — В прошлом году я начал(а) учить венгерский. Tavaly: прошедшее время; elkezd + инфинитив."
+    ],
+    [
+      "Nem szeretném ___ a tanulást. (прекращать)",
+      "abbahagyni",
+      "abbahagytam",
+      "abbahagyom",
+      "Nem szeretném abbahagyni a tanulást. — Я не хотел(а) бы прекращать учёбу. szeretném + инфинитив, определённый объект a tanulást."
+    ],
+    [
+      "Három éve Magyarországon ___. (живу)",
+      "élek",
+      "éltem",
+      "élni",
+      "Három éve Magyarországon élek. — Я живу в Венгрии три года. három éve + настоящее время: действие продолжается."
+    ],
+    [
+      "A vizsgám ___ volt. (успешный)",
+      "sikeres",
+      "sikeresen",
+      "sikereset",
+      "A vizsgám sikeres volt. — Я успешно сдал(а) экзамен. sikeres — именная часть сказуемого без -en."
+    ]
+  ],
+  "library": [
+    [
+      "A nehéz szót a ___ keresem meg. (в словаре)",
+      "szótárban",
+      "szótárba",
+      "szótárból",
+      "A nehéz szót a szótárban keresem meg. — Я ищу трудное слово в словаре. Hol? — szótárban; выделение места перед глаголом."
+    ],
+    [
+      "Tíz ___ olvastam el. (страниц)",
+      "oldalt",
+      "oldalak",
+      "oldalból",
+      "Tíz oldalt olvastam el. — Я прочитал(а) десять страниц. После числа единственное число; объект на -t."
+    ],
+    [
+      "Ezt a mondatot oroszra ___. (перевожу)",
+      "fordítom",
+      "fordítok",
+      "fordítani",
+      "Ezt a mondatot oroszra fordítom. — Я перевожу это предложение на русский. Определённый объект ezt a mondatot; fordítom."
+    ],
+    [
+      "Az első ___ olvasom el. (часть)",
+      "részt",
+      "részben",
+      "részből",
+      "Az első részt olvasom el. — Я прочитаю первую часть. elolvas + прямое дополнение на -t."
+    ]
+  ],
+  "weather-change": [
+    [
+      "Ma ___ az ég. (облачное)",
+      "felhős",
+      "felhősen",
+      "felhőset",
+      "Ma felhős az ég. — Сегодня облачное небо. Именное сказуемое felhős без окончания."
+    ],
+    [
+      "Ha holnap ___, otthon maradunk. (будет идти снег)",
+      "havazik",
+      "havaznak",
+      "havazni",
+      "Ha holnap havazik, otthon maradunk. — Если завтра будет идти снег, мы останемся дома. havazik — безличный глагол погоды; настоящее после ha."
+    ],
+    [
+      "A ___ idő miatt nem megyünk biciklizni. (ветреная)",
+      "szeles",
+      "szelesen",
+      "szeleset",
+      "A szeles idő miatt nem megyünk biciklizni. — Из-за ветреной погоды мы не поедем кататься на велосипеде. Прилагательное перед существительным не изменяется."
+    ],
+    [
+      "Melyik ___ a kedvenced? (время года)",
+      "évszak",
+      "évszakot",
+      "évszakban",
+      "Melyik évszak a kedvenced? — Какое твоё любимое время года? Подлежащее évszak без -t."
+    ]
+  ],
+  "gift": [
+    [
+      "Egy ezüst ___ szeretnék venni. (кольцо)",
+      "gyűrűt",
+      "gyűrű",
+      "gyűrűvel",
+      "Egy ezüst gyűrűt szeretnék venni. — Я хотел(а) бы купить серебряное кольцо. venni + объект на -t."
+    ],
+    [
+      "Két ___ választottam. (серьги)",
+      "fülbevalót",
+      "fülbevalók",
+      "fülbevalóval",
+      "Két fülbevalót választottam. — Я выбрал(а) две серьги. После két единственное число, здесь объект на -t."
+    ],
+    [
+      "Viszek egy ___ virágot. (букет)",
+      "csokor",
+      "csokrot",
+      "csokorban",
+      "Viszek egy csokor virágot. — Я принесу букет цветов. egy csokor virágot — окончание -t на virágot."
+    ],
+    [
+      "Van otthon egy szép ___? (ваза)",
+      "váza",
+      "vázát",
+      "vázában",
+      "Van otthon egy szép váza? — Есть дома красивая ваза? При van подлежащее без -t."
+    ]
+  ],
+  "sports": [
+    [
+      "Hetente háromszor ___. (бегаю)",
+      "futok",
+      "futsz",
+      "futni",
+      "Hetente háromszor futok. — Я бегаю три раза в неделю. futok — первое лицо настоящего времени."
+    ],
+    [
+      "Munka után a ___ edzek. (в тренажёрном зале)",
+      "konditeremben",
+      "konditerembe",
+      "konditeremből",
+      "Munka után a konditeremben edzek. — После работы я тренируюсь в спортзале. Hol? — konditeremben."
+    ],
+    [
+      "Tudsz ___? (играть в теннис)",
+      "teniszezni",
+      "teniszezek",
+      "teniszezel",
+      "Tudsz teniszezni? — Ты умеешь играть в теннис? tudsz + инфинитив."
+    ],
+    [
+      "Szombaton az ___ találkozunk. (в бассейне)",
+      "uszodában",
+      "uszodába",
+      "uszodából",
+      "Szombaton az uszodában találkozunk. — В субботу мы встретимся в бассейне. Hol? — uszodában."
+    ]
+  ],
+  "directions": [
+    [
+      "___ van a pályaudvar? (в какую сторону)",
+      "Merre",
+      "Mikor",
+      "Mennyi",
+      "Merre van a pályaudvar? — В какой стороне вокзал? Merre? — вопрос о направлении."
+    ],
+    [
+      "A sarkon ___ jobbra! (поверните)",
+      "forduljon",
+      "fordul",
+      "fordulni",
+      "A sarkon forduljon jobbra! — На углу поверните направо! Вежливая форма повелительного наклонения forduljon."
+    ],
+    [
+      "A könyvtár a bank ___ van. (позади)",
+      "mögött",
+      "mögé",
+      "mögül",
+      "A könyvtár a bank mögött van. — Библиотека находится за банком. Hol? — mögött, место; mögé — направление."
+    ],
+    [
+      "A téren ___ kell mennünk. (перейти)",
+      "át",
+      "fel",
+      "be",
+      "A téren át kell mennünk. — Нам нужно перейти площадь. átmegy — переходить; kell разъединяет приставку át."
+    ]
+  ],
+  "rules": [
+    [
+      "Itt ___ fényképezni. (запрещено)",
+      "tilos",
+      "szabad",
+      "kell",
+      "Itt tilos fényképezni. — Здесь запрещено фотографировать. tilos + инфинитив — запрет."
+    ],
+    [
+      "___ itt leülni? (можно)",
+      "Szabad",
+      "Tilos",
+      "Kell",
+      "Szabad itt leülni? — Здесь можно сесть? szabad + инфинитив — разрешение."
+    ],
+    [
+      "Minden ___ kap egy térképet. (посетитель)",
+      "látogató",
+      "látogatót",
+      "látogatóval",
+      "Minden látogató kap egy térképet. — Каждый посетитель получает карту. После minden существительное в единственном числе."
+    ],
+    [
+      "A teremben nem szabad ___ a telefont. (пользоваться)",
+      "használni",
+      "használom",
+      "használok",
+      "A teremben nem szabad használni a telefont. — В зале нельзя пользоваться телефоном. szabad + инфинитив; használ + объект на -t. Условное правило."
+    ]
+  ],
+  "shopping-online": [
+    [
+      "Elolvastam három ___ a termékről. (отзыва покупателя)",
+      "vásárlói véleményt",
+      "vásárlói vélemények",
+      "vásárlói véleménnyel",
+      "Elolvastam három vásárlói véleményt a termékről. — Я прочитал(а) три отзыва покупателей о товаре. После числа единственное число, прямое дополнение на -t."
+    ],
+    [
+      "Ennél a terméknél ___ van? (бесплатная доставка)",
+      "ingyenes szállítás",
+      "ingyenes szállítást",
+      "ingyenes szállítással",
+      "Ennél a terméknél ingyenes szállítás van? — У этого товара бесплатная доставка? При van подлежащее без окончания."
+    ],
+    [
+      "Lehet ___ fizetni? (в рассрочку)",
+      "részletre",
+      "részlettel",
+      "részlettől",
+      "Lehet részletre fizetni? — Можно заплатить в рассрочку? részletre fizet — платить в рассрочку."
+    ],
+    [
+      "___ szeretnék fizetni. (банковским переводом)",
+      "Banki átutalással",
+      "Banki átutalásra",
+      "Banki átutalásban",
+      "Banki átutalással szeretnék fizetni. — Я хотел(а) бы заплатить банковским переводом. Mivel? — átutalással; -val/-vel."
+    ]
+  ],
+  "help-neighbour": [
+    [
+      "Gyakran segítünk ___. (друг другу)",
+      "egymásnak",
+      "egymást",
+      "egymással",
+      "Gyakran segítünk egymásnak. — Мы часто помогаем друг другу. segít valakinek — помогает кому-либо."
+    ],
+    [
+      "Holnap ___ a könyvért. (вернусь)",
+      "visszajövök",
+      "visszajössz",
+      "visszajönni",
+      "Holnap visszajövök a könyvért. — Завтра я вернусь за книгой. visszajövök — первое лицо; a könyvért — за книгой."
+    ],
+    [
+      "Nem szeretnélek ___. (беспокоить)",
+      "zavarni",
+      "zavarlak",
+      "zavartalak",
+      "Nem szeretnélek zavarni. — Я не хотел(а) бы тебя беспокоить. szeretnélek + инфинитив, обращение к собеседнику."
+    ],
+    [
+      "___ kérj tőlem segítséget! (не стесняйся)",
+      "Nyugodtan",
+      "Nyugodt",
+      "Nyugodtat",
+      "Nyugodtan kérj tőlem segítséget! — Не стесняйся просить у меня помощи! nyugodtan + повелительная форма — разрешение/ободрение."
+    ]
+  ],
+  "a2-recap": [
+    [
+      "A hivatalban ki kell töltenünk egy ___. (бланк)",
+      "űrlapot",
+      "űrlapban",
+      "űrlappal",
+      "A hivatalban ki kell töltenünk egy űrlapot. — В учреждении нам нужно заполнить бланк. Урок 5: kitölt + объект на -t; töltenünk — нам нужно заполнить."
+    ],
+    [
+      "A buszon a ___ elkérte a jegyemet. (контролёр)",
+      "jegyellenőr",
+      "jegyellenőrt",
+      "jegyellenőrnek",
+      "A buszon a jegyellenőr elkérte a jegyemet. — В автобусе контролёр попросил предъявить мой билет. Урок 7: подлежащее без окончания; jegyemet — мой билет как объект."
+    ],
+    [
+      "Olyan állást keresek, ahol ___ van. (гибкий рабочий график)",
+      "rugalmas munkaidő",
+      "rugalmas munkaidőt",
+      "rugalmas munkaidőben",
+      "Olyan állást keresek, ahol rugalmas munkaidő van. — Я ищу работу с гибким рабочим графиком. Урок 14: после van форма без -t."
+    ],
+    [
+      "Már ___ a fájlt a rendszerbe. (загрузил/загрузила)",
+      "feltöltöttem",
+      "feltöltöm",
+      "feltölteni",
+      "Már feltöltöttem a fájlt a rendszerbe. — Я уже загрузил(а) файл в систему. Урок 20: feltöltöttem — прошедшее время, a fájlt — определённый объект."
+    ]
+  ]
+};
+ for(const [id,items] of Object.entries(extra)){
+  const original=window.A2GrammarDrills[id];
+  if(!original||original.length!==4)throw new Error("A2 sprint conflict: "+id);
+  window.A2GrammarDrills[id]=[...original,...items];
+ }
+})();
