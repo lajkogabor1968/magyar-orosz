@@ -155,7 +155,89 @@ const nextRecall={
   "help-neighbour": "Проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, разыграйте два отдельных обращения к соседу: сообщите, что в ванной капает кран, а затем попросите помочь найти электрика для другой неисправности. Сравните с дополнительным спринтом урока 8."
 };
 Object.assign(recall,nextRecall);
-assert.equal(Object.keys(expected).length,22);
+const thirdExpected={
+  "culture-leisure": [
+    "Szabadidőmben ___. (играю на гитаре)",
+    "Szeretek ___ hallgatni. (классическую музыку)",
+    "A barátom ___. (музыкант)",
+    "Ki ez a ___? (актёр)"
+  ],
+  "emotions": [
+    "___ vagyok magamra. (сердит)",
+    "Nagyon ___ a jó hírnek. (радуюсь)",
+    "___ vagyok a lányomra. (горжусь)",
+    "___ volt ez a nap. (ужасный)"
+  ],
+  "technology": [
+    "Hogyan tudok ___ egy fájlt? (загрузить)",
+    "Meg tudja ___ a képernyőt? (включить демонстрацию)",
+    "Hogyan állíthatom vissza az ___? (забытый пароль)",
+    "___ kell az alkalmazást. (обновить)"
+  ],
+  "wishes": [
+    "Szeretnék egy évig ___ dolgozni. (за границей)",
+    "Jövőre a Balatonnál szeretnénk ___. (провести летний отпуск)",
+    "A ___ szeretnék lakni. (на морском побережье)",
+    "Van egy jó ___. (идея)"
+  ],
+  "lost-past": [
+    "Tegnap a buszon ___ a táskámat. (оставил/оставила)",
+    "___ sem találom a szemüvegemet. (нигде)",
+    "Az asztalra ___ a telefonomat. (положил/положила)",
+    "Biztosan ___ a lakásban van a kulcs. (где-то)"
+  ],
+  "weekend-future": [
+    "Ha jó idő lesz, ___ megyünk. (на экскурсию)",
+    "A hídon sok ___ megy át. (велосипедистов)",
+    "Vasárnap az ___ sétálunk. (в лесу)",
+    "Holnap ___ idő lesz. (солнечная)"
+  ],
+  "travel-personal": [
+    "Két jegyet szeretnék ___. (забронировать)",
+    "A repülőtéren ___ kell feladnunk. (багаж)",
+    "Hol van a ___? (ручная кладь)",
+    "Megmutatná az ___? (ваш заграничный паспорт)"
+  ],
+  "professions-role": [
+    "Egy kis ___ dolgozom. (в компании)",
+    "A bátyám egy ___ dolgozik. (на заводе)",
+    "Öt éve ___ dolgozom. (инженером)",
+    "A raktárban ___ kell viselni. (рабочую одежду)"
+  ],
+  "family-possessive": [
+    "Az ___ szombaton jön hozzánk. (мой отец)",
+    "A kislányunk ___ lesz. (пятилетней)",
+    "A családban két ___ született. (малыша)",
+    "Vasárnap ___ a nagyszüleinket. (навестим)"
+  ],
+  "memorable-day": [
+    "Reggel hétkor ___ otthonról. (отправился/отправилась)",
+    "___ megint találkoztunk. (на следующий день)",
+    "A vonat a vártnál ___ érkezett. (раньше)",
+    "___ kellett, mert késésben voltam. (спешить)"
+  ],
+  "city-village": [
+    "Egy kis ___ nőttem fel. (в деревне)",
+    "Itt gyorsabb a ___ közlekedés. (городской)",
+    "Ez az utca ___, mint a mi utcánk. (шире)",
+    "A pályaudvarra ___ megyünk. (на троллейбусе)"
+  ],
+  "clothing-description": [
+    "A kirakatban kék ___ vannak. (куртки)",
+    "Egy szürke ___ szeretnék. (мужской костюм)",
+    "Az eladó fehér blúzt ___. (носит)",
+    "Ez a pulóver ___, mint a másik. (тоньше)"
+  ]
+};
+Object.assign(expected,thirdExpected);
+const thirdRecall={
+  "hotel-planning": "Проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, скажите, что хотите забронировать номер на две ночи, и спросите, где ваша ручная кладь. Сравните с дополнительным спринтом урока 25.",
+  "unexpected-meeting": "Проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, скажите знакомому, что рады встрече, и расскажите, что гордитесь своим ребёнком. Сравните с дополнительным спринтом урока 19.",
+  "library": "Проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, объясните библиотекарю, что вчера оставили книгу в читальном зале, а сегодня нигде её не находите. Сравните с дополнительным спринтом урока 22.",
+  "shopping-online": "Проверка памяти (по желанию, без оценки): прежде чем смотреть на примеры, спросите службу поддержки, как загрузить файл, и скажите, что нужно обновить приложение. Сравните с дополнительным спринтом урока 20."
+};
+Object.assign(recall,thirdRecall);
+assert.equal(Object.keys(expected).length,34);
 for(const [id,items] of Object.entries(drills)){
  assert.equal(items.length,expected[id]?8:4,id);
  if(!expected[id])continue;
@@ -184,13 +266,25 @@ if(process.env.A2_SPRINT_BASE&&process.env.A2_SPRINT_DRILLS_BASE){
 if(process.env.A2_NEXT_BASE&&process.env.A2_NEXT_DRILLS_BASE){
  const baseline=load(process.env.A2_NEXT_BASE),orig=load(process.env.A2_NEXT_DRILLS_BASE);
  const stripped=JSON.parse(JSON.stringify(drills));
- for(const id of Object.keys(nextExpected))stripped[id].splice(4);
+ for(const id of [...Object.keys(nextExpected),...Object.keys(thirdExpected)])stripped[id].splice(4);
  assert.deepEqual(stripped,orig.A2GrammarDrills,'Preserve every old and first-wave sprint task.');
  const candidate=load('./a2-guided-lessons.js');
- for(const [id,prompt] of Object.entries(nextRecall)){
+ for(const [id,prompt] of Object.entries({...nextRecall,...thirdRecall})){
   const u=candidate.A2Units.find(u=>u.id===id);
   u.lesson.composition[1]=u.lesson.composition[1].replace(' '+prompt,'');
  }
  assert.deepEqual(candidate,baseline,'Only four next-wave optional RU recall prompts may differ from earlier data.');
 }
-console.log('PASS: 88 appended optional lexical selections, 8 earlier-to-later recall prompts; original A2 and sprint data preserved.');
+if(process.env.A2_THIRD_BASE&&process.env.A2_THIRD_DRILLS_BASE){
+ const baseline=load(process.env.A2_THIRD_BASE),orig=load(process.env.A2_THIRD_DRILLS_BASE);
+ const stripped=JSON.parse(JSON.stringify(drills));
+ for(const id of Object.keys(thirdExpected))stripped[id].splice(4);
+ assert.deepEqual(stripped,orig.A2GrammarDrills,'Preserve every old and first/second-wave sprint task.');
+ const candidate=load('./a2-guided-lessons.js');
+ for(const [id,prompt] of Object.entries(thirdRecall)){
+  const u=candidate.A2Units.find(u=>u.id===id);
+  u.lesson.composition[1]=u.lesson.composition[1].replace(' '+prompt,'');
+ }
+ assert.deepEqual(candidate,baseline,'Only four third-wave optional RU recall prompts may differ from earlier data.');
+}
+console.log('PASS: 136 appended optional lexical selections, 12 earlier-to-later recall prompts; original A2 and sprint data preserved.');
