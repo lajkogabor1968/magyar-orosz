@@ -5053,6 +5053,699 @@ if(!process.env.A2_VOCAB_SOURCE){
   (byEntry[index].laterRecall??=[]).push({earlier:25,later:42,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'active-wave-model'});
  }
  console.error('PASS: 67 exact previously unconfirmed HU/RU pairs, 79 late active links, 3 bus alternative recall anchors.');
+
+ // Final manual review of earlier clean headword candidates; exact senses remain separate.
+ const remainingReviewed=[
+  [
+    22,
+    3,
+    "ahol",
+    "ahol",
+    "Visszament a könyvtárba, ahol a könyvtáros már félretette a pénztárcát.",
+    "Она вернулась в библиотеку, где библиотекарь уже отложил кошелёк для неё.",
+    false
+  ],
+  [
+    16,
+    4,
+    "aki",
+    "aki",
+    "A lakás olyan embernek ideális, aki gyalog vagy busszal közlekedik.",
+    "Квартира идеально подходит тому, кто передвигается пешком или на автобусе.",
+    false
+  ],
+  [
+    5,
+    5,
+    "akkor",
+    "akkor",
+    "Akkor találkozzunk háromkor!",
+    "Тогда встретимся в три!",
+    true
+  ],
+  [
+    22,
+    16,
+    "amikor",
+    "amikor",
+    "Amikor észrevettem, hogy hiányzik a szatyrom, visszamentem.",
+    "Когда я заметил(а), что моей сумки нет, вернулся(-лась) обратно.",
+    true
+  ],
+  [
+    8,
+    28,
+    "azért",
+    "azért",
+    "Azért írok, mert csöpög a csap.",
+    "Я пишу, потому что кран капает.",
+    true
+  ],
+  [
+    22,
+    46,
+    "benne",
+    "benne",
+    "Nem volt benne készpénz, csak egy zsebkendő.",
+    "В ней не было наличных, только носовой платок.",
+    true
+  ],
+  [
+    16,
+    118,
+    "dolog",
+    "dolog",
+    "Egyetlen dolog hiányzik neki: szeretné, ha lenne a közelben egy uszoda is.",
+    "Ей не хватает только одного: она хотела бы, чтобы поблизости был и бассейн.",
+    false
+  ],
+  [
+    26,
+    130,
+    "egész",
+    "egész",
+    "Programozóként egész nap számítógép előtt dolgozom.",
+    "Я работаю программистом и весь день провожу за компьютером.",
+    true
+  ],
+  [
+    2,
+    132,
+    "egészséges",
+    "egészséges",
+    "Fontos az egészséges életmód.",
+    "Здоровый образ жизни важен.",
+    false
+  ],
+  [
+    27,
+    135,
+    "egyik",
+    "egyik",
+    "Az egyik unokatestvére messziről utazik, ezért csak szombaton jön.",
+    "Один из её двоюродных братьев или сестёр едет издалека, поэтому приедет только в субботу.",
+    false
+  ],
+  [
+    6,
+    206,
+    "fél",
+    "fél",
+    "Kérek egy kiló szőlőt és fél kiló málnát.",
+    "Мне, пожалуйста, килограмм винограда и полкило малины.",
+    true
+  ],
+  [
+    15,
+    317,
+    "haza",
+    "haza",
+    "Ma azonban később megyek haza, mert találkozom egy barátommal.",
+    "Но сегодня я вернусь домой позже, потому что встречаюсь с другом.",
+    true
+  ],
+  [
+    12,
+    340,
+    "hoz",
+    "hoz",
+    "Az eladó hoz egy ugyanilyen kabátot negyvenkettes méretben.",
+    "Продавец приносит такое же пальто сорок второго размера.",
+    false
+  ],
+  [
+    27,
+    341,
+    "hozzá",
+    "hozzá",
+    "Az unokái már péntek este megérkeznek hozzá.",
+    "Её внуки приедут к ней уже в пятницу вечером.",
+    false
+  ],
+  [
+    7,
+    358,
+    "így",
+    "így",
+    "A következő vonat csak fél óra múlva indul, így még van ideje.",
+    "Следующий поезд отправляется только через полчаса, так что у него ещё есть время.",
+    false
+  ],
+  [
+    17,
+    359,
+    "ilyen",
+    "ilyen",
+    "Katja örült a meghívásnak, mert még soha nem volt ilyen programon Magyarországon.",
+    "Катя обрадовалась приглашению, потому что ещё ни разу не была на таком мероприятии в Венгрии.",
+    false
+  ],
+  [
+    33,
+    372,
+    "ismerős",
+    "ismerős",
+    "Múlt pénteken, amikor hazafelé mentem a munkából, a buszmegállóban megláttam egy ismerős arcot.",
+    "В прошлую пятницу, когда я возвращался/возвращалась домой с работы, на автобусной остановке я увидел(а) знакомое лицо.",
+    false
+  ],
+  [
+    28,
+    386,
+    "jövőre",
+    "jövőre",
+    "Jövőre is szeretnénk együtt kirándulni.",
+    "В следующем году тоже хотим вместе отправиться на прогулку.",
+    false
+  ],
+  [
+    44,
+    389,
+    "kap",
+    "kap",
+    "E-mailben kap egy rendelési számot, és visszaigazolják a rendelést.",
+    "По электронной почте он получает номер заказа, и заказ подтверждают.",
+    false
+  ],
+  [
+    15,
+    399,
+    "kel",
+    "kel",
+    "Makszim reggel fél hétkor kel.",
+    "Максим встаёт в половине седьмого утра.",
+    false
+  ],
+  [
+    27,
+    400,
+    "kellemes",
+    "kellemes",
+    "Olga örül, hogy ilyen kellemes napot tölthetett a szeretteivel.",
+    "Ольга рада, что смогла так приятно провести день с близкими.",
+    false
+  ],
+  [
+    21,
+    417,
+    "kevés",
+    "kevés",
+    "Most kevés szabadidőm van.",
+    "Сейчас у меня мало свободного времени.",
+    true
+  ],
+  [
+    20,
+    465,
+    "közben",
+    "közben",
+    "Viktor örül az új telefonjának, de elhatározta, hogy vacsora közben nem fogja használni.",
+    "Виктор рад новому телефону, но решил не пользоваться им за ужином.",
+    false
+  ],
+  [
+    33,
+    466,
+    "közben",
+    "közben",
+    "Andrej közben sokat tanult magyarul, de még nehezen érti a gyors beszédet.",
+    "Андрей за это время много занимался венгерским, но пока с трудом понимает быструю речь.",
+    false
+  ],
+  [
+    14,
+    501,
+    "lesz",
+    "lesz",
+    "Délben fél óra ebédszünetünk lesz.",
+    "В полдень у нас будет получасовой обеденный перерыв.",
+    false
+  ],
+  [
+    20,
+    519,
+    "majd",
+    "majd",
+    "Töltsd le a fájlt, majd csatold a mellékletet!",
+    "Скачай файл, затем прикрепи вложение!",
+    true
+  ],
+  [
+    10,
+    536,
+    "meg",
+    "meg",
+    "Akkor nézze meg ezt a másikat!",
+    "Тогда посмотрите на другую сумку!",
+    true
+  ],
+  [
+    20,
+    606,
+    "ne",
+    "ne",
+    "Ne kapcsold ki!",
+    "Не выключай!",
+    true
+  ],
+  [
+    16,
+    633,
+    "olyan",
+    "olyan",
+    "A lakás olyan embernek ideális, aki gyalog vagy busszal közlekedik.",
+    "Квартира идеально подходит тому, кто передвигается пешком или на автобусе.",
+    false
+  ],
+  [
+    22,
+    669,
+    "pillanat",
+    "pillanat",
+    "Egy pillanat!",
+    "Одну минуту!",
+    false
+  ],
+  [
+    26,
+    676,
+    "pontos",
+    "pontos",
+    "A hirdetés szerint fontos a pontos munkavégzés és az alapfokú magyar nyelvtudás.",
+    "В объявлении сказано, что важны аккуратность в работе и базовое знание венгерского.",
+    false
+  ],
+  [
+    18,
+    729,
+    "sem",
+    "sem",
+    "Hazafelé felhívta a munkahelyét, és jelezte, hogy másnap sem tud dolgozni.",
+    "По дороге домой она позвонила на работу и предупредила, что и на следующий день не сможет выйти.",
+    false
+  ],
+  [
+    23,
+    832,
+    "természetesen",
+    "természetesen",
+    "Természetesen.",
+    "Конечно.",
+    false
+  ],
+  [
+    14,
+    852,
+    "tőled",
+    "tőled",
+    "Köszönöm, nagyon kedves tőled.",
+    "Спасибо, очень мило с твоей стороны.",
+    false
+  ],
+  [
+    18,
+    897,
+    "valamilyen",
+    "valamilyen",
+    "A rendelőben az orvos megvizsgálta, és megkérdezte, szed-e valamilyen gyógyszert, illetve allergiás-e valamire.",
+    "В поликлинике врач осмотрел её и спросил, принимает ли она какие-либо лекарства и есть ли у неё аллергия на что-либо.",
+    false
+  ],
+  [
+    15,
+    914,
+    "vele",
+    "vele",
+    "A barátja csütörtök délután négykor szeretne találkozni vele.",
+    "Её друг хочет встретиться с ней в четверг в четыре часа дня.",
+    false
+  ],
+  [
+    25,
+    937,
+    "vissza",
+    "vissza",
+    "Oda-vissza jegyet veszek.",
+    "Я покупаю билет туда и обратно.",
+    false
+  ]
+];
+ const contrastModels=[
+  [
+    16,
+    7,
+    "alatt",
+    "alatt",
+    "Az erkély alatt van a parkoló; a ház körül fák állnak.",
+    "Под балконом находится парковка; вокруг дома стоят деревья."
+  ],
+  [
+    16,
+    462,
+    "körül",
+    "körül",
+    "Az erkély alatt van a parkoló; a ház körül fák állnak.",
+    "Под балконом находится парковка; вокруг дома стоят деревья."
+  ],
+  [
+    16,
+    10,
+    "áll",
+    "állnak",
+    "Az erkély alatt van a parkoló; a ház körül fák állnak.",
+    "Под балконом находится парковка; вокруг дома стоят деревья."
+  ],
+  [
+    16,
+    660,
+    "parkoló",
+    "parkoló",
+    "Az erkély alatt van a parkoló; a ház körül fák állnak.",
+    "Под балконом находится парковка; вокруг дома стоят деревья."
+  ],
+  [
+    29,
+    582,
+    "Mivel?",
+    "Mivel",
+    "Mivel eszi a rántott húst? Késsel és villával. Még egy villát kérek.",
+    "Чем вы едите отбивную в панировке? Ножом и вилкой. Мне ещё одну вилку, пожалуйста."
+  ],
+  [
+    29,
+    537,
+    "még",
+    "Még egy",
+    "Mivel eszi a rántott húst? Késsel és villával. Még egy villát kérek.",
+    "Чем вы едите отбивную в панировке? Ножом и вилкой. Мне ещё одну вилку, пожалуйста."
+  ],
+  [
+    29,
+    930,
+    "villa",
+    "villával",
+    "Mivel eszi a rántott húst? Késsel és villával. Még egy villát kérek.",
+    "Чем вы едите отбивную в панировке? Ножом и вилкой. Мне ещё одну вилку, пожалуйста."
+  ],
+  [
+    29,
+    696,
+    "rántott hús",
+    "rántott húst",
+    "Mivel eszi a rántott húst? Késsel és villával. Még egy villát kérek.",
+    "Чем вы едите отбивную в панировке? Ножом и вилкой. Мне ещё одну вилку, пожалуйста."
+  ],
+  [
+    31,
+    130,
+    "egész",
+    "Egész télen",
+    "Egész télen vastag kabátot hordok, de ez a kabát már túl kicsi.",
+    "Всю зиму я ношу толстое пальто, но это пальто уже слишком мало."
+  ],
+  [
+    31,
+    337,
+    "hord",
+    "hordok",
+    "Egész télen vastag kabátot hordok, de ez a kabát már túl kicsi.",
+    "Всю зиму я ношу толстое пальто, но это пальто уже слишком мало."
+  ],
+  [
+    31,
+    907,
+    "vastag",
+    "vastag",
+    "Egész télen vastag kabátot hordok, de ez a kabát már túl kicsi.",
+    "Всю зиму я ношу толстое пальто, но это пальто уже слишком мало."
+  ],
+  [
+    31,
+    857,
+    "túl",
+    "túl",
+    "Egész télen vastag kabátot hordok, de ez a kabát már túl kicsi.",
+    "Всю зиму я ношу толстое пальто, но это пальто уже слишком мало."
+  ],
+  [
+    34,
+    131,
+    "egész",
+    "egész jól",
+    "Már egész jól beszélek magyarul, de még mindig nehezen értem a gyors beszédet.",
+    "Я уже довольно хорошо говорю по-венгерски, но всё ещё с трудом понимаю быструю речь."
+  ],
+  [
+    34,
+    538,
+    "még",
+    "még mindig",
+    "Már egész jól beszélek magyarul, de még mindig nehezen értem a gyors beszédet.",
+    "Я уже довольно хорошо говорю по-венгерски, но всё ещё с трудом понимаю быструю речь."
+  ],
+  [
+    34,
+    1198,
+    "még mindig",
+    "még mindig",
+    "Már egész jól beszélek magyarul, de még mindig nehezen értem a gyors beszédet.",
+    "Я уже довольно хорошо говорю по-венгерски, но всё ещё с трудом понимаю быструю речь."
+  ],
+  [
+    37,
+    205,
+    "fel",
+    "fel",
+    "Vidd fel a dobozokat az emeletre, a széket pedig hozd le a földszintre!",
+    "Отнеси коробки наверх, на этаж выше, а стул принеси вниз, на первый этаж (на уровне земли)."
+  ],
+  [
+    37,
+    487,
+    "le",
+    "le",
+    "Vidd fel a dobozokat az emeletre, a széket pedig hozd le a földszintre!",
+    "Отнеси коробки наверх, на этаж выше, а стул принеси вниз, на первый этаж (на уровне земли)."
+  ],
+  [
+    37,
+    935,
+    "visz",
+    "Vidd",
+    "Vidd fel a dobozokat az emeletre, a széket pedig hozd le a földszintre!",
+    "Отнеси коробки наверх, на этаж выше, а стул принеси вниз, на первый этаж (на уровне земли)."
+  ],
+  [
+    37,
+    340,
+    "hoz",
+    "hozd",
+    "Vidd fel a dobozokat az emeletre, a széket pedig hozd le a földszintre!",
+    "Отнеси коробки наверх, на этаж выше, а стул принеси вниз, на первый этаж (на уровне земли)."
+  ],
+  [
+    37,
+    257,
+    "földszint",
+    "földszintre",
+    "Vidd fel a dobozokat az emeletre, a széket pedig hozd le a földszintre!",
+    "Отнеси коробки наверх, на этаж выше, а стул принеси вниз, на первый этаж (на уровне земли)."
+  ],
+  [
+    37,
+    144,
+    "el",
+    "el",
+    "Vidd el a régi széket, az új széket pedig hozd be a szobába!",
+    "Унеси старый стул, а новый стул принеси в комнату!"
+  ],
+  [
+    37,
+    38,
+    "be",
+    "be",
+    "Vidd el a régi széket, az új széket pedig hozd be a szobába!",
+    "Унеси старый стул, а новый стул принеси в комнату!"
+  ],
+  [
+    37,
+    340,
+    "hoz",
+    "hozd",
+    "Vidd el a régi széket, az új széket pedig hozd be a szobába!",
+    "Унеси старый стул, а новый стул принеси в комнату!"
+  ],
+  [
+    37,
+    935,
+    "visz",
+    "Vidd",
+    "Vidd el a régi széket, az új széket pedig hozd be a szobába!",
+    "Унеси старый стул, а новый стул принеси в комнату!"
+  ],
+  [
+    38,
+    161,
+    "előadás",
+    "előadás",
+    "A tanfolyamon az előadás alatt jegyzetelünk, utána pedig kérdéseket teszünk fel.",
+    "На курсах во время лекции мы делаем заметки, а после задаём вопросы."
+  ],
+  [
+    38,
+    814,
+    "tanfolyam",
+    "tanfolyamon",
+    "A tanfolyamon az előadás alatt jegyzetelünk, utána pedig kérdéseket teszünk fel.",
+    "На курсах во время лекции мы делаем заметки, а после задаём вопросы."
+  ],
+  [
+    39,
+    535,
+    "meg",
+    "meg",
+    "A testvéremnek könyvet veszek, anyukámnak meg virágot.",
+    "Брату или сестре я куплю книгу, а маме — цветы."
+  ],
+  [
+    41,
+    22,
+    "át",
+    "át",
+    "A zebrán menj át az úton, aztán erre fordulj!",
+    "Перейди дорогу по пешеходному переходу, потом поверни в эту сторону!"
+  ],
+  [
+    41,
+    179,
+    "erre",
+    "erre",
+    "A zebrán menj át az úton, aztán erre fordulj!",
+    "Перейди дорогу по пешеходному переходу, потом поверни в эту сторону!"
+  ],
+  [
+    41,
+    880,
+    "út",
+    "úton",
+    "A zebrán menj át az úton, aztán erre fordulj!",
+    "Перейди дорогу по пешеходному переходу, потом поверни в эту сторону!"
+  ],
+  [
+    41,
+    251,
+    "fordul",
+    "fordulj",
+    "A zebrán menj át az úton, aztán erre fordulj!",
+    "Перейди дорогу по пешеходному переходу, потом поверни в эту сторону!"
+  ]
+];
+ const transferPromptLinks=[
+  [
+    1162,
+    14,
+    13,
+    "дать обратную связь"
+  ],
+  [
+    1163,
+    14,
+    13,
+    "исправите ошибки"
+  ],
+  [
+    1053,
+    15,
+    8,
+    "отключали электричество"
+  ],
+  [
+    978,
+    15,
+    8,
+    "работает исправно"
+  ],
+  [
+    964,
+    27,
+    9,
+    "особенное блюдо"
+  ],
+  [
+    104,
+    27,
+    9,
+    "десерт"
+  ],
+  [
+    973,
+    28,
+    7,
+    "прямой рейс"
+  ],
+  [
+    1081,
+    28,
+    7,
+    "опоздали на"
+  ],
+  [
+    965,
+    30,
+    16,
+    "квартиру в аренду"
+  ],
+  [
+    969,
+    30,
+    16,
+    "сколько стоит аренда"
+  ],
+  [
+    970,
+    30,
+    16,
+    "коммунальные платежи"
+  ]
+];
+
+ assert.equal(remainingReviewed.length,37);
+ for(const [lesson,index,head,form,hu,ru,active] of remainingReviewed){
+  assert.equal(base[index][0],head);
+  const pairs=active?materials[lesson-1].modelPairs:materials[lesson-1].visiblePairs;
+  const pair=pairs.find(r=>r[0]===hu&&r[1]===ru);
+  assert(pair&&inText(form,hu),head+' reviewed contextual sense');
+  evidence(index,lesson,active?'reviewed-active-model':'reviewed-existing-context',form,[pair]);
+  (byEntry[index].reviewedPriorPairs??=[]).push({lesson,hu,ru,active});
+  (byEntry[index].reviewedRemainingPairs??=[]).push({lesson,hu,ru,active});
+ }
+ assert.equal(contrastModels.length,31);
+ assert.equal(new Set(contrastModels.map(r=>r[1])).size,29);
+ for(const [lesson,index,head,form,hu,ru] of contrastModels){
+  assert.equal(base[index][0],head);
+  const pair=courses.A2[lesson-1].grammarTable.find(r=>r[0]===hu&&r[1]===ru);
+  assert(pair&&inText(form,hu),head+' exact contrastive model');
+  evidence(index,lesson,'reviewed-active-model',form,[pair]);
+  (byEntry[index].reviewedActiveWave??=[]).push({lesson,form,hu,ru});
+  (byEntry[index].reviewedContrastWave??=[]).push({lesson,form,hu,ru});
+ }
+ assert.equal(transferPromptLinks.length,11);
+ for(const [index,later,earlier,prompt] of transferPromptLinks){
+  const source=byEntry[index].senseEvidence?.find(x=>x.kind==='reviewed-active-model'&&x.lesson===earlier);
+  const target=courses.A2[later-1].composition[1];
+  assert(source&&earlier<later&&target.includes('Короткая проверка памяти')&&target.includes('прежде чем смотреть на примеры')&&target.includes(prompt),byEntry[index].head+' earlier model and later prompt');
+  (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'reviewed-context-transfer'});
+ }
+ // Do not count duplicate dictionary rows with equivalent senses, or unrelated headword hits.
+ for(const index of [142,147,316,524,62,384,686]){
+  assert(!byEntry[index].senseEvidence?.length,byEntry[index].head+' unverified or duplicate sense');
+ }
+ // Explicit contrasts must retain their own meanings and examples (rather than a token-only hit).
+ for(const [a,b] of [[130,131],[465,466],[535,536],[537,538]]){
+  assert(byEntry[a].senseEvidence?.length&&byEntry[b].senseEvidence?.length);
+  assert(!byEntry[a].senseEvidence.some(x=>byEntry[b].senseEvidence.some(y=>x.hu===y.hu&&x.ru===y.ru)));
+ }
+ console.error('PASS: 37 reviewed existing pairs, 31 exact contrastive links, 11 later voluntary transfer prompts; duplicate/homonym guards.');
  const rows=byEntry.slice(0,1200);
  // Recalculate the previously reported raw union with the reviewed active-wave inflections included.
  report.base.cardContextOrReviewed=rows.filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive||r.reviewedExistingContext||r.reviewedPriorPairs?.length||r.reviewedActiveWave?.length).length;
@@ -5068,6 +5761,8 @@ if(!process.env.A2_VOCAB_SOURCE){
   cleanHeadwordCardOrContext:rows.filter(r=>r.required.length||r.optional.length||r.cleanContext.length).length,
   confirmedBilingualSense:rows.filter(r=>r.senseEvidence?.length).length,
   confirmedActiveModelSense:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model')).length,
+  reviewedRemainingPairRows:rows.filter(r=>r.reviewedRemainingPairs?.length).length,
+  reviewedContrastWaveRows:rows.filter(r=>r.reviewedContrastWave?.length).length,
   reviewedPriorPairRows:rows.filter(r=>r.reviewedPriorPairs?.length).length,
   reviewedLateWaveRows:rows.filter(r=>r.reviewedLateWave?.length).length,
   confirmedActiveMultipleLessons:rows.filter(r=>new Set((r.senseEvidence||[]).filter(e=>e.kind==='reviewed-active-model').map(e=>e.lesson)).size>=2).length,
