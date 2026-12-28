@@ -370,3 +370,47 @@ A #56 `097c1e2074066393be74dc2a3eff24a7a843ce2e` és a #57 `c58be78842d52939d162
 **Átadás az integrátornak:** csak A2 kompozíciónál, ahol opcionális felidéző felszólítás van, a meglévő HU minták egy kezdetben csukott, billentyűvel megnyitható „Показать примеры” elembe kerüljenek. Nem kell beírni vagy menteni semmit a megnyitáshoz. A korábbi magyar szöveg, RU fordítás-megnyitás, mentés, pontszám és az A1 felület ne változzon. Elfogadási próba 320/820 px-en: #34 és #36 kezdetben a képernyőn és hozzáférhetőségi fában nem mutatja a magyar mintákat, a válaszmező elérhető; Enterrel megjelennek a változatlan HU minták, az RU fordítás továbbra is nyitható; már mentett szöveg visszaállítása, nincs új pont/haladás/mentésírás; egy szokásos A2 és A1 kontroll változatlan. A közös fájlokhoz ezen az ágon nem nyúltunk, a javítás nem kész. A tesztterv a korábbi sikeres teszteket nem lazítja.
 
 **Következő tartalmi fókusz:** a #7→#25 közlekedési szókincs új helyzetű felidézése a #42 telefonüzenet opcionális alternatívájaként (ne növelje a kötelező terhelést): „Оставьте короткое сообщение другу: скажите, где он должен сесть в автобус и где выйти. Он едет от вокзала до конечной остановки.” Magyar lehetséges megoldás „Az állomásnál szállj fel a buszra, és a végállomáson szállj le!” vagy „Az állomásnál kell felszállnod a buszra, és a végállomáson kell leszállnod.” A felszállás és leszállás jelentése külön értékelhető önellenőrzéssel; más természetes válasz is elfogadható. 1086 végállomás (#7/#25), 221 felszáll a buszra és 502 leszáll a buszról (#25). Ez előkészített feladat, még nem beépített vagy letesztelt változás. A következő A2 hullámnál a már tanított, de eddig csak egyszer modellbe kötött jelentések új, szabad kommunikációs helyzetben való felhasználása élvezzen elsőbbséget az új, elszigetelt minták helyett. Független lektor és valós tanulói próba továbbra is szükséges, #56 kiadási kapu piros. A jelen ellenőrzés dokumentációs, a forráshelyek egyeztetése megtörtént; új böngészős teszt vagy tananyag-módosítás nem történt.
+
+
+## 2026. december 28. 17:20 – késői A2 aktív szóhasználat és korábbi kontextusok jelentésellenőrzése
+
+Kiindulás: #56 változatlan `097c1e2074066393be74dc2a3eff24a7a843ce2e`, #57 `dee6f6b2f3f6784bca801081ce68280e9a931588`, friss központi napló. A 16:27-es megjelenítési átadást megőrizve, a tartalmi fókusz a már tanított jelentések új helyzetű használata és a redundancia kerülése. Minden korábban ellenőrzött sprint, külön olvasás, pontozás és hangkulcs változatlan.
+
+### Tényleges módosítások
+
+- #34, #36–45: 11 leckében 2–2 új, eredeti HU/RU aktív mondatmodell, orosz kontrasztív grammatikai magyarázattal. 79 pontos modellhorgony, 75 külön szótári sor, 45 korábban jelentésigazolt; ezek közül 16-nál a mostani modell olyan leckében ad jelentéshez kötött használatot, ahol a korábbi audit nem jelölt ilyen bizonyítékot. #35 és #46 pontos modelllistái érintetlenek.
+- Nem írtunk új példát pusztán a címszó kipipálásához: a korábban nem igazolt 67 szótári sorhoz meglévő, konkrét magyar–orosz párt egyeztettünk (27 modellpár, 40 egyéb tanulási kontextus). Mindegyikhez pontos lecke, szótári index, HU/RU szöveg és előfordulási típus szerepel az auditban; a teszt nem enged másik fordítást vagy puszta szótalálatot helyettesítésként. 67 + 9 csak az új modellekből igazolható külön jelentés = +76. A két azonos „már” szótári sorból csak az egyik számít; a másik nem külön jelentés.
+- #42 telefonüzenet: opcionális, a már létező plusz felidéző feladat **helyett választható** új RU felszólítás a #7→25→42 felszállás–leszállás–végállomás láncra. Az órai grammatikai modell: „Az állomásnál szállj fel a buszra, és a végállomáson szállj le a buszról!” RU fordítással, igekötő és irányrag szembeállításával. A kompozíció eredeti kötelező eleme, korábbi mintái és fordításai változatlanok. Más természetes válasz megengedett; nincs pontozás vagy felvétel. A minta nélküli első próbálkozás nem igazolt, a közös rendererhez nem nyúltunk.
+
+| Lecke | Új modellek témái |
+|---|---|
+| 34 | egyedül jegyet venni, legközelebb megpróbálni; állásinterjú és magyar önéletrajz |
+| 36 | felhős ég, alternatíva; szeles idő, biciklizés, halasztás |
+| 37 | fotel mellé tenni asztalt; szőnyeg, függöny, mozgás helyragjai |
+| 38 | esti tanfolyam kezdete/időtartama; mondatismétlés, szöveg összefoglalása |
+| 39 | torta és virág, ajándék címzettje; fülbevaló vs gyűrű |
+| 40 | konditerem és park, túl/inkább; tenisz és uszoda, gyakran |
+| 41 | templom mögötti könyvesbolt; pályaudvar, buszról leszállás, udvarias irány |
+| 42 | buszra felszállás, buszról leszállás, végállomás; üzenetküldés vonatkéséskor |
+| 43 | diákjegy és igazolvány (elképzelt hely szabálya); szabad jegyzetelni vs tilos lefényképezni |
+| 44 | vásárlói vélemény, szállítási díj; banki átutalás, rendelési szám ellenőrzése |
+| 45 | egyelőre nem jön a szerelő; csöpögő csap, elromló bojler, előre szólás |
+
+| Mutató | előző | jelen |
+|---|---:|---:|
+| Megerősített HU/RU jelentés | 540 | **616** |
+| Aktív mondatmodell-jelentés | 325 | **397** |
+| Több, külön leckében igazolt aktív modelljelentés | 1 | **19** |
+| Aktív modelljelentés + későbbi felidéző prompt | 25 | **32** |
+| Opcionális választásban igazolt külön jelentések | 180 | **180** |
+| Felidéző prompthoz kötött külön szótári sor | 54 | **57** |
+| Korábbi választás → aktív modell a két új modellhullámban együtt | 16 | **38** |
+
+584 sor még nem jelentésigazolt; közülük 61 tisztított kontextusjelölt, további konkrét szemantikai vizsgálatra (nem automatikus bizonyíték). Raw kártya/kontextus/kézileg igazolt 568; raw aktív jelölt 453 (64 több leckében, 60 legalább 4 lecke távolsággal); tisztított pontos 348. Külön a 616, 397 ténylegesen kétnyelvű, indexhez kötött jelentéstől. A felidéző prompt nem független felidézés vagy elsajátítás bizonyítéka.
+
+### Ellenőrzés
+- Node szintaxis + 10 kapcsolódó ellenőrző teszt + teljes audit, végleges zöld. `A2_LATE_BASE` összehasonlítással a teljes előző A2 adat JSON-azonos, ha a 22 új opcionális grammarTable sort és az egy #42 orosz felszólítást eltávolítjuk. A másolt tömbökkel az audio/preparation, összes régi modell, olvasás, ID, pontok és haladás változatlan.
+- Chromium tényleges #56 index/data/lesson-book és jelölt A2 snapshot 320/820 **22/22**: 44 hibás→mintával egyező válasz, 44 RU fordítás billentyűs megnyitása, #42 két méretben az alternatív RU prompt + korábbi HU/RU írásmodellek megőrzése; nulla konzolhiba, régi pont/haladás/answer/review változatlan (vendég időmérő dokumentált normalizálás). Nem állítja, hogy a HU minták kezdetben rejtve vannak. 46 sprint, 43 külön olvasás, 289 kötelező + 6 opcionális kártya változatlan.
+- Commitok: `a2-guided-lessons.js` 7536053b3bf84add2799f50e69e32a34f40ae17c; `audit-a2-vocabulary-route.mjs` 5fe7932a800379aff4da65c8e8fd1e42427a770c; `verify-a2-late-reuse.mjs` 54dc7f862980e88fb90815e1e80ddb693a52283f; `a2-late-reuse-browser-review.mjs` 942fe2ca956b4a267a7eef46ad318c57a6d44409. Nincs A1/shared/main/#56, új hang/kredit/fizetés/merge/élesítés. #56 CI utolsó igazolt 52078899201 failure/7 közös hiba; 39 hang, független lektor, fizikai eszköz, pilot, fizetési kapu hátra.
+
+**Következő**: a 43 külön olvasást, 46 kész sprintet, #4–34 és #36–45 már bővített modellcsomagokat ne duzzaszd meg mechanikusan. A fennmaradt 61 tisztított kontextusjelölt szemantikai ellenőrzése (a kétértelmű homonimák kihagyásával, eltérő jelentés explicit bizonyítékkal); aztán tematikus, korábbi modellből új élethelyzetbe átvitelt kérő, kevés terhelésű önálló felidézés és kommunikáció. A #1–3 külön olvasás és a modellek kezdeti rejtése integrátori rendererhez kötött. Fókusz csak A1/A2, a portál többi területét egyelőre mellőzni.
