@@ -3784,12 +3784,1281 @@ if(!process.env.A2_VOCAB_SOURCE){
   (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'active-wave-model'});
  }
  console.error('PASS: 85 reviewed new active model links and six later free retrieval anchors.');
+
+ // Manually reviewed pre-existing HU/RU examples, not merely token matches.
+ const reviewedPriorPairs=[
+  [
+    15,
+    14,
+    "általában",
+    "általában",
+    "Reggel általában teát szoktam inni.",
+    "Утром я обычно пью чай.",
+    true
+  ],
+  [
+    8,
+    33,
+    "baj",
+    "baj",
+    "Azért hívlak, mert baj van.",
+    "Звоню тебе, потому что возникла проблема.",
+    false
+  ],
+  [
+    15,
+    56,
+    "bevásárol",
+    "bevásárol",
+    "A többi napon bevásárol vagy otthon főz.",
+    "В остальные дни он покупает продукты или готовит дома.",
+    false
+  ],
+  [
+    24,
+    60,
+    "biciklizés",
+    "biciklizés",
+    "Ha esik az eső, biciklizés helyett múzeumba megyünk.",
+    "Если пойдёт дождь, вместо велопрогулки пойдём в музей.",
+    true
+  ],
+  [
+    4,
+    94,
+    "csomag",
+    "csomag",
+    "Mennyibe kerül a csomag feladása normál szállítással?",
+    "Сколько стоит отправка посылки обычной доставкой?",
+    true
+  ],
+  [
+    34,
+    134,
+    "egyedül",
+    "egyedül",
+    "Még nem sikerült egyedül elintéznem ezt az ügyet.",
+    "Мне ещё не удалось решить этот вопрос самостоятельно.",
+    true
+  ],
+  [
+    4,
+    148,
+    "elég",
+    "elég",
+    "Elég a telefonomon megmutatni?",
+    "Достаточно показать на телефоне?",
+    true
+  ],
+  [
+    38,
+    186,
+    "esti",
+    "esti",
+    "Talál egy esti csoportot, amely hétfőn és szerdán találkozik.",
+    "Он находит вечернюю группу, которая занимается по понедельникам и средам.",
+    false
+  ],
+  [
+    4,
+    193,
+    "ezért",
+    "ezért",
+    "Anna négykor végez a munkahelyén, ezért rögtön a postára megy.",
+    "Анна заканчивает работу в четыре, поэтому сразу идёт на почту.",
+    false
+  ],
+  [
+    18,
+    195,
+    "fáj",
+    "fáj",
+    "Fáj a fejem.",
+    "У меня болит голова.",
+    true
+  ],
+  [
+    13,
+    207,
+    "feladat",
+    "feladat",
+    "Nehéz a feladat.",
+    "Задание трудное.",
+    false
+  ],
+  [
+    2,
+    249,
+    "fontos",
+    "fontos",
+    "Fontos az egészséges életmód.",
+    "Здоровый образ жизни важен.",
+    false
+  ],
+  [
+    37,
+    253,
+    "fotel",
+    "fotel",
+    "A fotel az ablaknál van.",
+    "Кресло находится у окна.",
+    true
+  ],
+  [
+    6,
+    261,
+    "friss",
+    "friss",
+    "Friss az alma.",
+    "Яблоки свежие.",
+    false
+  ],
+  [
+    16,
+    285,
+    "gyakran",
+    "gyakran",
+    "Szombaton gyakran kimegy a piacra, vasárnap pedig a parkban sétál.",
+    "В субботу она часто ходит на рынок, а в воскресенье гуляет в парке.",
+    false
+  ],
+  [
+    30,
+    304,
+    "hanem",
+    "hanem",
+    "Szerintem nem az a fontos, hogy hol élünk, hanem az, hogy jól érezzük magunkat.",
+    "По-моему, важно не то, где мы живём, а то, чтобы нам было хорошо.",
+    false
+  ],
+  [
+    5,
+    351,
+    "időpont",
+    "időpont",
+    "Megfelel az időpont, de mennyi a várakozási idő?",
+    "Время подходит, но сколько придётся ждать?",
+    true
+  ],
+  [
+    7,
+    360,
+    "indul",
+    "indul",
+    "Melyik vágányról indul a vonat?",
+    "С какого пути отправляется поезд?",
+    true
+  ],
+  [
+    21,
+    363,
+    "inkább",
+    "inkább",
+    "A barátja, Viktor inkább utazni szeretne.",
+    "Её друг Виктор предпочёл бы путешествовать.",
+    false
+  ],
+  [
+    16,
+    364,
+    "innen",
+    "innen",
+    "Messze van innen?",
+    "Это далеко отсюда?",
+    false
+  ],
+  [
+    14,
+    375,
+    "jár",
+    "jár",
+    "Irina hetente kétszer jár tanfolyamra.",
+    "Ирина ходит на курсы два раза в неделю.",
+    false
+  ],
+  [
+    12,
+    401,
+    "kényelmes",
+    "kényelmes",
+    "Kata felpróbálja, és ez már kényelmes.",
+    "Ката примеряет его, и оно уже удобное.",
+    false
+  ],
+  [
+    31,
+    402,
+    "kényelmetlen",
+    "kényelmetlen",
+    "A nagyobb nadrág is kényelmetlen, ezért inkább egy esőkabátot választ.",
+    "Брюки большего размера тоже неудобные, поэтому она выбирает дождевик.",
+    false
+  ],
+  [
+    24,
+    405,
+    "kerékpározás",
+    "kerékpározás",
+    "Ha esik az eső, a kerékpározás helyett moziba mennek.",
+    "Если пойдёт дождь, вместо велопрогулки они пойдут в кино.",
+    false
+  ],
+  [
+    25,
+    411,
+    "késés",
+    "késés",
+    "A késés miatt át kell szállnunk egy másik vonatra.",
+    "Из-за задержки нам нужно пересесть на другой поезд.",
+    true
+  ],
+  [
+    7,
+    412,
+    "késik",
+    "késik",
+    "Késik a vonat.",
+    "Поезд опаздывает.",
+    false
+  ],
+  [
+    9,
+    413,
+    "kész",
+    "kész",
+    "Kész a desszert.",
+    "Десерт готов.",
+    false
+  ],
+  [
+    27,
+    414,
+    "készít",
+    "készít",
+    "Éva süteményt hoz, Olga testvére pedig salátát készít.",
+    "Ева приносит выпечку, а сестра Ольги готовит салат.",
+    false
+  ],
+  [
+    9,
+    419,
+    "kezdődik",
+    "kezdődik",
+    "Hány órakor kezdődik a vacsora?",
+    "Во сколько начинается ужин?",
+    true
+  ],
+  [
+    3,
+    451,
+    "korábban",
+    "korábban",
+    "Tegnap korábban értem haza.",
+    "Вчера я вернулся(-ась) домой раньше.",
+    true
+  ],
+  [
+    41,
+    459,
+    "könyvesbolt",
+    "könyvesbolt",
+    "Elnézést, hol van a könyvesbolt?",
+    "Извините, где книжный магазин?",
+    false
+  ],
+  [
+    16,
+    463,
+    "körülbelül",
+    "körülbelül",
+    "Nem, körülbelül öt perc gyalog.",
+    "Нет, примерно пять минут пешком.",
+    false
+  ],
+  [
+    7,
+    464,
+    "következő",
+    "következő",
+    "Tíz percünk van a következő vonatig.",
+    "У нас десять минут до следующего поезда.",
+    true
+  ],
+  [
+    41,
+    468,
+    "között",
+    "között",
+    "A két bolt között van a posta.",
+    "Почта между двумя магазинами.",
+    true
+  ],
+  [
+    26,
+    472,
+    "küld",
+    "küld",
+    "Még ma önéletrajzot küld, és várja a választ.",
+    "Сегодня же она отправляет резюме и ждёт ответа.",
+    false
+  ],
+  [
+    29,
+    475,
+    "külön",
+    "külön",
+    "Kérhetünk külön számlát?",
+    "Можем ли мы попросить отдельные счета?",
+    true
+  ],
+  [
+    9,
+    476,
+    "különleges",
+    "különleges",
+    "Különleges ételt készítek a vendégeknek.",
+    "Я приготовлю особенное блюдо для гостей.",
+    true
+  ],
+  [
+    18,
+    486,
+    "lázas",
+    "lázas",
+    "Fájt a torka, köhögött, és lázas volt.",
+    "У неё болело горло, она кашляла, и у неё была температура.",
+    false
+  ],
+  [
+    34,
+    493,
+    "legközelebb",
+    "legközelebb",
+    "Legközelebb egy barátjával gyakorolja a telefonbeszélgetést.",
+    "В следующий раз она отработает телефонный разговор с другом.",
+    false
+  ],
+  [
+    30,
+    505,
+    "levegő",
+    "levegő",
+    "Itt sokkal jobb a levegő.",
+    "Здесь воздух гораздо лучше.",
+    true
+  ],
+  [
+    12,
+    529,
+    "másik",
+    "másik",
+    "Felpróbálhatok egy másik ruhát?",
+    "Можно примерить другое платье?",
+    true
+  ],
+  [
+    8,
+    533,
+    "Meddig?",
+    "Meddig?",
+    "Meddig tart a javítás?",
+    "Сколько продлится ремонт?",
+    false
+  ],
+  [
+    21,
+    539,
+    "még nem",
+    "még nem",
+    "Vannak jövőbeli terveim, de még nem döntöttem el, mikor utazom el.",
+    "У меня есть планы на будущее, но я ещё не решил(а), когда уеду.",
+    true
+  ],
+  [
+    37,
+    563,
+    "mellé",
+    "mellé",
+    "A dobozokat a szekrény mellé tesszük.",
+    "Мы поставим коробки рядом со шкафом.",
+    true
+  ],
+  [
+    6,
+    580,
+    "mint",
+    "mint",
+    "A zöld olcsóbb, mint a piros.",
+    "Зелёное дешевле красного.",
+    true
+  ],
+  [
+    7,
+    591,
+    "múlva",
+    "múlva",
+    "A következő vonat csak fél óra múlva indul, így még van ideje.",
+    "Следующий поезд отправляется только через полчаса, так что у него ещё есть время.",
+    false
+  ],
+  [
+    11,
+    609,
+    "néhány",
+    "néhány",
+    "Néhány szót nem ért, ezért nem biztos benne, jól értette-e.",
+    "Она не понимает нескольких слов, поэтому не уверена, правильно ли поняла инструкцию.",
+    false
+  ],
+  [
+    5,
+    635,
+    "orvosi",
+    "orvosi",
+    "Szeretném módosítani az orvosi időpontomat.",
+    "Я хотел(а) бы перенести запись к врачу.",
+    true
+  ],
+  [
+    18,
+    637,
+    "óta",
+    "óta",
+    "Tegnap óta fáj a fejem, és fájnak az izmaim.",
+    "Со вчерашнего дня у меня болит голова и болят мышцы.",
+    true
+  ],
+  [
+    23,
+    656,
+    "paprika",
+    "paprika",
+    "Mennyibe kerül a paprika?",
+    "Сколько стоит сладкий перец?",
+    false
+  ],
+  [
+    13,
+    687,
+    "probléma",
+    "probléma",
+    "Persze. Mi a probléma?",
+    "Конечно. В чём проблема?",
+    true
+  ],
+  [
+    18,
+    702,
+    "rendelő",
+    "rendelő",
+    "Hol van a rendelő?",
+    "Где амбулатория?",
+    false
+  ],
+  [
+    4,
+    714,
+    "rögtön",
+    "rögtön",
+    "Anna négykor végez a munkahelyén, ezért rögtön a postára megy.",
+    "Анна заканчивает работу в четыре, поэтому сразу идёт на почту.",
+    false
+  ],
+  [
+    9,
+    753,
+    "süt",
+    "süt",
+    "Ha ötkor végez, otthon süt egy süteményt.",
+    "Если она закончит в пять, дома испечёт пирог.",
+    false
+  ],
+  [
+    14,
+    772,
+    "szegedi",
+    "szegedi",
+    "Egy szegedi pékségben dolgozik.",
+    "Она работает в пекарне в Сегеде.",
+    false
+  ],
+  [
+    8,
+    784,
+    "szerelő",
+    "szerelő",
+    "Megjött a szerelő.",
+    "Мастер пришёл.",
+    false
+  ],
+  [
+    26,
+    787,
+    "szerint",
+    "szerint",
+    "Az álláshirdetés szerint raktárosként dolgozhatok.",
+    "Согласно объявлению о вакансии, я могу работать кладовщиком.",
+    true
+  ],
+  [
+    38,
+    814,
+    "tanfolyam",
+    "tanfolyam",
+    "Érdeklődöm a tanfolyam iránt.",
+    "Я интересуюсь курсами.",
+    true
+  ],
+  [
+    20,
+    823,
+    "teljesen",
+    "teljesen",
+    "Az akkumulátor teljesen fel van töltve.",
+    "Аккумулятор полностью заряжен.",
+    false
+  ],
+  [
+    12,
+    857,
+    "túl",
+    "túl",
+    "Ez túl szűk. Van nagyobb méret?",
+    "Оно слишком тесное. Есть размер побольше?",
+    true
+  ],
+  [
+    16,
+    880,
+    "út",
+    "út",
+    "Forgalmas az út.",
+    "Дорога оживлённая.",
+    false
+  ],
+  [
+    25,
+    881,
+    "utazás",
+    "utazás",
+    "Mindketten örülnek, hogy az utazás alatt több helyzetben is magyarul tudtak beszélni.",
+    "Оба рады, что во время поездки смогли поговорить по-венгерски в нескольких ситуациях.",
+    false
+  ],
+  [
+    19,
+    888,
+    "ügyes",
+    "ügyes",
+    "Ügyes vagy, biztosan menni fog.",
+    "У тебя хорошо получается, ты наверняка справишься.",
+    false
+  ],
+  [
+    23,
+    899,
+    "választ",
+    "választ",
+    "Marina két darabot választ.",
+    "Марина выбирает два.",
+    false
+  ],
+  [
+    30,
+    901,
+    "valószínűleg",
+    "valószínűleg",
+    "Aki szereti a kulturális programokat, annak valószínűleg a nagyváros megfelelőbb.",
+    "Тем, кто любит культурные мероприятия, вероятно, больше подходит большой город.",
+    false
+  ],
+  [
+    24,
+    936,
+    "viszont",
+    "viszont",
+    "Szása szombaton szeretne biciklizni a Tisza mellett, Anna viszont inkább egy kiállításra menne.",
+    "В субботу Саша хочет покататься на велосипеде вдоль Тисы, а Анна предпочла бы сходить на выставку.",
+    false
+  ],
+  [
+    21,
+    1196,
+    "egyelőre",
+    "egyelőre",
+    "Liza azt mondja, hogy egyelőre egy erkély is elég lenne neki.",
+    "Лиза говорит, что пока ей хватило бы и балкона.",
+    false
+  ]
+];
+ const lateWave=[
+  [
+    34,
+    539,
+    "még nem",
+    "Még nem",
+    "Még nem sikerült egyedül jegyet vennem, de legközelebb megpróbálom.",
+    "Мне ещё не удалось самостоятельно купить билет, но в следующий раз попробую."
+  ],
+  [
+    34,
+    736,
+    "sikerül",
+    "sikerült",
+    "Még nem sikerült egyedül jegyet vennem, de legközelebb megpróbálom.",
+    "Мне ещё не удалось самостоятельно купить билет, но в следующий раз попробую."
+  ],
+  [
+    34,
+    134,
+    "egyedül",
+    "egyedül",
+    "Még nem sikerült egyedül jegyet vennem, de legközelebb megpróbálom.",
+    "Мне ещё не удалось самостоятельно купить билет, но в следующий раз попробую."
+  ],
+  [
+    34,
+    493,
+    "legközelebb",
+    "legközelebb",
+    "Még nem sikerült egyedül jegyet vennem, de legközelebb megpróbálom.",
+    "Мне ещё не удалось самостоятельно купить билет, но в следующий раз попробую."
+  ],
+  [
+    34,
+    556,
+    "megpróbál (próbál) valamit csinálni",
+    "megpróbálom",
+    "Még nem sikerült egyedül jegyet vennem, de legközelebb megpróbálom.",
+    "Мне ещё не удалось самостоятельно купить билет, но в следующий раз попробую."
+  ],
+  [
+    34,
+    523,
+    "már",
+    "Már",
+    "Már háromszor részt vettem állásinterjún, de még nem küldtem önéletrajzot magyarul.",
+    "Я уже трижды проходил(а) собеседование, но ещё не отправлял(а) резюме на венгерском."
+  ],
+  [
+    34,
+    1129,
+    "állásinterjún részt vesz",
+    "részt vettem állásinterjún",
+    "Már háromszor részt vettem állásinterjún, de még nem küldtem önéletrajzot magyarul.",
+    "Я уже трижды проходил(а) собеседование, но ещё не отправлял(а) резюме на венгерском."
+  ],
+  [
+    34,
+    1128,
+    "önéletrajzot küld",
+    "küldtem önéletrajzot",
+    "Már háromszor részt vettem állásinterjún, de még nem küldtem önéletrajzot magyarul.",
+    "Я уже трижды проходил(а) собеседование, но ещё не отправлял(а) резюме на венгерском."
+  ],
+  [
+    34,
+    472,
+    "küld",
+    "küldtem",
+    "Már háromszor részt vettem állásinterjún, de még nem küldtem önéletrajzot magyarul.",
+    "Я уже трижды проходил(а) собеседование, но ещё не отправлял(а) резюме на венгерском."
+  ],
+  [
+    36,
+    212,
+    "felhős",
+    "felhős",
+    "Ha felhős az ég, inkább a múzeumba megyünk, nem a Tisza-partra.",
+    "Если небо облачное, мы лучше пойдём в музей, а не на берег Тисы."
+  ],
+  [
+    36,
+    128,
+    "ég",
+    "ég",
+    "Ha felhős az ég, inkább a múzeumba megyünk, nem a Tisza-partra.",
+    "Если небо облачное, мы лучше пойдём в музей, а не на берег Тисы."
+  ],
+  [
+    36,
+    363,
+    "inkább",
+    "inkább",
+    "Ha felhős az ég, inkább a múzeumba megyünk, nem a Tisza-partra.",
+    "Если небо облачное, мы лучше пойдём в музей, а не на берег Тисы."
+  ],
+  [
+    36,
+    841,
+    "Tisza-part",
+    "Tisza-partra",
+    "Ha felhős az ég, inkább a múzeumba megyünk, nem a Tisza-partra.",
+    "Если небо облачное, мы лучше пойдём в музей, а не на берег Тисы."
+  ],
+  [
+    36,
+    775,
+    "szeles",
+    "szeles",
+    "A szeles idő miatt elhalasztjuk a biciklizést; holnap valószínűleg jobb idő lesz.",
+    "Из-за ветреной погоды мы отложим велопрогулку; завтра, вероятно, погода будет лучше."
+  ],
+  [
+    36,
+    573,
+    "miatt",
+    "miatt",
+    "A szeles idő miatt elhalasztjuk a biciklizést; holnap valószínűleg jobb idő lesz.",
+    "Из-за ветреной погоды мы отложим велопрогулку; завтра, вероятно, погода будет лучше."
+  ],
+  [
+    36,
+    60,
+    "biciklizés",
+    "biciklizést",
+    "A szeles idő miatt elhalasztjuk a biciklizést; holnap valószínűleg jobb idő lesz.",
+    "Из-за ветреной погоды мы отложим велопрогулку; завтра, вероятно, погода будет лучше."
+  ],
+  [
+    36,
+    901,
+    "valószínűleg",
+    "valószínűleg",
+    "A szeles idő miatt elhalasztjuk a biciklizést; holnap valószínűleg jobb idő lesz.",
+    "Из-за ветреной погоды мы отложим велопрогулку; завтра, вероятно, погода будет лучше."
+  ],
+  [
+    37,
+    967,
+    "bútorozott",
+    "bútorozott",
+    "A bútorozott lakásban a fotel mellé tesszük az asztalt.",
+    "В меблированной квартире мы поставим стол рядом с креслом."
+  ],
+  [
+    37,
+    253,
+    "fotel",
+    "fotel",
+    "A bútorozott lakásban a fotel mellé tesszük az asztalt.",
+    "В меблированной квартире мы поставим стол рядом с креслом."
+  ],
+  [
+    37,
+    563,
+    "mellé",
+    "mellé",
+    "A bútorozott lakásban a fotel mellé tesszük az asztalt.",
+    "В меблированной квартире мы поставим стол рядом с креслом."
+  ],
+  [
+    37,
+    835,
+    "tesz",
+    "tesszük",
+    "A bútorozott lakásban a fotel mellé tesszük az asztalt.",
+    "В меблированной квартире мы поставим стол рядом с креслом."
+  ],
+  [
+    37,
+    805,
+    "szőnyeg",
+    "szőnyeg",
+    "A szőnyeg az előszobában van, a függönyt a hálószobába visszük.",
+    "Ковёр находится в прихожей, а штору мы отнесём в спальню."
+  ],
+  [
+    37,
+    162,
+    "előszoba",
+    "előszobában",
+    "A szőnyeg az előszobában van, a függönyt a hálószobába visszük.",
+    "Ковёр находится в прихожей, а штору мы отнесём в спальню."
+  ],
+  [
+    37,
+    265,
+    "függöny",
+    "függönyt",
+    "A szőnyeg az előszobában van, a függönyt a hálószobába visszük.",
+    "Ковёр находится в прихожей, а штору мы отнесём в спальню."
+  ],
+  [
+    37,
+    935,
+    "visz",
+    "visszük",
+    "A szőnyeg az előszobában van, a függönyt a hálószobába visszük.",
+    "Ковёр находится в прихожей, а штору мы отнесём в спальню."
+  ],
+  [
+    38,
+    419,
+    "kezdődik",
+    "kezdődik",
+    "Mikor kezdődik az esti tanfolyam, és meddig tart?",
+    "Когда начинаются вечерние курсы и как долго они продлятся?"
+  ],
+  [
+    38,
+    186,
+    "esti",
+    "esti",
+    "Mikor kezdődik az esti tanfolyam, és meddig tart?",
+    "Когда начинаются вечерние курсы и как долго они продлятся?"
+  ],
+  [
+    38,
+    814,
+    "tanfolyam",
+    "tanfolyam",
+    "Mikor kezdődik az esti tanfolyam, és meddig tart?",
+    "Когда начинаются вечерние курсы и как долго они продлятся?"
+  ],
+  [
+    38,
+    533,
+    "Meddig?",
+    "meddig",
+    "Mikor kezdődik az esti tanfolyam, és meddig tart?",
+    "Когда начинаются вечерние курсы и как долго они продлятся?"
+  ],
+  [
+    38,
+    464,
+    "következő",
+    "következő",
+    "A következő órán megismételjük ezt a mondatot, aztán összefoglaljuk a szöveget.",
+    "На следующем занятии мы повторим это предложение, а затем кратко перескажем текст."
+  ],
+  [
+    38,
+    1177,
+    "megismétel egy mondatot",
+    "megismételjük ezt a mondatot",
+    "A következő órán megismételjük ezt a mondatot, aztán összefoglaljuk a szöveget.",
+    "На следующем занятии мы повторим это предложение, а затем кратко перескажем текст."
+  ],
+  [
+    38,
+    1166,
+    "szöveget összefoglal",
+    "összefoglaljuk a szöveget",
+    "A következő órán megismételjük ezt a mondatot, aztán összefoglaljuk a szöveget.",
+    "На следующем занятии мы повторим это предложение, а затем кратко перескажем текст."
+  ],
+  [
+    39,
+    82,
+    "cukrászda",
+    "cukrászdában",
+    "A cukrászdában a barátnőmnek citromtortát rendelek, a virágboltban pedig egy csokor virágot veszek.",
+    "В кондитерской я закажу подруге лимонный торт, а в цветочном магазине куплю букет цветов."
+  ],
+  [
+    39,
+    80,
+    "citromtorta",
+    "citromtortát",
+    "A cukrászdában a barátnőmnek citromtortát rendelek, a virágboltban pedig egy csokor virágot veszek.",
+    "В кондитерской я закажу подруге лимонный торт, а в цветочном магазине куплю букет цветов."
+  ],
+  [
+    39,
+    933,
+    "virágbolt",
+    "virágboltban",
+    "A cukrászdában a barátnőmnek citromtortát rendelek, a virágboltban pedig egy csokor virágot veszek.",
+    "В кондитерской я закажу подруге лимонный торт, а в цветочном магазине куплю букет цветов."
+  ],
+  [
+    39,
+    93,
+    "csokor",
+    "csokor",
+    "A cukrászdában a barátnőmnek citromtortát rendelek, a virágboltban pedig egy csokor virágot veszek.",
+    "В кондитерской я закажу подруге лимонный торт, а в цветочном магазине куплю букет цветов."
+  ],
+  [
+    39,
+    266,
+    "fülbevaló",
+    "fülbevalót",
+    "A fülbevalót inkább a nővéremnek veszem, mert ő nem hord gyűrűt.",
+    "Серьги я лучше куплю старшей сестре, потому что она не носит колец."
+  ],
+  [
+    39,
+    363,
+    "inkább",
+    "inkább",
+    "A fülbevalót inkább a nővéremnek veszem, mert ő nem hord gyűrűt.",
+    "Серьги я лучше куплю старшей сестре, потому что она не носит колец."
+  ],
+  [
+    39,
+    296,
+    "gyűrű",
+    "gyűrűt",
+    "A fülbevalót inkább a nővéremnek veszem, mert ő nem hord gyűrűt.",
+    "Серьги я лучше куплю старшей сестре, потому что она не носит колец."
+  ],
+  [
+    40,
+    857,
+    "túl",
+    "túl",
+    "Ha túl zsúfolt a konditerem, inkább a parkban futok.",
+    "Если в тренажёрном зале слишком людно, я лучше побегаю в парке."
+  ],
+  [
+    40,
+    448,
+    "konditerem",
+    "konditerem",
+    "Ha túl zsúfolt a konditerem, inkább a parkban futok.",
+    "Если в тренажёрном зале слишком людно, я лучше побегаю в парке."
+  ],
+  [
+    40,
+    263,
+    "fut",
+    "futok",
+    "Ha túl zsúfolt a konditerem, inkább a parkban futok.",
+    "Если в тренажёрном зале слишком людно, я лучше побегаю в парке."
+  ],
+  [
+    40,
+    363,
+    "inkább",
+    "inkább",
+    "Ha túl zsúfolt a konditerem, inkább a parkban futok.",
+    "Если в тренажёрном зале слишком людно, я лучше побегаю в парке."
+  ],
+  [
+    40,
+    285,
+    "gyakran",
+    "gyakran",
+    "A barátommal gyakran teniszezünk, de ma az uszodába megyünk.",
+    "Мы с другом часто играем в теннис, но сегодня пойдём в бассейн."
+  ],
+  [
+    40,
+    826,
+    "teniszezik",
+    "teniszezünk",
+    "A barátommal gyakran teniszezünk, de ma az uszodába megyünk.",
+    "Мы с другом часто играем в теннис, но сегодня пойдём в бассейн."
+  ],
+  [
+    40,
+    879,
+    "uszoda",
+    "uszodába",
+    "A barátommal gyakran teniszezünk, de ma az uszodába megyünk.",
+    "Мы с другом часто играем в теннис, но сегодня пойдём в бассейн."
+  ],
+  [
+    41,
+    459,
+    "könyvesbolt",
+    "könyvesbolt",
+    "A könyvesbolt a templom mögött van, a tér felől könnyű megtalálni.",
+    "Книжный магазин находится за церковью, его легко найти со стороны площади."
+  ],
+  [
+    41,
+    824,
+    "templom",
+    "templom",
+    "A könyvesbolt a templom mögött van, a tér felől könnyű megtalálni.",
+    "Книжный магазин находится за церковью, его легко найти со стороны площади."
+  ],
+  [
+    41,
+    589,
+    "mögött",
+    "mögött",
+    "A könyvesbolt a templom mögött van, a tér felől könnyű megtalálni.",
+    "Книжный магазин находится за церковью, его легко найти со стороны площади."
+  ],
+  [
+    41,
+    828,
+    "tér",
+    "tér",
+    "A könyvesbolt a templom mögött van, a tér felől könnyű megtalálni.",
+    "Книжный магазин находится за церковью, его легко найти со стороны площади."
+  ],
+  [
+    41,
+    651,
+    "pályaudvar",
+    "pályaudvarnál",
+    "A pályaudvarnál szálljon le a buszról, a parkoló mellett forduljon jobbra!",
+    "У вокзала выйдите из автобуса, затем поверните направо рядом с парковкой!"
+  ],
+  [
+    41,
+    502,
+    "leszáll (száll) a buszról",
+    "szálljon le a buszról",
+    "A pályaudvarnál szálljon le a buszról, a parkoló mellett forduljon jobbra!",
+    "У вокзала выйдите из автобуса, затем поверните направо рядом с парковкой!"
+  ],
+  [
+    41,
+    660,
+    "parkoló",
+    "parkoló",
+    "A pályaudvarnál szálljon le a buszról, a parkoló mellett forduljon jobbra!",
+    "У вокзала выйдите из автобуса, затем поверните направо рядом с парковкой!"
+  ],
+  [
+    41,
+    251,
+    "fordul",
+    "forduljon",
+    "A pályaudvarnál szálljon le a buszról, a parkoló mellett forduljon jobbra!",
+    "У вокзала выйдите из автобуса, затем поверните направо рядом с парковкой!"
+  ],
+  [
+    42,
+    221,
+    "felszáll (száll) a buszra",
+    "szállj fel a buszra",
+    "Az állomásnál szállj fel a buszra, és a végállomáson szállj le a buszról!",
+    "Сядь в автобус у вокзала и выйди на конечной остановке!"
+  ],
+  [
+    42,
+    1086,
+    "végállomás",
+    "végállomáson",
+    "Az állomásnál szállj fel a buszra, és a végállomáson szállj le a buszról!",
+    "Сядь в автобус у вокзала и выйди на конечной остановке!"
+  ],
+  [
+    42,
+    502,
+    "leszáll (száll) a buszról",
+    "szállj le a buszról",
+    "Az állomásnál szállj fel a buszra, és a végállomáson szállj le a buszról!",
+    "Сядь в автобус у вокзала и выйди на конечной остановке!"
+  ],
+  [
+    42,
+    472,
+    "küld",
+    "küldjek",
+    "A kollégám azt kérte, hogy küldjek neki üzenetet, ha késik a vonat.",
+    "Коллега попросил(а) меня отправить ему/ей сообщение, если поезд опаздывает."
+  ],
+  [
+    42,
+    891,
+    "üzenet",
+    "üzenetet",
+    "A kollégám azt kérte, hogy küldjek neki üzenetet, ha késik a vonat.",
+    "Коллега попросил(а) меня отправить ему/ей сообщение, если поезд опаздывает."
+  ],
+  [
+    42,
+    412,
+    "késik",
+    "késik",
+    "A kollégám azt kérte, hogy küldjek neki üzenetet, ha késik a vonat.",
+    "Коллега попросил(а) меня отправить ему/ей сообщение, если поезд опаздывает."
+  ],
+  [
+    43,
+    106,
+    "diákjegy",
+    "diákjegyhez",
+    "A diákjegyhez be kell mutatni a diákigazolványt, a többi látogatónak teljes árú jegyet kell vennie.",
+    "Для льготного билета нужно предъявить студенческий или ученический билет, остальным посетителям нужно купить билет по полной цене."
+  ],
+  [
+    43,
+    105,
+    "diákigazolvány",
+    "diákigazolványt",
+    "A diákjegyhez be kell mutatni a diákigazolványt, a többi látogatónak teljes árú jegyet kell vennie.",
+    "Для льготного билета нужно предъявить студенческий или ученический билет, остальным посетителям нужно купить билет по полной цене."
+  ],
+  [
+    43,
+    484,
+    "látogató",
+    "látogatónak",
+    "A diákjegyhez be kell mutatni a diákigazolványt, a többi látogatónak teljes árú jegyet kell vennie.",
+    "Для льготного билета нужно предъявить студенческий или ученический билет, остальным посетителям нужно купить билет по полной цене."
+  ],
+  [
+    43,
+    759,
+    "szabad",
+    "Szabad",
+    "Szabad jegyzetelni, de tilos lefényképezni a ritka könyveket.",
+    "Можно делать заметки, но запрещено фотографировать редкие книги."
+  ],
+  [
+    43,
+    840,
+    "tilos",
+    "tilos",
+    "Szabad jegyzetelni, de tilos lefényképezni a ritka könyveket.",
+    "Можно делать заметки, но запрещено фотографировать редкие книги."
+  ],
+  [
+    43,
+    489,
+    "lefényképez (fényképez) valamit",
+    "lefényképezni",
+    "Szabad jegyzetelni, de tilos lefényképezni a ritka könyveket.",
+    "Можно делать заметки, но запрещено фотографировать редкие книги."
+  ],
+  [
+    44,
+    1066,
+    "vásárlói vélemény",
+    "vásárlói vélemények",
+    "A vásárlói vélemények alapján választok, de a szállítási díjat is ellenőrzöm.",
+    "Я выбираю на основе отзывов покупателей, но также проверяю стоимость доставки."
+  ],
+  [
+    44,
+    899,
+    "választ",
+    "választok",
+    "A vásárlói vélemények alapján választok, de a szállítási díjat is ellenőrzöm.",
+    "Я выбираю на основе отзывов покупателей, но также проверяю стоимость доставки."
+  ],
+  [
+    44,
+    1068,
+    "szállítási díj",
+    "szállítási díjat",
+    "A vásárlói vélemények alapján választok, de a szállítási díjat is ellenőrzöm.",
+    "Я выбираю на основе отзывов покупателей, но также проверяю стоимость доставки."
+  ],
+  [
+    44,
+    1030,
+    "banki átutalás",
+    "Banki átutalással",
+    "Banki átutalással fizetek, de előtte ellenőrzöm a rendelési számot; csak utána indítom az átutalást.",
+    "Я плачу банковским переводом, но сначала проверяю номер заказа и лишь затем отправляю перевод."
+  ],
+  [
+    44,
+    1070,
+    "rendelési szám",
+    "rendelési számot",
+    "Banki átutalással fizetek, de előtte ellenőrzöm a rendelési számot; csak utána indítom az átutalást.",
+    "Я плачу банковским переводом, но сначала проверяю номер заказа и лишь затем отправляю перевод."
+  ],
+  [
+    44,
+    1029,
+    "átutalást indít",
+    "indítom az átutalást",
+    "Banki átutalással fizetek, de előtte ellenőrzöm a rendelési számot; csak utána indítom az átutalást.",
+    "Я плачу банковским переводом, но сначала проверяю номер заказа и лишь затем отправляю перевод."
+  ],
+  [
+    45,
+    1196,
+    "egyelőre",
+    "Egyelőre",
+    "Egyelőre nem tud kijönni a szerelő, mert máshol dolgozik; nálunk még mindig csöpög a csap.",
+    "Пока мастер не может приехать, потому что работает в другом месте; у нас всё ещё капает кран."
+  ],
+  [
+    45,
+    784,
+    "szerelő",
+    "szerelő",
+    "Egyelőre nem tud kijönni a szerelő, mert máshol dolgozik; nálunk még mindig csöpög a csap.",
+    "Пока мастер не может приехать, потому что работает в другом месте; у нас всё ещё капает кран."
+  ],
+  [
+    45,
+    1055,
+    "csöpög a csap",
+    "csöpög a csap",
+    "Egyelőre nem tud kijönni a szerelő, mert máshol dolgozik; nálunk még mindig csöpög a csap.",
+    "Пока мастер не может приехать, потому что работает в другом месте; у нас всё ещё капает кран."
+  ],
+  [
+    45,
+    163,
+    "elromlik (romlik)",
+    "elromlik",
+    "Ha hétfőn elromlik a bojler, előre szólok a szomszédomnak, és szerelőt hívok.",
+    "Если в понедельник сломается водонагреватель, я заранее предупрежу соседа и вызову мастера."
+  ],
+  [
+    45,
+    1184,
+    "előre szól",
+    "előre szólok",
+    "Ha hétfőn elromlik a bojler, előre szólok a szomszédomnak, és szerelőt hívok.",
+    "Если в понедельник сломается водонагреватель, я заранее предупрежу соседа и вызову мастера."
+  ],
+  [
+    45,
+    799,
+    "szomszéd",
+    "szomszédomnak",
+    "Ha hétfőn elromlik a bojler, előre szólok a szomszédomnak, és szerelőt hívok.",
+    "Если в понедельник сломается водонагреватель, я заранее предупрежу соседа и вызову мастера."
+  ],
+  [
+    45,
+    1056,
+    "szerelőt hív",
+    "szerelőt hívok",
+    "Ha hétfőn elromlik a bojler, előre szólok a szomszédomnak, és szerelőt hívok.",
+    "Если в понедельник сломается водонагреватель, я заранее предупрежу соседа и вызову мастера."
+  ]
+];
+
+ assert.equal(reviewedPriorPairs.length,67);
+ assert.equal(new Set(reviewedPriorPairs.map(r=>r[1])).size,67);
+ for(const [lesson,index,head,form,hu,ru,active] of reviewedPriorPairs){
+  assert.equal(base[index][0],head);
+  const pairs=active?materials[lesson-1].modelPairs:materials[lesson-1].visiblePairs;
+  const pair=pairs.find(r=>r[0]===hu&&r[1]===ru);
+  assert(pair&&inText(form,hu),head+' exact existing bilingual pair');
+  evidence(index,lesson,active?'reviewed-active-model':'reviewed-existing-context',form,[pair]);
+  (byEntry[index].reviewedPriorPairs??=[]).push({lesson,hu,ru,active});
+ }
+ assert.equal(lateWave.length,79);
+ assert.equal(new Set(lateWave.map(r=>r[1])).size,75);
+ for(const [lesson,index,head,form,hu,ru] of lateWave){
+  assert.equal(base[index][0],head);
+  const pair=courses.A2[lesson-1].grammarTable.slice(-2).find(r=>r[0]===hu&&r[1]===ru);
+  assert(pair&&inText(form,hu),head+' exact late active model');
+  evidence(index,lesson,'reviewed-active-model',form,[pair]);
+  (byEntry[index].reviewedActiveWave??=[]).push({lesson,form,hu,ru});
+  (byEntry[index].reviewedLateWave??=[]).push({lesson,form,hu,ru});
+ }
+ const busPrompt=courses.A2[41].composition[1];
+ for(const [index,prompt] of [[221,'где сесть в автобус'],[502,'где выйти'],[1086,'до конечной остановки']]){
+  const source=byEntry[index].reviewedActiveWave?.find(x=>x.lesson===25);
+  assert(source&&busPrompt.includes('Альтернативная проверка памяти')&&busPrompt.includes('прежде чем смотреть на примеры')&&busPrompt.includes(prompt));
+  (byEntry[index].laterRecall??=[]).push({earlier:25,later:42,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'active-wave-model'});
+ }
+ console.error('PASS: 67 exact previously unconfirmed HU/RU pairs, 79 late active links, 3 bus alternative recall anchors.');
  const rows=byEntry.slice(0,1200);
  // Recalculate the previously reported raw union with the reviewed active-wave inflections included.
- report.base.cardContextOrReviewed=rows.filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive||r.reviewedExistingContext||r.reviewedActiveWave?.length).length;
- report.base.activeExactOrReviewed=rows.filter(r=>r.active.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive||r.reviewedActiveWave?.length).length;
+ report.base.cardContextOrReviewed=rows.filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive||r.reviewedExistingContext||r.reviewedPriorPairs?.length||r.reviewedActiveWave?.length).length;
+ report.base.activeExactOrReviewed=rows.filter(r=>r.active.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive||r.reviewedPriorPairs?.some(x=>x.active)||r.reviewedActiveWave?.length).length;
 
- const modelLessons=r=>new Set([...r.active,r.reviewed?.lesson,r.reviewedProduction?.lesson,r.reviewedMiddleProduction?.lesson,r.reviewedExistingActive?.lesson,...(r.reviewedActiveWave||[]).map(x=>x.lesson)].filter(Boolean));
+ const modelLessons=r=>new Set([...r.active,r.reviewed?.lesson,r.reviewedProduction?.lesson,r.reviewedMiddleProduction?.lesson,r.reviewedExistingActive?.lesson,...(r.reviewedActiveWave||[]).map(x=>x.lesson),...(r.reviewedPriorPairs||[]).filter(x=>x.active).map(x=>x.lesson)].filter(Boolean));
  const candidates=rows.filter(r=>modelLessons(r).size);
  report.base.meaningAndRecall={
   rawActiveCandidates:candidates.length,
@@ -3799,6 +5068,12 @@ if(!process.env.A2_VOCAB_SOURCE){
   cleanHeadwordCardOrContext:rows.filter(r=>r.required.length||r.optional.length||r.cleanContext.length).length,
   confirmedBilingualSense:rows.filter(r=>r.senseEvidence?.length).length,
   confirmedActiveModelSense:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model')).length,
+  reviewedPriorPairRows:rows.filter(r=>r.reviewedPriorPairs?.length).length,
+  reviewedLateWaveRows:rows.filter(r=>r.reviewedLateWave?.length).length,
+  confirmedActiveMultipleLessons:rows.filter(r=>new Set((r.senseEvidence||[]).filter(e=>e.kind==='reviewed-active-model').map(e=>e.lesson)).size>=2).length,
+  confirmedActiveWithLaterPrompt:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model')&&r.laterRecall?.length).length,
+  // This measures wording/links, NOT hidden-model retrieval or learner mastery.
+  promptedRecallRows:rows.filter(r=>r.laterRecall?.length).length,
   activeWaveRows:rows.filter(r=>r.reviewedActiveWave?.length).length,
   selectionToActiveWaveRows:rows.filter(r=>r.reviewedSelection&&r.reviewedActiveWave?.length).length,
   confirmedSelectionSense:rows.filter(r=>r.reviewedSelection).length,
