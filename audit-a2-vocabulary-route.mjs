@@ -2410,8 +2410,406 @@ if(!process.env.A2_VOCAB_SOURCE){
     "Этот свитер тоньше другого."
   ]
 ]);
- assert.equal(sprintSelection.length,136);
- assert.equal(new Set(sprintSelection.map(r=>r[1])).size,136);
+ sprintSelection.push(...[
+  [
+    32,
+    653,
+    "panzió",
+    "Két éjszakát töltünk egy ___. (в пансионе)",
+    "panzióban",
+    "Két éjszakát töltünk egy panzióban.",
+    "Мы проведём две ночи в пансионе."
+  ],
+  [
+    32,
+    854,
+    "törölköző",
+    "Kaphatnék még egy ___? (полотенце)",
+    "törölközőt",
+    "Kaphatnék még egy törölközőt?",
+    "Можно мне ещё одно полотенце?"
+  ],
+  [
+    32,
+    1105,
+    "szobát cserél",
+    "Szeretnénk ___ cserélni. (номер)",
+    "szobát",
+    "Szeretnénk szobát cserélni.",
+    "Мы хотели бы поменять номер."
+  ],
+  [
+    32,
+    248,
+    "folyosó",
+    "A szobánkból a ___ megyünk ki. (в коридор)",
+    "folyosóra",
+    "A szobánkból a folyosóra megyünk ki.",
+    "Мы выходим из номера в коридор."
+  ],
+  [
+    33,
+    611,
+    "nemrég",
+    "___ költöztem ide. (недавно)",
+    "Nemrég",
+    "Nemrég költöztem ide.",
+    "Я недавно переехал(а) сюда."
+  ],
+  [
+    33,
+    885,
+    "utoljára",
+    "Mikor beszéltünk ___? (в последний раз)",
+    "utoljára",
+    "Mikor beszéltünk utoljára?",
+    "Когда мы разговаривали в последний раз?"
+  ],
+  [
+    33,
+    700,
+    "régóta",
+    "___ itt dolgozom. (давно)",
+    "Régóta",
+    "Régóta itt dolgozom.",
+    "Я давно здесь работаю."
+  ],
+  [
+    33,
+    192,
+    "ezelőtt",
+    "Öt évvel ___ találkoztunk először. (назад)",
+    "ezelőtt",
+    "Öt évvel ezelőtt találkoztunk először.",
+    "Мы впервые встретились пять лет назад."
+  ],
+  [
+    34,
+    157,
+    "elkezd (kezd) valamit",
+    "Tavaly ___ magyarul tanulni. (начал/начала)",
+    "elkezdtem",
+    "Tavaly elkezdtem magyarul tanulni.",
+    "В прошлом году я начал(а) учить венгерский."
+  ],
+  [
+    34,
+    1,
+    "abbahagy (hagy)",
+    "Nem szeretném ___ a tanulást. (прекращать)",
+    "abbahagyni",
+    "Nem szeretném abbahagyni a tanulást.",
+    "Я не хотел(а) бы прекращать учёбу."
+  ],
+  [
+    34,
+    145,
+    "él",
+    "Három éve Magyarországon ___. (живу)",
+    "élek",
+    "Három éve Magyarországon élek.",
+    "Я живу в Венгрии три года."
+  ],
+  [
+    34,
+    735,
+    "sikeres",
+    "A vizsgám ___ volt. (успешный)",
+    "sikeres",
+    "A vizsgám sikeres volt.",
+    "Я успешно сдал(а) экзамен."
+  ],
+  [
+    35,
+    802,
+    "szótár",
+    "A nehéz szót a ___ keresem meg. (в словаре)",
+    "szótárban",
+    "A nehéz szót a szótárban keresem meg.",
+    "Я ищу трудное слово в словаре."
+  ],
+  [
+    35,
+    632,
+    "oldal",
+    "Tíz ___ olvastam el. (страниц)",
+    "oldalt",
+    "Tíz oldalt olvastam el.",
+    "Я прочитал(а) десять страниц."
+  ],
+  [
+    35,
+    250,
+    "fordít",
+    "Ezt a mondatot oroszra ___. (перевожу)",
+    "fordítom",
+    "Ezt a mondatot oroszra fordítom.",
+    "Я перевожу это предложение на русский."
+  ],
+  [
+    35,
+    708,
+    "rész",
+    "Az első ___ olvasom el. (часть)",
+    "részt",
+    "Az első részt olvasom el.",
+    "Я прочитаю первую часть."
+  ],
+  [
+    36,
+    212,
+    "felhős",
+    "Ma ___ az ég. (облачное)",
+    "felhős",
+    "Ma felhős az ég.",
+    "Сегодня облачное небо."
+  ],
+  [
+    36,
+    315,
+    "havazik",
+    "Ha holnap ___, otthon maradunk. (будет идти снег)",
+    "havazik",
+    "Ha holnap havazik, otthon maradunk.",
+    "Если завтра будет идти снег, мы останемся дома."
+  ],
+  [
+    36,
+    775,
+    "szeles",
+    "A ___ idő miatt nem megyünk biciklizni. (ветреная)",
+    "szeles",
+    "A szeles idő miatt nem megyünk biciklizni.",
+    "Из-за ветреной погоды мы не поедем кататься на велосипеде."
+  ],
+  [
+    36,
+    191,
+    "évszak",
+    "Melyik ___ a kedvenced? (время года)",
+    "évszak",
+    "Melyik évszak a kedvenced?",
+    "Какое твоё любимое время года?"
+  ],
+  [
+    39,
+    296,
+    "gyűrű",
+    "Egy ezüst ___ szeretnék venni. (кольцо)",
+    "gyűrűt",
+    "Egy ezüst gyűrűt szeretnék venni.",
+    "Я хотел(а) бы купить серебряное кольцо."
+  ],
+  [
+    39,
+    266,
+    "fülbevaló",
+    "Két ___ választottam. (серьги)",
+    "fülbevalót",
+    "Két fülbevalót választottam.",
+    "Я выбрал(а) две серьги."
+  ],
+  [
+    39,
+    93,
+    "csokor",
+    "Viszek egy ___ virágot. (букет)",
+    "csokor",
+    "Viszek egy csokor virágot.",
+    "Я принесу букет цветов."
+  ],
+  [
+    39,
+    909,
+    "váza",
+    "Van otthon egy szép ___? (ваза)",
+    "váza",
+    "Van otthon egy szép váza?",
+    "Есть дома красивая ваза?"
+  ],
+  [
+    40,
+    263,
+    "fut",
+    "Hetente háromszor ___. (бегаю)",
+    "futok",
+    "Hetente háromszor futok.",
+    "Я бегаю три раза в неделю."
+  ],
+  [
+    40,
+    448,
+    "konditerem",
+    "Munka után a ___ edzek. (в тренажёрном зале)",
+    "konditeremben",
+    "Munka után a konditeremben edzek.",
+    "После работы я тренируюсь в спортзале."
+  ],
+  [
+    40,
+    826,
+    "teniszezik",
+    "Tudsz ___? (играть в теннис)",
+    "teniszezni",
+    "Tudsz teniszezni?",
+    "Ты умеешь играть в теннис?"
+  ],
+  [
+    40,
+    879,
+    "uszoda",
+    "Szombaton az ___ találkozunk. (в бассейне)",
+    "uszodában",
+    "Szombaton az uszodában találkozunk.",
+    "В субботу мы встретимся в бассейне."
+  ],
+  [
+    41,
+    570,
+    "Merre?",
+    "___ van a pályaudvar? (в какую сторону)",
+    "Merre",
+    "Merre van a pályaudvar?",
+    "В какой стороне вокзал?"
+  ],
+  [
+    41,
+    251,
+    "fordul",
+    "A sarkon ___ jobbra! (поверните)",
+    "forduljon",
+    "A sarkon forduljon jobbra!",
+    "На углу поверните направо!"
+  ],
+  [
+    41,
+    589,
+    "mögött",
+    "A könyvtár a bank ___ van. (позади)",
+    "mögött",
+    "A könyvtár a bank mögött van.",
+    "Библиотека находится за банком."
+  ],
+  [
+    41,
+    23,
+    "átmegy (megy)",
+    "A téren ___ kell mennünk. (перейти)",
+    "át",
+    "A téren át kell mennünk.",
+    "Нам нужно перейти площадь."
+  ],
+  [
+    43,
+    840,
+    "tilos",
+    "Itt ___ fényképezni. (запрещено)",
+    "tilos",
+    "Itt tilos fényképezni.",
+    "Здесь запрещено фотографировать."
+  ],
+  [
+    43,
+    759,
+    "szabad",
+    "___ itt leülni? (можно)",
+    "Szabad",
+    "Szabad itt leülni?",
+    "Здесь можно сесть?"
+  ],
+  [
+    43,
+    484,
+    "látogató",
+    "Minden ___ kap egy térképet. (посетитель)",
+    "látogató",
+    "Minden látogató kap egy térképet.",
+    "Каждый посетитель получает карту."
+  ],
+  [
+    43,
+    312,
+    "használ",
+    "A teremben nem szabad ___ a telefont. (пользоваться)",
+    "használni",
+    "A teremben nem szabad használni a telefont.",
+    "В зале нельзя пользоваться телефоном."
+  ],
+  [
+    44,
+    1066,
+    "vásárlói vélemény",
+    "Elolvastam három ___ a termékről. (отзыва покупателя)",
+    "vásárlói véleményt",
+    "Elolvastam három vásárlói véleményt a termékről.",
+    "Я прочитал(а) три отзыва покупателей о товаре."
+  ],
+  [
+    44,
+    1069,
+    "ingyenes szállítás",
+    "Ennél a terméknél ___ van? (бесплатная доставка)",
+    "ingyenes szállítás",
+    "Ennél a terméknél ingyenes szállítás van?",
+    "У этого товара бесплатная доставка?"
+  ],
+  [
+    44,
+    1079,
+    "részletre fizet",
+    "Lehet ___ fizetni? (в рассрочку)",
+    "részletre",
+    "Lehet részletre fizetni?",
+    "Можно заплатить в рассрочку?"
+  ],
+  [
+    44,
+    1030,
+    "banki átutalás",
+    "___ szeretnék fizetni. (банковским переводом)",
+    "Banki átutalással",
+    "Banki átutalással szeretnék fizetni.",
+    "Я хотел(а) бы заплатить банковским переводом."
+  ],
+  [
+    45,
+    137,
+    "egymás",
+    "Gyakran segítünk ___. (друг другу)",
+    "egymásnak",
+    "Gyakran segítünk egymásnak.",
+    "Мы часто помогаем друг другу."
+  ],
+  [
+    45,
+    939,
+    "visszajön (jön)",
+    "Holnap ___ a könyvért. (вернусь)",
+    "visszajövök",
+    "Holnap visszajövök a könyvért.",
+    "Завтра я вернусь за книгой."
+  ],
+  [
+    45,
+    945,
+    "zavar",
+    "Nem szeretnélek ___. (беспокоить)",
+    "zavarni",
+    "Nem szeretnélek zavarni.",
+    "Я не хотел(а) бы тебя беспокоить."
+  ],
+  [
+    45,
+    628,
+    "nyugodtan",
+    "___ kérj tőlem segítséget! (не стесняйся)",
+    "Nyugodtan",
+    "Nyugodtan kérj tőlem segítséget!",
+    "Не стесняйся просить у меня помощи!"
+  ]
+]);
+ assert.equal(sprintSelection.length,180);
+ assert.equal(new Set(sprintSelection.map(r=>r[1])).size,180);
  for(const [lesson,index,head,prompt,right,hu,ru] of sprintSelection){
   assert.equal(base[index][0],head);
   const items=env.window.A2GrammarDrills[ids[lesson-1]];
@@ -2422,6 +2820,58 @@ if(!process.env.A2_VOCAB_SOURCE){
   assert(item.at(-1).startsWith(hu+' — '+ru+' '),head+' exact bilingual feedback');
   evidence(index,lesson,'reviewed-selection',hu,[[hu,ru]]);
   byEntry[index].reviewedSelection={lesson,prompt,right,hu,ru};
+ }
+ const recapSelections=[
+  [
+    46,
+    1017,
+    "űrlapot kitölt",
+    "A hivatalban ki kell töltenünk egy ___. (бланк)",
+    "űrlapot",
+    "A hivatalban ki kell töltenünk egy űrlapot.",
+    "В учреждении нам нужно заполнить бланк."
+  ],
+  [
+    46,
+    1085,
+    "jegyellenőr",
+    "A buszon a ___ elkérte a jegyemet. (контролёр)",
+    "jegyellenőr",
+    "A buszon a jegyellenőr elkérte a jegyemet.",
+    "В автобусе контролёр попросил предъявить мой билет."
+  ],
+  [
+    46,
+    1132,
+    "rugalmas munkaidő",
+    "Olyan állást keresek, ahol ___ van. (гибкий рабочий график)",
+    "rugalmas munkaidő",
+    "Olyan állást keresek, ahol rugalmas munkaidő van.",
+    "Я ищу работу с гибким рабочим графиком."
+  ],
+  [
+    46,
+    1152,
+    "fájlt feltölt",
+    "Már ___ a fájlt a rendszerbe. (загрузил/загрузила)",
+    "feltöltöttem",
+    "Már feltöltöttem a fájlt a rendszerbe.",
+    "Я уже загрузил(а) файл в систему."
+  ]
+];
+ assert.equal(recapSelections.length,4);
+ for(const [lesson,index,head,prompt,right,hu,ru] of recapSelections){
+  const source=byEntry[index].reviewedSelection;
+  assert(source&&source.lesson<lesson&&lesson===46);
+  assert.equal(base[index][0],head);
+  const items=env.window.A2GrammarDrills[ids[lesson-1]];
+  assert.equal(items.length,8);
+  const item=items.slice(4).find(x=>x[0]===prompt&&x[1]===right);
+  assert(item&&new Set(item.slice(1,-1)).size===3);
+  assert.equal(prompt.split(' (')[0].replace('___',right),hu);
+  assert(item.at(-1).startsWith(hu+' — '+ru+' '));
+  evidence(index,lesson,'reviewed-repeat-selection',hu,[[hu,ru]]);
+  byEntry[index].reviewedRepeatSelection={lesson,earlier:source.lesson,prompt,right,hu,ru};
  }
  // An earlier token collision is still not evidence for the other sense;
  // now the previously missing sense has its own explicit selection feedback.
@@ -2538,6 +2988,56 @@ if(!process.env.A2_VOCAB_SOURCE){
     "нужно обновить приложение"
   ]
 ]);
+ selectionRecall.push(...[
+  [
+    157,
+    34,
+    37,
+    "начали упаковывать вещи"
+  ],
+  [
+    1,
+    34,
+    37,
+    "прекратить работу"
+  ],
+  [
+    611,
+    33,
+    39,
+    "недавно встретили друга"
+  ],
+  [
+    700,
+    33,
+    39,
+    "давно живёт в Венгрии"
+  ],
+  [
+    315,
+    36,
+    42,
+    "что идёт снег"
+  ],
+  [
+    775,
+    36,
+    42,
+    "из-за ветреной погоды"
+  ],
+  [
+    802,
+    35,
+    43,
+    "пользоваться словарём"
+  ],
+  [
+    632,
+    35,
+    43,
+    "прочитать десять страниц"
+  ]
+]);
  for(const [index,earlier,later,prompt] of selectionRecall){
   const source=byEntry[index].reviewedSelection;
   assert(source&&source.lesson===earlier&&later>earlier);
@@ -2545,7 +3045,7 @@ if(!process.env.A2_VOCAB_SOURCE){
   assert(target.includes('прежде чем смотреть на примеры')&&target.includes(prompt),prompt);
   (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'selection-feedback'});
  }
- console.error('PASS: 136 separate lexical selections and 24 later oral recall links; four formerly ambiguous meanings have explicit new evidence.');
+ console.error('PASS: 180 separate lexical selections, 4 recap repetitions and 32 later oral recall links; four formerly ambiguous meanings have explicit new evidence.');
  const rows=byEntry.slice(0,1200);
  const modelLessons=r=>new Set([...r.active,r.reviewed?.lesson,r.reviewedProduction?.lesson,r.reviewedMiddleProduction?.lesson,r.reviewedExistingActive?.lesson].filter(Boolean));
  const candidates=rows.filter(r=>modelLessons(r).size);
@@ -2558,6 +3058,7 @@ if(!process.env.A2_VOCAB_SOURCE){
   confirmedBilingualSense:rows.filter(r=>r.senseEvidence?.length).length,
   confirmedActiveModelSense:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model')).length,
   confirmedSelectionSense:rows.filter(r=>r.reviewedSelection).length,
+  reviewedRepeatSelectionRows:rows.filter(r=>r.reviewedRepeatSelection).length,
   selectionToLaterRecallRows:rows.filter(r=>r.laterRecall?.some(x=>x.sourceKind==='selection-feedback')).length,
   reviewedLaterRecallRows:rows.filter(r=>r.laterRecall?.length).length,
   beforeExamplesRecallRows:rows.filter(r=>r.laterRecall?.some(x=>x.beforeExamples)).length
