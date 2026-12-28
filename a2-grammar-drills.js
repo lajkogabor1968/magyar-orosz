@@ -2063,3 +2063,374 @@ window.A2GrammarDrills={
   window.A2GrammarDrills[id]=[...original,...items];
  }
 })();
+
+// Third optional A2 lexical sprint: original and previous items remain unchanged.
+(function(){
+ const extra={
+  "culture-leisure": [
+    [
+      "Szabadidőmben ___. (играю на гитаре)",
+      "gitározom",
+      "gitározol",
+      "gitározni",
+      "Szabadidőmben gitározom. — В свободное время я играю на гитаре. Первое лицо: gitározom."
+    ],
+    [
+      "Szeretek ___ hallgatni. (классическую музыку)",
+      "klasszikus zenét",
+      "klasszikus zene",
+      "klasszikus zenével",
+      "Szeretek klasszikus zenét hallgatni. — Я люблю слушать классическую музыку. hallgat + объект на -t."
+    ],
+    [
+      "A barátom ___. (музыкант)",
+      "zenész",
+      "zenészt",
+      "zenésszel",
+      "A barátom zenész. — Мой друг — музыкант. Именная часть сказуемого без van в третьем лице настоящего времени."
+    ],
+    [
+      "Ki ez a ___? (актёр)",
+      "színész",
+      "színészt",
+      "színésznek",
+      "Ki ez a színész? — Кто этот актёр? Подлежащее без -t."
+    ]
+  ],
+  "emotions": [
+    [
+      "___ vagyok magamra. (сердит)",
+      "Mérges",
+      "Mérgesen",
+      "Mérgesnek",
+      "Mérges vagyok magamra. — Я сержусь на себя. mérges valakire — сердиться на кого-либо."
+    ],
+    [
+      "Nagyon ___ a jó hírnek. (радуюсь)",
+      "örülök",
+      "örülsz",
+      "örülni",
+      "Nagyon örülök a jó hírnek. — Я очень рад(а) хорошей новости. örül + -nak/-nek: a jó hírnek."
+    ],
+    [
+      "___ vagyok a lányomra. (горжусь)",
+      "Büszke",
+      "Büszkén",
+      "Büszkének",
+      "Büszke vagyok a lányomra. — Я горжусь своей дочерью. büszke valakire — гордиться кем-либо."
+    ],
+    [
+      "___ volt ez a nap. (ужасный)",
+      "Borzalmas",
+      "Borzalmasan",
+      "Borzalmasat",
+      "Borzalmas volt ez a nap. — Это был ужасный день. Именное сказуемое borzalmas без наречного -an."
+    ]
+  ],
+  "technology": [
+    [
+      "Hogyan tudok ___ egy fájlt? (загрузить)",
+      "feltölteni",
+      "feltöltök",
+      "feltöltöm",
+      "Hogyan tudok feltölteni egy fájlt? — Как я могу загрузить файл? После tudok инфинитив feltölteni; egy fájlt — объект."
+    ],
+    [
+      "Meg tudja ___ a képernyőt? (включить демонстрацию)",
+      "osztani",
+      "osztja",
+      "osztok",
+      "Meg tudja osztani a képernyőt? — Не могли бы вы включить демонстрацию экрана? megoszt + képernyőt; tudja разъединяет приставку meg."
+    ],
+    [
+      "Hogyan állíthatom vissza az ___? (забытый пароль)",
+      "elfelejtett jelszavamat",
+      "elfelejtett jelszavam",
+      "elfelejtett jelszavammal",
+      "Hogyan állíthatom vissza az elfelejtett jelszavamat? — Как восстановить забытый пароль? elfelejtett jelszó — забытый пароль; jelszavamat — мой пароль как прямое дополнение на -t."
+    ],
+    [
+      "___ kell az alkalmazást. (обновить)",
+      "Frissíteni",
+      "Frissítem",
+      "Frissíted",
+      "Frissíteni kell az alkalmazást. — Нужно обновить приложение. kell + инфинитив; alkalmazást frissít — обновлять приложение."
+    ]
+  ],
+  "wishes": [
+    [
+      "Szeretnék egy évig ___ dolgozni. (за границей)",
+      "külföldön",
+      "külföldre",
+      "külföldről",
+      "Szeretnék egy évig külföldön dolgozni. — Я хотел(а) бы год поработать за границей. Hol? — külföldön."
+    ],
+    [
+      "Jövőre a Balatonnál szeretnénk ___. (провести летний отпуск)",
+      "nyaralni",
+      "nyaralunk",
+      "nyaraltunk",
+      "Jövőre a Balatonnál szeretnénk nyaralni. — В следующем году мы хотели бы отдохнуть летом на Балатоне. szeretnénk + инфинитив."
+    ],
+    [
+      "A ___ szeretnék lakni. (на морском побережье)",
+      "tengerparton",
+      "tengerpartra",
+      "tengerpartról",
+      "A tengerparton szeretnék lakni. — Я хотел(а) бы жить на морском побережье. Hol? — -on; hová? — -ra."
+    ],
+    [
+      "Van egy jó ___. (идея)",
+      "ötletem",
+      "ötletemet",
+      "ötletben",
+      "Van egy jó ötletem. — У меня есть хорошая идея. van + существительное с притяжательным окончанием -em."
+    ]
+  ],
+  "lost-past": [
+    [
+      "Tegnap a buszon ___ a táskámat. (оставил/оставила)",
+      "hagytam",
+      "hagyom",
+      "hagyni",
+      "Tegnap a buszon hagytam a táskámat. — Вчера я оставил(а) сумку в автобусе. Прошедшее время: hagytam; táskámat — определённый объект."
+    ],
+    [
+      "___ sem találom a szemüvegemet. (нигде)",
+      "Sehol",
+      "Sehova",
+      "Valahol",
+      "Sehol sem találom a szemüvegemet. — Я нигде не могу найти свои очки. sehol sem — двойное отрицание; sehol отвечает на Hol?"
+    ],
+    [
+      "Az asztalra ___ a telefonomat. (положил/положила)",
+      "tettem le",
+      "teszem le",
+      "letenni",
+      "Az asztalra tettem le a telefonomat. — Я положил(а) телефон на стол. Прошедшее время, выделено место: az asztalra tettem le."
+    ],
+    [
+      "Biztosan ___ a lakásban van a kulcs. (где-то)",
+      "valahol",
+      "valahova",
+      "valahonnan",
+      "Biztosan valahol a lakásban van a kulcs. — Ключ наверняка где-то в квартире. valahol — место; valahova — направление."
+    ]
+  ],
+  "weekend-future": [
+    [
+      "Ha jó idő lesz, ___ megyünk. (на экскурсию)",
+      "kirándulni",
+      "kirándulunk",
+      "kirándultunk",
+      "Ha jó idő lesz, kirándulni megyünk. — Если будет хорошая погода, мы поедем на экскурсию. megyünk + инфинитив обозначает цель."
+    ],
+    [
+      "A hídon sok ___ megy át. (велосипедистов)",
+      "biciklis",
+      "biciklisek",
+      "biciklist",
+      "A hídon sok biciklis megy át. — По мосту проезжает много велосипедистов. После sok существительное в единственном числе."
+    ],
+    [
+      "Vasárnap az ___ sétálunk. (в лесу)",
+      "erdőben",
+      "erdőbe",
+      "erdőből",
+      "Vasárnap az erdőben sétálunk. — В воскресенье мы гуляем в лесу. Hol? — erdőben."
+    ],
+    [
+      "Holnap ___ idő lesz. (солнечная)",
+      "napos",
+      "naposan",
+      "naposat",
+      "Holnap napos idő lesz. — Завтра будет солнечная погода. Прилагательное перед существительным не изменяется."
+    ]
+  ],
+  "travel-personal": [
+    [
+      "Két jegyet szeretnék ___. (забронировать)",
+      "lefoglalni",
+      "lefoglalok",
+      "lefoglaltam",
+      "Két jegyet szeretnék lefoglalni. — Я хотел(а) бы забронировать два билета. szeretnék + инфинитив."
+    ],
+    [
+      "A repülőtéren ___ kell feladnunk. (багаж)",
+      "poggyászt",
+      "poggyásszal",
+      "poggyászban",
+      "A repülőtéren poggyászt kell feladnunk. — В аэропорту нам нужно сдать багаж. felad + объект на -t; feladnunk — нам нужно сдать."
+    ],
+    [
+      "Hol van a ___? (ручная кладь)",
+      "kézipoggyász",
+      "kézipoggyászt",
+      "kézipoggyásszal",
+      "Hol van a kézipoggyász? — Где ручная кладь? Подлежащее без окончания."
+    ],
+    [
+      "Megmutatná az ___? (ваш заграничный паспорт)",
+      "útlevelét",
+      "útlevele",
+      "útlevelében",
+      "Megmutatná az útlevelét? — Не могли бы вы показать свой заграничный паспорт? útlevél → útlevele → útlevelét: принадлежность и объект на -t."
+    ]
+  ],
+  "professions-role": [
+    [
+      "Egy kis ___ dolgozom. (в компании)",
+      "cégnél",
+      "céghez",
+      "cégtől",
+      "Egy kis cégnél dolgozom. — Я работаю в небольшой компании. cégnél — место работы, -nál/-nél."
+    ],
+    [
+      "A bátyám egy ___ dolgozik. (на заводе)",
+      "gyárban",
+      "gyárba",
+      "gyárból",
+      "A bátyám egy gyárban dolgozik. — Мой старший брат работает на заводе. Hol? — gyárban."
+    ],
+    [
+      "Öt éve ___ dolgozom. (инженером)",
+      "mérnökként",
+      "mérnöknek",
+      "mérnököt",
+      "Öt éve mérnökként dolgozom. — Я работаю инженером пять лет. -ként обозначает роль или профессию."
+    ],
+    [
+      "A raktárban ___ kell viselni. (рабочую одежду)",
+      "munkaruhát",
+      "munkaruha",
+      "munkaruhával",
+      "A raktárban munkaruhát kell viselni. — На складе нужно носить рабочую одежду. visel + прямое дополнение на -t. Условное правило учебной ситуации."
+    ]
+  ],
+  "family-possessive": [
+    [
+      "Az ___ szombaton jön hozzánk. (мой отец)",
+      "édesapám",
+      "édesapámat",
+      "édesapámmal",
+      "Az édesapám szombaton jön hozzánk. — Мой отец приедет к нам в субботу. Притяжательное окончание -m; подлежащее без -t."
+    ],
+    [
+      "A kislányunk ___ lesz. (пятилетней)",
+      "ötéves",
+      "ötévesen",
+      "ötéveset",
+      "A kislányunk ötéves lesz. — Нашей дочке исполнится пять лет. ötéves — именная часть сказуемого."
+    ],
+    [
+      "A családban két ___ született. (малыша)",
+      "baba",
+      "babák",
+      "babát",
+      "A családban két baba született. — В семье родились два малыша. После két существительное в единственном числе."
+    ],
+    [
+      "Vasárnap ___ a nagyszüleinket. (навестим)",
+      "meglátogatjuk",
+      "meglátogatunk",
+      "meglátogatni",
+      "Vasárnap meglátogatjuk a nagyszüleinket. — В воскресенье мы навестим наших бабушку и дедушку. Определённый объект nagyszüleinket → meglátogatjuk."
+    ]
+  ],
+  "memorable-day": [
+    [
+      "Reggel hétkor ___ otthonról. (отправился/отправилась)",
+      "elindultam",
+      "elindulok",
+      "elindulni",
+      "Reggel hétkor elindultam otthonról. — В семь утра я отправился/отправилась из дома. Прошедшее время, первое лицо: elindultam."
+    ],
+    [
+      "___ megint találkoztunk. (на следующий день)",
+      "Másnap",
+      "Tegnapelőtt",
+      "Holnap",
+      "Másnap megint találkoztunk. — На следующий день мы снова встретились. másnap — следующий день относительно описываемого события."
+    ],
+    [
+      "A vonat a vártnál ___ érkezett. (раньше)",
+      "hamarabb",
+      "hamar",
+      "hamarosan",
+      "A vonat a vártnál hamarabb érkezett. — Поезд прибыл раньше, чем ожидалось. Сравнительная форма hamarabb; a vártnál — чем ожидалось."
+    ],
+    [
+      "___ kellett, mert késésben voltam. (спешить)",
+      "Sietnem",
+      "Sietek",
+      "Siettem",
+      "Sietnem kellett, mert késésben voltam. — Мне пришлось спешить, потому что я опаздывал(а). Личный инфинитив sietnem + kellett: мне пришлось спешить."
+    ]
+  ],
+  "city-village": [
+    [
+      "Egy kis ___ nőttem fel. (в деревне)",
+      "faluban",
+      "faluba",
+      "faluból",
+      "Egy kis faluban nőttem fel. — Я вырос(ла) в маленькой деревне. Hol? — faluban."
+    ],
+    [
+      "Itt gyorsabb a ___ közlekedés. (городской)",
+      "városi",
+      "városban",
+      "városra",
+      "Itt gyorsabb a városi közlekedés. — Городской транспорт здесь быстрее. városi — прилагательное от város."
+    ],
+    [
+      "Ez az utca ___, mint a mi utcánk. (шире)",
+      "szélesebb",
+      "széles",
+      "szélesen",
+      "Ez az utca szélesebb, mint a mi utcánk. — Эта улица шире, чем наша. Сравнительная степень szélesebb; mint — чем."
+    ],
+    [
+      "A pályaudvarra ___ megyünk. (на троллейбусе)",
+      "trolival",
+      "troliba",
+      "trolinál",
+      "A pályaudvarra trolival megyünk. — Мы поедем на вокзал на троллейбусе. Mivel? — -val/-vel; troli → trolival."
+    ]
+  ],
+  "clothing-description": [
+    [
+      "A kirakatban kék ___ vannak. (куртки)",
+      "dzsekik",
+      "dzseki",
+      "dzsekiket",
+      "A kirakatban kék dzsekik vannak. — В витрине синие куртки. Подлежащее во множественном числе: dzsekik."
+    ],
+    [
+      "Egy szürke ___ szeretnék. (мужской костюм)",
+      "öltönyt",
+      "öltöny",
+      "öltönyben",
+      "Egy szürke öltönyt szeretnék. — Я хотел(а) бы серый костюм. Прямое дополнение на -t."
+    ],
+    [
+      "Az eladó fehér blúzt ___. (носит)",
+      "visel",
+      "viselek",
+      "viselnek",
+      "Az eladó fehér blúzt visel. — Продавец носит белую блузку. Третье лицо единственного числа visel; неопределённый объект."
+    ],
+    [
+      "Ez a pulóver ___, mint a másik. (тоньше)",
+      "vékonyabb",
+      "vékony",
+      "vékonyan",
+      "Ez a pulóver vékonyabb, mint a másik. — Этот свитер тоньше другого. Сравнительная степень vékonyabb; mint — чем."
+    ]
+  ]
+};
+ for(const [id,items] of Object.entries(extra)){
+  const original=window.A2GrammarDrills[id];
+  if(!original||original.length!==4)throw new Error("A2 sprint conflict: "+id);
+  window.A2GrammarDrills[id]=[...original,...items];
+ }
+})();
