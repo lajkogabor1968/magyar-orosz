@@ -55,3 +55,8 @@ Az integrált kiadási jelölt: `26289b3615acf16e5491dfe0365a40cfa40ba6c5`. A t�
 | A2 dialogue | 209 | 5441 |
 
 Az új leltár a runtime A2 indexelt párbeszédfordításait követi. A1/A2 párbeszédhossz-eltérés: 0. A teljes leltár összesen 3120 egyedi szöveg, 821 pontos női manifestkulcs, 2299 hiány (44867 karakter). Az új opcionális, kifejezetten hang nélküli olvasás/kifejezés-feladatok nem kerülnek automatikusan a kötelező hangtétel-listába. A pontos női kulcs megléte még nem akusztikai minőségbiztosítás. Költség ebben a körben: 0 kredit.
+
+
+## 2026-12-29 – gyártási állapot
+
+A 8–13. lecke elkészült és pontos női manifestkulcshoz rendelve (13/46; még a 14–46. lecke hiányzik). A szolgáltató által jelentett batch-költség 420.9579 kredit. A részletes fájl- és QA-napló: HANG-JANUARI-AUDIT.md. A fenti táblázat 2026-12-27-i történeti állapot; további generálás előtt mindig friss manifestet kell ellenőrizni.

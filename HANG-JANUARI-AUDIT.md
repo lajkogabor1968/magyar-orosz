@@ -92,3 +92,19 @@ Alap: `e577230e6f0848c875dff623c504e1c694259b3f`. Hat új szöveg, Noémi / elev
 | train | A vonat tíz percet késik. Kecskeméten át kell szállni. | -21.4 / -3.2 | 3.997 | `audio/elevenlabs/853cbcb9c3719e62b6c946f5b4a2432c.mp3` |
 
 Csak a hat új pontos női kulcs került hozzáadásra; a meglévő kulcsok, hangfájlok és szövegek változatlanok. Az A2 önálló hallásértés lefedettsége 7/46, 39 hiányzó. A böngészős teszt külön kapu; a természetesség és a valós eszközön való hangminőség független meghallgatása még szükséges.
+
+
+## 2026-12-29 – A2 önálló hallásértés, 8–13. lecke
+
+Alap: `097c1e2074066393be74dc2a3eff24a7a843ce2e` (#56 integrációs ág). A friss manifest és a 46 feladatszöveg pontos egyezése alapján a hat felvétel hiányzott. Noémi / eleven_flash_v2_5, két változat szövegenként; mind a 12 szóidőzítése szöveghű. A kiválasztott hat fájl hangerő-korrekciót, csúcskorlátot, MP3-dekódolási vizsgálatot és Git-blob SHA egyezésvizsgálatot kapott. Szolgáltató által jelentett költség: **420.9579 kredit**; aktuális egyenleg nem volt közvetlenül lekérdezhető, a felhasználó utolsó közlése 16 343 kredit.
+
+| Lecke | Szöveg | Átlag / csúcs (dBFS) | Idő (s) | MP3 |
+|---|---|---|---|---|
+| 8 (repair) | Azért telefonálok, mert csöpög a csap. Este hat után otthon leszek. | -21.7 / -2.7 | 4.441 | `audio/elevenlabs/392f93675017f46eec355ad8fbe1a72c.mp3` |
+| 9 (invitation) | Szombaton este vacsorát szervezünk. Ha ráérsz, hozz egy kis süteményt! | -21.6 / -3.2 | 4.833 | `audio/elevenlabs/b73ad5009e87ade82e3cb2204f2219ea.mp3` |
+| 10 (lost) | Tegnap elveszítettem a fekete táskámat. Két külső zseb van rajta. | -21.6 / -3.2 | 4.676 | `audio/elevenlabs/248c4cf00a08003d86356d5d2633c90f.mp3` |
+| 11 (pharmacy) | Kérem, olvassa el a dobozon lévő utasítást! Ha kérdése van, kérdezze meg a gyógyszerészt! | -21.5 / -3.2 | 6.034 | `audio/elevenlabs/6fbd7181940784d13a8c1af96829f416.mp3` |
+| 12 (clothes) | Ez a kabát túl szűk. Egy számmal nagyobb méretet szeretnék felpróbálni. | -22.2 / -2.9 | 5.042 | `audio/elevenlabs/0cc0d8e2411bd66d7282fde591906d31.mp3` |
+| 13 (workhelp) | Tudnál segíteni a feladatban? Nem értem az utolsó mondatot. | -21.5 / -3.8 | 3.840 | `audio/elevenlabs/0f176efc49a1a2e81146d6c36459f717.mp3` |
+
+A manifest pontos női kulcsai 7-ről 13-ra nőttek a 46 A2 önálló hallásértésben; 33 hiány maradt. Minden korábbi kulcs, track, hangszöveg és női-hang szabály változatlan. Az index hangmanifest cache-verziója frissült. A természetesség, a kiejtés és a valódi Android lejátszás független meghallgatása még szükséges; a teljes böngészős CI külön kapu. A #56 nem éles kiadás.
