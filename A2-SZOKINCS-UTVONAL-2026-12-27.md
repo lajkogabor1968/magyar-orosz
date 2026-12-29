@@ -469,3 +469,49 @@ Kiindulás: #56 változatlan `097c1e2074066393be74dc2a3eff24a7a843ce2e`, #57 `c2
 - Commitok: `a2-guided-lessons.js` 7eb36b2bda18591e056a3009a63dceb4b02bfc63; `audit-a2-vocabulary-route.mjs` cbd8826a2c45024b09019c3181a40e2216409066; `verify-a2-inflected-transfer.mjs` ac5583342f39a54c71393aa0a6bf37c61a9dbadf; `a2-inflected-transfer-browser-review.mjs` 099445c9f714a5ecd84005d72da7cd4d2d7b5dca. Nincs A1/shared/main/#56, új hang/kredit/fizetés/merge/élesítés. #56 CI utolsó 52078899201 failure/7 közös hiba; 39 hang, független lektor, fizikai eszköz, pilot, fizetési kapu hátra.
 
 **Következő**: a fennmaradó 463 nem igazolt sorból a kétnyelvű ténylegesen használható, gyakori, hétköznapi tematikus csoportok lépcsőzetes beépítése. A bizonytalan alak- és tőjelölteket ne számoljuk automatikusan. Először orvos/egészség (testtájak, tünetek, háziorvos, recept, orosz kontraszt), hétköznapi ügyintézés/bank (fennmaradt 1025–1033), közlekedés és munka; aztán lakás, szabadidő, étel, kulturális program. Legyen rövid, kommunikációs céllal, meglévő tanulói útvonalakon és későbbi átvitelben. Ne duzzasszuk mechanikusan a már elkészült 46 sprintet, ne írjuk újra a 43 önálló olvasást. A #1–3 külön olvasása és a modellek kezdeti rejtése integrátori rendererhez kötött. Fókusz csak A1/A2.
+
+
+## 2026. december 29. 11:20 – egészség, ügyintézés, bank, közlekedés és munka
+
+Kiindulás: változatlan #56 `097c1e2074066393be74dc2a3eff24a7a843ce2e`, #57 `0b75236145e0193a67741198679646e16472aad1`, 737/1200 jelentésigazolás. A valóban hiányzó gyakori jelentéseket eredeti, helyzetbe ágyazott rövid mondatmodellekben tanítjuk, az összes régi kártya, pontszám, audio/preparation és korábbi modellhorgony megtartásával.
+
+**19 új opcionális HU/RU kommunikációs modell 12 leckében**, 65 explicit szótár–mondatkapcsolat, 61 külön szótári sor, 50 új jelentés. Minden új modell háromrészes: természetes magyar mondat, orosz fordítás, orosz grammatikai/használati magyarázat. Az orvosos és banki mondatok fiktív nyelvi szituációk, nem diagnózis, egészségügyi kezelés, valódi számlaadat vagy pénzügyi utasítás.
+
+| Lecke | Új modellek témái |
+|---|---|
+| 5 Időpont | háziorvos, doktornő, felnőtt beteg |
+| 7 Közlekedés | taxiba beszállni, sofőr, út ára |
+| 11 Gyógyszertár | gyógyszert bevenni (múlt), hányinger, száraz torok, bedugult orr |
+| 13 Munka | irodavezető, e-mail továbbítása, igazgató |
+| 14 Bemutatkozás | közgazdász, újságíróként pénzt keres |
+| 18 Orvos | has, hát, gyenge, fájdalom, beteg mint főnév, köhögési roham, láz, fok, fázik, torokgyulladás |
+| 25 Utazás | autópálya, útlezárás, kerülőút, taxiból kiszáll, csomagtartó |
+| 26 Foglalkozások | titkárnő, konferencia, egyeztet |
+| 34 Élettapasztalat | bankszámla nyitása, készpénz felvétele, pénz befizetése, aláírás |
+| 40 Sport | boka, térd, torna, kar, lábfej, comb |
+| 42 Telefonüzenet | fiktív továbbadott üzenet: mentő, valaki, rosszullét |
+| 44 Online vásárlás | elveszett bankkártya letiltása, számlaszám, közlemény rovat |
+
+A korábbi banki hiányok 1025–1028, 1031–1032 mind konkrét magyar–orosz modellel igazoltak. A közlekedésben beszáll/kiszáll, a beteg esetén a főnévi „пациент” elkülönül a még nem külön igazolt beteg melléknévtől („больной”). A változatlan párbeszéd szereplőcímkéje önmagában nem szóhasználat.
+
+Három rövid, önkéntes, új helyzetű felidéző felszólítás (+6 új, külön szótári sor): #7→10 elveszett táska taxiban, beszállás és sofőr; #5→13 új munkatárs kérése, nyomtatvány kitöltése, aláírása; #14→21 vágyott foglalkozás (közgazdász, újságíró). A korábbi írásfeladat és az összes régi modell megmaradt. Nem kötelező, nem pontozott és nem bizonyított minta nélküli teljesítmény.
+
+| Mutató | előző | jelen |
+|---|---:|---:|
+| Megerősített HU/RU jelentés | 737 | **787** |
+| Aktív mondatmodell-jelentés | 477 | **530** |
+| Több, külön leckében igazolt aktív modelljelentés | 26 | **35** |
+| Aktív modelljelentés + későbbi felidéző prompt | 46 | **52** |
+| Opcionális választásban igazolt külön jelentések | 180 | **180** |
+| Felidéző prompthoz kötött külön szótári sor | 70 | **76** |
+
+413 sor még nem jelentésigazolt; az előző 737 igazolt sorból egy sem veszett el. Raw kártya/kontextus/kézileg igazolt 682, raw aktív jelölt 566, tisztított pontos 370; nem azonos a kétnyelvű jelentésmutatóval. A 46 nyolckérdéses sprint, 43 független olvasás, 289+6 kártya megőrizve. Egy lecke modelljének megértése/reprodukálása nem automatikusan szabad beszédkészség.
+
+### Ellenőrzés
+- Node szintaxis + 13 kapcsolódó ellenőrző teszt, teljes audit zöld. `A2_HEALTH_BASE` mellett a teljes előző A2 adat JSON-azonos, ha a 19 új grammarTable sort és 3 RU felszólítást eltávolítjuk; minden korábbi modellhorgony, ID, audio/preparation, pontok és haladás változatlan. Az audit első futása a korábbi teljes-lecke „beteg” tisztított negatív kontrollnál megállt, mert #18 most valódi, explicit beteg főnévi mondatot is tartalmaz. A kontrollt a változatlan eredeti párbeszédre szűkítettük: nyers szereplőcímke bizonyított, a címke eltávolítása utáni párbeszédben továbbra sincs szóelőfordulás, a kétnyelvű jelentés csak a külön ellenőrzött új modellel igazolódik. A beteg melléknév továbbra is negatív kontroll. Végleges audit zöld; egyetlen korábbi jelentés sem veszett el.
+- Chromium tényleges #56 index/data/lesson-book és jelölt A2 snapshot 320/820 **28/28**: 24 modell-lecke/méret (38 mismatch→match és 38 külön RU fordítás billentyűvel), 6 composition próba új felszólítással; #13 mindkét szakasz egyazon próba során. A 28 külön lecke/méret-eset mind sikeres; régi HU/RU írásminták, pont/haladás/answer/review változatlan, konzolhiba0 (vendég időmérő dokumentált normalizálás). Nincs kezdeti modelleltakarási állítás.
+- Commitok: `a2-guided-lessons.js` 28436e09bccd20a91d4bc0e14aa3e0f42d651b4f; `audit-a2-vocabulary-route.mjs` 9b3d3fb295fc6cae82b21b9584f7cb8e3b09e05b; `verify-a2-health-bank-transfer.mjs` 6b3fd9b98060d2de9ca0fe5a7f238ebb5cae7c64; `a2-health-bank-transfer-browser-review.mjs` f80763d7f4bb6c88a81f00632211c410c9b5f48a. Nincs A1/shared/main/#56, új hang/kredit/fizetés/merge/élesítés. #56 CI utolsó 52078899201 failure/7 közös hiba; 39 hang, független lektor, fizikai eszköz, pilot, fizetési kapu hátra.
+
+**Hangkoordináció**: a december 29-i tulajdonosi közlés szerinti 16 343 maradék ElevenLabs-kredit kizárólag A1/A2 hiányzó hanganyagra használható; ez nem API-val ellenőrzött élő egyenleg. Aki az integrációs hangcsomagot kezeli, a már létező felvételek és beállított női hang ellenőrzése után dolgozzon, ne legyen párhuzamos vagy duplikált generálás. Doti ebben a körben nem generált és nem használt kreditet, a hangkulcsokat megőrizte.
+
+**Következő**: a 413 fennmaradó sorból elsősorban háztartás, hétköznapi étel/ital, ruházat, szabadidő, testápolás, kulturális program és a gyakran használt igék természetes tematikus csoportja. Külön figyelem a már nagyon bővült #18/#44 leckék terhelésére; új anyag kis, választható kommunikációs modellekben és korábbi→későbbi átvitelben. Ne írjuk újra a 46 sprintet/43 külön olvasást. #1–3 külön olvasás és modellek kezdeti rejtése integrátori rendererhez kötött. Fókusz csak A1/A2.
