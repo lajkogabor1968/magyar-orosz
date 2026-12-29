@@ -412,3 +412,56 @@ A friss manifest-only leltár: A1 core-word **333/334** (99.7%, 1 hiány); A2 co
 - jó reggelt ← jó reggelt!: `audio/elevenlabs/6f4bfc972ee1528e06a9f65dcf5bd82c.mp3`
 - köszönöm ← Köszönöm.: `audio/elevenlabs/babdbf98dfdcb2be703c96ccddcacdb6.mp3`
 - viszontlátásra ← Viszontlátásra!: `audio/elevenlabs/f68f6d65f5763a12973a8f258bdfb791.mp3`
+
+
+## 2026-12-29 – esti hanggyártás: A1 kötelező szókincs 334/334, A2 143/274
+
+Alap: `49513e9be2317cde55e56be59c376cbe87a83a96` (#56, nem éles kiadás). A friss, 29 SHA-ellenőrzött forrásból futtatott manifest-only leltár az A1 egyetlen hiányzó kötelező szavát (`busszal`), továbbá 163 A2 kötelező szót jelezte. Az első 32 A2 szót és a `busszal` szót önálló, pontos magyar promptként generáltuk Noémi / eleven_flash_v2_5, hu nyelvi beállítással. Mindkét változat szövegidőzítése és hangazonosítója egyezett (66 forrás); mind a 66 MP3 letöltése sikerült, a 33 kiválasztott fájl dekódolása, hangerő- és csúcsellenőrzése, valamint Git-blob SHA egyezése sikerült. A természetesség, fonetikai lektorálás és valós Android lejátszás még szükséges. A 39 hiányzó ábécéhangot külön fonetikai ellenőrzés miatt nem generáltuk ebben az adagban; az A1/A2 leckeszövegek, korábbi kulcsok, trackek és a női-only szabály változatlan.
+
+Kreditnapló (élő egyenleg az ElevenLabs Creator felületén ellenőrizve, Auto top up: Off):
+
+| Adag | Előtte | Utána | Szolgáltatói költség |
+|---|---:|---:|---:|
+| busszal | 11747 | 11741 | 6.9993 |
+| 32 A2 kötelező szó | 11741 | 11533 | 228.9771 |
+| Összesen | 11747 | 11533 | 235.9764 |
+
+A fiók egész kredites kijelzése 214 csökkenést, a generációs válaszok pontos összege 235.9764 kreditet mutatott. A plafonhoz a konzervatív, nagyobb szolgáltatói értéket számítjuk. A 2026-12-29-i, 16 343 kredites engedélyezett keretből a mai előző auditált 4657.5344 és e kör 235.9764 költségével kumulatívan 4893.5108 kredit fogyott; a korábbi keretből legfeljebb 11449.4892 kredit használható még, vagy az ennél kisebb élő egyenleg. Új pénz vagy automatikus feltöltés nem indult.
+
+| Szöveg | Változat | Átlag / csúcs dBFS | Idő (s) | MP3 |
+|---|---:|---:|---:|---|
+| busszal | 2 | -21.8 / -5.7 | 0.784 | `audio/elevenlabs/c6a1bcff022aa7a32e2102b41077cb93.mp3` |
+| aztán | 1 | -23.5 / -3.5 | 0.679 | `audio/elevenlabs/fbee5b5df969859ace40073b48af75cd.mp3` |
+| éjszaka | 2 | -21.8 / -3.9 | 0.731 | `audio/elevenlabs/51f98ebddfdee909a2bec500037e0d11.mp3` |
+| először | 2 | -21.8 / -6.2 | 0.784 | `audio/elevenlabs/72076b48f327cd4c0317149fabfa2847.mp3` |
+| felkel | 2 | -21.8 / -3.4 | 0.731 | `audio/elevenlabs/25525f8a1c8ae0d8f7b9f8aa1821d2d3.mp3` |
+| elfelejt | 2 | -21.8 / -7.5 | 0.862 | `audio/elevenlabs/3230d9cb71e0afe9d2587c91d63f2600.mp3` |
+| mellett | 1 | -21.9 / -7.7 | 0.731 | `audio/elevenlabs/99e927641d31985e0b0440487d55b6d0.mp3` |
+| blokk | 2 | -21.9 / -8.7 | 0.653 | `audio/elevenlabs/af5d6005cf8d87d604d75d84c1228f80.mp3` |
+| kölcsönad | 2 | -21.9 / -6.8 | 0.862 | `audio/elevenlabs/5bf0999ec4052595c353c04ffc8b48e1.mp3` |
+| pékség | 2 | -21.9 / -5.7 | 0.836 | `audio/elevenlabs/e57dc116d43b685553d649d065a47089.mp3` |
+| fél kiló | 1 | -21.8 / -5 | 0.836 | `audio/elevenlabs/e2270b6e5928c8fd79bdde91da216515.mp3` |
+| kabát | 2 | -21.8 / -5.2 | 0.731 | `audio/elevenlabs/27ad80de0c5ba17645d4713bfcf884a2.mp3` |
+| földszint | 2 | -21.9 / -4.2 | 0.914 | `audio/elevenlabs/ae14dcd37820c620d74ab940ea364519.mp3` |
+| úszik | 2 | -21.9 / -6.1 | 0.679 | `audio/elevenlabs/696ed5a3a3af9e948db25b9eb3a29fd3.mp3` |
+| esernyő | 2 | -21.8 / -8.3 | 0.862 | `audio/elevenlabs/6bdd2fc2016d9424674a94a1ca3a3f9e.mp3` |
+| felpróbál | 1 | -21.8 / -3.2 | 0.967 | `audio/elevenlabs/b9bd830004df0a59dafbe5317fd14a3b.mp3` |
+| megvesz | 2 | -21.8 / -5.6 | 0.784 | `audio/elevenlabs/a2912e63b2592f6ad52dd88724eec639.mp3` |
+| méret | 1 | -21.9 / -6.4 | 0.784 | `audio/elevenlabs/902418be5a58cd545185c5e10d14434b.mp3` |
+| próbafülke | 2 | -21.8 / -5.6 | 1.071 | `audio/elevenlabs/c3562486d24ac4c080fab8856669022e.mp3` |
+| szűk | 2 | -21.9 / -6.4 | 0.653 | `audio/elevenlabs/e4e13bf2fed6c7ff2b22321cc73058ba.mp3` |
+| befejez | 2 | -22.4 / -3.1 | 0.862 | `audio/elevenlabs/32a7105bdca9d22ab46bf279fa5fb1ed.mp3` |
+| elmagyaráz | 1 | -21.9 / -7.7 | 0.862 | `audio/elevenlabs/7b675bbfef333cb55490413db8c777bb.mp3` |
+| feladat | 2 | -21.8 / -4.9 | 0.862 | `audio/elevenlabs/4184e1fe1aac5d3ff7d6351366efff63.mp3` |
+| kolléga | 1 | -21.8 / -6.8 | 0.914 | `audio/elevenlabs/84e38f58e05882f6a57eb6f871a9bbd4.mp3` |
+| megmutat | 1 | -21.8 / -4.8 | 0.862 | `audio/elevenlabs/59f312a0f43f630c2d305dd43d2f7a72.mp3` |
+| ebédidő | 2 | -21.9 / -7.1 | 0.914 | `audio/elevenlabs/fec6cb99d6ce14d39a4bc0acda683b49.mp3` |
+| öltöző | 2 | -21.9 / -8 | 0.836 | `audio/elevenlabs/1dfb09de76283e897641d73a6889bcb0.mp3` |
+| általában | 2 | -21.8 / -3.7 | 0.914 | `audio/elevenlabs/4895cd4effb33562bf9df0c36b8209b6.mp3` |
+| munkahely | 1 | -21.9 / -8.5 | 0.862 | `audio/elevenlabs/dc9b43d980fb9a3f5eaebaf9a63d3d93.mp3` |
+| műhely | 1 | -21.8 / -9.9 | 0.784 | `audio/elevenlabs/1df09342a0aa30070c9013b2861ee555.mp3` |
+| forgalmas | 1 | -21.8 / -5.5 | 0.914 | `audio/elevenlabs/0aec8b60549ca0e859f033d6dbac38d4.mp3` |
+| környék | 2 | -21.8 / -6.8 | 0.836 | `audio/elevenlabs/d31c4dafa0d322dc286fb1dd493dfccf.mp3` |
+| lakóhely | 2 | -21.8 / -5.4 | 0.967 | `audio/elevenlabs/6aadf4047aa10c7af5981421b3359e2a.mp3` |
+
+Manifest-only teszt: A1 kötelező szavak **334/334**, A2 kötelező szavak **143/274**, A2 önálló hallásértés **46/46**, A1 bevezető **5/5**, A1 hallásértési jelzések **57/57**, A1 ábécé **5/44**. A1 teljes 804/1955; A2 teljes 420/1276; szintközi deduplikált lefedettség 1127/3120. 1993 egyedi hangkulcs hiányzik; nincs párbeszéd–fordítás hosszeltérés. Node szintaxis és leltár sikerült. További prioritás: 39 ábécéhang fonetikai QA, 131 A2 kötelező szó, 209 A2 párbeszéd; éles kiadás és teljes CI nem igazolt.
