@@ -1143,9 +1143,12 @@ if(!process.env.A2_VOCAB_SOURCE){
   assert(byEntry[right].senseEvidence?.length,byEntry[right].meaning+' missing verified HU/RU evidence');
  }
  for(const [index,lesson] of [[52,18],[53,18],[905,23]]){
-  assert(byEntry[index].context.includes(lesson),'historical label-only hit fixture');
-  assert(!byEntry[index].cleanContext.includes(lesson),'speaker label counted as spoken vocabulary');
-  assert(!byEntry[index].senseEvidence?.length);
+  // The new explicit noun model in #18 creates a legitimate clean headword hit in
+  // the same lesson. Preserve the negative control on the original dialogue itself.
+  const head=byEntry[index].head,dialogue=courses.A2[lesson-1].dialogue;
+  assert(dialogue.some(t=>inText(head,t)),'historical label-only hit fixture');
+  assert(!dialogue.some(t=>inText(head,stripSpeaker(t))),'speaker label counted as spoken vocabulary');
+  assert(!byEntry[index].senseEvidence?.length,'label-only evidence before explicit model review');
  }
  // More than one occurrence is not the same as a later retrieval task.
  // A later optional prompt explicitly asks for a new-situation formulation BEFORE examples.
@@ -6525,6 +6528,591 @@ if(!process.env.A2_VOCAB_SOURCE){
  for(const index of [62,332,384,686])assert(byEntry[index].senseEvidence?.length);
  for(const index of [142,147,316,524])assert(!byEntry[index].senseEvidence?.length);
  console.error('PASS: 50 exact inflection pairs, 33 new model links, 4 transfer prompts; duplicate negatives preserved.');
+
+ // Original, scenario-based communication models and later optional prompts.
+ const thematicHealthBankModels=[
+  [
+    5,
+    323,
+    "háziorvos",
+    "háziorvoshoz",
+    "A háziorvoshoz szeretnék időpontot kérni. A doktornő mikor fogad felnőtt betegeket?",
+    "Я хотел(а) бы записаться к семейному врачу. Когда доктор принимает взрослых пациентов?"
+  ],
+  [
+    5,
+    115,
+    "doktornő",
+    "doktornő",
+    "A háziorvoshoz szeretnék időpontot kérni. A doktornő mikor fogad felnőtt betegeket?",
+    "Я хотел(а) бы записаться к семейному врачу. Когда доктор принимает взрослых пациентов?"
+  ],
+  [
+    5,
+    217,
+    "felnőtt",
+    "felnőtt",
+    "A háziorvoshoz szeretnék időpontot kérni. A doktornő mikor fogad felnőtt betegeket?",
+    "Я хотел(а) бы записаться к семейному врачу. Когда доктор принимает взрослых пациентов?"
+  ],
+  [
+    5,
+    52,
+    "beteg",
+    "betegeket",
+    "A háziorvoshoz szeretnék időpontot kérni. A doktornő mikor fogad felnőtt betegeket?",
+    "Я хотел(а) бы записаться к семейному врачу. Когда доктор принимает взрослых пациентов?"
+  ],
+  [
+    7,
+    50,
+    "beszáll (száll)",
+    "Beszállok",
+    "Beszállok a taxiba, és megkérdezem a sofőrt, mennyibe kerül az út.",
+    "Я сажусь в такси и спрашиваю водителя, сколько стоит поездка."
+  ],
+  [
+    7,
+    739,
+    "sofőr",
+    "sofőrt",
+    "Beszállok a taxiba, és megkérdezem a sofőrt, mennyibe kerül az út.",
+    "Я сажусь в такси и спрашиваю водителя, сколько стоит поездка."
+  ],
+  [
+    7,
+    410,
+    "kerül valamennyibe",
+    "mennyibe kerül",
+    "Beszállok a taxiba, és megkérdezem a sofőrt, mennyibe kerül az út.",
+    "Я сажусь в такси и спрашиваю водителя, сколько стоит поездка."
+  ],
+  [
+    7,
+    880,
+    "út",
+    "út",
+    "Beszállok a taxiba, és megkérdezem a sofőrt, mennyibe kerül az út.",
+    "Я сажусь в такси и спрашиваю водителя, сколько стоит поездка."
+  ],
+  [
+    11,
+    57,
+    "beveszi (vesz) a gyógyszert",
+    "bevettem a gyógyszert",
+    "Már bevettem a gyógyszert, de még hányingerem van. Ezt szeretném elmondani az orvosnak.",
+    "Я уже принял(а) лекарство, но меня всё ещё тошнит. Я хочу сказать об этом врачу."
+  ],
+  [
+    11,
+    307,
+    "hányinger",
+    "hányingerem",
+    "Már bevettem a gyógyszert, de még hányingerem van. Ezt szeretném elmondani az orvosnak.",
+    "Я уже принял(а) лекарство, но меня всё ещё тошнит. Я хочу сказать об этом врачу."
+  ],
+  [
+    11,
+    159,
+    "elmond (mond)",
+    "elmondani",
+    "Már bevettem a gyógyszert, de még hányingerem van. Ezt szeretném elmondani az orvosnak.",
+    "Я уже принял(а) лекарство, но меня всё ещё тошнит. Я хочу сказать об этом врачу."
+  ],
+  [
+    11,
+    769,
+    "száraz",
+    "Száraz",
+    "Száraz a torkom, és bedugult az orrom. Ezt mondom el a gyógyszerésznek.",
+    "У меня сухость в горле и заложен нос. Я рассказываю об этом фармацевту."
+  ],
+  [
+    11,
+    848,
+    "torok",
+    "torkom",
+    "Száraz a torkom, és bedugult az orrom. Ezt mondom el a gyógyszerésznek.",
+    "У меня сухость в горле и заложен нос. Я рассказываю об этом фармацевту."
+  ],
+  [
+    11,
+    1111,
+    "bedugult az orrom",
+    "bedugult az orrom",
+    "Száraz a torkom, és bedugult az orrom. Ezt mondom el a gyógyszerésznek.",
+    "У меня сухость в горле и заложен нос. Я рассказываю об этом фармацевту."
+  ],
+  [
+    13,
+    369,
+    "irodavezető",
+    "irodavezető",
+    "Az irodavezető megkért, hogy továbbítsam az e-mailt az igazgatónak.",
+    "Руководитель офиса попросил меня переслать электронное письмо директору."
+  ],
+  [
+    13,
+    1149,
+    "e-mailt továbbít",
+    "továbbítsam az e-mailt",
+    "Az irodavezető megkért, hogy továbbítsam az e-mailt az igazgatónak.",
+    "Руководитель офиса попросил меня переслать электронное письмо директору."
+  ],
+  [
+    13,
+    355,
+    "igazgató",
+    "igazgatónak",
+    "Az irodavezető megkért, hogy továbbítsam az e-mailt az igazgatónak.",
+    "Руководитель офиса попросил меня переслать электронное письмо директору."
+  ],
+  [
+    14,
+    467,
+    "közgazdász",
+    "közgazdász",
+    "A férjem közgazdász, én újságíróként keresek pénzt.",
+    "Мой муж экономист, а я зарабатываю журналистикой."
+  ],
+  [
+    14,
+    869,
+    "újságíró",
+    "újságíróként",
+    "A férjem közgazdász, én újságíróként keresek pénzt.",
+    "Мой муж экономист, а я зарабатываю журналистикой."
+  ],
+  [
+    14,
+    406,
+    "keres (pénzt)",
+    "keresek pénzt",
+    "A férjem közgazdász, én újságíróként keresek pénzt.",
+    "Мой муж экономист, а я зарабатываю журналистикой."
+  ],
+  [
+    18,
+    311,
+    "has",
+    "hasam",
+    "Tegnap óta fáj a hasam és a hátam, ma pedig gyengének érzem magam.",
+    "Со вчерашнего дня у меня болят живот и спина, а сегодня я чувствую слабость."
+  ],
+  [
+    18,
+    313,
+    "hát",
+    "hátam",
+    "Tegnap óta fáj a hasam és a hátam, ma pedig gyengének érzem magam.",
+    "Со вчерашнего дня у меня болят живот и спина, а сегодня я чувствую слабость."
+  ],
+  [
+    18,
+    288,
+    "gyenge",
+    "gyengének",
+    "Tegnap óta fáj a hasam és a hátam, ma pedig gyengének érzem magam.",
+    "Со вчерашнего дня у меня болят живот и спина, а сегодня я чувствую слабость."
+  ],
+  [
+    18,
+    174,
+    "érez",
+    "érzem",
+    "Tegnap óta fáj a hasam és a hátam, ma pedig gyengének érzem magam.",
+    "Со вчерашнего дня у меня болят живот и спина, а сегодня я чувствую слабость."
+  ],
+  [
+    18,
+    52,
+    "beteg",
+    "beteg",
+    "A beteg arra panaszkodik, hogy éjjel köhögési rohamai vannak, és fájdalmat érez a mellkasában.",
+    "Пациент жалуется, что ночью у него приступы кашля и он чувствует боль в груди."
+  ],
+  [
+    18,
+    652,
+    "panaszkodik",
+    "panaszkodik",
+    "A beteg arra panaszkodik, hogy éjjel köhögési rohamai vannak, és fájdalmat érez a mellkasában.",
+    "Пациент жалуется, что ночью у него приступы кашля и он чувствует боль в груди."
+  ],
+  [
+    18,
+    1110,
+    "köhögési roham",
+    "köhögési rohamai",
+    "A beteg arra panaszkodik, hogy éjjel köhögési rohamai vannak, és fájdalmat érez a mellkasában.",
+    "Пациент жалуется, что ночью у него приступы кашля и он чувствует боль в груди."
+  ],
+  [
+    18,
+    196,
+    "fájdalom",
+    "fájdalmat",
+    "A beteg arra panaszkodik, hogy éjjel köhögési rohamai vannak, és fájdalmat érez a mellkasában.",
+    "Пациент жалуется, что ночью у него приступы кашля и он чувствует боль в груди."
+  ],
+  [
+    18,
+    174,
+    "érez",
+    "érez",
+    "A beteg arra panaszkodik, hogy éjjel köhögési rohamai vannak, és fájdalmat érez a mellkasában.",
+    "Пациент жалуется, что ночью у него приступы кашля и он чувствует боль в груди."
+  ],
+  [
+    18,
+    485,
+    "láz",
+    "Lázam",
+    "Lázam van, 38 fokot mértem, és fázom. A doktornő szerint torokgyulladásom van.",
+    "У меня температура, я измерил(а) 38 градусов, и меня знобит. По словам врача, у меня воспаление горла."
+  ],
+  [
+    18,
+    245,
+    "fok",
+    "fokot",
+    "Lázam van, 38 fokot mértem, és fázom. A doktornő szerint torokgyulladásom van.",
+    "У меня температура, я измерил(а) 38 градусов, и меня знобит. По словам врача, у меня воспаление горла."
+  ],
+  [
+    18,
+    203,
+    "fázik",
+    "fázom",
+    "Lázam van, 38 fokot mértem, és fázom. A doktornő szerint torokgyulladásom van.",
+    "У меня температура, я измерил(а) 38 градусов, и меня знобит. По словам врача, у меня воспаление горла."
+  ],
+  [
+    18,
+    1112,
+    "torokgyulladás",
+    "torokgyulladásom",
+    "Lázam van, 38 fokot mértem, és fázom. A doktornő szerint torokgyulladásom van.",
+    "У меня температура, я измерил(а) 38 градусов, и меня знобит. По словам врача, у меня воспаление горла."
+  ],
+  [
+    18,
+    115,
+    "doktornő",
+    "doktornő",
+    "Lázam van, 38 fokot mértem, és fázom. A doktornő szerint torokgyulladásom van.",
+    "У меня температура, я измерил(а) 38 градусов, и меня знобит. По словам врача, у меня воспаление горла."
+  ],
+  [
+    25,
+    26,
+    "autópálya",
+    "autópályán",
+    "Az autópályán útlezárás van, ezért kerülőúton megyünk a szállodába.",
+    "На автомагистрали перекрыта дорога, поэтому мы едем в гостиницу объездным путём."
+  ],
+  [
+    25,
+    1089,
+    "útlezárás",
+    "útlezárás",
+    "Az autópályán útlezárás van, ezért kerülőúton megyünk a szállodába.",
+    "На автомагистрали перекрыта дорога, поэтому мы едем в гостиницу объездным путём."
+  ],
+  [
+    25,
+    1090,
+    "kerülőút",
+    "kerülőúton",
+    "Az autópályán útlezárás van, ezért kerülőúton megyünk a szállodába.",
+    "На автомагистрали перекрыта дорога, поэтому мы едем в гостиницу объездным путём."
+  ],
+  [
+    25,
+    435,
+    "kiszáll (száll)",
+    "kiszállunk",
+    "A pályaudvarnál kiszállunk a taxiból; a csomagtartóból kivesszük a bőröndöket.",
+    "У вокзала мы выходим из такси; из багажника достаём чемоданы."
+  ],
+  [
+    25,
+    95,
+    "csomagtartó",
+    "csomagtartóból",
+    "A pályaudvarnál kiszállunk a taxiból; a csomagtartóból kivesszük a bőröndöket.",
+    "У вокзала мы выходим из такси; из багажника достаём чемоданы."
+  ],
+  [
+    25,
+    651,
+    "pályaudvar",
+    "pályaudvarnál",
+    "A pályaudvarnál kiszállunk a taxiból; a csomagtartóból kivesszük a bőröndöket.",
+    "У вокзала мы выходим из такси; из багажника достаём чемоданы."
+  ],
+  [
+    26,
+    843,
+    "titkárnő",
+    "titkárnő",
+    "A titkárnő a konferencia előtt egyeztet az irodavezetővel.",
+    "Перед конференцией секретарь согласовывает детали с руководителем офиса."
+  ],
+  [
+    26,
+    449,
+    "konferencia",
+    "konferencia",
+    "A titkárnő a konferencia előtt egyeztet az irodavezetővel.",
+    "Перед конференцией секретарь согласовывает детали с руководителем офиса."
+  ],
+  [
+    26,
+    369,
+    "irodavezető",
+    "irodavezetővel",
+    "A titkárnő a konferencia előtt egyeztet az irodavezetővel.",
+    "Перед конференцией секретарь согласовывает детали с руководителем офиса."
+  ],
+  [
+    26,
+    961,
+    "egyeztet",
+    "egyeztet",
+    "A titkárnő a konferencia előtt egyeztet az irodavezetővel.",
+    "Перед конференцией секретарь согласовывает детали с руководителем офиса."
+  ],
+  [
+    34,
+    1026,
+    "bankszámlát nyit",
+    "nyitottam bankszámlát",
+    "Már nyitottam bankszámlát, és tudok készpénzt felvenni.",
+    "Я уже открыл(а) банковский счёт и умею снимать наличные."
+  ],
+  [
+    34,
+    1027,
+    "készpénzt felvesz",
+    "készpénzt felvenni",
+    "Már nyitottam bankszámlát, és tudok készpénzt felvenni.",
+    "Я уже открыл(а) банковский счёт и умею снимать наличные."
+  ],
+  [
+    34,
+    1028,
+    "pénzt befizet",
+    "fizettem be pénzt",
+    "Már fizettem be pénzt a számlámra. Az ügyintéző elkérte az aláírásomat.",
+    "Я уже вносил(а) деньги на свой счёт. Сотрудник попросил мою подпись."
+  ],
+  [
+    34,
+    1021,
+    "aláírás",
+    "aláírásomat",
+    "Már fizettem be pénzt a számlámra. Az ügyintéző elkérte az aláírásomat.",
+    "Я уже вносил(а) деньги на свой счёт. Сотрудник попросил мою подпись."
+  ],
+  [
+    34,
+    1024,
+    "ügyintéző",
+    "ügyintéző",
+    "Már fizettem be pénzt a számlámra. Az ügyintéző elkérte az aláírásomat.",
+    "Я уже вносил(а) деньги на свой счёт. Сотрудник попросил мою подпись."
+  ],
+  [
+    40,
+    64,
+    "boka",
+    "bokám",
+    "Futás közben megfájdult a bokám és a térdem, ezért leültem.",
+    "Во время бега у меня заболели лодыжка и колено, поэтому я сел(а)."
+  ],
+  [
+    40,
+    830,
+    "térd",
+    "térdem",
+    "Futás közben megfájdult a bokám és a térdem, ezért leültem.",
+    "Во время бега у меня заболели лодыжка и колено, поэтому я сел(а)."
+  ],
+  [
+    40,
+    504,
+    "leül (ül)",
+    "leültem",
+    "Futás közben megfájdult a bokám és a térdem, ezért leültem.",
+    "Во время бега у меня заболели лодыжка и колено, поэтому я сел(а)."
+  ],
+  [
+    40,
+    847,
+    "torna",
+    "Torna",
+    "Torna közben a karomat és a lábfejemet mozgatom, de a combom fáj.",
+    "Во время гимнастики я двигаю рукой и стопой, но у меня болит бедро."
+  ],
+  [
+    40,
+    390,
+    "kar",
+    "karomat",
+    "Torna közben a karomat és a lábfejemet mozgatom, de a combom fáj.",
+    "Во время гимнастики я двигаю рукой и стопой, но у меня болит бедро."
+  ],
+  [
+    40,
+    478,
+    "lábfej",
+    "lábfejemet",
+    "Torna közben a karomat és a lábfejemet mozgatom, de a combom fáj.",
+    "Во время гимнастики я двигаю рукой и стопой, но у меня болит бедро."
+  ],
+  [
+    40,
+    81,
+    "comb",
+    "combom",
+    "Torna közben a karomat és a lábfejemet mozgatom, de a combom fáj.",
+    "Во время гимнастики я двигаю рукой и стопой, но у меня болит бедро."
+  ],
+  [
+    42,
+    565,
+    "mentő",
+    "mentőt",
+    "Azt mondta, hogy mentőt hívott, mert valaki rosszul érezte magát.",
+    "Он(а) сказал(а), что вызвал(а) скорую помощь, потому что кто-то плохо себя чувствовал."
+  ],
+  [
+    42,
+    896,
+    "valaki",
+    "valaki",
+    "Azt mondta, hogy mentőt hívott, mert valaki rosszul érezte magát.",
+    "Он(а) сказал(а), что вызвал(а) скорую помощь, потому что кто-то плохо себя чувствовал."
+  ],
+  [
+    42,
+    332,
+    "hív",
+    "hívott",
+    "Azt mondta, hogy mentőt hívott, mert valaki rosszul érezte magát.",
+    "Он(а) сказал(а), что вызвал(а) скорую помощь, потому что кто-то плохо себя чувствовал."
+  ],
+  [
+    42,
+    1122,
+    "rosszul érzi magát",
+    "rosszul érezte magát",
+    "Azt mondta, hogy mentőt hívott, mert valaki rosszul érezte magát.",
+    "Он(а) сказал(а), что вызвал(а) скорую помощь, потому что кто-то плохо себя чувствовал."
+  ],
+  [
+    44,
+    1025,
+    "bankkártyát letilt",
+    "letiltani a bankkártyámat",
+    "Elveszett a kártyám. Hol tudom letiltani a bankkártyámat?",
+    "Я потерял(а) карту. Где я могу заблокировать банковскую карту?"
+  ],
+  [
+    44,
+    35,
+    "bankkártya",
+    "bankkártyámat",
+    "Elveszett a kártyám. Hol tudom letiltani a bankkártyámat?",
+    "Я потерял(а) карту. Где я могу заблокировать банковскую карту?"
+  ],
+  [
+    44,
+    1032,
+    "számlaszámot megad",
+    "megadom a számlaszámot",
+    "Átutalás előtt megadom a számlaszámot, a közlemény rovatba pedig beírom a rendelési számot.",
+    "Перед переводом я укажу номер счёта, а в поле назначения платежа впишу номер заказа."
+  ],
+  [
+    44,
+    1031,
+    "közlemény rovat",
+    "közlemény rovatba",
+    "Átutalás előtt megadom a számlaszámot, a közlemény rovatba pedig beírom a rendelési számot.",
+    "Перед переводом я укажу номер счёта, а в поле назначения платежа впишу номер заказа."
+  ],
+  [
+    44,
+    1070,
+    "rendelési szám",
+    "rendelési számot",
+    "Átutalás előtt megadom a számlaszámot, a közlemény rovatba pedig beírom a rendelési számot.",
+    "Перед переводом я укажу номер счёта, а в поле назначения платежа впишу номер заказа."
+  ]
+];
+ const thematicHealthBankRecall=[
+  [
+    50,
+    10,
+    7,
+    "сели в такси"
+  ],
+  [
+    739,
+    10,
+    7,
+    "водителя"
+  ],
+  [
+    436,
+    13,
+    5,
+    "заполнить бланк"
+  ],
+  [
+    1022,
+    13,
+    5,
+    "подписать"
+  ],
+  [
+    467,
+    21,
+    14,
+    "экономистом"
+  ],
+  [
+    869,
+    21,
+    14,
+    "журналистом"
+  ]
+];
+
+ assert.equal(thematicHealthBankModels.length,65);
+ assert.equal(new Set(thematicHealthBankModels.map(r=>r[1])).size,61);
+ for(const [lesson,index,head,form,hu,ru] of thematicHealthBankModels){
+  assert.equal(base[index][0],head);
+  const pair=courses.A2[lesson-1].grammarTable.find(r=>r[0]===hu&&r[1]===ru);
+  assert(pair&&inText(form,hu),head+' exact new thematic model form');
+  evidence(index,lesson,'reviewed-active-model',form,[pair]);
+  (byEntry[index].reviewedActiveWave??=[]).push({lesson,form,hu,ru});
+  (byEntry[index].reviewedHealthBankWave??=[]).push({lesson,form,hu,ru});
+ }
+ assert.equal(thematicHealthBankRecall.length,6);
+ for(const [index,later,earlier,prompt] of thematicHealthBankRecall){
+  const source=byEntry[index].senseEvidence?.find(x=>x.kind==='reviewed-active-model'&&x.lesson===earlier);
+  const target=courses.A2[later-1].composition[1];
+  assert(source&&earlier<later&&target.includes('Короткая проверка памяти')&&target.includes('прежде чем смотреть на примеры')&&target.includes(prompt),byEntry[index].head+' earlier model and later prompt');
+  (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'reviewed-context-transfer'});
+ }
+ // Do not mistake speaker labels for the noun or verb use: explicit patient-in-context and transport senses.
+ assert(byEntry[52].reviewedHealthBankWave?.some(r=>r.hu.includes('A beteg arra panaszkodik')));
+ assert(!byEntry[53].senseEvidence?.length,'Adjectival beteg requires its own context');
+ for(const index of [1025,1026,1027,1028,1031,1032])assert(byEntry[index].senseEvidence?.length);
+ console.error('PASS: 65 exact thematic model links, six later transfer prompts, distinct patient/bank senses.');
  const rows=byEntry.slice(0,1200);
  // Recalculate the previously reported raw union with the reviewed active-wave inflections included.
  report.base.cardContextOrReviewed=rows.filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive||r.reviewedExistingContext||r.reviewedPriorPairs?.length||r.reviewedActiveWave?.length).length;
@@ -6540,6 +7128,7 @@ if(!process.env.A2_VOCAB_SOURCE){
   cleanHeadwordCardOrContext:rows.filter(r=>r.required.length||r.optional.length||r.cleanContext.length).length,
   confirmedBilingualSense:rows.filter(r=>r.senseEvidence?.length).length,
   confirmedActiveModelSense:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model')).length,
+  reviewedHealthBankWaveRows:rows.filter(r=>r.reviewedHealthBankWave?.length).length,
   reviewedInflectionPairRows:rows.filter(r=>r.reviewedInflectionPairs?.length).length,
   reviewedInflectionWaveRows:rows.filter(r=>r.reviewedInflectionWave?.length).length,
   reviewedRemainingPairRows:rows.filter(r=>r.reviewedRemainingPairs?.length).length,
