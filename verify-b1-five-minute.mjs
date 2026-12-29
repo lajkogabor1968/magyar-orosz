@@ -1,3 +1,4 @@
+import {workshopPanel,workshopPractice} from './test-workshop-navigation.mjs';
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
 import {readFileSync} from 'node:fs';
@@ -25,7 +26,7 @@ try{
   const raw=k=>page.evaluate(k=>localStorage.getItem(k),k);
   const demo=(width===390);
   await open('index.html?level=B1');
-  await page.locator('#landingExtras > summary').click();
+  await workshopPractice(page);
   const entry=page.getByRole('link',{name:'Пять минут сегодня · B1',exact:true});
   assert.equal(await entry.getAttribute('href'),'a1-mission.html?level=B1&start=1');
   await page.evaluate(({a1,a2,b1,demo})=>{
@@ -78,7 +79,7 @@ try{
    const state=JSON.parse(await raw(b1));assert.equal(state.doneDays,4);assert.equal(state.next,2);
    const xp=Object.values(JSON.parse(await raw(habit)).days).flatMap(d=>Object.keys(d.answers));
    assert(xp.includes('mission:B1:complete'));assert(!xp.includes('mission:B1:shop-return:4:v2'));assert(!xp.some(x=>x.startsWith('mission:A')));
-   await open('index.html?level=B1');await page.locator('#landingExtras > summary').click();await page.locator('#homeReview > summary').click();
+   await open('index.html?level=B1');await workshopPanel(page,'review');await page.locator('#homeReview > summary').click();
    const repair=page.getByRole('link',{name:/Пять минут B1: разобрать ошибки/});
    assert.equal(await repair.getAttribute('href'),'a1-mission.html?level=B1&review=1');
    await repair.click();assert.match(await page.locator('#screen').innerText(),/Возврат покупки/);
