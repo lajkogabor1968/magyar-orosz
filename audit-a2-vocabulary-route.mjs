@@ -5746,6 +5746,785 @@ if(!process.env.A2_VOCAB_SOURCE){
   assert(!byEntry[a].senseEvidence.some(x=>byEntry[b].senseEvidence.some(y=>x.hu===y.hu&&x.ru===y.ru)));
  }
  console.error('PASS: 37 reviewed existing pairs, 31 exact contrastive links, 11 later voluntary transfer prompts; duplicate/homonym guards.');
+
+ // Inflection discovery is only a lead; these exact bilingual pairs and forms were manually validated.
+ const reviewedInflectionPairs=[
+  [
+    33,
+    20,
+    "arc",
+    "arcot",
+    "Múlt pénteken, amikor hazafelé mentem a munkából, a buszmegállóban megláttam egy ismerős arcot.",
+    "В прошлую пятницу, когда я возвращался/возвращалась домой с работы, на автобусной остановке я увидел(а) знакомое лицо.",
+    false
+  ],
+  [
+    20,
+    42,
+    "bekapcsol (kapcsol) valamit",
+    "Kapcsold be",
+    "Kapcsold be a telefont!",
+    "Включи телефон!",
+    true
+  ],
+  [
+    23,
+    44,
+    "bemegy (megy)",
+    "bemegy",
+    "Hazafelé még bemegy egy kis üzletbe, mert otthon elfogyott a tej.",
+    "По дороге домой она ещё заходит в маленький магазин, потому что дома закончилось молоко.",
+    false
+  ],
+  [
+    14,
+    45,
+    "bemutat (mutat) valakit",
+    "Bemutatom",
+    "Bemutatom az új kollégát a többieknek.",
+    "Я представлю нового коллегу остальным.",
+    true
+  ],
+  [
+    33,
+    86,
+    "cserél",
+    "cseréltünk",
+    "Telefonszámot cseréltünk, aztán hazamentem.",
+    "Обменялись номерами телефонов, затем я отправился/отправилась домой.",
+    false
+  ],
+  [
+    23,
+    100,
+    "darab",
+    "darabot",
+    "Két darabot kérek.",
+    "Две штуки, пожалуйста.",
+    false
+  ],
+  [
+    20,
+    197,
+    "fájl",
+    "fájlt",
+    "Töltsd le a fájlt, majd csatold a mellékletet!",
+    "Скачай файл, затем прикрепи вложение!",
+    true
+  ],
+  [
+    37,
+    198,
+    "fal",
+    "falhoz",
+    "Pavel a falhoz tolja a szekrényt.",
+    "Павел придвигает шкаф к стене.",
+    false
+  ],
+  [
+    42,
+    213,
+    "felír valamit (ír)",
+    "felírja",
+    "A kolléga felírja a telefonszámát.",
+    "Коллега записывает его номер телефона.",
+    false
+  ],
+  [
+    17,
+    302,
+    "hallgat",
+    "hallgatni",
+    "Szeretek zenét hallgatni.",
+    "Я люблю слушать музыку.",
+    true
+  ],
+  [
+    15,
+    322,
+    "házimunka",
+    "házimunkát",
+    "Munka után házimunkát szoktam végezni.",
+    "После работы я обычно занимаюсь домашними делами.",
+    true
+  ],
+  [
+    25,
+    327,
+    "helyzet (Mi a helyzet?)",
+    "helyzetben",
+    "Mindketten örülnek, hogy az utazás alatt több helyzetben is magyarul tudtak beszélni.",
+    "Оба рады, что во время поездки смогли поговорить по-венгерски в нескольких ситуациях.",
+    false
+  ],
+  [
+    24,
+    329,
+    "híd",
+    "hídnál",
+    "Tízkor találkozzunk a hídnál!",
+    "Давай встретимся в десять у моста!",
+    true
+  ],
+  [
+    19,
+    330,
+    "hír",
+    "hírnek",
+    "Örülök a jó hírnek.",
+    "Я рад(а) хорошей новости.",
+    true
+  ],
+  [
+    45,
+    332,
+    "hív",
+    "hívunk",
+    "A szomszédommal szerelőt hívunk, mert elromlott a csap.",
+    "Мы с соседом вызываем мастера, потому что сломался кран.",
+    true
+  ],
+  [
+    21,
+    384,
+    "jövő",
+    "jövőben",
+    "A jövőben szeretnék munkahelyet váltani.",
+    "В будущем я хотел(а) бы сменить место работы.",
+    true
+  ],
+  [
+    23,
+    391,
+    "kártya",
+    "Kártyával",
+    "Kártyával fizetek.",
+    "Я плачу картой.",
+    true
+  ],
+  [
+    14,
+    395,
+    "kávézik",
+    "kávéztak",
+    "Ebédidőben együtt kávéztak.",
+    "В обеденный перерыв они вместе выпили кофе.",
+    false
+  ],
+  [
+    22,
+    396,
+    "kávézó",
+    "kávézót",
+    "Nem hívtam fel a kávézót.",
+    "Я не позвонил(а) в кафе.",
+    true
+  ],
+  [
+    43,
+    403,
+    "kép",
+    "képeket",
+    "Liza betartja a szabályokat, és megnézi a képeket.",
+    "Лиза соблюдает правила и рассматривает картины.",
+    false
+  ],
+  [
+    6,
+    410,
+    "kerül valamennyibe",
+    "Mennyibe kerül",
+    "Mennyibe kerül egy kiló körte?",
+    "Сколько стоит килограмм груш?",
+    true
+  ],
+  [
+    31,
+    422,
+    "kicserél (cserél)",
+    "kicserélhetem",
+    "Fizetés előtt megkérdeztem, hogy kicserélhetem-e a kabátot, ha mégsem tetszik.",
+    "Перед оплатой спросил(а), можно ли обменять пальто, если оно всё-таки мне не понравится.",
+    false
+  ],
+  [
+    20,
+    427,
+    "kikapcsol (kapcsol)",
+    "kapcsold ki",
+    "Ne kapcsold ki!",
+    "Не выключай!",
+    true
+  ],
+  [
+    30,
+    428,
+    "kilométer",
+    "kilométerre",
+    "Azonban a legközelebbi nagyobb üzlet tíz kilométerre van, és ritkábban jár a busz.",
+    "Однако ближайший крупный магазин находится в десяти километрах, и автобус ходит реже.",
+    false
+  ],
+  [
+    17,
+    432,
+    "kinyit (nyit)",
+    "nyitják ki",
+    "A bejáratot délután ötkor nyitják ki, a zene hatkor kezdődik.",
+    "Вход открывают в пять часов дня, музыка начинается в шесть.",
+    false
+  ],
+  [
+    45,
+    541,
+    "megbeszél valamit (beszél)",
+    "Megbeszéljük",
+    "Megbeszéljük egymással.",
+    "Мы обсуждаем это друг с другом.",
+    true
+  ],
+  [
+    23,
+    550,
+    "megkóstol (kóstol)",
+    "Megkóstolom",
+    "Megkóstolom a sajtot.",
+    "Я попробую сыр.",
+    false
+  ],
+  [
+    7,
+    555,
+    "megnéz (néz) valamit",
+    "Megnézem",
+    "Megnézem a menetrendet a kijelzőn.",
+    "Я посмотрю расписание на табло.",
+    true
+  ],
+  [
+    37,
+    603,
+    "nappali",
+    "nappaliban",
+    "A nappaliban még nincs minden a helyén.",
+    "В гостиной ещё не всё на своих местах.",
+    false
+  ],
+  [
+    11,
+    697,
+    "recept",
+    "Receptre",
+    "Receptre kapható? Hol olvashatok a gyógyszer adagolásáról?",
+    "Оно отпускается по рецепту? Где можно прочитать о дозировке лекарства?",
+    true
+  ],
+  [
+    28,
+    710,
+    "rétes",
+    "rétest",
+    "Hazafelé megálltunk egy kis faluban, ahol finom rétest ettünk.",
+    "По дороге домой остановились в маленькой деревне, где съели вкусный штрудель.",
+    false
+  ],
+  [
+    40,
+    733,
+    "síel",
+    "síelni",
+    "Tudok úszni, de nem tudok síelni.",
+    "Я умею плавать, но не умею кататься на лыжах.",
+    true
+  ],
+  [
+    14,
+    760,
+    "szabadság",
+    "szabadságot",
+    "Múlt héten túlóráztam, holnap szabadságot kérek.",
+    "На прошлой неделе я работал(а) сверхурочно, завтра попрошу отпуск.",
+    true
+  ],
+  [
+    31,
+    900,
+    "váll",
+    "vállamnál",
+    "Felpróbáltam, de túl szűk volt a vállamnál.",
+    "Я примерил(а) его, но оно оказалось слишком тесным в плечах.",
+    false
+  ],
+  [
+    18,
+    1019,
+    "igazolást kér",
+    "orvosi igazolást kérni",
+    "Szeretnék orvosi igazolást kérni a betegszabadsághoz.",
+    "Я хотел(а) бы попросить справку от врача для больничного.",
+    true
+  ],
+  [
+    42,
+    1024,
+    "ügyintéző",
+    "ügyintézőt",
+    "Judit azt mondta, hogy délután felhívja az ügyintézőt.",
+    "Юдит сказала, что днём позвонит сотруднику учреждения.",
+    true
+  ],
+  [
+    36,
+    1190,
+    "valószínűleg holnap",
+    "holnap valószínűleg",
+    "A szeles idő miatt elhalasztjuk a biciklizést; holnap valószínűleg jobb idő lesz.",
+    "Из-за ветреной погоды мы отложим велопрогулку; завтра, вероятно, погода будет лучше.",
+    true
+  ],
+  [
+    18,
+    159,
+    "elmond (mond)",
+    "elmondom",
+    "Leírom a tüneteket, és elmondom, mennyi a testhőmérsékletem.",
+    "Я опишу симптомы и скажу, какая у меня температура тела.",
+    true
+  ],
+  [
+    37,
+    165,
+    "elvisz (visz) valamit",
+    "Elviszem",
+    "Elviszem a széket az ablaktól.",
+    "Я убираю стул от окна.",
+    true
+  ],
+  [
+    17,
+    167,
+    "énekel",
+    "énekelt",
+    "A zenekar vidám dalokat játszott, és a közönség is együtt énekelt.",
+    "Музыкальная группа играла весёлые песни, а публика подпевала.",
+    false
+  ],
+  [
+    22,
+    278,
+    "gondol valamire / valamit",
+    "Erre a táskára gondol",
+    "Erre a táskára gondol?",
+    "Вы имеете в виду эту сумку?",
+    false
+  ],
+  [
+    23,
+    298,
+    "hagyma",
+    "hagymát",
+    "Három fej hagymát is kérek.",
+    "И ещё три луковицы, пожалуйста.",
+    true
+  ],
+  [
+    17,
+    378,
+    "játszik",
+    "játszott",
+    "A zenekar vidám dalokat játszott, és a közönség is együtt énekelt.",
+    "Музыкальная группа играла весёлые песни, а публика подпевала.",
+    false
+  ],
+  [
+    17,
+    397,
+    "kedv",
+    "kedved",
+    "Van kedved szombaton koncertre menni?",
+    "Хочешь сходить на концерт в субботу?",
+    true
+  ],
+  [
+    14,
+    418,
+    "kezd valamit, valamit csinálni",
+    "kezdek",
+    "A munkarendem rugalmas: néha később kezdek.",
+    "У меня гибкий график работы: иногда я начинаю позже.",
+    true
+  ],
+  [
+    23,
+    424,
+    "kifli",
+    "kiflit",
+    "Ezután a pékségben vesz egy kenyeret és hat kiflit.",
+    "Затем в пекарне она покупает буханку хлеба и шесть рогаликов.",
+    false
+  ],
+  [
+    21,
+    504,
+    "leül (ül)",
+    "leülnek",
+    "Egy vasárnap leülnek, és beszélgetnek a terveikről.",
+    "Однажды в воскресенье они садятся и разговаривают о своих планах.",
+    false
+  ],
+  [
+    24,
+    525,
+    "marad",
+    "maradunk",
+    "Ha esik az eső, otthon maradunk.",
+    "Если пойдёт дождь, останемся дома.",
+    true
+  ],
+  [
+    42,
+    553,
+    "megmond (mond) valamit",
+    "Megmondaná",
+    "Megmondaná neki, hogy kerestem?",
+    "Не могли бы Вы передать, что я звонил(а)?",
+    true
+  ],
+  [
+    43,
+    831,
+    "terem",
+    "teremben",
+    "A teremben szabad fényképezni, de vaku nélkül.",
+    "В зале можно фотографировать, но без вспышки.",
+    false
+  ]
+];
+ const newInflectionModels=[
+  [
+    5,
+    903,
+    "városháza",
+    "városházán",
+    "A városházán kérelmet adok be; előtte kitöltök egy nyomtatványt.",
+    "В мэрии я подам заявление; перед этим заполню бланк."
+  ],
+  [
+    5,
+    1018,
+    "kérelmet bead",
+    "kérelmet adok be",
+    "A városházán kérelmet adok be; előtte kitöltök egy nyomtatványt.",
+    "В мэрии я подам заявление; перед этим заполню бланк."
+  ],
+  [
+    5,
+    436,
+    "kitölt (tölt) valamit",
+    "kitöltök",
+    "A városházán kérelmet adok be; előtte kitöltök egy nyomtatványt.",
+    "В мэрии я подам заявление; перед этим заполню бланк."
+  ],
+  [
+    5,
+    1024,
+    "ügyintéző",
+    "ügyintéző",
+    "Az ügyintéző azt kéri, hogy mutassam be a hiányzó dokumentumot, és írjam alá a nyomtatványt.",
+    "Сотрудник учреждения просит предъявить недостающий документ и подписать бланк."
+  ],
+  [
+    5,
+    1020,
+    "dokumentumot bemutat",
+    "mutassam be a hiányzó dokumentumot",
+    "Az ügyintéző azt kéri, hogy mutassam be a hiányzó dokumentumot, és írjam alá a nyomtatványt.",
+    "Сотрудник учреждения просит предъявить недостающий документ и подписать бланк."
+  ],
+  [
+    5,
+    1023,
+    "hiányzó dokumentum",
+    "hiányzó dokumentumot",
+    "Az ügyintéző azt kéri, hogy mutassam be a hiányzó dokumentumot, és írjam alá a nyomtatványt.",
+    "Сотрудник учреждения просит предъявить недостающий документ и подписать бланк."
+  ],
+  [
+    5,
+    1022,
+    "aláír egy nyomtatványt",
+    "írjam alá a nyomtatványt",
+    "Az ügyintéző azt kéri, hogy mutassam be a hiányzó dokumentumot, és írjam alá a nyomtatványt.",
+    "Сотрудник учреждения просит предъявить недостающий документ и подписать бланк."
+  ],
+  [
+    7,
+    62,
+    "biztos",
+    "Biztos",
+    "Biztos késik a busz, mert már tíz perce várunk.",
+    "Автобус наверняка опаздывает, ведь мы ждём уже десять минут."
+  ],
+  [
+    7,
+    412,
+    "késik",
+    "késik",
+    "Biztos késik a busz, mert már tíz perce várunk.",
+    "Автобус наверняка опаздывает, ведь мы ждём уже десять минут."
+  ],
+  [
+    20,
+    622,
+    "nyomtató",
+    "nyomtató",
+    "A nyomtató nem működik. Kikapcsolom, majd újra bekapcsolom, mert szeretnék nyomtatni.",
+    "Принтер не работает. Я выключу его, затем снова включу, потому что хочу распечатать кое-что."
+  ],
+  [
+    20,
+    427,
+    "kikapcsol (kapcsol)",
+    "Kikapcsolom",
+    "A nyomtató nem működik. Kikapcsolom, majd újra bekapcsolom, mert szeretnék nyomtatni.",
+    "Принтер не работает. Я выключу его, затем снова включу, потому что хочу распечатать кое-что."
+  ],
+  [
+    20,
+    42,
+    "bekapcsol (kapcsol) valamit",
+    "bekapcsolom",
+    "A nyomtató nem működik. Kikapcsolom, majd újra bekapcsolom, mert szeretnék nyomtatni.",
+    "Принтер не работает. Я выключу его, затем снова включу, потому что хочу распечатать кое-что."
+  ],
+  [
+    20,
+    621,
+    "nyomtat",
+    "nyomtatni",
+    "A nyomtató nem működik. Kikapcsolom, majd újra bekapcsolom, mert szeretnék nyomtatni.",
+    "Принтер не работает. Я выключу его, затем снова включу, потому что хочу распечатать кое-что."
+  ],
+  [
+    31,
+    1173,
+    "egyik sem",
+    "egyik sem",
+    "A két kabát közül egyik sem kényelmes; a két pulóver közül mindkettő megfelel.",
+    "Ни одно из двух пальто не сидит удобно, а оба свитера подходят."
+  ],
+  [
+    31,
+    1174,
+    "mindkettő megfelel",
+    "mindkettő megfelel",
+    "A két kabát közül egyik sem kényelmes; a két pulóver közül mindkettő megfelel.",
+    "Ни одно из двух пальто не сидит удобно, а оба свитера подходят."
+  ],
+  [
+    31,
+    401,
+    "kényelmes",
+    "kényelmes",
+    "A két kabát közül egyik sem kényelmes; a két pulóver közül mindkettő megfelel.",
+    "Ни одно из двух пальто не сидит удобно, а оба свитера подходят."
+  ],
+  [
+    31,
+    689,
+    "pulóver",
+    "pulóver",
+    "A két kabát közül egyik sem kényelmes; a két pulóver közül mindkettő megfelel.",
+    "Ни одно из двух пальто не сидит удобно, а оба свитера подходят."
+  ],
+  [
+    37,
+    603,
+    "nappali",
+    "nappaliban",
+    "A nappaliban a falhoz teszem a porszívót. A dobozokat a polcra rakom.",
+    "В гостиной я поставлю пылесос к стене. Коробки положу на полку."
+  ],
+  [
+    37,
+    198,
+    "fal",
+    "falhoz",
+    "A nappaliban a falhoz teszem a porszívót. A dobozokat a polcra rakom.",
+    "В гостиной я поставлю пылесос к стене. Коробки положу на полку."
+  ],
+  [
+    37,
+    678,
+    "porszívó",
+    "porszívót",
+    "A nappaliban a falhoz teszem a porszívót. A dobozokat a polcra rakom.",
+    "В гостиной я поставлю пылесос к стене. Коробки положу на полку."
+  ],
+  [
+    37,
+    695,
+    "rak",
+    "rakom",
+    "A nappaliban a falhoz teszem a porszívót. A dobozokat a polcra rakom.",
+    "В гостиной я поставлю пылесос к стене. Коробки положу на полку."
+  ],
+  [
+    37,
+    675,
+    "polc",
+    "polcra",
+    "A nappaliban a falhoz teszem a porszívót. A dobozokat a polcra rakom.",
+    "В гостиной я поставлю пылесос к стене. Коробки положу на полку."
+  ],
+  [
+    38,
+    213,
+    "felír valamit (ír)",
+    "felírja",
+    "A tanár felírja a táblára a házi feladatot; én otthon lefordítom a mondatokat.",
+    "Преподаватель записывает домашнее задание на доске; дома я переведу предложения."
+  ],
+  [
+    38,
+    320,
+    "házi feladat",
+    "házi feladatot",
+    "A tanár felírja a táblára a házi feladatot; én otthon lefordítom a mondatokat.",
+    "Преподаватель записывает домашнее задание на доске; дома я переведу предложения."
+  ],
+  [
+    38,
+    491,
+    "lefordít (fordít) valamit",
+    "lefordítom",
+    "A tanár felírja a táblára a házi feladatot; én otthon lefordítom a mondatokat.",
+    "Преподаватель записывает домашнее задание на доске; дома я переведу предложения."
+  ],
+  [
+    42,
+    686,
+    "próbál",
+    "Próbálok",
+    "Próbálok telefonon időpontot kérni, de nem hallom jól az ügyintézőt. Megkérhetem, hogy lassabban beszéljen?",
+    "Пытаюсь записаться на приём по телефону, но плохо слышу сотрудника. Могу попросить его говорить медленнее?"
+  ],
+  [
+    42,
+    1024,
+    "ügyintéző",
+    "ügyintézőt",
+    "Próbálok telefonon időpontot kérni, de nem hallom jól az ügyintézőt. Megkérhetem, hogy lassabban beszéljen?",
+    "Пытаюсь записаться на приём по телефону, но плохо слышу сотрудника. Могу попросить его говорить медленнее?"
+  ],
+  [
+    42,
+    1179,
+    "nem hall jól",
+    "nem hallom jól",
+    "Próbálok telefonon időpontot kérni, de nem hallom jól az ügyintézőt. Megkérhetem, hogy lassabban beszéljen?",
+    "Пытаюсь записаться на приём по телефону, но плохо слышу сотрудника. Могу попросить его говорить медленнее?"
+  ],
+  [
+    42,
+    1178,
+    "lassabban beszél",
+    "lassabban beszéljen",
+    "Próbálok telefonon időpontot kérni, de nem hallom jól az ügyintézőt. Megkérhetem, hogy lassabban beszéljen?",
+    "Пытаюсь записаться на приём по телефону, но плохо слышу сотрудника. Могу попросить его говорить медленнее?"
+  ],
+  [
+    44,
+    1033,
+    "lejár a kártya",
+    "Lejár a kártyám",
+    "Lejár a kártyám, ezért az online rendelést banki átutalással fizetem ki.",
+    "Срок действия моей карты истекает, поэтому я оплачу онлайн-заказ банковским переводом."
+  ],
+  [
+    44,
+    1067,
+    "online rendelés",
+    "online rendelést",
+    "Lejár a kártyám, ezért az online rendelést banki átutalással fizetem ki.",
+    "Срок действия моей карты истекает, поэтому я оплачу онлайн-заказ банковским переводом."
+  ],
+  [
+    44,
+    1030,
+    "banki átutalás",
+    "banki átutalással",
+    "Lejár a kártyám, ezért az online rendelést banki átutalással fizetem ki.",
+    "Срок действия моей карты истекает, поэтому я оплачу онлайн-заказ банковским переводом."
+  ],
+  [
+    44,
+    423,
+    "kifizet (fizet) valamit",
+    "fizetem ki",
+    "Lejár a kártyám, ezért az online rendelést banki átutalással fizetem ki.",
+    "Срок действия моей карты истекает, поэтому я оплачу онлайн-заказ банковским переводом."
+  ]
+];
+ const inflectionRecallLinks=[
+  [
+    1078,
+    12,
+    6,
+    "способы оплаты"
+  ],
+  [
+    410,
+    12,
+    6,
+    "сколько стоит"
+  ],
+  [
+    987,
+    24,
+    17,
+    "театральное представление"
+  ],
+  [
+    302,
+    24,
+    17,
+    "слушать"
+  ]
+];
+
+ assert.equal(reviewedInflectionPairs.length,50);
+ assert.equal(new Set(reviewedInflectionPairs.map(r=>r[1])).size,50);
+ for(const [lesson,index,head,form,hu,ru,active] of reviewedInflectionPairs){
+  assert.equal(base[index][0],head);
+  const pairs=active?materials[lesson-1].modelPairs:materials[lesson-1].visiblePairs;
+  const pair=pairs.find(r=>r[0]===hu&&r[1]===ru);
+  assert(pair&&inText(form,hu),head+' reviewed inflected form: '+form);
+  evidence(index,lesson,active?'reviewed-active-model':'reviewed-existing-context',form,[pair]);
+  (byEntry[index].reviewedPriorPairs??=[]).push({lesson,hu,ru,active});
+  (byEntry[index].reviewedInflectionPairs??=[]).push({lesson,hu,ru,active,form});
+ }
+ assert.equal(newInflectionModels.length,33);
+ assert.equal(new Set(newInflectionModels.map(r=>r[1])).size,32);
+ for(const [lesson,index,head,form,hu,ru] of newInflectionModels){
+  assert.equal(base[index][0],head);
+  const pair=courses.A2[lesson-1].grammarTable.find(r=>r[0]===hu&&r[1]===ru);
+  assert(pair&&inText(form,hu),head+' exact new model form');
+  evidence(index,lesson,'reviewed-active-model',form,[pair]);
+  (byEntry[index].reviewedActiveWave??=[]).push({lesson,form,hu,ru});
+  (byEntry[index].reviewedInflectionWave??=[]).push({lesson,form,hu,ru});
+ }
+ assert.equal(inflectionRecallLinks.length,4);
+ for(const [index,later,earlier,prompt] of inflectionRecallLinks){
+  const source=byEntry[index].senseEvidence?.find(x=>x.kind==='reviewed-active-model'&&x.lesson===earlier);
+  const target=courses.A2[later-1].composition[1];
+  assert(source&&earlier<later&&target.includes('Короткая проверка памяти')&&target.includes(prompt),byEntry[index].head+' earlier model and later prompt');
+  (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'reviewed-context-transfer'});
+ }
+ // Four previous unconfirmed terms now have independent sense evidence, not just homonymous/stem matches.
+ for(const index of [62,332,384,686])assert(byEntry[index].senseEvidence?.length);
+ for(const index of [142,147,316,524])assert(!byEntry[index].senseEvidence?.length);
+ console.error('PASS: 50 exact inflection pairs, 33 new model links, 4 transfer prompts; duplicate negatives preserved.');
  const rows=byEntry.slice(0,1200);
  // Recalculate the previously reported raw union with the reviewed active-wave inflections included.
  report.base.cardContextOrReviewed=rows.filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive||r.reviewedExistingContext||r.reviewedPriorPairs?.length||r.reviewedActiveWave?.length).length;
@@ -5761,6 +6540,8 @@ if(!process.env.A2_VOCAB_SOURCE){
   cleanHeadwordCardOrContext:rows.filter(r=>r.required.length||r.optional.length||r.cleanContext.length).length,
   confirmedBilingualSense:rows.filter(r=>r.senseEvidence?.length).length,
   confirmedActiveModelSense:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model')).length,
+  reviewedInflectionPairRows:rows.filter(r=>r.reviewedInflectionPairs?.length).length,
+  reviewedInflectionWaveRows:rows.filter(r=>r.reviewedInflectionWave?.length).length,
   reviewedRemainingPairRows:rows.filter(r=>r.reviewedRemainingPairs?.length).length,
   reviewedContrastWaveRows:rows.filter(r=>r.reviewedContrastWave?.length).length,
   reviewedPriorPairRows:rows.filter(r=>r.reviewedPriorPairs?.length).length,
