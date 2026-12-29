@@ -151,3 +151,55 @@ Alap: `bce69b0019a243f5322ed2dbccec84dbd92133ff` (#56, még nem éles kiadás). 
 | 46 (a2-recap) | Tegnap megvettem a jegyet, holnap Pécsre utazom. Ha jó idő lesz, sokat sétálok. | -21.4 / -4.4 | 6.087 | `audio/elevenlabs/b38e9b0cd1d946011f00992cb884250f.mp3` |
 
 Az A2 önálló hallásértéseknél a pontos női hangkulcsok száma **46/46**; a régi kulcsok, trackek és a női-only szabály változatlan. Az index cache-verziója frissült. Ez a konkrét kategória technikai fájl-lefedettsége, nem az összes A1/A2 hanganyag teljessége, és nem akusztikai lektorálás. A természetesség, a kiejtés és a valódi Android lejátszás ellenőrzése, valamint a teljes CI még szükséges. A következő ütemben A1 kezdő kifejezések és kötelező szavak prioritása, majd A2 kötelező szókincs és párbeszéd.
+
+
+## 2026-12-29 – A1 első 12 lecke kötelező szókincse, bevezető és hallásértési jelzések
+
+Alap: `49af7f818992a9b0664600931784da1e1549d061` (#56, nem éles kiadás). 37 hiányzó kötelező szó (8–12. lecke), 2 bevezető kifejezés és 1 hallásértési segítségmondat. 36 új MP3 (Noémi, eleven_flash_v2_5, két változat/szöveg), 4 meglévő azonos szóhang újrahasznosítva. 72 szolgáltatói szóidőzítés megfelelt a szövegnek; 70 forrás dekódolási vizsgálata sikerült, két változatot elvetettünk, mind a 36 kiválasztott felvétel dekódolható. Hangerő-ellenőrzés, MP3 és Git blob SHA egyezés sikeres. Költség: **274.9727 kredit** (szolgáltatói adat, aktuális egyenleg nincs ellenőrizve). A régi manifest-kulcsok és trackek változatlanok, a cache-verzió frissült.
+
+| Szöveg | Átlag / csúcs (dBFS) | Idő (s) | MP3 |
+|---|---|---|---|
+| Magyarul tanul. | -21.4 / -5.4 | 1.384 | `audio/elevenlabs/dab24f1bb928ae8e4bc29a8a9cfb780c.mp3` |
+| Elnézést, nem értem. | -21.5 / -7 | 1.332 | `audio/elevenlabs/1fa84c0491f0805478dc826aed4dee61.mp3` |
+| Kérem, mondja lassabban! | -21.4 / -3.5 | 1.698 | `audio/elevenlabs/b952efc0e50fe28df95a2f517d250677.mp3` |
+| osztály | -21.5 / -7.4 | 0.784 | `audio/elevenlabs/d5f8b908ea59517ae485c7eae896ddbc.mp3` |
+| budapesti | -21.4 / -5.1 | 1.019 | `audio/elevenlabs/e50b3de7c55a2d911a7efde8ce0d4520.mp3` |
+| cím | -21.5 / -4 | 0.549 | `audio/elevenlabs/456f6cebf7d12395a437034b848d852b.mp3` |
+| diák | -21.4 / -5.6 | 0.731 | `audio/elevenlabs/56ea8424ec87a541c64683ae12a0340e.mp3` |
+| hív | -21.5 / -6.8 | 0.731 | `audio/elevenlabs/635e82ed5a3365361b4818286760f3de.mp3` |
+| tanár | -21.4 / -5.4 | 0.679 | `audio/elevenlabs/67d827a8c730938ff9d157c9fdf97f98.mp3` |
+| utca | -21.4 / -5.7 | 0.731 | `audio/elevenlabs/c0e2fc4fa3c453b83eae68d7f159715a.mp3` |
+| város | -21.5 / -8 | 0.731 | `audio/elevenlabs/a1f8f3faffcf32d99405ae93a69005b6.mp3` |
+| francia | -23.8 / -3.6 | 0.784 | `audio/elevenlabs/1792cb5ab88d3c73fd1bf33bacd4d83a.mp3` |
+| Franciaország | -21.4 / -3.9 | 1.254 | `audio/elevenlabs/4af8ead2870d4ad581cef899e781d4e9.mp3` |
+| Magyarország | -21.4 / -3.9 | 1.149 | `audio/elevenlabs/0ce35b62ac5ef8648db4c1b3b8d8c299.mp3` |
+| német | -21.5 / -7.4 | 0.784 | `audio/elevenlabs/4918f4de6be491dd7117a63d4349abd2.mp3` |
+| Németország | -21.4 / -4.6 | 1.097 | `audio/elevenlabs/dda727582560e253c8d549dfdd33acd2.mp3` |
+| nyelv | -21.5 / -8 | 0.549 | `audio/elevenlabs/d8977d5db752097c68afce0f5262798b.mp3` |
+| Olaszország | -21.6 / -3.7 | 1.097 | `audio/elevenlabs/92e61aa898b846658fd3cb6119c0a731.mp3` |
+| ország | -21.4 / -3.6 | 0.731 | `audio/elevenlabs/9957be6f344efb59b30ca83ac006d4a7.mp3` |
+| egy | -21.5 / -9.3 | 0.549 | `audio/elevenlabs/e898ed20c7c3c7a5cf89d6dac2f0ba75.mp3` |
+| három | -21.5 / -9.7 | 0.601 | `audio/elevenlabs/6d18a797060f52990a317a17ec56487c.mp3` |
+| hat | -23.1 / -3.3 | 0.496 | `audio/elevenlabs/784cb57fec0af395619567c084fbbc46.mp3` |
+| kettő | -21.4 / -4.1 | 0.731 | `audio/elevenlabs/3f07cd15cc0d3eaf1983414ef0fdfaa2.mp3` |
+| kilenc | -21.4 / -6.5 | 0.679 | `audio/elevenlabs/c03bd1842430cb1c85ed71560a029a11.mp3` |
+| négy | -21.4 / -7.1 | 0.653 | `audio/elevenlabs/78457ea2ffec964dba944f2672fde42f.mp3` |
+| öt | -21.5 / -11 | 0.679 | `audio/elevenlabs/2899f52bca82eb7284c914d135dd0d65.mp3` |
+| tíz | -21.5 / -4.5 | 0.549 | `audio/elevenlabs/9aa82ac4aa11e4d0146c044cc140a046.mp3` |
+| húsz | -21.4 / -8.1 | 0.496 | `audio/elevenlabs/4a6ad13ea7d3433681a6836adf1a77b2.mp3` |
+| tizenegy | -21.5 / -5 | 0.836 | `audio/elevenlabs/806acbf3420bdaaffa313a17cd1bd822.mp3` |
+| tizenhárom | -21.5 / -4.6 | 1.019 | `audio/elevenlabs/7fd9c14dfa7069abd75b981fd19828d8.mp3` |
+| tizenhat | -21.4 / -5.1 | 0.784 | `audio/elevenlabs/85108ae23622fd5002f98f67f9a6996a.mp3` |
+| tizenhét | -21.5 / -6.2 | 0.862 | `audio/elevenlabs/283b9d777107f164d7eb32c961d23f28.mp3` |
+| tizenkilenc | -21.5 / -3.3 | 1.019 | `audio/elevenlabs/46d7cd8705e57f538ba134bda86d92e7.mp3` |
+| tizennégy | -21.4 / -5 | 0.967 | `audio/elevenlabs/a9d1c686f6284caa599b113e481f0a42.mp3` |
+| tizenöt | -21.5 / -3.8 | 0.784 | `audio/elevenlabs/ce035f70d55ce302d9e16484d589fc15.mp3` |
+| tizennyolc | -21.4 / -4.2 | 1.071 | `audio/elevenlabs/ca06396c3f2e7961b53b8bf5a52397cb.mp3` |
+
+Újragenerálás nélkül hozzárendelt, dekódolással ellenőrzött meglévő hangok:
+- angol ← Angol.: `audio/elevenlabs/d5cedf74225e4275bb510b540cf9a9cc.mp3`
+- hét ← Hét.: `audio/elevenlabs/79d3c7d3559b3f80c8cf6e00838735c7.mp3`
+- nyolc ← Nyolc.: `audio/elevenlabs/d54cb04367775abb711b65c5cc74589a.mp3`
+- tizenkettő ← Tizenkettő.: `audio/elevenlabs/a78c0d671b1b4f210ac91b6e5dd363e7.mp3`
+
+A friss manifest-only leltár szerint az első tizenkét A1 lecke kötelező szavai 100%-ban leképezettek; A1 kötelező szókincs összesen 139/334, bevezető 5/5, hallásértési jelzés 57/57, A2 önálló hallásértés 46/46. A1 teljes: 595/1955; A2 teljes: 372/1276; szintek közötti duplikációt kiszűrve 900/3120. A1 ábécé 39 hiányzó betűjét külön fonetikai ellenőrzéssel kell kezelni, a további szókincs és példamondatok még hiányosak. A két kiválasztott változat közötti döntés technikai mutatók alapján történt, a természetesség, kiejtés, Android-lejátszás és teljes CI továbbra is ellenőrzendő.
