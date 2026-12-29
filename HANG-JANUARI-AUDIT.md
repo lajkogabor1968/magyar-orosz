@@ -465,3 +465,151 @@ A fiók egész kredites kijelzése 214 csökkenést, a generációs válaszok po
 | lakóhely | 2 | -21.8 / -5.4 | 0.967 | `audio/elevenlabs/6aadf4047aa10c7af5981421b3359e2a.mp3` |
 
 Manifest-only teszt: A1 kötelező szavak **334/334**, A2 kötelező szavak **143/274**, A2 önálló hallásértés **46/46**, A1 bevezető **5/5**, A1 hallásértési jelzések **57/57**, A1 ábécé **5/44**. A1 teljes 804/1955; A2 teljes 420/1276; szintközi deduplikált lefedettség 1127/3120. 1993 egyedi hangkulcs hiányzik; nincs párbeszéd–fordítás hosszeltérés. Node szintaxis és leltár sikerült. További prioritás: 39 ábécéhang fonetikai QA, 131 A2 kötelező szó, 209 A2 párbeszéd; éles kiadás és teljes CI nem igazolt.
+
+## 2026-12-29 – esti második adag: teljes A2 kötelező szókincs 274/274
+
+Alap: `1a864d051c7619cec495b96c77e4ddd5004fcf05` (#58 → #56). A friss leltár 131 hiányzó A2 kötelező szót adott. 17 rövid, ponttal határolt csomag, Noémi / eleven_flash_v2_5, hu; szöveghű szóidőzítések és a megfelelő hangazonosító mind a 34 csomagváltozatban. 34 forrás letöltve és MP3 dekódolva; 130 kártyahang megbízható csendes szóhatárral leválasztható és ellenőrzött. Az egyetlen `egyszínű` szó két csomagváltozatából nem volt biztonságos határ, így dokumentált minőségi hiba miatt külön, két változatban készült; a választott MP3 dekódolható. A 131 végső MP3 új pontos női kulcsot kapott, meglévő kulcsok, trackek és a leckeszövegek változatlanok. Git SHA ellenőrzés 131/131, hangerő és csúcs mérve. A fonetikai lektorálás, valós Android lejátszás, teljes CI továbbra is szükséges; a 39 betű fonetikai sajátosságai miatt külön QA-t igényel, nem generáltuk újra a meglévőket.
+
+| Adag | Élő előtte | Élő utána | Szolgáltatói költség |
+|---|---:|---:|---:|
+| 131 A2 szó, 17 csomag | 11533 | 10307 | 1231.8768 |
+| egyszínű külön felvétel | 10307 | 10299 | 7.9992 |
+| E rész összesen | 11533 | 10299 | 1239.8760 |
+
+A teljes esti munkamenet szolgáltatói költsége 1475.8524 kredit; az élő egyenleg 11747 → 10299, kijelzett fogyasztás 1448. A mai kumulatív, konzervatív szolgáltatói költség 6133.3868 kredit, az eredeti 16343 engedélyezett plafonból legfeljebb 10209.6132 maradt (vagy kisebb aktuális egyenleg esetén az a mérvadó). Nem vásároltunk kreditet, új havi keretet nem használunk automatikusan.
+
+| Szó | Csomag / változat | Átlag / csúcs dBFS | Idő (s) | MP3 |
+|---|---|---:|---:|---|
+| bejárat | 1/2 | -21.8 / -6 | 1.071 | `audio/elevenlabs/52c9da9c2d1f26e815fe404bc4404736.mp3` |
+| koncert | 1/2 | -23.9 / -3.3 | 0.705 | `audio/elevenlabs/a278036e6b3e4555d510fcf9ddcccb68.mp3` |
+| szabadtéri | 1/2 | -23 / -3.1 | 1.202 | `audio/elevenlabs/8a513e52a4d3682545a4b48c5b9c9527.mp3` |
+| zenei est | 1/2 | -21.9 / -4.3 | 1.045 | `audio/elevenlabs/e8d1dca30c45bd07d3c3764b65f5a451.mp3` |
+| köhög | 1/1 | -21.8 / -6.1 | 0.705 | `audio/elevenlabs/f38a162e6b3d5d48c6fd7bd4f7c0bf22.mp3` |
+| lázas | 1/1 | -21.8 / -3.2 | 0.758 | `audio/elevenlabs/5be66ce98ece83ec75cd56006660eed7.mp3` |
+| tünet | 1/1 | -21.8 / -6.8 | 0.705 | `audio/elevenlabs/4fa799c719ce5e093bdc0b240dc4f664.mp3` |
+| érzelem | 1/2 | -21.8 / -5.7 | 1.019 | `audio/elevenlabs/11eed883d4dc64a102ca46c11f137b74.mp3` |
+| ideges | 2/1 | -21.8 / -7.4 | 0.940 | `audio/elevenlabs/6b5c7897b50afe4c70294ede06db7eb7.mp3` |
+| izgatott | 2/1 | -24 / -3.4 | 0.967 | `audio/elevenlabs/b072b7941244849b439402daa349f33f.mp3` |
+| akkumulátor | 2/2 | -23.3 / -3.4 | 1.123 | `audio/elevenlabs/22478226762ef95b063ad9939f2520e0.mp3` |
+| alkalmazás | 2/1 | -21.8 / -5.6 | 1.019 | `audio/elevenlabs/405e2b2c253ae129241ea9f2dc787a4d.mp3` |
+| feltölt | 2/2 | -21.8 / -8 | 0.653 | `audio/elevenlabs/13dd9910c4c74f4daf5a3a79b5fc8909.mp3` |
+| készülék | 2/1 | -22.7 / -4.2 | 0.888 | `audio/elevenlabs/121d671b90cbada4070a932c78ba3bdf.mp3` |
+| lemerül | 2/1 | -21.8 / -7 | 0.940 | `audio/elevenlabs/931a58c6fa60b3495d6098bd78f0ce5d.mp3` |
+| tárhely | 2/1 | -21.8 / -3.4 | 0.967 | `audio/elevenlabs/5274e19587c5f44568b7f75694a06fb3.mp3` |
+| álom | 3/1 | -21.9 / -6.3 | 0.653 | `audio/elevenlabs/0d170f890c69bc7d8abb1ab88af04cd8.mp3` |
+| kívánság | 3/1 | -21.8 / -4.3 | 1.019 | `audio/elevenlabs/3146fdffb9c19f8c721c4d9903b443b7.mp3` |
+| ültet | 3/2 | -21.8 / -6.5 | 0.862 | `audio/elevenlabs/58c99a308e558de6d749a20e36035f3b.mp3` |
+| vágyik valamire | 3/1 | -21.8 / -4.6 | 1.202 | `audio/elevenlabs/1f9640d98b7d00440d28ff732638c8b4.mp3` |
+| észrevesz | 3/1 | -23.1 / -3.3 | 0.967 | `audio/elevenlabs/dab5c3f7649ee0ca58980c3e02fe3820.mp3` |
+| otthagy | 3/1 | -21.8 / -4.7 | 0.836 | `audio/elevenlabs/20951399968b206135f4bc15707c652d.mp3` |
+| pénztárca | 3/1 | -25.3 / -2.4 | 0.888 | `audio/elevenlabs/3eb6712b580ac733a323da97a38bbe04.mp3` |
+| visszamegy | 3/1 | -22.3 / -3 | 1.019 | `audio/elevenlabs/53ae08dd36d115d03e3c7f5efb46e690.mp3` |
+| darab | 4/1 | -21.9 / -9.9 | 0.679 | `audio/elevenlabs/5d942dde80cd36d642ce36d34d2df9e4.mp3` |
+| egy fej hagyma | 4/1 | -21.8 / -4.7 | 1.541 | `audio/elevenlabs/8b967e2fe6bb4b6f15213dc315654f4a.mp3` |
+| kifli | 4/2 | -21.9 / -4.8 | 0.940 | `audio/elevenlabs/d842c75967d1eca0a3829f85684e9a27.mp3` |
+| megkóstol | 4/1 | -22.9 / -3.2 | 2.064 | `audio/elevenlabs/620f82d40abdfcebb75252f3dbd25e79.mp3` |
+| vendéget vár | 4/1 | -21.9 / -7.5 | 1.123 | `audio/elevenlabs/f71b5d2958c889dc20a223fa823d6a21.mp3` |
+| biciklizik | 4/1 | -21.8 / -4.1 | 1.071 | `audio/elevenlabs/a4c7898129ef9a5685deaa6595fc1b7d.mp3` |
+| helyett | 4/1 | -21.9 / -7.2 | 0.758 | `audio/elevenlabs/d519f0f932ee877656b46124733be859.mp3` |
+| kiállítás | 4/2 | -21.8 / -4.6 | 1.306 | `audio/elevenlabs/704052e5ed7d5818eeadb5db2456e8ea.mp3` |
+| terv | 5/2 | -21.9 / -7 | 0.705 | `audio/elevenlabs/abe4f30da57d26b750cdb21aac00e0b2.mp3` |
+| tervez | 5/2 | -21.9 / -7.2 | 0.575 | `audio/elevenlabs/810b55a495a90bf380b2d658b92afc4d.mp3` |
+| járat | 5/1 | -21.8 / -4.8 | 0.758 | `audio/elevenlabs/482b93a95bf2771df77311b2bced5451.mp3` |
+| oda-vissza jegy | 5/2 | -21.8 / -6 | 1.149 | `audio/elevenlabs/8c058e40167d31ef5baba73daf150f2c.mp3` |
+| vonatjegy | 5/2 | -21.8 / -6.6 | 1.045 | `audio/elevenlabs/bfca91f28a818845385ea7c276e2b776.mp3` |
+| alkatrész | 5/1 | -21.9 / -6.3 | 0.967 | `audio/elevenlabs/f48934f63eade105e3864e63b2274d9a.mp3` |
+| autószerelő | 5/1 | -21.8 / -5.1 | 1.097 | `audio/elevenlabs/c000411c0540f16c55b8a879a518cd65.mp3` |
+| foglalkozás | 5/1 | -22.5 / -3.2 | 1.384 | `audio/elevenlabs/5e6b2e78379ee34b90fb529e17d54b5b.mp3` |
+| műszak | 6/2 | -21.8 / -5.5 | 0.914 | `audio/elevenlabs/d5c0761b3cec3010c52188da85556c61.mp3` |
+| önéletrajz | 6/1 | -21.8 / -6.9 | 1.176 | `audio/elevenlabs/1398d2088b75f571df624171304f68a7.mp3` |
+| üzem | 6/1 | -21.8 / -4.3 | 0.731 | `audio/elevenlabs/2ce879a077365bd3697df34061511ff4.mp3` |
+| báty | 6/1 | -21.8 / -7.1 | 0.627 | `audio/elevenlabs/f540e554a68893abae0d8a6d8e591bed.mp3` |
+| házastárs | 6/1 | -25.2 / -3 | 0.993 | `audio/elevenlabs/b34c22492236575c34b38d908e5a889d.mp3` |
+| rokon | 6/1 | -21.8 / -5.5 | 0.836 | `audio/elevenlabs/cfb361059250d827641b56e462faa169.mp3` |
+| Először | 6/1 | -21.9 / -6.2 | 0.836 | `audio/elevenlabs/9edee3f687381d79d196ff82d1466427.mp3` |
+| hátizsák | 6/2 | -21.9 / -6.6 | 1.071 | `audio/elevenlabs/a1f9a4c4dcb46725e884489a0368b5d9.mp3` |
+| később | 7/1 | -21.8 / -8.1 | 0.940 | `audio/elevenlabs/1d922cea6c26f6b8453126df24959b19.mp3` |
+| kilátó | 7/1 | -21.8 / -6.7 | 0.862 | `audio/elevenlabs/4b8e0dfa4043ce7ce103bf7ce2b19545.mp3` |
+| végül | 7/2 | -21.8 / -9.4 | 0.758 | `audio/elevenlabs/23a6649cb530ab5ddda4cb5096ed20e0.mp3` |
+| előétel | 7/1 | -24.3 / -3.2 | 0.914 | `audio/elevenlabs/01fc7cdbdb0ff28e50bea6e40d4ff302.mp3` |
+| ízlik | 7/2 | -23.1 / -2.8 | 0.914 | `audio/elevenlabs/087b697198711a435efc8b5b7b03349c.mp3` |
+| köret | 7/1 | -21.8 / -7.8 | 0.627 | `audio/elevenlabs/12ba725823479f511d94e6fa76de19e1.mp3` |
+| számla | 7/1 | -21.8 / -4.1 | 0.705 | `audio/elevenlabs/3cbe4fdd5ca976ee523e2ea088a3f4b7.mp3` |
+| forgalom | 7/2 | -21.8 / -5.2 | 1.019 | `audio/elevenlabs/a34524a7e7b2c1e790a272f7f30ff3ca.mp3` |
+| megoldás | 8/1 | -21.8 / -4.2 | 1.228 | `audio/elevenlabs/108732b670dc61a1e21e3cc4ebdcbecd.mp3` |
+| munkalehetőség | 8/2 | -21.8 / -4.9 | 1.280 | `audio/elevenlabs/02cf1bb1ba1c1c8c7742013d96761b3e.mp3` |
+| település | 8/2 | -21.8 / -6.2 | 1.071 | `audio/elevenlabs/7a6dbd7ce0b7e01242e449e1228488f4.mp3` |
+| árcédula | 8/1 | -23.1 / -3.2 | 1.019 | `audio/elevenlabs/f6b9e339873635e173377e01d065f458.mp3` |
+| bő | 8/2 | -21.8 / -10.9 | 0.444 | `audio/elevenlabs/eae1801e32d4c739e433958e87519d90.mp3` |
+| csíkos | 8/2 | -21.8 / -5.3 | 0.810 | `audio/elevenlabs/a15dfe902a55f15c125dda30d4f95e96.mp3` |
+| csizma | 8/2 | -21.8 / -7.7 | 0.601 | `audio/elevenlabs/7aeaf9008146634b784b680dfdbba5a2.mp3` |
+| foglalás | 9/1 | -21.8 / -6.4 | 1.149 | `audio/elevenlabs/18d71d5c8cea812aca59b02ed096be73.mp3` |
+| kétágyas szoba | 9/2 | -21.8 / -4.4 | 1.646 | `audio/elevenlabs/508154d4b9aec3b69c460f1943a102a2.mp3` |
+| szállás | 9/2 | -22.7 / -3.2 | 1.045 | `audio/elevenlabs/f66c846d8c3b580ede79918c418ff389.mp3` |
+| tartalmaz | 9/2 | -21.8 / -7 | 0.705 | `audio/elevenlabs/62bcea13b4488b82dffa89dc3a29f5ea.mp3` |
+| visszaigazolás | 9/2 | -21.8 / -3.7 | 1.411 | `audio/elevenlabs/f0d279a04fcdef6809937bd9dbbfe440.mp3` |
+| azóta | 9/1 | -24 / -3.3 | 0.862 | `audio/elevenlabs/fa2d7de6923df78402db5a6b421c07f4.mp3` |
+| egymásnak | 9/2 | -21.8 / -5.4 | 0.679 | `audio/elevenlabs/570e2996efc20575e119e58214eee68a.mp3` |
+| ezelőtt | 9/2 | -25.8 / -3.2 | 0.914 | `audio/elevenlabs/358479d104facbd8617f64dfbe0cbdff.mp3` |
+| váratlan | 10/2 | -21.8 / -6.5 | 0.993 | `audio/elevenlabs/1d7aa55bfc8675568ee7662ed8e7065f.mp3` |
+| véletlenül | 10/1 | -21.8 / -7.1 | 0.993 | `audio/elevenlabs/ad7b765cbc8261434a45cb47a25cf282.mp3` |
+| eddig | 10/2 | -25 / -3.4 | 0.784 | `audio/elevenlabs/0f01a4a32f280b96a445fa5351081f8d.mp3` |
+| eleinte | 10/1 | -24.3 / -3.3 | 0.914 | `audio/elevenlabs/88b402daff5672dea6e79b7aab0fb92a.mp3` |
+| élettapasztalat | 10/2 | -22.7 / -3.2 | 0.940 | `audio/elevenlabs/937cae3043563f4a21f34b813bfef3d8.mp3` |
+| magabiztos | 10/1 | -21.9 / -4.6 | 1.202 | `audio/elevenlabs/0ee636ee36ea7df83abaebdd82cf1969.mp3` |
+| önállóan | 10/1 | -21.9 / -8.5 | 0.914 | `audio/elevenlabs/073eeb3babc72d106051a581f20175d8.mp3` |
+| siker | 10/1 | -21.8 / -3.9 | 0.967 | `audio/elevenlabs/239f7da08e639a255675a51d119dff3e.mp3` |
+| határidő | 11/2 | -21.9 / -6.9 | 1.097 | `audio/elevenlabs/22783602c27e2c2e153a358ce1f1a351.mp3` |
+| hosszabbít | 11/1 | -21.9 / -4.8 | 1.149 | `audio/elevenlabs/0c50ea4bff78e0701f33ad965020fd5f.mp3` |
+| kölcsönöz | 11/2 | -21.8 / -5.6 | 1.097 | `audio/elevenlabs/b197376948532eb261042f1ab17420f0.mp3` |
+| olvasójegy | 11/2 | -21.8 / -6.3 | 1.097 | `audio/elevenlabs/ae4806717c2f8e05f1f8c423ed8cc244.mp3` |
+| visszahoz | 11/1 | -21.9 / -3.2 | 1.045 | `audio/elevenlabs/c46b0740a5f17065d6514fabbf6d9370.mp3` |
+| elmarad | 11/1 | -22 / -3.2 | 0.862 | `audio/elevenlabs/1a6201b9f319ef0b2823d786f3d7d7e6.mp3` |
+| előrejelzés | 11/1 | -21.9 / -7.5 | 1.176 | `audio/elevenlabs/e8a442097ca4bba9eb74ccd02d1b6feb.mp3` |
+| helyette | 11/2 | -21.8 / -5.6 | 0.993 | `audio/elevenlabs/a6b04b4cc4defd78e9e68ba7b0456959.mp3` |
+| zápor | 12/2 | -21.8 / -4 | 0.705 | `audio/elevenlabs/56f9f8ebe104cdf4959f3bf20a79b800.mp3` |
+| bútor | 12/1 | -21.9 / -7.8 | 0.914 | `audio/elevenlabs/daaa2eb5d497b7ca4cd8f2add3a74372.mp3` |
+| pakol | 12/2 | -21.8 / -6.6 | 0.679 | `audio/elevenlabs/270676c7f807297adbc53fb5e4a2956a.mp3` |
+| szállít | 12/2 | -21.8 / -3.9 | 0.784 | `audio/elevenlabs/df0b90485cfcba0fb6cc749f0a833a1f.mp3` |
+| csoport | 12/1 | -21.8 / -6.3 | 0.653 | `audio/elevenlabs/c0e3ef085de4314dac4085953a866f06.mp3` |
+| jelentkezik | 12/2 | -21.8 / -5.6 | 0.810 | `audio/elevenlabs/81155d2592f65ccdc09a0fd7a15a887c.mp3` |
+| kezdő | 12/2 | -21.9 / -6 | 0.784 | `audio/elevenlabs/5915c169601679fbea3179a89b6628d2.mp3` |
+| órarend | 12/2 | -21.8 / -7.5 | 0.914 | `audio/elevenlabs/62f5c28581e4062b28c97944e4f2a5d2.mp3` |
+| részvétel | 13/2 | -21.9 / -3.8 | 0.993 | `audio/elevenlabs/5c2b01be27544fdf3262b7a099a9e3a7.mp3` |
+| tanfolyam | 13/1 | -21.8 / -6.3 | 0.940 | `audio/elevenlabs/db153e48337ba00697b27aacaa9684ec.mp3` |
+| átad | 13/1 | -25.1 / -3.3 | 0.601 | `audio/elevenlabs/37cfa3e686c38276feaba6641cb25682.mp3` |
+| csomagol | 13/2 | -21.9 / -5.9 | 0.758 | `audio/elevenlabs/1f05a6669e801a248bc9067fd0536eec.mp3` |
+| meglepetés | 13/1 | -21.8 / -5.9 | 0.967 | `audio/elevenlabs/88157fd0cf74bcc6df3309bbcb0a032e.mp3` |
+| választ | 13/2 | -21.9 / -7.2 | 0.967 | `audio/elevenlabs/61bbb498bf983042b6b855b4512319ed.mp3` |
+| edzés | 13/2 | -25.1 / -3.3 | 0.784 | `audio/elevenlabs/d3b5b5aeb85b95e289d3d1a5344b9678.mp3` |
+| fut | 13/1 | -21.8 / -4.4 | 0.784 | `audio/elevenlabs/fb2a7c4c86bc9f79b03c88521e462238.mp3` |
+| kezd | 14/2 | -21.8 / -5.7 | 0.522 | `audio/elevenlabs/eabe93044234dbbad6004778261c7fc7.mp3` |
+| tagság | 14/1 | -25.2 / -3.5 | 1.045 | `audio/elevenlabs/0d4960afe160b5963c2d786e45ee6d80.mp3` |
+| átmegy | 14/1 | -21.8 / -3.5 | 0.705 | `audio/elevenlabs/1aca37ad750f4a70d1994e5b7f2f5cfc.mp3` |
+| szemben | 14/1 | -21.8 / -4.4 | 0.758 | `audio/elevenlabs/401ade638458c462f3728c20cbd6e4e2.mp3` |
+| foglalt | 14/2 | -21.8 / -8.3 | 0.862 | `audio/elevenlabs/085b6f48dd095d4e0188de3898069c71.mp3` |
+| kér | 14/2 | -21.8 / -8.1 | 0.549 | `audio/elevenlabs/23d81cd5aa6326441fc603c0ed3ff235.mp3` |
+| visszahív | 14/1 | -21.8 / -3.2 | 0.914 | `audio/elevenlabs/9379de781eaab6d89efa314d13356c26.mp3` |
+| belépés | 14/2 | -21.8 / -5.6 | 1.123 | `audio/elevenlabs/3080da7516db544eaab28a6775a1a24f.mp3` |
+| csend | 15/1 | -22 / -2.3 | 0.679 | `audio/elevenlabs/2acde576fe5da1b84943a06e51b94489.mp3` |
+| megenged | 15/1 | -21.9 / -6.8 | 0.940 | `audio/elevenlabs/09171fcc49e72687081ee6f0fa3c8136.mp3` |
+| szabad | 15/1 | -21.8 / -4.2 | 1.071 | `audio/elevenlabs/a129934af12fb72479fcf9ab10a50708.mp3` |
+| szabály | 15/2 | -21.8 / -5.8 | 0.993 | `audio/elevenlabs/4cfadc42799df2c538f9fb0f890e2ba4.mp3` |
+| tilos | 15/2 | -21.8 / -7.7 | 0.810 | `audio/elevenlabs/71926df9f55e58038b9d602133088ba0.mp3` |
+| átvétel | 15/1 | -22 / -3.1 | 0.862 | `audio/elevenlabs/df9bf299c817079ba4a5ba92c1936e11.mp3` |
+| csomagszám | 15/2 | -21.8 / -3.4 | 1.097 | `audio/elevenlabs/93eaa8596d67db403a77c2f3c92211ac.mp3` |
+| értesítés | 15/1 | -21.8 / -5.8 | 1.202 | `audio/elevenlabs/f170a88a60603355a8a6d8c0253a4246.mp3` |
+| rendelés | 16/2 | -21.8 / -6.4 | 1.149 | `audio/elevenlabs/e93aaaa3ee199566ddfdcc46b969d93e.mp3` |
+| szállítás | 16/2 | -21.9 / -3.2 | 1.332 | `audio/elevenlabs/e0a49142e40b55d6f7cd4bf72e225ec6.mp3` |
+| egymás | 16/1 | -23.7 / -3.3 | 0.810 | `audio/elevenlabs/18bf108e65954f0697bbcd7b4c9e50f2.mp3` |
+| létra | 16/2 | -21.9 / -5.1 | 0.888 | `audio/elevenlabs/c5ca3e07d248acda5e5f3a474b7f8af6.mp3` |
+| visszaad | 16/2 | -21.9 / -4.5 | 0.993 | `audio/elevenlabs/7468f0a2622d0d1219ef2875a56aa4d9.mp3` |
+| cél | 16/2 | -23.6 / -3.1 | 0.731 | `audio/elevenlabs/986f1d80a5cda2d71f1785d4b5264a2a.mp3` |
+| élmény | 16/2 | -21.8 / -5.5 | 0.731 | `audio/elevenlabs/8242fd47fa38e1c890d003380dfffaf3.mp3` |
+| gyakorol | 16/2 | -21.9 / -3.2 | 1.045 | `audio/elevenlabs/096ffa1c63b8cd9598d7f9ed10122164.mp3` |
+| megold | 17/1 | -21.8 / -7.8 | 0.888 | `audio/elevenlabs/1fd28ad5c7c990971b6c810a441e129e.mp3` |
+| önálló | 17/2 | -21.8 / -5.1 | 0.940 | `audio/elevenlabs/9dbe9e59605996871417c8d92decf1a6.mp3` |
+| szervez | 17/2 | -24.8 / -3.3 | 0.967 | `audio/elevenlabs/6b73e87c596613015dc5b87b660f5882.mp3` |
+| egyszínű | standalone/2 | -21.9 / -6.7 | 0.914 | `audio/elevenlabs/eba490e08f0afe45bfd00df50c652d00.mp3` |
+
+Manifest-only leltár: **A1 core-word 334/334, A2 core-word 274/274, A2 independent-listening 46/46**. A1 bevezető 5/5, A1 hallás-cue 57/57, A1 ábécé 5/44, A2 párbeszéd 60/269. A1 összes 804/1955, A2 551/1276, összes deduplikált 1258/3120 (1862 hiány). Nem volt párbeszéd-fordítás hosszeltérés. Node JS szintaxis és leltári assert-ek sikeresek. Következő: a 39 ábécéhang fonetikai QA, 209 A2 párbeszédhang (5441 karakter), majd A1/A2 kötelező példák és előkészítés. Nem élesítés.
