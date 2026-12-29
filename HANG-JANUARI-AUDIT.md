@@ -108,3 +108,46 @@ Alap: `097c1e2074066393be74dc2a3eff24a7a843ce2e` (#56 integrációs ág). A fris
 | 13 (workhelp) | Tudnál segíteni a feladatban? Nem értem az utolsó mondatot. | -21.5 / -3.8 | 3.840 | `audio/elevenlabs/0f176efc49a1a2e81146d6c36459f717.mp3` |
 
 A manifest pontos női kulcsai 7-ről 13-ra nőttek a 46 A2 önálló hallásértésben; 33 hiány maradt. Minden korábbi kulcs, track, hangszöveg és női-hang szabály változatlan. Az index hangmanifest cache-verziója frissült. A természetesség, a kiejtés és a valódi Android lejátszás független meghallgatása még szükséges; a teljes böngészős CI külön kapu. A #56 nem éles kiadás.
+
+
+## 2026-12-29 – A2 önálló hallásértés, 14–46. lecke: teljes hangfájl-lefedettség
+
+Alap: `bce69b0019a243f5322ed2dbccec84dbd92133ff` (#56, még nem éles kiadás). A friss manifest és a 46 tényleges hallásértési feladat szövegének pontos egyezése alapján 33 hiányzó tételre indult generálás, Noémi / eleven_flash_v2_5, két változat/szöveg. Mind a 66 generált felvételhez tartozó szolgáltatói szóidőzítés pontosan a feladatszöveget adta; mind a 66 forrás letöltve és dekódolva. A 33 kiválasztott felvétel hangerő-korrekciója, csúcskorlátja, MP3-dekódolása és Git-blob SHA egyezésvizsgálata sikerült. Költség: **2345.7654 kredit** (szolgáltatói adat, a mai előző 420,9579 kreditet nem tartalmazza). A teljes mai A2 8–46. csomag költsége 2766.7233 kredit. Az aktuális fiókegyenleg nincs közvetlenül ellenőrizve.
+
+| Lecke | Szöveg | Átlag / csúcs (dBFS) | Idő (s) | MP3 |
+|---|---|---|---|---|
+| 14 (new-colleague) | Péter vagyok, hétfőn kezdtem itt dolgozni. Korábban egy étteremben dolgoztam. | -21.4 / -3.5 | 5.669 | `audio/elevenlabs/b4b451c1858c8e8aff1c52cbd72ca792.mp3` |
+| 15 (weekday) | Reggel hétkor kelek, nyolctól négyig dolgozom. Este magyarul tanulok. | -21.8 / -3.2 | 5.433 | `audio/elevenlabs/9a24595634febcf2449b5a4a1d685d48.mp3` |
+| 16 (neighbourhood) | A házunk mellett van egy kis bolt, a gyógyszertár pedig a tér túloldalán található. | -21.8 / -1.7 | 5.433 | `audio/elevenlabs/5ca242b9e3c69d0bebbc85d78e453e52.mp3` |
+| 17 (culture-leisure) | A koncert pénteken hétkor kezdődik. A bejáratnál fél hétkor találkozunk. | -21.4 / -4.4 | 5.277 | `audio/elevenlabs/ed09d790ed4cbbbedc03b8d4248b6e90.mp3` |
+| 18 (doctor) | Jó napot! Tegnap óta fáj a torkom, ezért szeretnék időpontot kérni. | -21.7 / -3.4 | 4.310 | `audio/elevenlabs/d215db9f975e4596e05d7231e66ed10e.mp3` |
+| 19 (emotions) | Reggel féltem a vizsgától, de most örülök, mert sikerült. | -21.5 / -3.5 | 3.474 | `audio/elevenlabs/8932dcb4148acc3359b4c3107bcd66d1.mp3` |
+| 20 (technology) | Nyisd meg a beállításokat, válaszd ki a hálózatot, és írd be a jelszót! | -21.5 / -3.5 | 4.963 | `audio/elevenlabs/96dca3a9563b7e7eb526dc7d958f82cd.mp3` |
+| 21 (wishes) | Ha lenne egy hónap szabadságom, elutaznék a tengerhez, és megtanulnék úszni. | -21.5 / -3.5 | 5.042 | `audio/elevenlabs/32d16fb1a6e52338d25a9098f4ce09ff.mp3` |
+| 22 (lost-past) | Tegnap a buszon felejtettem az esernyőmet. Ma visszakaptam a végállomáson. | -21.9 / -2.6 | 5.460 | `audio/elevenlabs/4c313be37b091743c2aac09d9a8eefd9.mp3` |
+| 23 (market-quantity) | Kérek fél kiló sajtot és három kiflit. Kártyával fizetek. | -21.5 / -3.3 | 3.944 | `audio/elevenlabs/b63cf7eab4f0df9f0bf8ffc08ccc22ef.mp3` |
+| 24 (weekend-future) | Szombaton kirándulni fogunk. Ha esik az eső, inkább otthon társasjátékozunk. | -21.6 / -3.5 | 6.583 | `audio/elevenlabs/f57519bca7fc917b2fee5a6f9c252d00.mp3` |
+| 25 (travel-personal) | Pécsre utazunk, de előtte át kell szállnunk. Húsz percünk lesz a csatlakozásig. | -21.5 / -3.5 | 5.799 | `audio/elevenlabs/9b81b9556a343f6ae9f9c1d17712447b.mp3` |
+| 26 (professions-role) | Öt évig szakácsként dolgoztam. Most olyan állást keresek, ahol délelőttös műszak van. | -21.4 / -2.7 | 5.669 | `audio/elevenlabs/b233aec932d05623d6ad4b92ad26e738.mp3` |
+| 27 (family-possessive) | Vasárnap a testvéreim és a barátaim is eljönnek hozzám ebédre. | -21.4 / -3.5 | 4.023 | `audio/elevenlabs/07518af206eb4c29ada03ce047b99e42.mp3` |
+| 28 (memorable-day) | Reggel elindultunk, de délben visszafordultunk, mert elromlott a biciklim. | -21.5 / -2.8 | 4.833 | `audio/elevenlabs/cfc9d7c969a45f780b33fb2ce47a6e7e.mp3` |
+| 29 (restaurant-order) | Kérem a halat rizzsel! Desszertet most nem kérek, csak egy kávét. | -22.0 / -2.9 | 4.310 | `audio/elevenlabs/b4c9c96b88681a0473a54e1fbc360cbb.mp3` |
+| 30 (city-village) | A faluban olcsóbb a lakhatás, viszont a városban több a munkalehetőség. | -21.5 / -3.6 | 5.251 | `audio/elevenlabs/858b71c334b823b73e9bb34f3f120926.mp3` |
+| 31 (clothing-description) | A kék cipők kényelmesebbek, de a feketék olcsóbbak. | -21.5 / -3.9 | 3.657 | `audio/elevenlabs/f922ca7db17aaccd38d626b7a09a2c29.mp3` |
+| 32 (hotel-planning) | Két éjszakára foglaltunk szobát. A reggeli benne van az árban, a parkolásért külön fizetünk. | -21.6 / -3.1 | 6.531 | `audio/elevenlabs/da6b93ff34333de871d48c1006e9ea69.mp3` |
+| 33 (unexpected-meeting) | Öt évvel ezelőtt találkoztunk utoljára. Ő fél éve költözött Magyarországra. | -21.5 / -3.5 | 5.695 | `audio/elevenlabs/23a8d6aee4466456fbd351bd271530e0.mp3` |
+| 34 (life-experience) | Már jártam Szegeden és Pécsen, de Győrben még soha nem voltam. | -21.4 / -4.4 | 3.944 | `audio/elevenlabs/a1d06d3b0cbd65e275afd9b805972d51.mp3` |
+| 35 (library) | A könyvet két hétre kölcsönöztem ki. Jövő pénteken már visszaviszem. | -21.5 / -4.5 | 4.545 | `audio/elevenlabs/f1d744ec2c2e0a8b44ba5b9169285e2a.mp3` |
+| 36 (weather-change) | Az erős szél miatt elmarad a szabadtéri koncert. Helyette a művelődési házban lesz program. | -21.6 / -2.9 | 6.766 | `audio/elevenlabs/add2eed711adf532476b9dffae0a102b.mp3` |
+| 37 (moving-home) | A szekrényt a falhoz toljuk, a fotelt pedig az ablak mellé tesszük. | -21.4 / -4.1 | 4.833 | `audio/elevenlabs/80d50f4eab8e9170c4f875a55ce5baad.mp3` |
+| 38 (course-enrolment) | Az esti magyarórák hétfőn és csütörtökön hatkor kezdődnek. | -21.9 / -3.3 | 3.762 | `audio/elevenlabs/ec8557c355f70484066887861dc86422.mp3` |
+| 39 (gift) | A húgom születésnapjára könyvet vettem, anyukámnak pedig virágot. | -21.7 / -3.5 | 4.206 | `audio/elevenlabs/c4a9022a0929764a90da7e6dce5955a4.mp3` |
+| 40 (sports) | Tudok úszni, de ma nem mehetek az uszodába, mert zárva van. | -21.8 / -3.5 | 3.527 | `audio/elevenlabs/fcdf5a0cff36c80bf963fdd17d1c9bcc.mp3` |
+| 41 (directions) | Menjen egyenesen a bankig, majd forduljon jobbra! A posta a bank mellett van. | -21.5 / -3.6 | 5.460 | `audio/elevenlabs/9795d9c98452ac031c2187322f941d65.mp3` |
+| 42 (phone-message) | Anna azt üzente, hogy később érkezik. Kérte, hogy négykor hívjam vissza. | -21.7 / -3.5 | 4.676 | `audio/elevenlabs/8f8bb4e42efd8a2fd399cc4935e8f2af.mp3` |
+| 43 (rules) | A teremben szabad fényképezni, de vakut használni tilos. Enni csak az előtérben lehet. | -21.6 / -3.0 | 5.851 | `audio/elevenlabs/063f80f9aec4b750345794b6a1c27291.mp3` |
+| 44 (shopping-online) | A csomag még nem érkezett meg. Az értesítés szerint holnap átvehetem. | -21.8 / -2.9 | 5.433 | `audio/elevenlabs/6e2658114df19feb914dc6ae4ceda201.mp3` |
+| 45 (help-neighbour) | A szomszédom kölcsönadta a létráját. Este visszaviszem neki. | -21.8 / -2.7 | 4.180 | `audio/elevenlabs/12f72343da2cc3b0d49fad0276ad037d.mp3` |
+| 46 (a2-recap) | Tegnap megvettem a jegyet, holnap Pécsre utazom. Ha jó idő lesz, sokat sétálok. | -21.4 / -4.4 | 6.087 | `audio/elevenlabs/b38e9b0cd1d946011f00992cb884250f.mp3` |
+
+Az A2 önálló hallásértéseknél a pontos női hangkulcsok száma **46/46**; a régi kulcsok, trackek és a női-only szabály változatlan. Az index cache-verziója frissült. Ez a konkrét kategória technikai fájl-lefedettsége, nem az összes A1/A2 hanganyag teljessége, és nem akusztikai lektorálás. A természetesség, a kiejtés és a valódi Android lejátszás ellenőrzése, valamint a teljes CI még szükséges. A következő ütemben A1 kezdő kifejezések és kötelező szavak prioritása, majd A2 kötelező szókincs és párbeszéd.

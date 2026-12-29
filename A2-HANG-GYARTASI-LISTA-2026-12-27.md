@@ -60,3 +60,8 @@ Az új leltár a runtime A2 indexelt párbeszédfordításait követi. A1/A2 pá
 ## 2026-12-29 – gyártási állapot
 
 A 8–13. lecke elkészült és pontos női manifestkulcshoz rendelve (13/46; még a 14–46. lecke hiányzik). A szolgáltató által jelentett batch-költség 420.9579 kredit. A részletes fájl- és QA-napló: HANG-JANUARI-AUDIT.md. A fenti táblázat 2026-12-27-i történeti állapot; további generálás előtt mindig friss manifestet kell ellenőrizni.
+
+
+## 2026-12-29 – lezárt A2 önálló hallásértési gyártás
+
+A 14–46. leckéhez 33 új női MP3 készült; a manifestben most **46/46** önálló A2 hallásértésnek pontos női kulcsa van. Ez a kategória teljes fájl-lefedettségét jelenti, nem a teljes A2-hanganyagét. Költség: 2345.7654 kredit. A tételes napló, fájlnevek és mérési eredmények a HANG-JANUARI-AUDIT.md dokumentumban találhatók. A 2026-12-27-i táblázat történeti állapot; a 8–46. lecke felvételeit ne generáljuk újra ellenőrizetlenül.
