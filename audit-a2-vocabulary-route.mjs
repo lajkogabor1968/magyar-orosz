@@ -8581,6 +8581,845 @@ if(!process.env.A2_VOCAB_SOURCE){
   (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'reviewed-context-transfer'});
  }
  console.error('PASS: 85 exact common usage model links and 6 later transfer prompt links.');
+
+ const cultureModels=[
+  [
+    14,
+    498,
+    "lengyel",
+    "lengyel",
+    "Az új kollégám lengyel, Lengyelországból érkezett. A szlovák kollégám Szlovákiában nőtt fel.",
+    "Мой новый коллега поляк, он приехал из Польши. Мой словацкий коллега вырос в Словакии."
+  ],
+  [
+    14,
+    499,
+    "Lengyelország",
+    "Lengyelországból",
+    "Az új kollégám lengyel, Lengyelországból érkezett. A szlovák kollégám Szlovákiában nőtt fel.",
+    "Мой новый коллега поляк, он приехал из Польши. Мой словацкий коллега вырос в Словакии."
+  ],
+  [
+    14,
+    796,
+    "szlovák",
+    "szlovák",
+    "Az új kollégám lengyel, Lengyelországból érkezett. A szlovák kollégám Szlovákiában nőtt fel.",
+    "Мой новый коллега поляк, он приехал из Польши. Мой словацкий коллега вырос в Словакии."
+  ],
+  [
+    14,
+    797,
+    "Szlovákia",
+    "Szlovákiában",
+    "Az új kollégám lengyel, Lengyelországból érkezett. A szlovák kollégám Szlovákiában nőtt fel.",
+    "Мой новый коллега поляк, он приехал из Польши. Мой словацкий коллега вырос в Словакии."
+  ],
+  [
+    14,
+    636,
+    "osztrák",
+    "osztrák",
+    "Az osztrák mérnök Bécsben lakik. Az egyik új munkatársunk cseh, a másik ukrán.",
+    "Австрийский инженер живёт в Вене. Один из новых коллег чех, другой украинец."
+  ],
+  [
+    14,
+    83,
+    "cseh",
+    "cseh",
+    "Az osztrák mérnök Bécsben lakik. Az egyik új munkatársunk cseh, a másik ukrán.",
+    "Австрийский инженер живёт в Вене. Один из новых коллег чех, другой украинец."
+  ],
+  [
+    14,
+    870,
+    "ukrán",
+    "ukrán",
+    "Az osztrák mérnök Bécsben lakik. Az egyik új munkatársunk cseh, a másik ukrán.",
+    "Австрийский инженер живёт в Вене. Один из новых коллег чех, другой украинец."
+  ],
+  [
+    14,
+    49,
+    "berlini",
+    "berlini",
+    "A berlini kollégám jogász. Egy debreceni ügyvéd is részt vesz a megbeszélésen.",
+    "Мой коллега из Берлина — юрист. В совещании участвует и адвокат из Дебрецена."
+  ],
+  [
+    14,
+    101,
+    "debreceni",
+    "debreceni",
+    "A berlini kollégám jogász. Egy debreceni ügyvéd is részt vesz a megbeszélésen.",
+    "Мой коллега из Берлина — юрист. В совещании участвует и адвокат из Дебрецена."
+  ],
+  [
+    14,
+    381,
+    "jogász",
+    "jogász",
+    "A berlini kollégám jogász. Egy debreceni ügyvéd is részt vesz a megbeszélésen.",
+    "Мой коллега из Берлина — юрист. В совещании участвует и адвокат из Дебрецена."
+  ],
+  [
+    14,
+    889,
+    "ügyvéd",
+    "ügyvéd",
+    "A berlini kollégám jogász. Egy debreceni ügyvéd is részt vesz a megbeszélésen.",
+    "Мой коллега из Берлина — юрист. В совещании участвует и адвокат из Дебрецена."
+  ],
+  [
+    25,
+    339,
+    "Horvátország",
+    "Horvátországba",
+    "Horvátországba utazunk, és horvát ételeket kóstolunk. Jövőre Görögországba szeretnénk menni, hogy görög zenét hallgassunk.",
+    "Мы едем в Хорватию и пробуем хорватские блюда. В следующем году хотим поехать в Грецию, чтобы послушать греческую музыку."
+  ],
+  [
+    25,
+    338,
+    "horvát",
+    "horvát",
+    "Horvátországba utazunk, és horvát ételeket kóstolunk. Jövőre Görögországba szeretnénk menni, hogy görög zenét hallgassunk.",
+    "Мы едем в Хорватию и пробуем хорватские блюда. В следующем году хотим поехать в Грецию, чтобы послушать греческую музыку."
+  ],
+  [
+    25,
+    282,
+    "Görögország",
+    "Görögországba",
+    "Horvátországba utazunk, és horvát ételeket kóstolunk. Jövőre Görögországba szeretnénk menni, hogy görög zenét hallgassunk.",
+    "Мы едем в Хорватию и пробуем хорватские блюда. В следующем году хотим поехать в Грецию, чтобы послушать греческую музыку."
+  ],
+  [
+    25,
+    280,
+    "görög",
+    "görög",
+    "Horvátországba utazunk, és horvát ételeket kóstolunk. Jövőre Görögországba szeretnénk menni, hogy görög zenét hallgassunk.",
+    "Мы едем в Хорватию и пробуем хорватские блюда. В следующем году хотим поехать в Грецию, чтобы послушать греческую музыку."
+  ],
+  [
+    25,
+    234,
+    "Finnország",
+    "Finnországban",
+    "Finnországban finn barátomnál aludtam. Onnan Észtországba utaztam az észt kollégámhoz.",
+    "В Финляндии я остановился у финского друга. Оттуда поехал в Эстонию к эстонскому коллеге."
+  ],
+  [
+    25,
+    233,
+    "finn",
+    "finn",
+    "Finnországban finn barátomnál aludtam. Onnan Észtországba utaztam az észt kollégámhoz.",
+    "В Финляндии я остановился у финского друга. Оттуда поехал в Эстонию к эстонскому коллеге."
+  ],
+  [
+    25,
+    189,
+    "Észtország",
+    "Észtországba",
+    "Finnországban finn barátomnál aludtam. Onnan Észtországba utaztam az észt kollégámhoz.",
+    "В Финляндии я остановился у финского друга. Оттуда поехал в Эстонию к эстонскому коллеге."
+  ],
+  [
+    25,
+    188,
+    "észt",
+    "észt",
+    "Finnországban finn barátomnál aludtam. Onnan Észtországba utaztam az észt kollégámhoz.",
+    "В Финляндии я остановился у финского друга. Оттуда поехал в Эстонию к эстонскому коллеге."
+  ],
+  [
+    25,
+    336,
+    "Hollandia",
+    "Hollandiába",
+    "Hollandiába vonatozom, ott holland barátok várnak. Utána Portugáliába repülök, ahol portugál családnál szállok meg.",
+    "Я еду поездом в Нидерланды, там меня ждут голландские друзья. Потом лечу в Португалию, где остановлюсь у португальской семьи."
+  ],
+  [
+    25,
+    943,
+    "vonatozik",
+    "vonatozom",
+    "Hollandiába vonatozom, ott holland barátok várnak. Utána Portugáliába repülök, ahol portugál családnál szállok meg.",
+    "Я еду поездом в Нидерланды, там меня ждут голландские друзья. Потом лечу в Португалию, где остановлюсь у португальской семьи."
+  ],
+  [
+    25,
+    335,
+    "holland",
+    "holland",
+    "Hollandiába vonatozom, ott holland barátok várnak. Utána Portugáliába repülök, ahol portugál családnál szállok meg.",
+    "Я еду поездом в Нидерланды, там меня ждут голландские друзья. Потом лечу в Португалию, где остановлюсь у португальской семьи."
+  ],
+  [
+    25,
+    681,
+    "Portugália",
+    "Portugáliába",
+    "Hollandiába vonatozom, ott holland barátok várnak. Utána Portugáliába repülök, ahol portugál családnál szállok meg.",
+    "Я еду поездом в Нидерланды, там меня ждут голландские друзья. Потом лечу в Португалию, где остановлюсь у португальской семьи."
+  ],
+  [
+    25,
+    680,
+    "portugál",
+    "portugál",
+    "Hollandiába vonatozom, ott holland barátok várnak. Utána Portugáliába repülök, ahol portugál családnál szállok meg.",
+    "Я еду поездом в Нидерланды, там меня ждут голландские друзья. Потом лечу в Португалию, где остановлюсь у португальской семьи."
+  ],
+  [
+    33,
+    755,
+    "svájci",
+    "svájci",
+    "Egy svájci barátom Svájcban él, de a testvére Svédországban dolgozik, és jól beszél svédül.",
+    "Мой швейцарский друг живёт в Швейцарии, но его брат или сестра работает в Швеции и хорошо говорит по-шведски."
+  ],
+  [
+    33,
+    754,
+    "Svájc",
+    "Svájcban",
+    "Egy svájci barátom Svájcban él, de a testvére Svédországban dolgozik, és jól beszél svédül.",
+    "Мой швейцарский друг живёт в Швейцарии, но его брат или сестра работает в Швеции и хорошо говорит по-шведски."
+  ],
+  [
+    33,
+    756,
+    "Svédország",
+    "Svédországban",
+    "Egy svájci barátom Svájcban él, de a testvére Svédországban dolgozik, és jól beszél svédül.",
+    "Мой швейцарский друг живёт в Швейцарии, но его брат или сестра работает в Швеции и хорошо говорит по-шведски."
+  ],
+  [
+    33,
+    757,
+    "svédül",
+    "svédül",
+    "Egy svájci barátom Svájcban él, de a testvére Svédországban dolgozik, és jól beszél svédül.",
+    "Мой швейцарский друг живёт в Швейцарии, но его брат или сестра работает в Швеции и хорошо говорит по-шведски."
+  ],
+  [
+    33,
+    430,
+    "kínai",
+    "kínai",
+    "A régi egyetemi barátom kínai, most Ázsiában dolgozik. Egy ázsiai étteremben találkoztunk egy török ismerősünkkel.",
+    "Мой старый университетский друг китаец, сейчас он работает в Азии. В азиатском ресторане мы встретили нашего турецкого знакомого."
+  ],
+  [
+    33,
+    30,
+    "Ázsia",
+    "Ázsiában",
+    "A régi egyetemi barátom kínai, most Ázsiában dolgozik. Egy ázsiai étteremben találkoztunk egy török ismerősünkkel.",
+    "Мой старый университетский друг китаец, сейчас он работает в Азии. В азиатском ресторане мы встретили нашего турецкого знакомого."
+  ],
+  [
+    33,
+    31,
+    "ázsiai",
+    "ázsiai",
+    "A régi egyetemi barátom kínai, most Ázsiában dolgozik. Egy ázsiai étteremben találkoztunk egy török ismerősünkkel.",
+    "Мой старый университетский друг китаец, сейчас он работает в Азии. В азиатском ресторане мы встретили нашего турецкого знакомого."
+  ],
+  [
+    33,
+    853,
+    "török",
+    "török",
+    "A régi egyetemi barátom kínai, most Ázsiában dolgozik. Egy ázsiai étteremben találkoztunk egy török ismerősünkkel.",
+    "Мой старый университетский друг китаец, сейчас он работает в Азии. В азиатском ресторане мы встретили нашего турецкого знакомого."
+  ],
+  [
+    17,
+    136,
+    "egyiptomi",
+    "egyiptomi",
+    "A könyvesboltban megismertem egy egyiptomi írót. Egy afrikai utazásról és az egyiptomi piramisokról mesélt.",
+    "В книжном магазине я познакомился/познакомилась с египетским писателем. Он рассказал о путешествии по Африке и египетских пирамидах."
+  ],
+  [
+    17,
+    366,
+    "író",
+    "írót",
+    "A könyvesboltban megismertem egy egyiptomi írót. Egy afrikai utazásról és az egyiptomi piramisokról mesélt.",
+    "В книжном магазине я познакомился/познакомилась с египетским писателем. Он рассказал о путешествии по Африке и египетских пирамидах."
+  ],
+  [
+    17,
+    2,
+    "afrikai",
+    "afrikai",
+    "A könyvesboltban megismertem egy egyiptomi írót. Egy afrikai utazásról és az egyiptomi piramisokról mesélt.",
+    "В книжном магазине я познакомился/познакомилась с египетским писателем. Он рассказал о путешествии по Африке и египетских пирамидах."
+  ],
+  [
+    17,
+    671,
+    "piramis",
+    "piramisokról",
+    "A könyvesboltban megismertem egy egyiptomi írót. Egy afrikai utazásról és az egyiptomi piramisokról mesélt.",
+    "В книжном магазине я познакомился/познакомилась с египетским писателем. Он рассказал о путешествии по Африке и египетских пирамидах."
+  ],
+  [
+    17,
+    201,
+    "fantasztikus",
+    "fantasztikus",
+    "Az esti színházi műsor fantasztikus volt. A színésznő arab zenéről beszélt, majd a művészek érdekes hangszereket mutattak be.",
+    "Вечерняя театральная программа была потрясающей. Актриса рассказала об арабской музыке, затем артисты показали интересные музыкальные инструменты."
+  ],
+  [
+    17,
+    794,
+    "színésznő",
+    "színésznő",
+    "Az esti színházi műsor fantasztikus volt. A színésznő arab zenéről beszélt, majd a művészek érdekes hangszereket mutattak be.",
+    "Вечерняя театральная программа была потрясающей. Актриса рассказала об арабской музыке, затем артисты показали интересные музыкальные инструменты."
+  ],
+  [
+    17,
+    17,
+    "arab",
+    "arab",
+    "Az esti színházi műsor fantasztikus volt. A színésznő arab zenéről beszélt, majd a művészek érdekes hangszereket mutattak be.",
+    "Вечерняя театральная программа была потрясающей. Актриса рассказала об арабской музыке, затем артисты показали интересные музыкальные инструменты."
+  ],
+  [
+    17,
+    596,
+    "művész",
+    "művészek",
+    "Az esti színházi műsor fantasztikus volt. A színésznő arab zenéről beszélt, majd a művészek érdekes hangszereket mutattak be.",
+    "Вечерняя театральная программа была потрясающей. Актриса рассказала об арабской музыке, затем артисты показали интересные музыкальные инструменты."
+  ],
+  [
+    17,
+    306,
+    "hangszer",
+    "hangszereket",
+    "Az esti színházi műsor fantasztikus volt. A színésznő arab zenéről beszélt, majd a művészek érdekes hangszereket mutattak be.",
+    "Вечерняя театральная программа была потрясающей. Актриса рассказала об арабской музыке, затем артисты показали интересные музыкальные инструменты."
+  ],
+  [
+    43,
+    521,
+    "majom",
+    "majmot",
+    "Az állatkertben a majmot, a tigrist és a tevét is megnézhetjük, de tilos etetni az állatokat.",
+    "В зоопарке можно посмотреть на обезьяну, тигра и верблюда, но кормить животных запрещено."
+  ],
+  [
+    43,
+    839,
+    "tigris",
+    "tigrist",
+    "Az állatkertben a majmot, a tigrist és a tevét is megnézhetjük, de tilos etetni az állatokat.",
+    "В зоопарке можно посмотреть на обезьяну, тигра и верблюда, но кормить животных запрещено."
+  ],
+  [
+    43,
+    836,
+    "teve",
+    "tevét",
+    "Az állatkertben a majmot, a tigrist és a tevét is megnézhetjük, de tilos etetni az állatokat.",
+    "В зоопарке можно посмотреть на обезьяну, тигра и верблюда, но кормить животных запрещено."
+  ],
+  [
+    43,
+    79,
+    "cirkusz",
+    "cirkuszban",
+    "A cirkuszban a műsor előtt azt kérik, hogy legyen csönd. A fotós nem használ vakut, amikor a kígyót fényképezi.",
+    "В цирке перед представлением просят соблюдать тишину. Фотограф не пользуется вспышкой, когда фотографирует змею."
+  ],
+  [
+    43,
+    97,
+    "csönd",
+    "csönd",
+    "A cirkuszban a műsor előtt azt kérik, hogy legyen csönd. A fotós nem használ vakut, amikor a kígyót fényképezi.",
+    "В цирке перед представлением просят соблюдать тишину. Фотограф не пользуется вспышкой, когда фотографирует змею."
+  ],
+  [
+    43,
+    254,
+    "fotós",
+    "fotós",
+    "A cirkuszban a műsor előtt azt kérik, hogy legyen csönd. A fotós nem használ vakut, amikor a kígyót fényképezi.",
+    "В цирке перед представлением просят соблюдать тишину. Фотограф не пользуется вспышкой, когда фотографирует змею."
+  ],
+  [
+    43,
+    425,
+    "kígyó",
+    "kígyót",
+    "A cirkuszban a műsor előtt azt kérik, hogy legyen csönd. A fotós nem használ vakut, amikor a kígyót fényképezi.",
+    "В цирке перед представлением просят соблюдать тишину. Фотограф не пользуется вспышкой, когда фотографирует змею."
+  ],
+  [
+    23,
+    36,
+    "barack",
+    "Barackot",
+    "Barackot szeretnék venni, és egy tököt is. — Őszibarackot vagy sárgabarackot? — Őszibarackot kérek, és egy üveg baracklevet.",
+    "Я хочу купить персики или абрикосы и ещё тыкву. — Вам персики или абрикосы? — Персики, пожалуйста, и бутылку персикового сока."
+  ],
+  [
+    23,
+    851,
+    "tök",
+    "tököt",
+    "Barackot szeretnék venni, és egy tököt is. — Őszibarackot vagy sárgabarackot? — Őszibarackot kérek, és egy üveg baracklevet.",
+    "Я хочу купить персики или абрикосы и ещё тыкву. — Вам персики или абрикосы? — Персики, пожалуйста, и бутылку персикового сока."
+  ],
+  [
+    23,
+    37,
+    "baracklé",
+    "baracklevet",
+    "Barackot szeretnék venni, és egy tököt is. — Őszibarackot vagy sárgabarackot? — Őszibarackot kérek, és egy üveg baracklevet.",
+    "Я хочу купить персики или абрикосы и ещё тыкву. — Вам персики или абрикосы? — Персики, пожалуйста, и бутылку персикового сока."
+  ],
+  [
+    23,
+    345,
+    "húszezres",
+    "húszezres",
+    "Van nálam egy húszezres és egy ötezres. Mennyibe kerül összesen a kosárban lévő áru?",
+    "У меня есть купюра в двадцать тысяч и в пять тысяч форинтов. Сколько стоит весь товар в корзине?"
+  ],
+  [
+    23,
+    648,
+    "ötezres",
+    "ötezres",
+    "Van nálam egy húszezres és egy ötezres. Mennyibe kerül összesen a kosárban lévő áru?",
+    "У меня есть купюра в двадцать тысяч и в пять тысяч форинтов. Сколько стоит весь товар в корзине?"
+  ],
+  [
+    23,
+    646,
+    "összesen",
+    "összesen",
+    "Van nálam egy húszezres és egy ötezres. Mennyibe kerül összesen a kosárban lévő áru?",
+    "У меня есть купюра в двадцать тысяч и в пять тысяч форинтов. Сколько стоит весь товар в корзине?"
+  ],
+  [
+    29,
+    252,
+    "forró",
+    "forró",
+    "Egy forró eszpresszót és egy mézes süteményt kérek. A barátom igazi magyar gulyást szeretne enni.",
+    "Я заказываю горячий эспрессо и медовую выпечку. Мой друг хочет съесть настоящий венгерский суп-гуляш."
+  ],
+  [
+    29,
+    187,
+    "eszpresszó",
+    "eszpresszót",
+    "Egy forró eszpresszót és egy mézes süteményt kérek. A barátom igazi magyar gulyást szeretne enni.",
+    "Я заказываю горячий эспрессо и медовую выпечку. Мой друг хочет съесть настоящий венгерский суп-гуляш."
+  ],
+  [
+    29,
+    572,
+    "mézes",
+    "mézes",
+    "Egy forró eszpresszót és egy mézes süteményt kérek. A barátom igazi magyar gulyást szeretne enni.",
+    "Я заказываю горячий эспрессо и медовую выпечку. Мой друг хочет съесть настоящий венгерский суп-гуляш."
+  ],
+  [
+    29,
+    356,
+    "igazi",
+    "igazi",
+    "Egy forró eszpresszót és egy mézes süteményt kérek. A barátom igazi magyar gulyást szeretne enni.",
+    "Я заказываю горячий эспрессо и медовую выпечку. Мой друг хочет съесть настоящий венгерский суп-гуляш."
+  ],
+  [
+    29,
+    283,
+    "gulyás",
+    "gulyást",
+    "Egy forró eszpresszót és egy mézes süteményt kérek. A barátom igazi magyar gulyást szeretne enni.",
+    "Я заказываю горячий эспрессо и медовую выпечку. Мой друг хочет съесть настоящий венгерский суп-гуляш."
+  ],
+  [
+    29,
+    911,
+    "vegán",
+    "vegán",
+    "A vegán vendég nem eszik húst, ezért más ételt választ. Én pörköltet kérek, és megiszom hozzá a gyümölcslevet.",
+    "Гость-веган не ест мясо, поэтому выбирает другое блюдо. Я заказываю пёркёльт и выпиваю с ним фруктовый сок."
+  ],
+  [
+    29,
+    527,
+    "más",
+    "más ételt",
+    "A vegán vendég nem eszik húst, ezért más ételt választ. Én pörköltet kérek, és megiszom hozzá a gyümölcslevet.",
+    "Гость-веган не ест мясо, поэтому выбирает другое блюдо. Я заказываю пёркёльт и выпиваю с ним фруктовый сок."
+  ],
+  [
+    29,
+    683,
+    "pörkölt",
+    "pörköltet",
+    "A vegán vendég nem eszik húst, ezért más ételt választ. Én pörköltet kérek, és megiszom hozzá a gyümölcslevet.",
+    "Гость-веган не ест мясо, поэтому выбирает другое блюдо. Я заказываю пёркёльт и выпиваю с ним фруктовый сок."
+  ],
+  [
+    29,
+    548,
+    "megiszik (iszik) valamit",
+    "megiszom",
+    "A vegán vendég nem eszik húst, ezért más ételt választ. Én pörköltet kérek, és megiszom hozzá a gyümölcslevet.",
+    "Гость-веган не ест мясо, поэтому выбирает другое блюдо. Я заказываю пёркёльт и выпиваю с ним фруктовый сок."
+  ],
+  [
+    32,
+    618,
+    "nyári",
+    "nyári",
+    "A nyári szabadság alatt a nyaralóban szeretnénk pihenni. Van medence, ahol délután fürödhetünk?",
+    "Во время летнего отпуска мы хотим отдохнуть в дачном домике. Есть ли бассейн, в котором можно будет искупаться днём?"
+  ],
+  [
+    32,
+    617,
+    "nyaraló",
+    "nyaralóban",
+    "A nyári szabadság alatt a nyaralóban szeretnénk pihenni. Van medence, ahol délután fürödhetünk?",
+    "Во время летнего отпуска мы хотим отдохнуть в дачном домике. Есть ли бассейн, в котором можно будет искупаться днём?"
+  ],
+  [
+    32,
+    267,
+    "fürdik",
+    "fürödhetünk",
+    "A nyári szabadság alatt a nyaralóban szeretnénk pihenni. Van medence, ahol délután fürödhetünk?",
+    "Во время летнего отпуска мы хотим отдохнуть в дачном домике. Есть ли бассейн, в котором можно будет искупаться днём?"
+  ],
+  [
+    40,
+    398,
+    "kedvenc",
+    "kedvenc",
+    "A kedvenc sportom a kosárlabda, de a vízilabda is érdekel: szívesen nézek meccseket. Jóga után jobban tudok mozogni.",
+    "Мой любимый спорт — баскетбол, но меня интересует и водное поло: я охотно смотрю матчи. После йоги мне легче двигаться."
+  ],
+  [
+    40,
+    453,
+    "kosárlabda",
+    "kosárlabda",
+    "A kedvenc sportom a kosárlabda, de a vízilabda is érdekel: szívesen nézek meccseket. Jóga után jobban tudok mozogni.",
+    "Мой любимый спорт — баскетбол, но меня интересует и водное поло: я охотно смотрю матчи. После йоги мне легче двигаться."
+  ],
+  [
+    40,
+    941,
+    "vízilabda",
+    "vízilabda",
+    "A kedvenc sportom a kosárlabda, de a vízilabda is érdekel: szívesen nézek meccseket. Jóga után jobban tudok mozogni.",
+    "Мой любимый спорт — баскетбол, но меня интересует и водное поло: я охотно смотрю матчи. После йоги мне легче двигаться."
+  ],
+  [
+    40,
+    532,
+    "meccs",
+    "meccseket",
+    "A kedvenc sportom a kosárlabda, de a vízilabda is érdekel: szívesen nézek meccseket. Jóga után jobban tudok mozogni.",
+    "Мой любимый спорт — баскетбол, но меня интересует и водное поло: я охотно смотрю матчи. После йоги мне легче двигаться."
+  ],
+  [
+    40,
+    380,
+    "jóga",
+    "Jóga",
+    "A kedvenc sportom a kosárlabda, de a vízilabda is érdekel: szívesen nézek meccseket. Jóga után jobban tudok mozogni.",
+    "Мой любимый спорт — баскетбол, но меня интересует и водное поло: я охотно смотрю матчи. После йоги мне легче двигаться."
+  ],
+  [
+    40,
+    588,
+    "mozog",
+    "mozogni",
+    "A kedvenc sportom a kosárlabda, de a vízilabda is érdekel: szívesen nézek meccseket. Jóga után jobban tudok mozogni.",
+    "Мой любимый спорт — баскетбол, но меня интересует и водное поло: я охотно смотрю матчи. После йоги мне легче двигаться."
+  ],
+  [
+    40,
+    738,
+    "sípálya",
+    "sípályán",
+    "A sípályán versenyt rendeznek. Hányszor voltál már ilyen versenyen?",
+    "На лыжной трассе организуют соревнование. Сколько раз ты уже бывал(а) на таких соревнованиях?"
+  ],
+  [
+    40,
+    919,
+    "verseny",
+    "versenyt",
+    "A sípályán versenyt rendeznek. Hányszor voltál már ilyen versenyen?",
+    "На лыжной трассе организуют соревнование. Сколько раз ты уже бывал(а) на таких соревнованиях?"
+  ],
+  [
+    40,
+    308,
+    "Hányszor?",
+    "Hányszor",
+    "A sípályán versenyt rendeznek. Hányszor voltál már ilyen versenyen?",
+    "На лыжной трассе организуют соревнование. Сколько раз ты уже бывал(а) на таких соревнованиях?"
+  ],
+  [
+    27,
+    623,
+    "nyugdíj",
+    "nyugdíjat",
+    "A nagypapám nyugdíjat kap, és a kertjében tyúkokat tart. Az almafa alatt egy játékautó van, az unokájáé.",
+    "Мой дедушка получает пенсию и держит кур в своём саду. Под яблоней стоит игрушечная машинка, она принадлежит его внуку или внучке."
+  ],
+  [
+    27,
+    865,
+    "tyúk",
+    "tyúkokat",
+    "A nagypapám nyugdíjat kap, és a kertjében tyúkokat tart. Az almafa alatt egy játékautó van, az unokájáé.",
+    "Мой дедушка получает пенсию и держит кур в своём саду. Под яблоней стоит игрушечная машинка, она принадлежит его внуку или внучке."
+  ],
+  [
+    27,
+    12,
+    "almafa",
+    "almafa",
+    "A nagypapám nyugdíjat kap, és a kertjében tyúkokat tart. Az almafa alatt egy játékautó van, az unokájáé.",
+    "Мой дедушка получает пенсию и держит кур в своём саду. Под яблоней стоит игрушечная машинка, она принадлежит его внуку или внучке."
+  ],
+  [
+    27,
+    377,
+    "játékautó",
+    "játékautó",
+    "A nagypapám nyugdíjat kap, és a kertjében tyúkokat tart. Az almafa alatt egy játékautó van, az unokájáé.",
+    "Мой дедушка получает пенсию и держит кур в своём саду. Под яблоней стоит игрушечная машинка, она принадлежит его внуку или внучке."
+  ],
+  [
+    27,
+    643,
+    "öreg",
+    "öreg",
+    "Az öreg bácsi szakálla fehér. A mellette ülő asszony nagyon szimpatikus.",
+    "У пожилого мужчины белая борода. Женщина, которая сидит рядом с ним, очень приятная."
+  ],
+  [
+    27,
+    763,
+    "szakáll",
+    "szakálla",
+    "Az öreg bácsi szakálla fehér. A mellette ülő asszony nagyon szimpatikus.",
+    "У пожилого мужчины белая борода. Женщина, которая сидит рядом с ним, очень приятная."
+  ],
+  [
+    27,
+    21,
+    "asszony",
+    "asszony",
+    "Az öreg bácsi szakálla fehér. A mellette ülő asszony nagyon szimpatikus.",
+    "У пожилого мужчины белая борода. Женщина, которая сидит рядом с ним, очень приятная."
+  ],
+  [
+    27,
+    791,
+    "szimpatikus",
+    "szimpatikus",
+    "Az öreg bácsi szakálla fehér. A mellette ülő asszony nagyon szimpatikus.",
+    "У пожилого мужчины белая борода. Женщина, которая сидит рядом с ним, очень приятная."
+  ],
+  [
+    38,
+    273,
+    "gimnázium",
+    "gimnáziumban",
+    "A gimnáziumban fizikát, matematikát és történelmet tanultam. A kollégiumban laktam.",
+    "В гимназии я изучал(а) физику, математику и историю. Я жил(а) в общежитии."
+  ],
+  [
+    38,
+    236,
+    "fizika",
+    "fizikát",
+    "A gimnáziumban fizikát, matematikát és történelmet tanultam. A kollégiumban laktam.",
+    "В гимназии я изучал(а) физику, математику и историю. Я жил(а) в общежитии."
+  ],
+  [
+    38,
+    531,
+    "matematika",
+    "matematikát",
+    "A gimnáziumban fizikát, matematikát és történelmet tanultam. A kollégiumban laktam.",
+    "В гимназии я изучал(а) физику, математику и историю. Я жил(а) в общежитии."
+  ],
+  [
+    38,
+    855,
+    "történelem",
+    "történelmet",
+    "A gimnáziumban fizikát, matematikát és történelmet tanultam. A kollégiumban laktam.",
+    "В гимназии я изучал(а) физику, математику и историю. Я жил(а) в общежитии."
+  ],
+  [
+    38,
+    444,
+    "kollégium",
+    "kollégiumban",
+    "A gimnáziumban fizikát, matematikát és történelmet tanultam. A kollégiumban laktam.",
+    "В гимназии я изучал(а) физику, математику и историю. Я жил(а) в общежитии."
+  ],
+  [
+    38,
+    788,
+    "szigorú",
+    "szigorú",
+    "A tanár szigorú, de igazságos. A szorgalmas diákok a menzán ebédelnek, majd folytatják a feladatot.",
+    "Учитель строгий, но справедливый. Прилежные ученики обедают в столовой, затем продолжают задание."
+  ],
+  [
+    38,
+    801,
+    "szorgalmas",
+    "szorgalmas",
+    "A tanár szigorú, de igazságos. A szorgalmas diákok a menzán ebédelnek, majd folytatják a feladatot.",
+    "Учитель строгий, но справедливый. Прилежные ученики обедают в столовой, затем продолжают задание."
+  ],
+  [
+    38,
+    566,
+    "menza",
+    "menzán",
+    "A tanár szigorú, de igazságos. A szorgalmas diákok a menzán ebédelnek, majd folytatják a feladatot.",
+    "Учитель строгий, но справедливый. Прилежные ученики обедают в столовой, затем продолжают задание."
+  ],
+  [
+    36,
+    992,
+    "kedvenc évszak",
+    "kedvenc évszakom",
+    "A kedvenc évszakom a tél: hóembert építek, és este gyertyát gyújtok. Ősszel szeretem nézni a színes faleveleket.",
+    "Моё любимое время года — зима: леплю снеговика, а вечером зажигаю свечу. Осенью я люблю смотреть на разноцветные листья."
+  ],
+  [
+    36,
+    333,
+    "hóember",
+    "hóembert",
+    "A kedvenc évszakom a tél: hóembert építek, és este gyertyát gyújtok. Ősszel szeretem nézni a színes faleveleket.",
+    "Моё любимое время года — зима: леплю снеговика, а вечером зажигаю свечу. Осенью я люблю смотреть на разноцветные листья."
+  ],
+  [
+    36,
+    170,
+    "épít",
+    "építek",
+    "A kedvenc évszakom a tél: hóembert építek, és este gyertyát gyújtok. Ősszel szeretem nézni a színes faleveleket.",
+    "Моё любимое время года — зима: леплю снеговика, а вечером зажигаю свечу. Осенью я люблю смотреть на разноцветные листья."
+  ],
+  [
+    36,
+    289,
+    "gyertya",
+    "gyertyát",
+    "A kedvenc évszakom a tél: hóembert építek, és este gyertyát gyújtok. Ősszel szeretem nézni a színes faleveleket.",
+    "Моё любимое время года — зима: леплю снеговика, а вечером зажигаю свечу. Осенью я люблю смотреть на разноцветные листья."
+  ],
+  [
+    36,
+    199,
+    "falevél",
+    "faleveleket",
+    "A kedvenc évszakom a tél: hóembert építek, és este gyertyát gyújtok. Ősszel szeretem nézni a színes faleveleket.",
+    "Моё любимое время года — зима: леплю снеговика, а вечером зажигаю свечу. Осенью я люблю смотреть на разноцветные листья."
+  ]
+];
+ const cultureRecall=[
+  [
+    49,
+    26,
+    14,
+    "из Берлина"
+  ],
+  [
+    889,
+    26,
+    14,
+    "адвоката"
+  ],
+  [
+    101,
+    26,
+    14,
+    "из Дебрецена"
+  ],
+  [
+    794,
+    31,
+    17,
+    "актрисы"
+  ],
+  [
+    201,
+    31,
+    17,
+    "потрясающей"
+  ],
+  [
+    646,
+    37,
+    23,
+    "в сумме"
+  ],
+  [
+    345,
+    37,
+    23,
+    "20 000"
+  ],
+  [
+    648,
+    37,
+    23,
+    "5 000"
+  ]
+];
+ assert.equal(cultureModels.length,96);
+ assert.equal(new Set(cultureModels.map(r=>r[1])).size,96);
+ for(const [lesson,index,head,form,hu,ru] of cultureModels){
+  assert.equal(base[index][0],head);
+  const pair=courses.A2[lesson-1].grammarTable.find(r=>r[0]===hu&&r[1]===ru);
+  assert(pair&&inText(form,hu),head+' exact cultural communication model form');
+  evidence(index,lesson,'reviewed-active-model',form,[pair]);
+  (byEntry[index].reviewedActiveWave??=[]).push({lesson,form,hu,ru});
+  (byEntry[index].reviewedCultureWave??=[]).push({lesson,form,hu,ru});
+ }
+ assert.equal(cultureRecall.length,8);
+ for(const [index,later,earlier,prompt] of cultureRecall){
+  const source=byEntry[index].senseEvidence?.find(x=>x.kind==='reviewed-active-model'&&x.lesson===earlier);
+  const target=courses.A2[later-1].composition[1];
+  assert(source&&earlier<later&&target.includes('Короткая проверка памяти')&&target.includes('прежде чем смотреть на примеры')&&target.includes(prompt),byEntry[index].head+' earlier model and later prompt');
+  (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'reviewed-context-transfer'});
+ }
+ console.error('PASS: 96 exact cultural communication model links and 8 later transfer prompt links.');
  const rows=byEntry.slice(0,1200);
  // Recalculate the previously reported raw union with the reviewed active-wave inflections included.
  report.base.cardContextOrReviewed=rows.filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive||r.reviewedExistingContext||r.reviewedPriorPairs?.length||r.reviewedActiveWave?.length).length;
@@ -8596,6 +9435,7 @@ if(!process.env.A2_VOCAB_SOURCE){
   cleanHeadwordCardOrContext:rows.filter(r=>r.required.length||r.optional.length||r.cleanContext.length).length,
   confirmedBilingualSense:rows.filter(r=>r.senseEvidence?.length).length,
   confirmedActiveModelSense:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model')).length,
+  reviewedCultureWaveRows:rows.filter(r=>r.reviewedCultureWave?.length).length,
   reviewedCommonUsageWaveRows:rows.filter(r=>r.reviewedCommonUsageWave?.length).length,
   reviewedDailyLifeWaveRows:rows.filter(r=>r.reviewedDailyLifeWave?.length).length,
   reviewedHealthBankWaveRows:rows.filter(r=>r.reviewedHealthBankWave?.length).length,
