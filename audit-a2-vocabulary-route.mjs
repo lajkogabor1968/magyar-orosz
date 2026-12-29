@@ -7113,6 +7113,735 @@ if(!process.env.A2_VOCAB_SOURCE){
  assert(!byEntry[53].senseEvidence?.length,'Adjectival beteg requires its own context');
  for(const index of [1025,1026,1027,1028,1031,1032])assert(byEntry[index].senseEvidence?.length);
  console.error('PASS: 65 exact thematic model links, six later transfer prompts, distinct patient/bank senses.');
+
+ const dailyLifeModels=[
+  [
+    6,
+    452,
+    "kosár",
+    "kosaramba",
+    "A kosaramba teszek meggyet, cseresznyét és egy üveg almalevet.",
+    "Я кладу в корзину вишню, черешню и бутылку яблочного сока."
+  ],
+  [
+    6,
+    560,
+    "meggy",
+    "meggyet",
+    "A kosaramba teszek meggyet, cseresznyét és egy üveg almalevet.",
+    "Я кладу в корзину вишню, черешню и бутылку яблочного сока."
+  ],
+  [
+    6,
+    87,
+    "cseresznye",
+    "cseresznyét",
+    "A kosaramba teszek meggyet, cseresznyét és egy üveg almalevet.",
+    "Я кладу в корзину вишню, черешню и бутылку яблочного сока."
+  ],
+  [
+    6,
+    13,
+    "almalé",
+    "almalevet",
+    "A kosaramba teszek meggyet, cseresznyét és egy üveg almalevet.",
+    "Я кладу в корзину вишню, черешню и бутылку яблочного сока."
+  ],
+  [
+    6,
+    343,
+    "húsbolt",
+    "húsboltban",
+    "A húsboltban marhahúst, kolbászt és egy kevés szalámit kérek.",
+    "В мясном магазине я прошу говядину, колбасу и немного салями."
+  ],
+  [
+    6,
+    526,
+    "marhahús",
+    "marhahúst",
+    "A húsboltban marhahúst, kolbászt és egy kevés szalámit kérek.",
+    "В мясном магазине я прошу говядину, колбасу и немного салями."
+  ],
+  [
+    6,
+    442,
+    "kolbász",
+    "kolbászt",
+    "A húsboltban marhahúst, kolbászt és egy kevés szalámit kérek.",
+    "В мясном магазине я прошу говядину, колбасу и немного салями."
+  ],
+  [
+    9,
+    342,
+    "hozzátok",
+    "hozzátok",
+    "Szombaton átjöttök hozzánk? Vagy inkább mi menjünk hozzátok?",
+    "В субботу придёте к нам? Или лучше нам прийти к вам?"
+  ],
+  [
+    9,
+    140,
+    "éjfél",
+    "Éjfélig",
+    "Éjfélig kártyázunk, vagy gitározunk és zenélünk.",
+    "До полуночи мы играем в карты или на гитаре и музицируем."
+  ],
+  [
+    9,
+    392,
+    "kártyázik",
+    "kártyázunk",
+    "Éjfélig kártyázunk, vagy gitározunk és zenélünk.",
+    "До полуночи мы играем в карты или на гитаре и музицируем."
+  ],
+  [
+    9,
+    946,
+    "zenél",
+    "zenélünk",
+    "Éjfélig kártyázunk, vagy gitározunk és zenélünk.",
+    "До полуночи мы играем в карты или на гитаре и музицируем."
+  ],
+  [
+    15,
+    209,
+    "felébred (ébred)",
+    "felébredek",
+    "Hétkor felébredek és tusolok. Reggeli után felállok az asztaltól, és megkeresem a fésűmet.",
+    "В семь я просыпаюсь и принимаю душ. После завтрака встаю из-за стола и ищу свою расчёску."
+  ],
+  [
+    15,
+    208,
+    "feláll (áll)",
+    "felállok",
+    "Hétkor felébredek és tusolok. Reggeli után felállok az asztaltól, és megkeresem a fésűmet.",
+    "В семь я просыпаюсь и принимаю душ. После завтрака встаю из-за стола и ищу свою расчёску."
+  ],
+  [
+    15,
+    860,
+    "tusol",
+    "tusolok",
+    "Hétkor felébredek és tusolok. Reggeli után felállok az asztaltól, és megkeresem a fésűmet.",
+    "В семь я просыпаюсь и принимаю душ. После завтрака встаю из-за стола и ищу свою расчёску."
+  ],
+  [
+    15,
+    229,
+    "fésű",
+    "fésűmet",
+    "Hétkor felébredek és tusolok. Reggeli után felállok az asztaltól, és megkeresem a fésűmet.",
+    "В семь я просыпаюсь и принимаю душ. После завтрака встаю из-за стола и ищу свою расчёску."
+  ],
+  [
+    15,
+    429,
+    "kimegy (megy)",
+    "kimegyek",
+    "Este hazamegyek a boltból, kimegyek a kertbe, majd itthon tévézem, aztán hamar elalszom.",
+    "Вечером я возвращаюсь домой из магазина, выхожу в сад, затем дома смотрю телевизор и быстро засыпаю."
+  ],
+  [
+    15,
+    318,
+    "hazamegy (megy)",
+    "hazamegyek",
+    "Este hazamegyek a boltból, kimegyek a kertbe, majd itthon tévézem, aztán hamar elalszom.",
+    "Вечером я возвращаюсь домой из магазина, выхожу в сад, затем дома смотрю телевизор и быстро засыпаю."
+  ],
+  [
+    15,
+    373,
+    "itthon",
+    "itthon",
+    "Este hazamegyek a boltból, kimegyek a kertbe, majd itthon tévézem, aztán hamar elalszom.",
+    "Вечером я возвращаюсь домой из магазина, выхожу в сад, затем дома смотрю телевизор и быстро засыпаю."
+  ],
+  [
+    15,
+    837,
+    "tévézik",
+    "tévézem",
+    "Este hazamegyek a boltból, kimegyek a kertbe, majd itthon tévézem, aztán hamar elalszom.",
+    "Вечером я возвращаюсь домой из магазина, выхожу в сад, затем дома смотрю телевизор и быстро засыпаю."
+  ],
+  [
+    15,
+    146,
+    "elalszik (alszik)",
+    "elalszom",
+    "Este hazamegyek a boltból, kimegyek a kertbe, majd itthon tévézem, aztán hamar elalszom.",
+    "Вечером я возвращаюсь домой из магазина, выхожу в сад, затем дома смотрю телевизор и быстро засыпаю."
+  ],
+  [
+    17,
+    230,
+    "fesztivál",
+    "fesztiválon",
+    "A fesztiválon egy énekes és egy zenész lép fel. A műsor végén gitáron játszanak.",
+    "На фестивале выступают певец и музыкант. В конце программы они играют на гитаре."
+  ],
+  [
+    17,
+    168,
+    "énekes",
+    "énekes",
+    "A fesztiválon egy énekes és egy zenész lép fel. A műsor végén gitáron játszanak.",
+    "На фестивале выступают певец и музыкант. В конце программы они играют на гитаре."
+  ],
+  [
+    17,
+    595,
+    "műsor",
+    "műsor",
+    "A fesztiválon egy énekes és egy zenész lép fel. A műsor végén gitáron játszanak.",
+    "На фестивале выступают певец и музыкант. В конце программы они играют на гитаре."
+  ],
+  [
+    17,
+    274,
+    "gitár",
+    "gitáron",
+    "A fesztiválon egy énekes és egy zenész lép fel. A műsor végén gitáron játszanak.",
+    "На фестивале выступают певец и музыкант. В конце программы они играют на гитаре."
+  ],
+  [
+    17,
+    228,
+    "festő",
+    "festő",
+    "A festő ecsettel fest. A kiállításon színes festményeket és szobrokat nézünk meg.",
+    "Художник пишет картины кистью. На выставке мы смотрим красочные картины и скульптуры."
+  ],
+  [
+    17,
+    124,
+    "ecset",
+    "ecsettel",
+    "A festő ecsettel fest. A kiállításon színes festményeket és szobrokat nézünk meg.",
+    "Художник пишет картины кистью. На выставке мы смотрим красочные картины и скульптуры."
+  ],
+  [
+    17,
+    225,
+    "fest",
+    "fest",
+    "A festő ecsettel fest. A kiállításon színes festményeket és szobrokat nézünk meg.",
+    "Художник пишет картины кистью. На выставке мы смотрим красочные картины и скульптуры."
+  ],
+  [
+    17,
+    792,
+    "színes",
+    "színes",
+    "A festő ecsettel fest. A kiállításon színes festményeket és szobrokat nézünk meg.",
+    "Художник пишет картины кистью. На выставке мы смотрим красочные картины и скульптуры."
+  ],
+  [
+    17,
+    227,
+    "festmény",
+    "festményeket",
+    "A festő ecsettel fest. A kiállításon színes festményeket és szobrokat nézünk meg.",
+    "Художник пишет картины кистью. На выставке мы смотрим красочные картины и скульптуры."
+  ],
+  [
+    17,
+    798,
+    "szobor",
+    "szobrokat",
+    "A festő ecsettel fest. A kiállításon színes festményeket és szobrokat nézünk meg.",
+    "Художник пишет картины кистью. На выставке мы смотрим красочные картины и скульптуры."
+  ],
+  [
+    17,
+    469,
+    "krimi",
+    "krimit",
+    "Szabadidőmben krimit olvasok, de a magyar irodalom is érdekel. Egy magyar költő versét szeretném elolvasni.",
+    "В свободное время я читаю детективы, но меня интересует и венгерская литература. Хочу прочитать стихотворение венгерского поэта."
+  ],
+  [
+    17,
+    368,
+    "irodalom",
+    "irodalom",
+    "Szabadidőmben krimit olvasok, de a magyar irodalom is érdekel. Egy magyar költő versét szeretném elolvasni.",
+    "В свободное время я читаю детективы, но меня интересует и венгерская литература. Хочу прочитать стихотворение венгерского поэта."
+  ],
+  [
+    17,
+    457,
+    "költő",
+    "költő",
+    "Szabadidőmben krimit olvasok, de a magyar irodalom is érdekel. Egy magyar költő versét szeretném elolvasni.",
+    "В свободное время я читаю детективы, но меня интересует и венгерская литература. Хочу прочитать стихотворение венгерского поэта."
+  ],
+  [
+    17,
+    918,
+    "vers",
+    "versét",
+    "Szabadidőmben krimit olvasok, de a magyar irodalom is érdekel. Egy magyar költő versét szeretném elolvasni.",
+    "В свободное время я читаю детективы, но меня интересует и венгерская литература. Хочу прочитать стихотворение венгерского поэта."
+  ],
+  [
+    23,
+    511,
+    "liszt",
+    "lisztet",
+    "A süteményhez lisztet, mézet és lekvárt veszek. A hűtőben már van tejföl és túró.",
+    "Для пирога я покупаю муку, мёд и варенье. В холодильнике уже есть сметана и творог."
+  ],
+  [
+    23,
+    571,
+    "méz",
+    "mézet",
+    "A süteményhez lisztet, mézet és lekvárt veszek. A hűtőben már van tejföl és túró.",
+    "Для пирога я покупаю муку, мёд и варенье. В холодильнике уже есть сметана и творог."
+  ],
+  [
+    23,
+    496,
+    "lekvár",
+    "lekvárt",
+    "A süteményhez lisztet, mézet és lekvárt veszek. A hűtőben már van tejföl és túró.",
+    "Для пирога я покупаю муку, мёд и варенье. В холодильнике уже есть сметана и творог."
+  ],
+  [
+    23,
+    346,
+    "hűtő",
+    "hűtőben",
+    "A süteményhez lisztet, mézet és lekvárt veszek. A hűtőben már van tejföl és túró.",
+    "Для пирога я покупаю муку, мёд и варенье. В холодильнике уже есть сметана и творог."
+  ],
+  [
+    23,
+    820,
+    "tejföl",
+    "tejföl",
+    "A süteményhez lisztet, mézet és lekvárt veszek. A hűtőben már van tejföl és túró.",
+    "Для пирога я покупаю муку, мёд и варенье. В холодильнике уже есть сметана и творог."
+  ],
+  [
+    23,
+    859,
+    "túró",
+    "túró",
+    "A süteményhez lisztet, mézet és lekvárt veszek. A hűtőben már van tejföl és túró.",
+    "Для пирога я покупаю муку, мёд и варенье. В холодильнике уже есть сметана и творог."
+  ],
+  [
+    23,
+    281,
+    "görögdinnye",
+    "görögdinnyét",
+    "Kérek egy fél görögdinnyét, két sárgadinnyét és egy cső kukoricát.",
+    "Дайте, пожалуйста, половину арбуза, две дыни и один початок кукурузы."
+  ],
+  [
+    23,
+    723,
+    "sárgadinnye",
+    "sárgadinnyét",
+    "Kérek egy fél görögdinnyét, két sárgadinnyét és egy cső kukoricát.",
+    "Дайте, пожалуйста, половину арбуза, две дыни и один початок кукурузы."
+  ],
+  [
+    23,
+    471,
+    "kukorica",
+    "kukoricát",
+    "Kérek egy fél görögdinnyét, két sárgadinnyét és egy cső kukoricát.",
+    "Дайте, пожалуйста, половину арбуза, две дыни и один початок кукурузы."
+  ],
+  [
+    27,
+    321,
+    "háziállat",
+    "háziállata",
+    "A nagymamámnak van egy háziállata, egy papagáj. A testvéremnek két egere van.",
+    "У моей бабушки есть домашний питомец — попугай. У моего брата или сестры две мыши."
+  ],
+  [
+    27,
+    654,
+    "papagáj",
+    "papagáj",
+    "A nagymamámnak van egy háziállata, egy papagáj. A testvéremnek két egere van.",
+    "У моей бабушки есть домашний питомец — попугай. У моего брата или сестры две мыши."
+  ],
+  [
+    27,
+    129,
+    "egér",
+    "egere",
+    "A nagymamámnak van egy háziállata, egy papagáj. A testvéremnek két egere van.",
+    "У моей бабушки есть домашний питомец — попугай. У моего брата или сестры две мыши."
+  ],
+  [
+    27,
+    741,
+    "sógornő",
+    "sógornőm",
+    "A bátyám felesége, a sógornőm mesélte, hogy az idős édesapja tavaly nyugdíjba ment. Most több ideje van a családjára.",
+    "Жена моего старшего брата рассказала, что её пожилой отец в прошлом году вышел на пенсию. Теперь у него больше времени на семью."
+  ],
+  [
+    27,
+    352,
+    "idős",
+    "idős",
+    "A bátyám felesége, a sógornőm mesélte, hogy az idős édesapja tavaly nyugdíjba ment. Most több ideje van a családjára.",
+    "Жена моего старшего брата рассказала, что её пожилой отец в прошлом году вышел на пенсию. Теперь у него больше времени на семью."
+  ],
+  [
+    27,
+    625,
+    "nyugdíjba megy",
+    "nyugdíjba ment",
+    "A bátyám felesége, a sógornőm mesélte, hogy az idős édesapja tavaly nyugdíjba ment. Most több ideje van a családjára.",
+    "Жена моего старшего брата рассказала, что её пожилой отец в прошлом году вышел на пенсию. Теперь у него больше времени на семью."
+  ],
+  [
+    29,
+    72,
+    "büfé",
+    "büfében",
+    "A büfében sajtos melegszendvicset és egy üdítőt kérek. A barátom sonkásat kér.",
+    "В буфете я заказываю горячий бутерброд с сыром и безалкогольный напиток. Мой друг заказывает бутерброд с ветчиной."
+  ],
+  [
+    29,
+    719,
+    "sajtos",
+    "sajtos",
+    "A büfében sajtos melegszendvicset és egy üdítőt kérek. A barátom sonkásat kér.",
+    "В буфете я заказываю горячий бутерброд с сыром и безалкогольный напиток. Мой друг заказывает бутерброд с ветчиной."
+  ],
+  [
+    29,
+    562,
+    "melegszendvics",
+    "melegszendvicset",
+    "A büfében sajtos melegszendvicset és egy üdítőt kérek. A barátom sonkásat kér.",
+    "В буфете я заказываю горячий бутерброд с сыром и безалкогольный напиток. Мой друг заказывает бутерброд с ветчиной."
+  ],
+  [
+    29,
+    887,
+    "üdítő",
+    "üdítőt",
+    "A büfében sajtos melegszendvicset és egy üdítőt kérek. A barátom sonkásat kér.",
+    "В буфете я заказываю горячий бутерброд с сыром и безалкогольный напиток. Мой друг заказывает бутерброд с ветчиной."
+  ],
+  [
+    29,
+    744,
+    "sonkás",
+    "sonkásat",
+    "A büfében sajtos melegszendvicset és egy üdítőt kérek. A barátom sonkásat kér.",
+    "В буфете я заказываю горячий бутерброд с сыром и безалкогольный напиток. Мой друг заказывает бутерброд с ветчиной."
+  ],
+  [
+    29,
+    761,
+    "szakács",
+    "szakács",
+    "A szakács csirkepörköltet készít, a vegetáriánus vendég pedig spenótot választ.",
+    "Повар готовит куриное пёркёльт, а гость-вегетарианец выбирает шпинат."
+  ],
+  [
+    29,
+    90,
+    "csirkepörkölt",
+    "csirkepörköltet",
+    "A szakács csirkepörköltet készít, a vegetáriánus vendég pedig spenótot választ.",
+    "Повар готовит куриное пёркёльт, а гость-вегетарианец выбирает шпинат."
+  ],
+  [
+    29,
+    912,
+    "vegetáriánus",
+    "vegetáriánus",
+    "A szakács csirkepörköltet készít, a vegetáriánus vendég pedig spenótot választ.",
+    "Повар готовит куриное пёркёльт, а гость-вегетарианец выбирает шпинат."
+  ],
+  [
+    29,
+    748,
+    "spenót",
+    "spenótot",
+    "A szakács csirkepörköltet készít, a vegetáriánus vendég pedig spenótot választ.",
+    "Повар готовит куриное пёркёльт, а гость-вегетарианец выбирает шпинат."
+  ],
+  [
+    31,
+    222,
+    "felvesz (vesz) valamit",
+    "felveszem",
+    "Mielőtt elindulok, felveszem a kesztyűmet és a kalapomat. Bent leveszem mind a kettőt.",
+    "Перед выходом я надеваю перчатки и шляпу. В помещении снимаю и то и другое."
+  ],
+  [
+    31,
+    416,
+    "kesztyű",
+    "kesztyűmet",
+    "Mielőtt elindulok, felveszem a kesztyűmet és a kalapomat. Bent leveszem mind a kettőt.",
+    "Перед выходом я надеваю перчатки и шляпу. В помещении снимаю и то и другое."
+  ],
+  [
+    31,
+    388,
+    "kalap",
+    "kalapomat",
+    "Mielőtt elindulok, felveszem a kesztyűmet és a kalapomat. Bent leveszem mind a kettőt.",
+    "Перед выходом я надеваю перчатки и шляпу. В помещении снимаю и то и другое."
+  ],
+  [
+    31,
+    47,
+    "bent",
+    "Bent",
+    "Mielőtt elindulok, felveszem a kesztyűmet és a kalapomat. Bent leveszem mind a kettőt.",
+    "Перед выходом я надеваю перчатки и шляпу. В помещении снимаю и то и другое."
+  ],
+  [
+    31,
+    508,
+    "levesz (vesz)",
+    "leveszem",
+    "Mielőtt elindulok, felveszem a kesztyűmet és a kalapomat. Bent leveszem mind a kettőt.",
+    "Перед выходом я надеваю перчатки и шляпу. В помещении снимаю и то и другое."
+  ],
+  [
+    31,
+    576,
+    "mind a kettő",
+    "mind a kettőt",
+    "Mielőtt elindulok, felveszem a kesztyűmet és a kalapomat. Bent leveszem mind a kettőt.",
+    "Перед выходом я надеваю перчатки и шляпу. В помещении снимаю и то и другое."
+  ],
+  [
+    31,
+    78,
+    "cipőbolt",
+    "cipőboltban",
+    "A cipőboltban divatosan öltözött eladót látok. Munka után átöltözik, és kényelmes cipőt vesz fel.",
+    "В обувном магазине я вижу модно одетого продавца. После работы он переодевается и надевает удобную обувь."
+  ],
+  [
+    31,
+    112,
+    "divatosan",
+    "divatosan",
+    "A cipőboltban divatosan öltözött eladót látok. Munka után átöltözik, és kényelmes cipőt vesz fel.",
+    "В обувном магазине я вижу модно одетого продавца. После работы он переодевается и надевает удобную обувь."
+  ],
+  [
+    31,
+    24,
+    "átöltözik (öltözik)",
+    "átöltözik",
+    "A cipőboltban divatosan öltözött eladót látok. Munka után átöltözik, és kényelmes cipőt vesz fel.",
+    "В обувном магазине я вижу модно одетого продавца. После работы он переодевается и надевает удобную обувь."
+  ],
+  [
+    31,
+    222,
+    "felvesz (vesz) valamit",
+    "cipőt vesz fel",
+    "A cipőboltban divatosan öltözött eladót látok. Munka után átöltözik, és kényelmes cipőt vesz fel.",
+    "В обувном магазине я вижу модно одетого продавца. После работы он переодевается и надевает удобную обувь."
+  ],
+  [
+    37,
+    121,
+    "ebédlő",
+    "ebédlőben",
+    "Az ebédlőben van egy asztal, fölötte egy lámpa. A teraszon áll a seprű.",
+    "В столовой стоит стол, над ним лампа. На террасе стоит метла."
+  ],
+  [
+    37,
+    258,
+    "fölött",
+    "fölötte",
+    "Az ebédlőben van egy asztal, fölötte egy lámpa. A teraszon áll a seprű.",
+    "В столовой стоит стол, над ним лампа. На террасе стоит метла."
+  ],
+  [
+    37,
+    829,
+    "terasz",
+    "teraszon",
+    "Az ebédlőben van egy asztal, fölötte egy lámpa. A teraszon áll a seprű.",
+    "В столовой стоит стол, над ним лампа. На террасе стоит метла."
+  ],
+  [
+    37,
+    732,
+    "seprű",
+    "seprű",
+    "Az ebédlőben van egy asztal, fölötte egy lámpa. A teraszon áll a seprű.",
+    "В столовой стоит стол, над ним лампа. На террасе стоит метла."
+  ],
+  [
+    37,
+    40,
+    "becsuk (csuk) valamit",
+    "Becsukom",
+    "Becsukom az ablakot, lekapcsolom a villanyt, és bezárom az ajtót. Kint hagyom a szemetet a kukában.",
+    "Я закрываю окно, выключаю свет и запираю дверь. Оставляю мусор на улице в контейнере."
+  ],
+  [
+    37,
+    931,
+    "villany",
+    "villanyt",
+    "Becsukom az ablakot, lekapcsolom a villanyt, és bezárom az ajtót. Kint hagyom a szemetet a kukában.",
+    "Я закрываю окно, выключаю свет и запираю дверь. Оставляю мусор на улице в контейнере."
+  ],
+  [
+    37,
+    58,
+    "bezár (zár) valamit",
+    "bezárom",
+    "Becsukom az ablakot, lekapcsolom a villanyt, és bezárom az ajtót. Kint hagyom a szemetet a kukában.",
+    "Я закрываю окно, выключаю свет и запираю дверь. Оставляю мусор на улице в контейнере."
+  ],
+  [
+    37,
+    431,
+    "kint",
+    "Kint",
+    "Becsukom az ablakot, lekapcsolom a villanyt, és bezárom az ajtót. Kint hagyom a szemetet a kukában.",
+    "Я закрываю окно, выключаю свет и запираю дверь. Оставляю мусор на улице в контейнере."
+  ],
+  [
+    37,
+    779,
+    "szemét",
+    "szemetet",
+    "Becsukom az ablakot, lekapcsolom a villanyt, és bezárom az ajtót. Kint hagyom a szemetet a kukában.",
+    "Я закрываю окно, выключаю свет и запираю дверь. Оставляю мусор на улице в контейнере."
+  ],
+  [
+    40,
+    382,
+    "jógázik",
+    "jógázom",
+    "Hetente kétszer jógázom, szombaton pedig kosárlabdázom. A hétvégén focimeccset nézek.",
+    "Два раза в неделю занимаюсь йогой, а в субботу играю в баскетбол. На выходных смотрю футбольный матч."
+  ],
+  [
+    40,
+    454,
+    "kosárlabdázik (labdázik)",
+    "kosárlabdázom",
+    "Hetente kétszer jógázom, szombaton pedig kosárlabdázom. A hétvégén focimeccset nézek.",
+    "Два раза в неделю занимаюсь йогой, а в субботу играю в баскетбол. На выходных смотрю футбольный матч."
+  ],
+  [
+    40,
+    237,
+    "focimeccs",
+    "focimeccset",
+    "Hetente kétszer jógázom, szombaton pedig kosárlabdázom. A hétvégén focimeccset nézek.",
+    "Два раза в неделю занимаюсь йогой, а в субботу играю в баскетбол. На выходных смотрю футбольный матч."
+  ],
+  [
+    40,
+    534,
+    "medence",
+    "medencében",
+    "A medencében úszom, a gyerekek labdáznak. Ne felejtsd el a fürdőruhádat!",
+    "Я плаваю в бассейне, дети играют в мяч. Не забудь свой купальный костюм!"
+  ],
+  [
+    40,
+    477,
+    "labdázik",
+    "labdáznak",
+    "A medencében úszom, a gyerekek labdáznak. Ne felejtsd el a fürdőruhádat!",
+    "Я плаваю в бассейне, дети играют в мяч. Не забудь свой купальный костюм!"
+  ],
+  [
+    40,
+    268,
+    "fürdőruha",
+    "fürdőruhádat",
+    "A medencében úszom, a gyerekek labdáznak. Ne felejtsd el a fürdőruhádat!",
+    "Я плаваю в бассейне, дети играют в мяч. Не забудь свой купальный костюм!"
+  ]
+];
+ const dailyLifeRecall=[
+  [
+    209,
+    16,
+    15,
+    "просыпаетесь"
+  ],
+  [
+    860,
+    16,
+    15,
+    "принимаете душ"
+  ],
+  [
+    230,
+    19,
+    17,
+    "фестиваль"
+  ],
+  [
+    595,
+    19,
+    17,
+    "программе"
+  ],
+  [
+    222,
+    32,
+    31,
+    "надеваете"
+  ],
+  [
+    416,
+    32,
+    31,
+    "перчатки"
+  ],
+  [
+    508,
+    32,
+    31,
+    "снимаете"
+  ]
+];
+ assert.equal(dailyLifeModels.length,83);
+ assert.equal(new Set(dailyLifeModels.map(r=>r[1])).size,82);
+ for(const [lesson,index,head,form,hu,ru] of dailyLifeModels){
+  assert.equal(base[index][0],head);
+  const pair=courses.A2[lesson-1].grammarTable.find(r=>r[0]===hu&&r[1]===ru);
+  assert(pair&&inText(form,hu),head+' exact daily life model form');
+  evidence(index,lesson,'reviewed-active-model',form,[pair]);
+  (byEntry[index].reviewedActiveWave??=[]).push({lesson,form,hu,ru});
+  (byEntry[index].reviewedDailyLifeWave??=[]).push({lesson,form,hu,ru});
+ }
+ assert.equal(dailyLifeRecall.length,7);
+ for(const [index,later,earlier,prompt] of dailyLifeRecall){
+  const source=byEntry[index].senseEvidence?.find(x=>x.kind==='reviewed-active-model'&&x.lesson===earlier);
+  const target=courses.A2[later-1].composition[1];
+  assert(source&&earlier<later&&target.includes('Короткая проверка памяти')&&target.includes('прежде чем смотреть на примеры')&&target.includes(prompt),byEntry[index].head+' earlier model and later prompt');
+  (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'reviewed-context-transfer'});
+ }
+ console.error('PASS: 83 exact daily life model links and 7 later transfer prompt links.');
  const rows=byEntry.slice(0,1200);
  // Recalculate the previously reported raw union with the reviewed active-wave inflections included.
  report.base.cardContextOrReviewed=rows.filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive||r.reviewedExistingContext||r.reviewedPriorPairs?.length||r.reviewedActiveWave?.length).length;
@@ -7128,6 +7857,7 @@ if(!process.env.A2_VOCAB_SOURCE){
   cleanHeadwordCardOrContext:rows.filter(r=>r.required.length||r.optional.length||r.cleanContext.length).length,
   confirmedBilingualSense:rows.filter(r=>r.senseEvidence?.length).length,
   confirmedActiveModelSense:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model')).length,
+  reviewedDailyLifeWaveRows:rows.filter(r=>r.reviewedDailyLifeWave?.length).length,
   reviewedHealthBankWaveRows:rows.filter(r=>r.reviewedHealthBankWave?.length).length,
   reviewedInflectionPairRows:rows.filter(r=>r.reviewedInflectionPairs?.length).length,
   reviewedInflectionWaveRows:rows.filter(r=>r.reviewedInflectionWave?.length).length,
