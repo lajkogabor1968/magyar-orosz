@@ -7842,6 +7842,745 @@ if(!process.env.A2_VOCAB_SOURCE){
   (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'reviewed-context-transfer'});
  }
  console.error('PASS: 83 exact daily life model links and 7 later transfer prompt links.');
+
+ const commonUsageModels=[
+  [
+    4,
+    682,
+    "postás",
+    "postás",
+    "A postás levelet hozott. A nevem szokatlan lehet, ezért szívesen betűzöm.",
+    "Почтальон принёс письмо. Моё имя может показаться непривычным, поэтому я охотно произнесу его по буквам."
+  ],
+  [
+    4,
+    507,
+    "levél",
+    "levelet",
+    "A postás levelet hozott. A nevem szokatlan lehet, ezért szívesen betűzöm.",
+    "Почтальон принёс письмо. Моё имя может показаться непривычным, поэтому я охотно произнесу его по буквам."
+  ],
+  [
+    4,
+    55,
+    "betűz valamit",
+    "betűzöm",
+    "A postás levelet hozott. A nevem szokatlan lehet, ezért szívesen betűzöm.",
+    "Почтальон принёс письмо. Моё имя может показаться непривычным, поэтому я охотно произнесу его по буквам."
+  ],
+  [
+    4,
+    985,
+    "azonosítószám",
+    "azonosítószámot",
+    "Az azonosítószámot pontosan megadom. Ezzel az értesítővel átvehetem a küldeményt?",
+    "Я назову точный идентификационный номер. С этим извещением могу получить отправление?"
+  ],
+  [
+    4,
+    677,
+    "pontosan",
+    "pontosan",
+    "Az azonosítószámot pontosan megadom. Ezzel az értesítővel átvehetem a küldeményt?",
+    "Я назову точный идентификационный номер. С этим извещением могу получить отправление?"
+  ],
+  [
+    4,
+    194,
+    "ezzel",
+    "Ezzel",
+    "Az azonosítószámot pontosan megadom. Ezzel az értesítővel átvehetem a küldeményt?",
+    "Я назову точный идентификационный номер. С этим извещением могу получить отправление?"
+  ],
+  [
+    8,
+    18,
+    "áram",
+    "áram",
+    "Nincs áram a konyhában, és a kávéfőző sem működik. Megcsinálná a gépet?",
+    "На кухне нет электричества, и кофеварка тоже не работает. Не могли бы вы починить аппарат?"
+  ],
+  [
+    8,
+    394,
+    "kávéfőző",
+    "kávéfőző",
+    "Nincs áram a konyhában, és a kávéfőző sem működik. Megcsinálná a gépet?",
+    "На кухне нет электричества, и кофеварка тоже не работает. Не могли бы вы починить аппарат?"
+  ],
+  [
+    8,
+    543,
+    "megcsinál (csinál) valamit",
+    "Megcsinálná a gépet",
+    "Nincs áram a konyhában, és a kávéfőző sem működik. Megcsinálná a gépet?",
+    "На кухне нет электричества, и кофеварка тоже не работает. Не могли бы вы починить аппарат?"
+  ],
+  [
+    8,
+    272,
+    "gép",
+    "gépet",
+    "Nincs áram a konyhában, és a kávéfőző sem működik. Megcsinálná a gépet?",
+    "На кухне нет электричества, и кофеварка тоже не работает. Не могли бы вы починить аппарат?"
+  ],
+  [
+    8,
+    226,
+    "festék",
+    "Festéket",
+    "Festéket vettem, mert a fal csúnya. A szerelő szerint egyszerű a javítás.",
+    "Я купил(а) краску, потому что стена некрасивая. По словам мастера, ремонт несложный."
+  ],
+  [
+    8,
+    99,
+    "csúnya",
+    "csúnya",
+    "Festéket vettem, mert a fal csúnya. A szerelő szerint egyszerű a javítás.",
+    "Я купил(а) краску, потому что стена некрасивая. По словам мастера, ремонт несложный."
+  ],
+  [
+    8,
+    138,
+    "egyszerű",
+    "egyszerű",
+    "Festéket vettem, mert a fal csúnya. A szerelő szerint egyszerű a javítás.",
+    "Я купил(а) краску, потому что стена некрасивая. По словам мастера, ремонт несложный."
+  ],
+  [
+    10,
+    781,
+    "szemüveges",
+    "szemüveges",
+    "Egy szemüveges, szakállas fiatalember talált egy táskát. Talán az enyém.",
+    "Молодой человек в очках и с бородой нашёл сумку. Возможно, она моя."
+  ],
+  [
+    10,
+    764,
+    "szakállas",
+    "szakállas",
+    "Egy szemüveges, szakállas fiatalember talált egy táskát. Talán az enyém.",
+    "Молодой человек в очках и с бородой нашёл сумку. Возможно, она моя."
+  ],
+  [
+    10,
+    231,
+    "fiatalember",
+    "fiatalember",
+    "Egy szemüveges, szakállas fiatalember talált egy táskát. Talán az enyém.",
+    "Молодой человек в очках и с бородой нашёл сумку. Возможно, она моя."
+  ],
+  [
+    10,
+    813,
+    "talán",
+    "Talán",
+    "Egy szemüveges, szakállas fiatalember talált egy táskát. Talán az enyém.",
+    "Молодой человек в очках и с бородой нашёл сумку. Возможно, она моя."
+  ],
+  [
+    10,
+    262,
+    "furcsa",
+    "Furcsa",
+    "Furcsa, de a táskában csak egy üres üveg és egy magazin volt. Egy szőke nő mindenhonnan összegyűjtötte az elveszett tárgyakat.",
+    "Странно, но в сумке были только пустая бутылка и журнал. Светловолосая женщина собрала потерянные вещи из разных мест."
+  ],
+  [
+    10,
+    890,
+    "üres",
+    "üres",
+    "Furcsa, de a táskában csak egy üres üveg és egy magazin volt. Egy szőke nő mindenhonnan összegyűjtötte az elveszett tárgyakat.",
+    "Странно, но в сумке были только пустая бутылка и журнал. Светловолосая женщина собрала потерянные вещи из разных мест."
+  ],
+  [
+    10,
+    516,
+    "magazin",
+    "magazin",
+    "Furcsa, de a táskában csak egy üres üveg és egy magazin volt. Egy szőke nő mindenhonnan összegyűjtötte az elveszett tárgyakat.",
+    "Странно, но в сумке были только пустая бутылка и журнал. Светловолосая женщина собрала потерянные вещи из разных мест."
+  ],
+  [
+    10,
+    804,
+    "szőke",
+    "szőke",
+    "Furcsa, de a táskában csak egy üres üveg és egy magazin volt. Egy szőke nő mindenhonnan összegyűjtötte az elveszett tárgyakat.",
+    "Странно, но в сумке были только пустая бутылка и журнал. Светловолосая женщина собрала потерянные вещи из разных мест."
+  ],
+  [
+    10,
+    578,
+    "mindenhonnan",
+    "mindenhonnan",
+    "Furcsa, de a táskában csak egy üres üveg és egy magazin volt. Egy szőke nő mindenhonnan összegyűjtötte az elveszett tárgyakat.",
+    "Странно, но в сумке были только пустая бутылка и журнал. Светловолосая женщина собрала потерянные вещи из разных мест."
+  ],
+  [
+    19,
+    718,
+    "sajnos",
+    "Sajnos",
+    "Sajnos ma borzasztóan fáradt vagyok, és egyáltalán nem tudok figyelni.",
+    "К сожалению, сегодня я ужасно устал(а) и совсем не могу сосредоточиться."
+  ],
+  [
+    19,
+    67,
+    "borzasztóan",
+    "borzasztóan",
+    "Sajnos ma borzasztóan fáradt vagyok, és egyáltalán nem tudok figyelni.",
+    "К сожалению, сегодня я ужасно устал(а) и совсем не могу сосредоточиться."
+  ],
+  [
+    19,
+    133,
+    "egyáltalán nem",
+    "egyáltalán nem",
+    "Sajnos ma borzasztóan fáradt vagyok, és egyáltalán nem tudok figyelni.",
+    "К сожалению, сегодня я ужасно устал(а) и совсем не могу сосредоточиться."
+  ],
+  [
+    19,
+    232,
+    "figyel",
+    "figyelni",
+    "Sajnos ma borzasztóan fáradt vagyok, és egyáltalán nem tudok figyelni.",
+    "К сожалению, сегодня я ужасно устал(а) и совсем не могу сосредоточиться."
+  ],
+  [
+    19,
+    867,
+    "ugye",
+    "Ugye",
+    "Ugye nem haragszol rám? Csak vicceltem. Nyugi, nincs semmi gond!",
+    "Ты ведь не сердишься на меня? Я просто пошутил(а). Не волнуйся, всё в порядке!"
+  ],
+  [
+    19,
+    309,
+    "haragszik",
+    "haragszol",
+    "Ugye nem haragszol rám? Csak vicceltem. Nyugi, nincs semmi gond!",
+    "Ты ведь не сердишься на меня? Я просто пошутил(а). Не волнуйся, всё в порядке!"
+  ],
+  [
+    19,
+    922,
+    "viccel",
+    "vicceltem",
+    "Ugye nem haragszol rám? Csak vicceltem. Nyugi, nincs semmi gond!",
+    "Ты ведь не сердишься на меня? Я просто пошутил(а). Не волнуйся, всё в порядке!"
+  ],
+  [
+    19,
+    626,
+    "Nyugi!",
+    "Nyugi",
+    "Ugye nem haragszol rám? Csak vicceltem. Nyugi, nincs semmi gond!",
+    "Ты ведь не сердишься на меня? Я просто пошутил(а). Не волнуйся, всё в порядке!"
+  ],
+  [
+    19,
+    277,
+    "gond",
+    "gond",
+    "Ugye nem haragszol rám? Csak vicceltem. Nyugi, nincs semmi gond!",
+    "Ты ведь не сердишься на меня? Я просто пошутил(а). Не волнуйся, всё в порядке!"
+  ],
+  [
+    20,
+    981,
+    "képernyő előtt",
+    "képernyő előtt",
+    "A képernyő előtt ülök, éppen internetezem. Mindjárt megírom az e-mailt.",
+    "Я сижу перед экраном и сейчас пользуюсь интернетом. Сейчас напишу письмо."
+  ],
+  [
+    20,
+    171,
+    "éppen",
+    "éppen",
+    "A képernyő előtt ülök, éppen internetezem. Mindjárt megírom az e-mailt.",
+    "Я сижу перед экраном и сейчас пользуюсь интернетом. Сейчас напишу письмо."
+  ],
+  [
+    20,
+    365,
+    "internetezik",
+    "internetezem",
+    "A képernyő előtt ülök, éppen internetezem. Mindjárt megírom az e-mailt.",
+    "Я сижу перед экраном и сейчас пользуюсь интернетом. Сейчас напишу письмо."
+  ],
+  [
+    20,
+    579,
+    "mindjárt",
+    "Mindjárt",
+    "A képernyő előtt ülök, éppen internetezem. Mindjárt megírom az e-mailt.",
+    "Я сижу перед экраном и сейчас пользуюсь интернетом. Сейчас напишу письмо."
+  ],
+  [
+    20,
+    547,
+    "megír (ír) valamit",
+    "megírom az e-mailt",
+    "A képernyő előtt ülök, éppen internetezem. Mindjárt megírom az e-mailt.",
+    "Я сижу перед экраном и сейчас пользуюсь интернетом. Сейчас напишу письмо."
+  ],
+  [
+    20,
+    518,
+    "mai",
+    "mai",
+    "A mai prezentációhoz egy táblázatot és egy rövid videót készítek.",
+    "Для сегодняшней презентации я готовлю таблицу и короткое видео."
+  ],
+  [
+    20,
+    684,
+    "prezentáció",
+    "prezentációhoz",
+    "A mai prezentációhoz egy táblázatot és egy rövid videót készítek.",
+    "Для сегодняшней презентации я готовлю таблицу и короткое видео."
+  ],
+  [
+    20,
+    809,
+    "táblázat",
+    "táblázatot",
+    "A mai prezentációhoz egy táblázatot és egy rövid videót készítek.",
+    "Для сегодняшней презентации я готовлю таблицу и короткое видео."
+  ],
+  [
+    20,
+    926,
+    "videó",
+    "videót",
+    "A mai prezentációhoz egy táblázatot és egy rövid videót készítek.",
+    "Для сегодняшней презентации я готовлю таблицу и короткое видео."
+  ],
+  [
+    21,
+    895,
+    "valahova",
+    "valahova",
+    "Szeretnék valahova elmenni, de ma dolgom van. Nemsokára több szabadidőm lesz.",
+    "Я хотел(а) бы куда-нибудь сходить, но сегодня у меня дела. Скоро будет больше свободного времени."
+  ],
+  [
+    21,
+    158,
+    "elmegy (megy)",
+    "elmenni",
+    "Szeretnék valahova elmenni, de ma dolgom van. Nemsokára több szabadidőm lesz.",
+    "Я хотел(а) бы куда-нибудь сходить, но сегодня у меня дела. Скоро будет больше свободного времени."
+  ],
+  [
+    21,
+    116,
+    "dolgom van",
+    "dolgom van",
+    "Szeretnék valahova elmenni, de ma dolgom van. Nemsokára több szabadidőm lesz.",
+    "Я хотел(а) бы куда-нибудь сходить, но сегодня у меня дела. Скоро будет больше свободного времени."
+  ],
+  [
+    21,
+    612,
+    "nemsokára",
+    "Nemsokára",
+    "Szeretnék valahova elmenni, de ma dolgom van. Nemsokára több szabadidőm lesz.",
+    "Я хотел(а) бы куда-нибудь сходить, но сегодня у меня дела. Скоро будет больше свободного времени."
+  ],
+  [
+    21,
+    492,
+    "legalább",
+    "legalább",
+    "Szeretnék legalább néhányszor lovagolni a nyáron. Kíváncsi vagyok, milyen érzés.",
+    "Мне хотелось бы хотя бы несколько раз покататься верхом летом. Мне интересно, каково это."
+  ],
+  [
+    21,
+    610,
+    "néhányszor",
+    "néhányszor",
+    "Szeretnék legalább néhányszor lovagolni a nyáron. Kíváncsi vagyok, milyen érzés.",
+    "Мне хотелось бы хотя бы несколько раз покататься верхом летом. Мне интересно, каково это."
+  ],
+  [
+    21,
+    513,
+    "lovagol",
+    "lovagolni",
+    "Szeretnék legalább néhányszor lovagolni a nyáron. Kíváncsi vagyok, milyen érzés.",
+    "Мне хотелось бы хотя бы несколько раз покататься верхом летом. Мне интересно, каково это."
+  ],
+  [
+    21,
+    437,
+    "kíváncsi",
+    "Kíváncsi",
+    "Szeretnék legalább néhányszor lovagolni a nyáron. Kíváncsi vagyok, milyen érzés.",
+    "Мне хотелось бы хотя бы несколько раз покататься верхом летом. Мне интересно, каково это."
+  ],
+  [
+    28,
+    404,
+    "Képzeld / Képzeljétek el!",
+    "Képzeld el",
+    "Képzeld el, hajnalban indultunk! Éjjel hirtelen elromlott az autó, és majdnem lekéstük a vonatot.",
+    "Представь себе, мы выехали на рассвете! Ночью внезапно сломалась машина, и мы чуть не опоздали на поезд."
+  ],
+  [
+    28,
+    299,
+    "hajnal",
+    "hajnalban",
+    "Képzeld el, hajnalban indultunk! Éjjel hirtelen elromlott az autó, és majdnem lekéstük a vonatot.",
+    "Представь себе, мы выехали на рассвете! Ночью внезапно сломалась машина, и мы чуть не опоздали на поезд."
+  ],
+  [
+    28,
+    142,
+    "éjjel",
+    "Éjjel",
+    "Képzeld el, hajnalban indultunk! Éjjel hirtelen elromlott az autó, és majdnem lekéstük a vonatot.",
+    "Представь себе, мы выехали на рассвете! Ночью внезапно сломалась машина, и мы чуть не опоздали на поезд."
+  ],
+  [
+    28,
+    331,
+    "hirtelen",
+    "hirtelen",
+    "Képzeld el, hajnalban indultunk! Éjjel hirtelen elromlott az autó, és majdnem lekéstük a vonatot.",
+    "Представь себе, мы выехали на рассвете! Ночью внезапно сломалась машина, и мы чуть не опоздали на поезд."
+  ],
+  [
+    28,
+    520,
+    "majdnem",
+    "majdnem",
+    "Képzeld el, hajnalban indultunk! Éjjel hirtelen elromlott az autó, és majdnem lekéstük a vonatot.",
+    "Представь себе, мы выехали на рассвете! Ночью внезапно сломалась машина, и мы чуть не опоздали на поезд."
+  ],
+  [
+    28,
+    704,
+    "rendőrautó",
+    "rendőrautó",
+    "A rendőrautó már ott állt, amikor odaértünk. Szerencsések voltunk, senki sem sérült meg.",
+    "Полицейская машина уже стояла там, когда мы приехали. Нам повезло, никто не пострадал."
+  ],
+  [
+    28,
+    786,
+    "szerencsés",
+    "Szerencsések",
+    "A rendőrautó már ott állt, amikor odaértünk. Szerencsések voltunk, senki sem sérült meg.",
+    "Полицейская машина уже стояла там, когда мы приехали. Нам повезло, никто не пострадал."
+  ],
+  [
+    30,
+    324,
+    "hegy",
+    "hegy",
+    "A hegy alatt folyó van, a parton zöld fű nő. Szép időben sokan jönnek ide.",
+    "У подножия горы течёт река, на берегу растёт зелёная трава. В хорошую погоду сюда приезжает много людей."
+  ],
+  [
+    30,
+    247,
+    "folyó",
+    "folyó",
+    "A hegy alatt folyó van, a parton zöld fű nő. Szép időben sokan jönnek ide.",
+    "У подножия горы течёт река, на берегу растёт зелёная трава. В хорошую погоду сюда приезжает много людей."
+  ],
+  [
+    30,
+    264,
+    "fű",
+    "fű",
+    "A hegy alatt folyó van, a parton zöld fű nő. Szép időben sokan jönnek ide.",
+    "У подножия горы течёт река, на берегу растёт зелёная трава. В хорошую погоду сюда приезжает много людей."
+  ],
+  [
+    30,
+    661,
+    "parlament",
+    "parlament",
+    "A parlament épülete mellett egy régi torony áll. A külföldi turisták az idegenvezetővel odamennek.",
+    "Рядом со зданием парламента стоит старая башня. Иностранные туристы идут туда с экскурсоводом."
+  ],
+  [
+    30,
+    849,
+    "torony",
+    "torony",
+    "A parlament épülete mellett egy régi torony áll. A külföldi turisták az idegenvezetővel odamennek.",
+    "Рядом со зданием парламента стоит старая башня. Иностранные туристы идут туда с экскурсоводом."
+  ],
+  [
+    30,
+    473,
+    "külföldi",
+    "külföldi",
+    "A parlament épülete mellett egy régi torony áll. A külföldi turisták az idegenvezetővel odamennek.",
+    "Рядом со зданием парламента стоит старая башня. Иностранные туристы идут туда с экскурсоводом."
+  ],
+  [
+    30,
+    348,
+    "idegenvezető",
+    "idegenvezetővel",
+    "A parlament épülete mellett egy régi torony áll. A külföldi turisták az idegenvezetővel odamennek.",
+    "Рядом со зданием парламента стоит старая башня. Иностранные туристы идут туда с экскурсоводом."
+  ],
+  [
+    30,
+    629,
+    "odamegy (megy)",
+    "odamennek",
+    "A parlament épülete mellett egy régi torony áll. A külföldi turisták az idegenvezetővel odamennek.",
+    "Рядом со зданием парламента стоит старая башня. Иностранные туристы идут туда с экскурсоводом."
+  ],
+  [
+    38,
+    816,
+    "tanterem",
+    "tanteremben",
+    "A tanteremben magyarul tanít a tanár. A mai órán a jelen idő és a ragozás a téma.",
+    "В аудитории преподаватель учит на венгерском. На сегодняшнем уроке тема — настоящее время и спряжение."
+  ],
+  [
+    38,
+    815,
+    "tanít",
+    "tanít",
+    "A tanteremben magyarul tanít a tanár. A mai órán a jelen idő és a ragozás a téma.",
+    "В аудитории преподаватель учит на венгерском. На сегодняшнем уроке тема — настоящее время и спряжение."
+  ],
+  [
+    38,
+    379,
+    "jelen idő",
+    "jelen idő",
+    "A tanteremben magyarul tanít a tanár. A mai órán a jelen idő és a ragozás a téma.",
+    "В аудитории преподаватель учит на венгерском. На сегодняшнем уроке тема — настоящее время и спряжение."
+  ],
+  [
+    38,
+    693,
+    "ragozás",
+    "ragozás",
+    "A tanteremben magyarul tanít a tanár. A mai órán a jelen idő és a ragozás a téma.",
+    "В аудитории преподаватель учит на венгерском. На сегодняшнем уроке тема — настоящее время и спряжение."
+  ],
+  [
+    38,
+    655,
+    "papírbolt",
+    "papírboltban",
+    "A papírboltban veszek egy radírt és füzetet. A következő szünetben megrajzolom a táblázatot.",
+    "В магазине канцтоваров куплю ластик и тетрадь. На следующем перерыве нарисую таблицу."
+  ],
+  [
+    38,
+    691,
+    "radír",
+    "radírt",
+    "A papírboltban veszek egy radírt és füzetet. A következő szünetben megrajzolom a táblázatot.",
+    "В магазине канцтоваров куплю ластик и тетрадь. На следующем перерыве нарисую таблицу."
+  ],
+  [
+    38,
+    808,
+    "szünet",
+    "szünetben",
+    "A papírboltban veszek egy radírt és füzetet. A következő szünetben megrajzolom a táblázatot.",
+    "В магазине канцтоваров куплю ластик и тетрадь. На следующем перерыве нарисую таблицу."
+  ],
+  [
+    38,
+    694,
+    "rajzol",
+    "megrajzolom",
+    "A papírboltban veszek egy radírt és füzetet. A következő szünetben megrajzolom a táblázatot.",
+    "В магазине канцтоваров куплю ластик и тетрадь. На следующем перерыве нарисую таблицу."
+  ],
+  [
+    41,
+    216,
+    "felmegy (megy)",
+    "Menjen fel",
+    "Menjen fel az első emeletre, majd jöjjön vissza és menjen le a földszintre.",
+    "Поднимитесь на второй этаж (венгерский первый этаж над входом), затем вернитесь и спуститесь на уровень входа."
+  ],
+  [
+    41,
+    497,
+    "lemegy (megy)",
+    "menjen le",
+    "Menjen fel az első emeletre, majd jöjjön vissza és menjen le a földszintre.",
+    "Поднимитесь на второй этаж (венгерский первый этаж над входом), затем вернитесь и спуститесь на уровень входа."
+  ],
+  [
+    41,
+    408,
+    "keresztül",
+    "keresztül",
+    "A téren keresztül megyünk, onnan pedig busszal haza. A barátom a várostól délre lakik.",
+    "Мы идём через площадь, а оттуда на автобусе домой. Мой друг живёт к югу от города."
+  ],
+  [
+    41,
+    634,
+    "onnan",
+    "onnan",
+    "A téren keresztül megyünk, onnan pedig busszal haza. A barátom a várostól délre lakik.",
+    "Мы идём через площадь, а оттуда на автобусе домой. Мой друг живёт к югу от города."
+  ],
+  [
+    41,
+    316,
+    "haza",
+    "haza",
+    "A téren keresztül megyünk, onnan pedig busszal haza. A barátom a várostól délre lakik.",
+    "Мы идём через площадь, а оттуда на автобусе домой. Мой друг живёт к югу от города."
+  ],
+  [
+    41,
+    103,
+    "dél",
+    "délre",
+    "A téren keresztül megyünk, onnan pedig busszal haza. A barátom a várostól délre lakik.",
+    "Мы идём через площадь, а оттуда на автобусе домой. Мой друг живёт к югу от города."
+  ],
+  [
+    45,
+    1193,
+    "ha nem baj",
+    "Ha nem baj",
+    "Ha nem baj, most becsöngetek a szomszédhoz. Megkérdezem tőle, hogy bejön-e hozzám.",
+    "Если вы не против, сейчас позвоню соседу в дверь. Спрошу, зайдёт ли он ко мне."
+  ],
+  [
+    45,
+    98,
+    "csönget",
+    "becsöngetek",
+    "Ha nem baj, most becsöngetek a szomszédhoz. Megkérdezem tőle, hogy bejön-e hozzám.",
+    "Если вы не против, сейчас позвоню соседу в дверь. Спрошу, зайдёт ли он ко мне."
+  ],
+  [
+    45,
+    41,
+    "bejön (jön)",
+    "bejön-e",
+    "Ha nem baj, most becsöngetek a szomszédhoz. Megkérdezem tőle, hogy bejön-e hozzám.",
+    "Если вы не против, сейчас позвоню соседу в дверь. Спрошу, зайдёт ли он ко мне."
+  ],
+  [
+    45,
+    613,
+    "néni",
+    "néni",
+    "A szomszéd néni sokáig beteg volt. Most már egészen jól érzi magát, és reméli, hogy hamarosan meggyógyul.",
+    "Пожилая соседка долго болела. Теперь она чувствует себя вполне хорошо и надеется скоро выздороветь."
+  ],
+  [
+    45,
+    742,
+    "sokáig",
+    "sokáig",
+    "A szomszéd néni sokáig beteg volt. Most már egészen jól érzi magát, és reméli, hogy hamarosan meggyógyul.",
+    "Пожилая соседка долго болела. Теперь она чувствует себя вполне хорошо и надеется скоро выздороветь."
+  ],
+  [
+    45,
+    53,
+    "beteg",
+    "beteg",
+    "A szomszéd néni sokáig beteg volt. Most már egészen jól érzi magát, és reméli, hogy hamarosan meggyógyul.",
+    "Пожилая соседка долго болела. Теперь она чувствует себя вполне хорошо и надеется скоро выздороветь."
+  ],
+  [
+    45,
+    0,
+    "(jól/rosszul) érzi magát",
+    "jól érzi magát",
+    "A szomszéd néni sokáig beteg volt. Most már egészen jól érzi magát, és reméli, hogy hamarosan meggyógyul.",
+    "Пожилая соседка долго болела. Теперь она чувствует себя вполне хорошо и надеется скоро выздороветь."
+  ],
+  [
+    45,
+    561,
+    "meggyógyul (gyógyul)",
+    "meggyógyul",
+    "A szomszéd néni sokáig beteg volt. Most már egészen jól érzi magát, és reméli, hogy hamarosan meggyógyul.",
+    "Пожилая соседка долго болела. Теперь она чувствует себя вполне хорошо и надеется скоро выздороветь."
+  ]
+];
+ const commonUsageRecall=[
+  [
+    55,
+    5,
+    4,
+    "произнесите его по буквам"
+  ],
+  [
+    985,
+    5,
+    4,
+    "идентификационный номер"
+  ],
+  [
+    158,
+    39,
+    21,
+    "сходить"
+  ],
+  [
+    116,
+    39,
+    21,
+    "у вас дела"
+  ],
+  [
+    816,
+    43,
+    38,
+    "в какой аудитории"
+  ],
+  [
+    808,
+    43,
+    38,
+    "перерыв"
+  ]
+];
+ assert.equal(commonUsageModels.length,85);
+ assert.equal(new Set(commonUsageModels.map(r=>r[1])).size,85);
+ for(const [lesson,index,head,form,hu,ru] of commonUsageModels){
+  assert.equal(base[index][0],head);
+  const pair=courses.A2[lesson-1].grammarTable.find(r=>r[0]===hu&&r[1]===ru);
+  assert(pair&&inText(form,hu),head+' exact common usage model form');
+  evidence(index,lesson,'reviewed-active-model',form,[pair]);
+  (byEntry[index].reviewedActiveWave??=[]).push({lesson,form,hu,ru});
+  (byEntry[index].reviewedCommonUsageWave??=[]).push({lesson,form,hu,ru});
+ }
+ assert.equal(commonUsageRecall.length,6);
+ for(const [index,later,earlier,prompt] of commonUsageRecall){
+  const source=byEntry[index].senseEvidence?.find(x=>x.kind==='reviewed-active-model'&&x.lesson===earlier);
+  const target=courses.A2[later-1].composition[1];
+  assert(source&&earlier<later&&target.includes('Короткая проверка памяти')&&target.includes('прежде чем смотреть на примеры')&&target.includes(prompt),byEntry[index].head+' earlier model and later prompt');
+  (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'reviewed-context-transfer'});
+ }
+ console.error('PASS: 85 exact common usage model links and 6 later transfer prompt links.');
  const rows=byEntry.slice(0,1200);
  // Recalculate the previously reported raw union with the reviewed active-wave inflections included.
  report.base.cardContextOrReviewed=rows.filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive||r.reviewedExistingContext||r.reviewedPriorPairs?.length||r.reviewedActiveWave?.length).length;
@@ -7857,6 +8596,7 @@ if(!process.env.A2_VOCAB_SOURCE){
   cleanHeadwordCardOrContext:rows.filter(r=>r.required.length||r.optional.length||r.cleanContext.length).length,
   confirmedBilingualSense:rows.filter(r=>r.senseEvidence?.length).length,
   confirmedActiveModelSense:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model')).length,
+  reviewedCommonUsageWaveRows:rows.filter(r=>r.reviewedCommonUsageWave?.length).length,
   reviewedDailyLifeWaveRows:rows.filter(r=>r.reviewedDailyLifeWave?.length).length,
   reviewedHealthBankWaveRows:rows.filter(r=>r.reviewedHealthBankWave?.length).length,
   reviewedInflectionPairRows:rows.filter(r=>r.reviewedInflectionPairs?.length).length,
