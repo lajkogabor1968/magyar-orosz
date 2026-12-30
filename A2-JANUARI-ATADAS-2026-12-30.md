@@ -55,3 +55,14 @@ A pontos fenti jelöltben a normal learner belépő (`?level=A2&lesson=N`), val�
 - 26 célzott Node tartalmi/szerkezeti teszt + a #60 külön gap teszt, teljes 1200-soros audit sikeres; egy további guided-map browser script közvetlen checkoutos futtatása Playwright importhiány miatt el sem indult, a célzott browser tesztek a rendelkezésre álló Playwright-környezettel sikeresek. Nem teljes CI. Friss GitHub #56 workflow 52573877855 továbbra failure. A jelen körben **nem kellett termelési kódot módosítani**, a felismert korábbi hibák már javítva voltak; új teszthám és integrátori részletes átadás került a #57-re, nem a közös runtime-ra.
 
 Következő: a friss integrátor állapot ellenőrzése, célzott A2 önálló hallás technikai lejátszás és megállítás/hibás audio viselkedés az exact 46 meglévő #56 fájllal, **új gyártás nélkül**, ha az integrátor még nem igazolta. Utána független HU/RU lektor és valódi próbatanuló visszajelzése alapján a tényleges hibák javítása; ne ismételjük az első normál, retake vagy leltár lezárt körét.
+
+## 20:20 – negyedik A2-only integrátori recept, hallásértési navigáció
+
+A 46/46 #56 önálló hallás MP3 mind dekódolható; 92/92 tényleges 320/820 böngészőlejátszás. Három valós hiba: panelzárás után beragadt felirat, lépésváltáskor tovább szól, másik A2 könyv-`say()` beszédnél beragad a gomb és panelzárás leállítja a másik beszédet. A külön `a2-listening-navigation-januari-review.mjs` receptet **a fent rögzített két könyvrecept után** alkalmazd:
+
+```sh
+node a2-listening-navigation-januari-review.mjs /tmp/a2-book.js /tmp/a2-book-listening.js 93b9aa530b3c3c40ceed3be8aba0289874cadfb4
+# -> c307fa251e527dbbbb842a0b555c1a75692c5201
+```
+
+6/6 végső célzott stop/404/retry/panel/lépés, 2/2 konkurens hang helyesen folytatódik, 2/2 A1 kontroll, végső teljes playback 92/92. Közös hangmotor, A1, kötelező pontok, text keys és mentések változatlanok. Nem merge, nem élesítés, 0 új hang/kredit. [Részletes hang QA](A2-HALLAS-LEJATSZAS-2026-12-30.md). A course-review adapter 38892b1d59f427cc1f83eaad8ca5350554d2723a változatlan, teljes integrációs CI továbbra szükséges.
