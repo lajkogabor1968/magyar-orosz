@@ -11491,3 +11491,53 @@ window.A2ReviewedSpacedForms = (() => {
  }
  return Object.freeze({variant, size:byId.size});
 })();
+
+// A2 core lessons: original short reading practice, independent of the recorded dialogues.
+// The shared renderer's SHA-pinned A2-only integration recipe enables these three stable keys.
+(()=>{
+ const coreReadings={
+  "core-1":{
+   "lines":[
+    ["Péter holnap délután szeretne Annával találkozni.","Петер хотел бы встретиться с Анной завтра днём."],
+    ["Anna azonban ötig dolgozik.","Но Анна работает до пяти."],
+    ["Üzenetet küld Péternek: hatkor ráér.","Она отправляет Петеру сообщение: в шесть она свободна."],
+    ["Péter azt javasolja, hogy a park előtt találkozzanak.","Петер предлагает встретиться перед парком."],
+    ["Anna válaszol, hogy neki is jó ez a hely.","Анна отвечает, что ей тоже подходит это место."]
+   ],
+   "q":"Когда и где они договорились встретиться?",
+   "options":["В пять перед парком.","В шесть перед парком.","В шесть на работе."],
+   "answer":1,
+   "explanation":"Анна работает до пяти и свободна в шесть; Петер предложил встретиться перед парком, а Анна согласилась."
+  },
+  "core-2":{
+   "lines":[
+    ["Irina új lakásba költözik.","Ирина переезжает в новую квартиру."],
+    ["A régi lakásban még sok doboz van.","В старой квартире ещё много коробок."],
+    ["Az új lakás a második emeleten van, de a lift ma nem működik.","Новая квартира находится на втором этаже по венгерскому счёту (на третьем по российскому), но сегодня лифт не работает."],
+    ["Irina a szomszédjával a lépcsőn viszi fel a dobozokat.","Ирина с соседом поднимает коробки по лестнице."],
+    ["Este már az új lakásban alszik.","Вечером она уже будет спать в новой квартире."]
+   ],
+   "q":"Почему Ирина с соседом несёт коробки по лестнице?",
+   "options":["Потому что квартира на первом этаже по российскому счёту.","Потому что все коробки уже в новой квартире.","Потому что лифт сегодня не работает."],
+   "answer":2,
+   "explanation":"В тексте сказано: a lift ma nem működik. Поэтому коробки поднимают по лестнице."
+  },
+  "core-3":{
+   "lines":[
+    ["Andrej tegnap reggel korán érkezett a munkahelyére, és délig dolgozott.","Андрей вчера утром рано пришёл на работу и работал до обеда."],
+    ["Délután vásárolt, este pedig otthon olvasott.","Днём он делал покупки, а вечером читал дома."],
+    ["Ma nem dolgozik.","Сегодня он не работает."],
+    ["Délelőtt magyarul tanul, délután a barátjával sétál.","До обеда он учит венгерский, а днём гуляет с другом."],
+    ["Este otthon vacsoráznak.","Вечером они ужинают дома."]
+   ],
+   "q":"Что Андрей делал вчера, а не сегодня?",
+   "options":["Работал и делал покупки.","Учил венгерский и гулял с другом.","Гулял с другом и ужинал дома."],
+   "answer":0,
+   "explanation":"Tegnap — вчера: dolgozott, vásárolt, olvasott. Ma — сегодня: tanul, sétál; вечером они ужинают."
+  }
+ };
+ for(const [id,reading] of Object.entries(coreReadings)){
+  if(window.A2IndependentReading[id])throw new Error("A2 core reading conflict: "+id);
+  window.A2IndependentReading[id]=reading;
+ }
+})();
