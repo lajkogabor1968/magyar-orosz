@@ -10751,7 +10751,7 @@ if(!process.env.A2_VOCAB_SOURCE){
  const transferEnv={window:{}};
  runInNewContext(read('a2-clothing-roleplay.js'),transferEnv);
  const hiddenTransfer=transferEnv.window.A2TransferRecall;
- assert.equal(Object.keys(hiddenTransfer).length,32);
+ assert.equal(Object.keys(hiddenTransfer).length,39);
  const hiddenTargets=new Set();
  for(const [id,task] of Object.entries(hiddenTransfer)){
   assert.equal(ids[task.lesson-1],id);
@@ -10766,8 +10766,8 @@ if(!process.env.A2_VOCAB_SOURCE){
    entry.reviewedHiddenTransfer={earlier,later:task.lesson,form,sourceHu:source.hu,sourceRu:source.ru,prompt:task.prompt,hu:confirmed.hu,ru:confirmed.ru,initiallyHidden:true};
   }
  }
- assert.equal(hiddenTargets.size,98);
- console.error('PASS: 98 exact hidden-response transfer links across 32 lessons, earlier evidence, no exact assessed-card duplication.');
+ assert.equal(hiddenTargets.size,113);
+ console.error('PASS: 113 exact hidden-response transfer links across 39 lessons, earlier evidence, no exact assessed-card duplication.');
  const rows=byEntry.slice(0,1200);
  assert.equal(rows.length,1200);
  assert.equal(rows.filter(r=>r.senseEvidence?.length).length,1199);

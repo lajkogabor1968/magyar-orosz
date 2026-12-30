@@ -6,7 +6,7 @@ const env={window:{}};
 for(const name of ['data.js','ecl-vocab.js','a2-guided-lessons.js','a2-clothing-roleplay.js'])runInNewContext(read(name),env);
 const bank=env.window.A2TransferRecall,units=env.window.A2Units;
 const ids=['core-1','core-2','core-3',...units.map(u=>u.id)];
-assert.equal(ids.length,46);assert.equal(Object.keys(bank).length,32);
+assert.equal(ids.length,46);assert.equal(Object.keys(bank).length,39);
 const seen=new Set(),prompts=new Set(),models=new Set();
 for(const [id,t] of Object.entries(bank)){
  assert.equal(ids[t.lesson-1],id);
@@ -20,7 +20,7 @@ for(const [id,t] of Object.entries(bank)){
   assert(t.hu.includes(form));
  }
 }
-assert.equal(seen.size,98);
+assert.equal(seen.size,113);
 const source=read('a2-clothing-roleplay.js');
 const start=source.indexOf('  // Short, delayed productive retrieval:');
 const stop=source.indexOf('  let closeAudio=()=>{};',start);
@@ -38,11 +38,11 @@ if(process.env.A2_HIDDEN_TRANSFER_BASE){
 }
 if(process.env.A2_HIDDEN_TRANSFER_PREVIOUS){
  const old={window:{}};runInNewContext(read(process.env.A2_HIDDEN_TRANSFER_PREVIOUS),old);
- const prior=old.window.A2TransferRecall;assert.equal(Object.keys(prior).length,15);
+ const prior=old.window.A2TransferRecall;assert.equal(Object.keys(prior).length,32);
  for(const [id,t] of Object.entries(prior))assert.equal(JSON.stringify(bank[id]),JSON.stringify(t),'previous transfer unchanged: '+id);
- assert.equal(Object.keys(bank).filter(id=>!Object.prototype.hasOwnProperty.call(prior,id)).length,17);
+ assert.equal(Object.keys(bank).filter(id=>!Object.prototype.hasOwnProperty.call(prior,id)).length,7);
  const oldSource=read(process.env.A2_HIDDEN_TRANSFER_PREVIOUS);
  const stripBank=x=>x.replace(/(const transferRecall = )[\s\S]*?(;\n  window.A2TransferRecall=transferRecall;)/,'$1$2');
  assert.equal(stripBank(source),stripBank(oldSource),'only transfer data may change in this wave');
 }
-console.log('PASS: 32 optional 1–2 minute concealed-response situations, 98 exact targets, earlier lesson spacing; existing A2 roleplay unchanged.');
+console.log('PASS: 39 optional 1–2 minute concealed-response situations, 113 exact targets, earlier lesson spacing; existing A2 roleplay unchanged.');

@@ -80,7 +80,7 @@ try{await Promise.all([320,820].map(async width=>{
  }
  // Controls preserve the old roleplay and ensure no transfer UI appears in A1.
  for(const [lesson,id] of [[4,'a2ParcelRoleplay'],[5,'a2AppointmentRoleplay'],[12,'a2ClothingRoleplay']]){
-  try{await open(lesson);const orig=p.locator('#'+id);await orig.waitFor({state:'visible'});assert.equal(await orig.getAttribute('open'),null);assert.equal(await p.locator('#a2TransferRecall').count(),0);
+  try{await open(lesson);const orig=p.locator('#'+id);await orig.waitFor({state:'visible'});assert.equal(await orig.getAttribute('open'),null);assert.equal(await p.locator('#a2TransferRecall').count(),Object.values(env.window.A2TransferRecall).some(t=>t.lesson===lesson)?1:0);
    await orig.locator(':scope > summary').click();assert.ok((await orig.locator('button').count())>0);console.log('PASS',width,lesson,'original roleplay preserved');
   }catch(e){failures.push({width,id,error:String(e)});}
  }
