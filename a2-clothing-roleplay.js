@@ -488,6 +488,482 @@
         "meg is tudom indokolni a válaszomat"
       ]
     ]
+  },
+  "repair": {
+    "lesson": 8,
+    "title": "Запись мастера",
+    "prompt": "В квартире сломался кран, поэтому вам нужно вызвать мастера. Спросите, есть ли свободное время сегодня, и скажите, что можете прийти домой сразу.",
+    "hu": "Elromlott a csap, ezért szerelőt kell hívnom. Van ma szabad időpont? Rögtön haza tudok menni.",
+    "ru": "Сломался кран, поэтому мне нужно вызвать мастера. Есть свободное время сегодня? Я могу сразу пойти домой.",
+    "why": "ezért — поэтому (следствие); rögtön — сразу; szabad időpont — свободное время для записи.",
+    "anchors": [
+      [
+        193,
+        4,
+        "ezért",
+        "ezért"
+      ],
+      [
+        1012,
+        5,
+        "szabad időpont",
+        "szabad időpont"
+      ],
+      [
+        714,
+        4,
+        "rögtön",
+        "Rögtön"
+      ]
+    ]
+  },
+  "workhelp": {
+    "lesson": 13,
+    "title": "Чьи вещи?",
+    "prompt": "Коллега спрашивает, чей ноутбук и чья папка. Скажите, что ноутбук ваш, папка его, а ключ общий.",
+    "hu": "A laptop az enyém, a mappa a tiéd, a kulcs pedig a miénk.",
+    "ru": "Ноутбук мой, папка твоя, а ключ наш.",
+    "why": "enyém, tiéd, miénk — самостоятельные притяжательные местоимения, после предмета используется определённый артикль.",
+    "anchors": [
+      [
+        169,
+        10,
+        "enyém",
+        "enyém"
+      ],
+      [
+        838,
+        10,
+        "tied",
+        "tiéd"
+      ],
+      [
+        575,
+        10,
+        "miénk",
+        "miénk"
+      ]
+    ]
+  },
+  "culture-leisure": {
+    "lesson": 17,
+    "title": "Праздник у друзей",
+    "prompt": "Пригласите друга на вечеринку в честь именин и скажите, что принесёте шоколадный торт.",
+    "hu": "Szombaton névnapi bulit rendezünk. Én viszek egy csokitortát. Eljössz?",
+    "ru": "В субботу мы устраиваем вечеринку в честь именин. Я принесу шоколадный торт. Придёшь?",
+    "why": "névnap → névnapi — относящийся к именинам; bulit и csokitortát — винительный падеж.",
+    "anchors": [
+      [
+        614,
+        9,
+        "névnap",
+        "névnapi"
+      ],
+      [
+        69,
+        9,
+        "buli",
+        "bulit"
+      ],
+      [
+        92,
+        9,
+        "csokitorta",
+        "csokitortát"
+      ]
+    ]
+  },
+  "doctor": {
+    "lesson": 18,
+    "title": "Визит к стоматологу",
+    "prompt": "Скажите, что у вас болит зуб и вы хотите записаться к стоматологу. Спросите, какую зубную пасту он рекомендует.",
+    "hu": "Fáj az egyik fogam. Szeretnék időpontot kérni a fogorvoshoz. Milyen fogkrémet ajánl?",
+    "ru": "У меня болит один из зубов. Я хотел(а) бы записаться к стоматологу. Какую зубную пасту вы рекомендуете?",
+    "why": "fogam — мой зуб; fogorvoshoz — к стоматологу; fogkrémet — винительный. Это языковая тренировка.",
+    "anchors": [
+      [
+        239,
+        11,
+        "fog",
+        "fogam"
+      ],
+      [
+        243,
+        11,
+        "fogorvos",
+        "fogorvoshoz"
+      ],
+      [
+        241,
+        11,
+        "fogkrém",
+        "fogkrémet"
+      ]
+    ]
+  },
+  "emotions": {
+    "lesson": 19,
+    "title": "Разобрались в недоразумении",
+    "prompt": "Успокойте друга: теперь всё понятно, это не такая большая проблема.",
+    "hu": "Most már világos, mi történt. Ne aggódj, ez nem olyan nagy dolog.",
+    "ru": "Теперь понятно, что произошло. Не волнуйся, это не такая большая проблема.",
+    "why": "világos — понятно; olyan — такой; dolog — здесь дело, ситуация, а не физическая вещь.",
+    "anchors": [
+      [
+        928,
+        13,
+        "világos",
+        "világos"
+      ],
+      [
+        633,
+        16,
+        "olyan",
+        "olyan"
+      ],
+      [
+        118,
+        16,
+        "dolog",
+        "dolog"
+      ]
+    ]
+  },
+  "wishes": {
+    "lesson": 21,
+    "title": "Планы на следующую неделю",
+    "prompt": "Скажите, что на следующей неделе хотите уехать и планируете короткую поездку.",
+    "hu": "Jövő héten szeretnék elutazni. Egy rövid kirándulást tervezek.",
+    "ru": "На следующей неделе я хотел(а) бы уехать. Я планирую короткую поездку за город.",
+    "why": "jövő héten — на следующей неделе (без артикля); szeretnék + инфинитив; tervezek — планирую.",
+    "anchors": [
+      [
+        385,
+        1,
+        "jövő hét",
+        "Jövő héten"
+      ],
+      [
+        164,
+        3,
+        "elutazik (utazik)",
+        "elutazni"
+      ],
+      [
+        834,
+        1,
+        "tervez",
+        "tervezek"
+      ]
+    ]
+  },
+  "lost-past": {
+    "lesson": 22,
+    "title": "Где искали ключ?",
+    "prompt": "Вы потеряли ключ. Сообщите, из какого здания вышли, что прошли через лестничную клетку, и предложите начать поиски отсюда.",
+    "hu": "Ebből az épületből jöttem ki. A lépcsőházon keresztül mentem. Innen kezdjük a keresést!",
+    "ru": "Я вышел (вышла) из этого здания. Прошёл (прошла) через лестничную клетку. Начнём поиски отсюда!",
+    "why": "épületből — из здания; lépcsőház — лестничная клетка; innen — отсюда.",
+    "anchors": [
+      [
+        172,
+        16,
+        "épület",
+        "épületből"
+      ],
+      [
+        500,
+        2,
+        "lépcsőház",
+        "lépcsőházon"
+      ],
+      [
+        364,
+        16,
+        "innen",
+        "Innen"
+      ]
+    ]
+  },
+  "market-quantity": {
+    "lesson": 23,
+    "title": "Другой покупатель на рынке",
+    "prompt": "Расскажите другу о покупках на рынке: покупатель перед вами купил грецкие орехи, а вы хотите купить полкилограмма грибов.",
+    "hu": "Az előttem álló vásárló diót vett. Én fél kiló gombát szeretnék venni.",
+    "ru": "Покупатель передо мной купил грецкие орехи. А я хотел(а) бы купить полкилограмма грибов.",
+    "why": "vásárló — покупатель; előttem álló — стоящий передо мной; gombát, diót — винительный падеж.",
+    "anchors": [
+      [
+        905,
+        6,
+        "vásárló",
+        "vásárló"
+      ],
+      [
+        276,
+        6,
+        "gomba",
+        "gombát"
+      ],
+      [
+        108,
+        6,
+        "dió",
+        "diót"
+      ]
+    ]
+  },
+  "weekend-future": {
+    "lesson": 24,
+    "title": "Музыкальные выходные",
+    "prompt": "Расскажите, что друг играет на гитаре, вы поёте, а вечером вместе послушаете классическую музыку.",
+    "hu": "A barátom gitározik, én pedig énekelek. Este klasszikus zenét hallgatunk.",
+    "ru": "Мой друг играет на гитаре, а я пою. Вечером мы послушаем классическую музыку.",
+    "why": "gitározik — играет на гитаре; énekelek — пою; классическая музыка в винительном падеже: klasszikus zenét.",
+    "anchors": [
+      [
+        275,
+        17,
+        "gitározik",
+        "gitározik"
+      ],
+      [
+        167,
+        17,
+        "énekel",
+        "énekelek"
+      ],
+      [
+        438,
+        17,
+        "klasszikus zene",
+        "klasszikus zenét"
+      ]
+    ]
+  },
+  "memorable-day": {
+    "lesson": 28,
+    "title": "Потерянный телефон",
+    "prompt": "Расскажите, что оставили телефон где-то в кафе, возможно положили на стол и потом нигде его не нашли.",
+    "hu": "Valahol a kávézóban hagytam a telefonomat. Talán az asztalra tettem le, de aztán sehol sem találtam.",
+    "ru": "Я оставил(а) телефон где-то в кафе. Возможно, я положил(а) его на стол, но потом нигде не нашёл (не нашла).",
+    "why": "valahol — где-то; tettem le — положил(а), приставка после глагола; sehol sem — нигде не.",
+    "anchors": [
+      [
+        894,
+        22,
+        "valahol",
+        "Valahol"
+      ],
+      [
+        297,
+        22,
+        "hagy",
+        "hagytam"
+      ],
+      [
+        503,
+        22,
+        "letesz (tesz) valamit",
+        "tettem le"
+      ],
+      [
+        727,
+        22,
+        "sehol",
+        "sehol sem"
+      ]
+    ]
+  },
+  "city-village": {
+    "lesson": 30,
+    "title": "Прогулка за городом",
+    "prompt": "Опишите, что от деревни примерно за десять минут можно доехать на велосипеде до леса, и предложите там погулять.",
+    "hu": "A faluból biciklivel körülbelül tíz perc alatt el lehet jutni az erdőbe. Ott kirándulhatunk.",
+    "ru": "Из деревни до леса на велосипеде можно добраться примерно за десять минут. Там мы можем прогуляться.",
+    "why": "körülbelül — примерно; erdőbe — в лес (направление); kirándulhatunk — можем отправиться на прогулку.",
+    "anchors": [
+      [
+        463,
+        16,
+        "körülbelül",
+        "körülbelül"
+      ],
+      [
+        173,
+        24,
+        "erdő",
+        "erdőbe"
+      ],
+      [
+        433,
+        24,
+        "kirándul",
+        "kirándulhatunk"
+      ]
+    ]
+  },
+  "clothing-description": {
+    "lesson": 31,
+    "title": "Одежда для встречи",
+    "prompt": "Опишите элегантный модный пиджак, но сообщите, что он порван, и попросите другой.",
+    "hu": "Ez a zakó elegáns és divatos, de sajnos szakadt. Kérhetek egy másikat?",
+    "ru": "Этот пиджак элегантный и модный, но, к сожалению, порван. Можно другой?",
+    "why": "elegáns, divatos, szakadt — здесь сказуемые, форма единственного числа; egy másikat — другой предмет в винительном.",
+    "anchors": [
+      [
+        149,
+        12,
+        "elegáns",
+        "elegáns"
+      ],
+      [
+        111,
+        12,
+        "divatos",
+        "divatos"
+      ],
+      [
+        762,
+        12,
+        "szakadt",
+        "szakadt"
+      ]
+    ]
+  },
+  "life-experience": {
+    "lesson": 34,
+    "title": "Летний отпуск",
+    "prompt": "Расскажите, что в прошлом году отдыхали за границей, на побережье моря.",
+    "hu": "Tavaly külföldön nyaraltam. A tengerparton töltöttem egy hetet.",
+    "ru": "В прошлом году я отдыхал(а) за границей. Я провёл (провела) неделю на морском побережье.",
+    "why": "külföldön — за границей; nyaraltam — прошедшее время от nyaral; tengerparton — на побережье.",
+    "anchors": [
+      [
+        474,
+        21,
+        "külföldön",
+        "külföldön"
+      ],
+      [
+        616,
+        21,
+        "nyaral",
+        "nyaraltam"
+      ],
+      [
+        825,
+        21,
+        "tengerpart",
+        "tengerparton"
+      ]
+    ]
+  },
+  "weather-change": {
+    "lesson": 36,
+    "title": "Изменили планы из-за погоды",
+    "prompt": "Предскажите, что завтра будет ветер, поэтому вы не отправитесь в путь утром, а решите, когда поехать позже.",
+    "hu": "Holnap erős szél fog fújni, ezért reggel nem indulunk el. Később döntünk a kirándulásról.",
+    "ru": "Завтра будет сильный ветер, поэтому утром мы не отправимся. Позже решим, что делать с поездкой.",
+    "why": "fog + инфинитив выражает будущее; после nem приставка el стоит после глагола.",
+    "anchors": [
+      [
+        240,
+        24,
+        "fog",
+        "fog fújni"
+      ],
+      [
+        154,
+        28,
+        "elindul (indul)",
+        "indulunk el"
+      ]
+    ]
+  },
+  "gift": {
+    "lesson": 39,
+    "title": "Обмен подарка",
+    "prompt": "Вы подарили другу одежду, но носить её неудобно. Спросите, можно ли заменить её на другую.",
+    "hu": "A barátom szívesen viselné ezt a ruhát, de kényelmetlen. Ki lehet cserélni egy másikra?",
+    "ru": "Мой друг с удовольствием носил бы эту одежду, но она неудобная. Можно обменять её на другую?",
+    "why": "viselné — носил(а) бы; kényelmetlen — неудобный; ki lehet cserélni — можно обменять.",
+    "anchors": [
+      [
+        934,
+        31,
+        "visel",
+        "viselné"
+      ],
+      [
+        402,
+        31,
+        "kényelmetlen",
+        "kényelmetlen"
+      ],
+      [
+        422,
+        31,
+        "kicserél (cserél)",
+        "Ki lehet cserélni"
+      ]
+    ]
+  },
+  "sports": {
+    "lesson": 40,
+    "title": "Новая привычка",
+    "prompt": "Расскажите, что начали заниматься спортом, не бросили даже через три месяца и чувствуете, что у вас всё получается.",
+    "hu": "Elkezdtem sportolni, és három hónap után sem hagytam abba az edzést. Sikeresnek érzem magam.",
+    "ru": "Я начал(а) заниматься спортом и не бросил(а) тренировки даже через три месяца. Я чувствую, что у меня всё получается.",
+    "why": "elkezd + инфинитив; sem hagytam abba — так и не бросил(а); sikeresnek érzem magam — чувствую, что у меня всё получается.",
+    "anchors": [
+      [
+        157,
+        34,
+        "elkezd (kezd) valamit",
+        "Elkezdtem"
+      ],
+      [
+        1,
+        34,
+        "abbahagy (hagy)",
+        "hagytam abba"
+      ],
+      [
+        735,
+        34,
+        "sikeres",
+        "Sikeresnek"
+      ]
+    ]
+  },
+  "phone-message": {
+    "lesson": 42,
+    "title": "Звонок в гостиницу",
+    "prompt": "Позвоните в пансион, сообщите, что недавно приехали, и попросите поменять номер.",
+    "hu": "Jó napot! Nemrég érkeztem a panzióba. Szeretnék szobát cserélni, ha lehet.",
+    "ru": "Добрый день! Я недавно приехал(а) в пансион. Хотел(а) бы поменять номер, если возможно.",
+    "why": "nemrég — недавно; panzióba — в пансион (направление); szeretnék szobát cserélni — вежливая просьба.",
+    "anchors": [
+      [
+        611,
+        33,
+        "nemrég",
+        "Nemrég"
+      ],
+      [
+        653,
+        32,
+        "panzió",
+        "panzióba"
+      ],
+      [
+        1105,
+        32,
+        "szobát cserél",
+        "szobát cserélni"
+      ]
+    ]
   }
 };
   window.A2TransferRecall=transferRecall;
