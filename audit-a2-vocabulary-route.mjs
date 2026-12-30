@@ -1497,7 +1497,7 @@ if(!process.env.A2_VOCAB_SOURCE){
   "A céges ebéd után ___ kérek. (счёт-фактуру)",
   "számlát",
   "A céges ebéd után számlát kérek.",
-  "После обеда за счёт компании я попрошу счёт-фактуру."
+  "После корпоративного обеда я попрошу счёт-фактуру."
  ],
  [
   29,
@@ -1548,10 +1548,10 @@ if(!process.env.A2_VOCAB_SOURCE){
   38,
   1166,
   "szöveget összefoglal",
-  "Röviden ___ a szöveget. (пересказываю вкратце)",
+  "Röviden ___ a szöveget. (кратко излагаю основное)",
   "összefoglalom",
   "Röviden összefoglalom a szöveget.",
-  "Я кратко перескажу текст."
+  "Я кратко изложу основное содержание текста."
  ],
  [
   38,

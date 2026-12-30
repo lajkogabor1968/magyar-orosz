@@ -66,7 +66,7 @@ const expected={
   "Hol vannak a ___? (счётчики коммунальных услуг)"
  ],
  "course-enrolment": [
-  "Röviden ___ a szöveget. (пересказываю вкратце)",
+  "Röviden ___ a szöveget. (кратко излагаю основное)",
   "Meg tudja ___ a válaszát? (обосновать)",
   "Szeretnék ___ mondani. (мнение)",
   "___ ezzel a javaslattal. (согласен)"

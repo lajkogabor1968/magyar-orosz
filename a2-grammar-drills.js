@@ -13,7 +13,7 @@ window.A2GrammarDrills={
       "ről",
       "ből",
       "re",
-      "Гласная e требует варианта -ről."
+      "В слове terv гласная переднего ряда e, поэтому: tervről. Выбор -ról/-ről зависит от гармонии гласных в слове."
     ],
     [
       "Szeretnél ___ a tervekről?",
@@ -32,7 +32,7 @@ window.A2GrammarDrills={
   ],
   "core-2": [
     [
-      "Egy új lakás___ költözünk.",
+      "Egy új lakás___ költözünk. (в новую квартиру)",
       "ba",
       "ban",
       "ból",
@@ -113,7 +113,7 @@ window.A2GrammarDrills={
       "Вежливое условное наклонение с определённым объектом: megmutatná."
     ],
     [
-      "Kérem, írjon ___ itt!",
+      "Kérem, írjon ___ itt! (распишитесь здесь)",
       "alá",
       "fel",
       "be",
@@ -143,7 +143,7 @@ window.A2GrammarDrills={
       "Точное время: -kor."
     ],
     [
-      "Szerdá___ ráérek.",
+      "Szerdá___ ráérek. (в среду)",
       "n",
       "ra",
       "ból",
@@ -443,7 +443,7 @@ window.A2GrammarDrills={
       "Soha употребляется с отрицанием nem."
     ],
     [
-      "Reggel a műhely___ megyek.",
+      "Reggel a műhely___ megyek. (в мастерскую)",
       "be",
       "ben",
       "ből",
@@ -496,14 +496,14 @@ window.A2GrammarDrills={
       "Подлежащее filmek во множественном числе."
     ],
     [
-      "Anna___ tetszik a dal.",
+      "Anná___ tetszik a dal.",
       "nak",
       "tól",
       "val",
       "Лицо, которому нравится: -nak/-nek."
     ],
     [
-      "Szombat___ koncertre megyünk.",
+      "Szombat___ koncertre megyünk. (в субботу)",
       "on",
       "ra",
       "ból",
@@ -523,7 +523,7 @@ window.A2GrammarDrills={
       "Fájnak",
       "Fáj",
       "Fájt",
-      "Подлежащее lábaim во множественном числе; настоящее время."
+      "Подлежащее lábaim во множественном числе; настоящее время. О двух ногах по-венгерски часто говорят в единственном числе: Fáj a lábam. Здесь форма lábaim требует fájnak."
     ],
     [
       "Két napja köhög___. (én)",
@@ -579,7 +579,7 @@ window.A2GrammarDrills={
       "Определённое дополнение a jelszót: írd."
     ],
     [
-      "Tölts ___ egy alkalmazást!",
+      "Tölts ___ egy alkalmazást! (скачай приложение)",
       "le",
       "fel",
       "át",
@@ -713,7 +713,7 @@ window.A2GrammarDrills={
       "Первое лицо множественного числа."
     ],
     [
-      "Van kedved ___ menni?",
+      "Van kedved ___ menni? (в кино)",
       "moziba",
       "moziban",
       "moziból",
@@ -736,14 +736,14 @@ window.A2GrammarDrills={
       "Нам — vennünk."
     ],
     [
-      "Pécs___ utazunk.",
+      "Pécs___ utazunk. (в Печ)",
       "re",
       "en",
       "ről",
       "Направление: Pécsre."
     ],
     [
-      "Vonat___ megyünk.",
+      "Vonat___ megyünk. (на поезде, транспорт)",
       "tal",
       "ból",
       "ra",
@@ -819,14 +819,14 @@ window.A2GrammarDrills={
       "Ezért — поэтому, вводит следствие."
     ],
     [
-      "Nem indultunk ___ időben.",
+      "Nem indultunk ___ időben. (не отправились вовремя в путь, не обратно)",
       "el",
-      "meg",
+      "vissza",
       "be",
-      "При отрицании elindul: nem indultunk el."
+      "Elindul — отправляться в путь; visszaindul — отправляться обратно. При отрицании приставка после глагола: nem indultunk el."
     ],
     [
-      "A rossz idő ___ jól éreztük magunkat.",
+      "A rossz idő ___ jól éreztük magunkat. (несмотря на плохую погоду)",
       "ellenére",
       "miatt",
       "alatt",
@@ -856,7 +856,7 @@ window.A2GrammarDrills={
       "Ezt a halat — определённое дополнение."
     ],
     [
-      "A sajtból húsz deka___ kérek.",
+      "A sajtból húsz deká___ kérek.",
       "t",
       "ban",
       "hoz",
@@ -1096,7 +1096,7 @@ window.A2GrammarDrills={
       "Местонахождение: -nál."
     ],
     [
-      "Elviszem a széket az ablak___.",
+      "Elviszem a széket az ablak___. (уношу стул от окна)",
       "tól",
       "nál",
       "hoz",
@@ -1142,7 +1142,7 @@ window.A2GrammarDrills={
   ],
   "gift": [
     [
-      "Anná___ veszek virágot.",
+      "Anná___ veszek virágot. (для Анны)",
       "nak",
       "tól",
       "hoz",
@@ -1156,7 +1156,7 @@ window.A2GrammarDrills={
       "Neki — ему/ей."
     ],
     [
-      "A barátaim___ küldök üzenetet.",
+      "A barátaim___ küldök üzenetet. (моим друзьям)",
       "nak",
       "tól",
       "hoz",
@@ -1193,7 +1193,7 @@ window.A2GrammarDrills={
       "Úszhatok — могу плавать."
     ],
     [
-      "Edzés___ megyek.",
+      "Edzés___ megyek. (на тренировку)",
       "re",
       "en",
       "ről",
@@ -1329,7 +1329,7 @@ window.A2GrammarDrills={
       "Segít valakinek."
     ],
     [
-      "A szomszédom___ beszélek.",
+      "A szomszédom___ beszélek. (с моим соседом)",
       "mal",
       "val",
       "hoz",
@@ -1645,7 +1645,7 @@ window.A2GrammarDrills={
       "számlát",
       "étlapot",
       "asztalt",
-      "A céges ebéd után számlát kérek. — После обеда за счёт компании я попрошу счёт-фактуру. számlát kér — просить счёт-фактуру при оформлении покупки."
+      "A céges ebéd után számlát kérek. — После корпоративного обеда я попрошу счёт-фактуру. számlát kér — просить счёт-фактуру при оформлении покупки."
     ],
     [
       "Az ___ országonként különböznek. (пищевые привычки)",
@@ -1687,11 +1687,11 @@ window.A2GrammarDrills={
   ],
   "course-enrolment": [
     [
-      "Röviden ___ a szöveget. (пересказываю вкратце)",
+      "Röviden ___ a szöveget. (кратко излагаю основное)",
       "összefoglalom",
       "lemásolom",
       "megkeresem",
-      "Röviden összefoglalom a szöveget. — Я кратко перескажу текст. összefoglalom — кратко передаю содержание."
+      "Röviden összefoglalom a szöveget. — Я кратко изложу основное содержание текста. összefoglalom — выделяю главное, подытоживаю; elmesélem — пересказываю, рассказываю."
     ],
     [
       "Meg tudja ___ a válaszát? (обосновать)",
