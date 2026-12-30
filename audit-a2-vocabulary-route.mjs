@@ -10211,7 +10211,548 @@ if(!process.env.A2_VOCAB_SOURCE){
   (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'reviewed-context-transfer'});
  }
  console.error('PASS: 90 exact remaining term model links and 8 later transfer prompt links.');
+ const finalDistinctModels=[
+  [
+    9,
+    387,
+    "kaja",
+    "kaja",
+    "Van otthon valami kaja? Vágok két szelet kenyeret, ha éhes vagy.",
+    "Дома есть что-нибудь поесть? Я отрежу два ломтика хлеба, если ты голоден (голодна)."
+  ],
+  [
+    9,
+    893,
+    "vág",
+    "Vágok",
+    "Van otthon valami kaja? Vágok két szelet kenyeret, ha éhes vagy.",
+    "Дома есть что-нибудь поесть? Я отрежу два ломтика хлеба, если ты голоден (голодна)."
+  ],
+  [
+    9,
+    902,
+    "vanília",
+    "vaníliát",
+    "A süteménybe egy kis vaníliát teszek. Kérsz belőle?",
+    "Я добавлю немного ванили в выпечку. Хочешь попробовать?"
+  ],
+  [
+    13,
+    279,
+    "gondolkodik / gondolkozik",
+    "gondolkodom",
+    "Még gondolkodom a válaszon. Megbeszélhetnénk holnap?",
+    "Я ещё обдумываю ответ. Не могли бы мы обсудить это завтра?"
+  ],
+  [
+    16,
+    426,
+    "kijön (jön)",
+    "kijön",
+    "A szomszéd kijön a házból, és köszön. Az utcán senki sem kiabál.",
+    "Сосед выходит из дома и здоровается. На улице никто не кричит."
+  ],
+  [
+    16,
+    420,
+    "kiabál",
+    "kiabál",
+    "A szomszéd kijön a házból, és köszön. Az utcán senki sem kiabál.",
+    "Сосед выходит из дома и здоровается. На улице никто не кричит."
+  ],
+  [
+    17,
+    597,
+    "művészet",
+    "művészet",
+    "A modern művészet érdekel. A kiállítás végén még beszélgethetünk a képekről.",
+    "Меня интересует современное искусство. В конце выставки мы ещё можем поговорить о картинах."
+  ],
+  [
+    17,
+    910,
+    "vég",
+    "végén",
+    "A modern művészet érdekel. A kiállítás végén még beszélgethetünk a képekről.",
+    "Меня интересует современное искусство. В конце выставки мы ещё можем поговорить о картинах."
+  ],
+  [
+    17,
+    109,
+    "diszkó",
+    "diszkóba",
+    "Régen gyakran jártam diszkóba. Most inkább a barátaimmal szórakozom egy koncerten.",
+    "Раньше я часто ходил(а) на дискотеку. Сейчас предпочитаю веселиться с друзьями на концерте."
+  ],
+  [
+    17,
+    800,
+    "szórakozik",
+    "szórakozom",
+    "Régen gyakran jártam diszkóba. Most inkább a barátaimmal szórakozom egy koncerten.",
+    "Раньше я часто ходил(а) на дискотеку. Сейчас предпочитаю веселиться с друзьями на концерте."
+  ],
+  [
+    17,
+    871,
+    "unalmas",
+    "unalmas",
+    "A film eleje unalmas, de aztán a főszereplő nagyon vicces történeteket mesél. A kedvenc viccemet is elmondja.",
+    "Начало фильма скучное, но потом главный герой рассказывает очень смешные истории. Он рассказывает и мой любимый анекдот."
+  ],
+  [
+    17,
+    923,
+    "vicces",
+    "vicces",
+    "A film eleje unalmas, de aztán a főszereplő nagyon vicces történeteket mesél. A kedvenc viccemet is elmondja.",
+    "Начало фильма скучное, но потом главный герой рассказывает очень смешные истории. Он рассказывает и мой любимый анекдот."
+  ],
+  [
+    17,
+    921,
+    "vicc",
+    "viccemet",
+    "A film eleje unalmas, de aztán a főszereplő nagyon vicces történeteket mesél. A kedvenc viccemet is elmondja.",
+    "Начало фильма скучное, но потом главный герой рассказывает очень смешные истории. Он рассказывает и мой любимый анекдот."
+  ],
+  [
+    18,
+    479,
+    "lábujj",
+    "lábujjam",
+    "Az egyik lábujjam és a jobb kezem egyik ujja fáj. Mikor tudja megnézni az orvos?",
+    "У меня болят один палец на ноге и один палец правой руки. Когда врач сможет меня осмотреть?"
+  ],
+  [
+    18,
+    868,
+    "ujj",
+    "ujja",
+    "Az egyik lábujjam és a jobb kezem egyik ujja fáj. Mikor tudja megnézni az orvos?",
+    "У меня болят один палец на ноге и один палец правой руки. Когда врач сможет меня осмотреть?"
+  ],
+  [
+    18,
+    917,
+    "vér",
+    "vért",
+    "Az orvos vért vesz, és meghallgatja, hogyan ver a szívem.",
+    "Врач берёт кровь и слушает, как бьётся моё сердце."
+  ],
+  [
+    18,
+    795,
+    "szív",
+    "szívem",
+    "Az orvos vért vesz, és meghallgatja, hogyan ver a szívem.",
+    "Врач берёт кровь и слушает, как бьётся моё сердце."
+  ],
+  [
+    18,
+    292,
+    "gyógyul",
+    "gyógyul",
+    "A beteg már jobban van, de lassan gyógyul. Még segítségre van szüksége.",
+    "Пациенту уже лучше, но он выздоравливает медленно. Ему ещё нужна помощь."
+  ],
+  [
+    18,
+    807,
+    "szükség",
+    "szüksége",
+    "A beteg már jobban van, de lassan gyógyul. Még segítségre van szüksége.",
+    "Пациенту уже лучше, но он выздоравливает медленно. Ему ещё нужна помощь."
+  ],
+  [
+    18,
+    1124,
+    "egészségesebben étkezik",
+    "egészségesebben étkezem",
+    "Mostanában egészségesebben étkezem, és figyelek arra, hogy elegendő folyadékot igyak. A testsúlyom változik: lassan fogyok.",
+    "В последнее время я питаюсь здоровее и слежу за тем, чтобы пить достаточно жидкости. Мой вес меняется: я постепенно худею."
+  ],
+  [
+    18,
+    998,
+    "elegendő folyadék",
+    "elegendő folyadékot",
+    "Mostanában egészségesebben étkezem, és figyelek arra, hogy elegendő folyadékot igyak. A testsúlyom változik: lassan fogyok.",
+    "В последнее время я питаюсь здоровее и слежу за тем, чтобы пить достаточно жидкости. Мой вес меняется: я постепенно худею."
+  ],
+  [
+    18,
+    244,
+    "fogy",
+    "fogyok",
+    "Mostanában egészségesebben étkezem, és figyelek arra, hogy elegendő folyadékot igyak. A testsúlyom változik: lassan fogyok.",
+    "В последнее время я питаюсь здоровее и слежу за тем, чтобы пить достаточно жидкости. Мой вес меняется: я постепенно худею."
+  ],
+  [
+    19,
+    615,
+    "normális",
+    "Normális",
+    "Normális, hogy néha izgulok. Nem vagyok lusta, csak ma nagyon fáradt vagyok.",
+    "Нормально, что я иногда волнуюсь. Я не ленюсь, просто сегодня очень устал(а)."
+  ],
+  [
+    19,
+    514,
+    "lusta",
+    "lusta",
+    "Normális, hogy néha izgulok. Nem vagyok lusta, csak ma nagyon fáradt vagyok.",
+    "Нормально, что я иногда волнуюсь. Я не ленюсь, просто сегодня очень устал(а)."
+  ],
+  [
+    19,
+    630,
+    "okos",
+    "Okos",
+    "Okos ötlet volt megkérdezni a kollégát. Például ő tudja, hol van a dokumentum.",
+    "Разумно было спросить коллегу. Например, он знает, где документ."
+  ],
+  [
+    19,
+    664,
+    "például",
+    "Például",
+    "Okos ötlet volt megkérdezni a kollégát. Például ő tudja, hol van a dokumentum.",
+    "Разумно было спросить коллегу. Например, он знает, где документ."
+  ],
+  [
+    24,
+    110,
+    "disznó",
+    "disznókat",
+    "A hétvégén egy gazdaságba megyünk, ahol disznókat is tartanak. Ha beteg az állat, állatorvoshoz viszik.",
+    "На выходных мы поедем на ферму, где держат в том числе свиней. Если животное болеет, его отвозят к ветеринару."
+  ],
+  [
+    24,
+    11,
+    "állatorvos",
+    "állatorvoshoz",
+    "A hétvégén egy gazdaságba megyünk, ahol disznókat is tartanak. Ha beteg az állat, állatorvoshoz viszik.",
+    "На выходных мы поедем на ферму, где держат в том числе свиней. Если животное болеет, его отвозят к ветеринару."
+  ],
+  [
+    24,
+    746,
+    "sovány",
+    "sovány",
+    "A menhelyen láttunk egy nagyon sovány macskát. A gondozó megmutatta, hol lakik.",
+    "В приюте мы увидели очень худую кошку. Сотрудник приюта показал, где она живёт."
+  ],
+  [
+    25,
+    139,
+    "Eiffel-torony",
+    "Eiffel-tornyot",
+    "Párizsban megnéztük az Eiffel-tornyot. Gyönyörű volt a kilátás a városra.",
+    "В Париже мы посмотрели на Эйфелеву башню. Вид на город был великолепный."
+  ],
+  [
+    25,
+    295,
+    "gyönyörű",
+    "Gyönyörű",
+    "Párizsban megnéztük az Eiffel-tornyot. Gyönyörű volt a kilátás a városra.",
+    "В Париже мы посмотрели на Эйфелеву башню. Вид на город был великолепный."
+  ],
+  [
+    25,
+    758,
+    "Sydney",
+    "Sydney",
+    "Sydney Ausztráliában van, New York pedig az USA-ban. Szeretnék egyszer körbeutazni a világot.",
+    "Сидней находится в Австралии, а Нью-Йорк — в США. Я хотел(а) бы когда-нибудь объехать весь мир."
+  ],
+  [
+    25,
+    877,
+    "USA",
+    "USA-ban",
+    "Sydney Ausztráliában van, New York pedig az USA-ban. Szeretnék egyszer körbeutazni a világot.",
+    "Сидней находится в Австралии, а Нью-Йорк — в США. Я хотел(а) бы когда-нибудь объехать весь мир."
+  ],
+  [
+    25,
+    927,
+    "világ",
+    "világot",
+    "Sydney Ausztráliában van, New York pedig az USA-ban. Szeretnék egyszer körbeutazni a világot.",
+    "Сидней находится в Австралии, а Нью-Йорк — в США. Я хотел(а) бы когда-нибудь объехать весь мир."
+  ],
+  [
+    26,
+    892,
+    "üzletember",
+    "üzletember",
+    "Az üzletember gyakran utazik a munkája miatt. Ma ő vezet, a kollégája mellette ül.",
+    "Бизнесмен часто ездит в командировки. Сегодня он за рулём, его коллега сидит рядом."
+  ],
+  [
+    26,
+    920,
+    "vezet",
+    "vezet",
+    "Az üzletember gyakran utazik a munkája miatt. Ma ő vezet, a kollégája mellette ül.",
+    "Бизнесмен часто ездит в командировки. Сегодня он за рулём, его коллега сидит рядом."
+  ],
+  [
+    28,
+    876,
+    "Úristen!",
+    "Úristen",
+    "Úristen, szörnyű volt a tegnapi vihar! Tűz ütött ki egy üres épületben, és hamar megérkezett a tűzoltóautó.",
+    "Боже мой, вчерашняя буря была ужасной! В пустом здании начался пожар, и вскоре приехала пожарная машина."
+  ],
+  [
+    28,
+    806,
+    "szörnyű",
+    "szörnyű",
+    "Úristen, szörnyű volt a tegnapi vihar! Tűz ütött ki egy üres épületben, és hamar megérkezett a tűzoltóautó.",
+    "Боже мой, вчерашняя буря была ужасной! В пустом здании начался пожар, и вскоре приехала пожарная машина."
+  ],
+  [
+    28,
+    863,
+    "tűz",
+    "Tűz",
+    "Úristen, szörnyű volt a tegnapi vihar! Tűz ütött ki egy üres épületben, és hamar megérkezett a tűzoltóautó.",
+    "Боже мой, вчерашняя буря была ужасной! В пустом здании начался пожар, и вскоре приехала пожарная машина."
+  ],
+  [
+    28,
+    864,
+    "tűzoltóautó",
+    "tűzoltóautó",
+    "Úristen, szörnyű volt a tegnapi vihar! Tűz ütött ki egy üres épületben, és hamar megérkezett a tűzoltóautó.",
+    "Боже мой, вчерашняя буря была ужасной! В пустом здании начался пожар, и вскоре приехала пожарная машина."
+  ],
+  [
+    28,
+    325,
+    "helikopter",
+    "helikopter",
+    "Egy helikopter szállt a város fölött, aztán eltűnt a felhők között.",
+    "Над городом летел вертолёт, потом он исчез среди облаков."
+  ],
+  [
+    28,
+    765,
+    "száll",
+    "szállt",
+    "Egy helikopter szállt a város fölött, aztán eltűnt a felhők között.",
+    "Над городом летел вертолёт, потом он исчез среди облаков."
+  ],
+  [
+    29,
+    441,
+    "koktél",
+    "gyümölcskoktélt",
+    "Kérek egy alkoholmentes gyümölcskoktélt. A barátom steaket választ a menüről.",
+    "Мне, пожалуйста, безалкогольный фруктовый коктейль. Мой друг выбирает стейк из меню."
+  ],
+  [
+    29,
+    751,
+    "steak",
+    "steaket",
+    "Kérek egy alkoholmentes gyümölcskoktélt. A barátom steaket választ a menüről.",
+    "Мне, пожалуйста, безалкогольный фруктовый коктейль. Мой друг выбирает стейк из меню."
+  ],
+  [
+    29,
+    650,
+    "pálinka",
+    "pálinka",
+    "A pálinka erős magyar szeszes ital; a szilvapálinka szilvából készül. Ebben a desszertben nincs alkohol?",
+    "Палинка — крепкий венгерский алкогольный напиток, сливовую палинку делают из слив. В этом десерте нет алкоголя?"
+  ],
+  [
+    29,
+    790,
+    "szilvapálinka",
+    "szilvapálinka",
+    "A pálinka erős magyar szeszes ital; a szilvapálinka szilvából készül. Ebben a desszertben nincs alkohol?",
+    "Палинка — крепкий венгерский алкогольный напиток, сливовую палинку делают из слив. В этом десерте нет алкоголя?"
+  ],
+  [
+    29,
+    9,
+    "alkohol",
+    "alkohol",
+    "A pálinka erős magyar szeszes ital; a szilvapálinka szilvából készül. Ebben a desszertben nincs alkohol?",
+    "Палинка — крепкий венгерский алкогольный напиток, сливовую палинку делают из слив. В этом десерте нет алкоголя?"
+  ],
+  [
+    30,
+    712,
+    "ronda",
+    "ronda",
+    "Szerintem ronda ez az üres épület, de a mellette lévő parkot szeretem.",
+    "По-моему, это пустое здание некрасивое, но парк рядом с ним мне нравится."
+  ],
+  [
+    31,
+    883,
+    "utcai",
+    "utcai",
+    "Kérjük, utcai cipőben ne lépjen a tornaterembe! Az edzőcipőt bent vegye fel.",
+    "Пожалуйста, не входите в спортзал в уличной обуви! Наденьте спортивную обувь в помещении."
+  ],
+  [
+    34,
+    334,
+    "Hold",
+    "Holdat",
+    "Még sosem láttam ilyen jól a Holdat. A múzeumban a Földről és a Napról is tanultunk.",
+    "Я ещё никогда не видел(а) Луну так хорошо. В музее мы также узнали о Земле и Солнце."
+  ],
+  [
+    34,
+    255,
+    "Föld",
+    "Földről",
+    "Még sosem láttam ilyen jól a Holdat. A múzeumban a Földről és a Napról is tanultunk.",
+    "Я ещё никогда не видел(а) Луну так хорошо. В музее мы также узнали о Земле и Солнце."
+  ],
+  [
+    38,
+    107,
+    "dialógus",
+    "dialógust",
+    "A tanfolyamon egy rövid dialógust írunk a párommal, majd hangosan elolvassuk.",
+    "На курсе мы с партнёром пишем короткий диалог, затем читаем его вслух."
+  ],
+  [
+    43,
+    77,
+    "cigarettázik",
+    "cigarettázni",
+    "Az étteremben tilos cigarettázni. Az épület más részein sem szabad dohányozni; a bejáratnál ne dobj el cigarettacsikket.",
+    "В ресторане запрещено курить сигареты. В других частях здания тоже нельзя курить; не бросай окурки у входа."
+  ],
+  [
+    43,
+    114,
+    "dohányzik",
+    "dohányozni",
+    "Az étteremben tilos cigarettázni. Az épület más részein sem szabad dohányozni; a bejáratnál ne dobj el cigarettacsikket.",
+    "В ресторане запрещено курить сигареты. В других частях здания тоже нельзя курить; не бросай окурки у входа."
+  ],
+  [
+    43,
+    76,
+    "cigaretta",
+    "cigaretta",
+    "A cigaretta nem való a játszótérre. A táblán ez áll: itt tilos a dohányzás.",
+    "Сигарете не место на детской площадке. На табличке написано: здесь курение запрещено."
+  ],
+  [
+    43,
+    747,
+    "sörözik",
+    "sörözik",
+    "A teraszon néhány vendég sörözik. A részeg vendég ne üljön volán mögé; kérjen taxit.",
+    "На террасе несколько гостей пьют пиво. Пьяному посетителю не следует садиться за руль; пусть вызовет такси."
+  ],
+  [
+    43,
+    709,
+    "részeg",
+    "részeg",
+    "A teraszon néhány vendég sörözik. A részeg vendég ne üljön volán mögé; kérjen taxit.",
+    "На террасе несколько гостей пьют пиво. Пьяному посетителю не следует садиться за руль; пусть вызовет такси."
+  ],
+  [
+    45,
+    773,
+    "szegény",
+    "szegény",
+    "Az egyesület a szegény családokat támogatja. Egy gazdag vállalkozó is segített az adománygyűjtésben.",
+    "Организация поддерживает бедные семьи. В сборе пожертвований помог и состоятельный предприниматель."
+  ],
+  [
+    45,
+    271,
+    "gazdag",
+    "gazdag",
+    "Az egyesület a szegény családokat támogatja. Egy gazdag vállalkozó is segített az adománygyűjtésben.",
+    "Организация поддерживает бедные семьи. В сборе пожертвований помог и состоятельный предприниматель."
+  ]
+];
+ const finalDistinctRecall=[
+  [
+    923,
+    33,
+    17,
+    "смешной"
+  ],
+  [
+    871,
+    33,
+    17,
+    "скучный фильм"
+  ],
+  [
+    758,
+    44,
+    25,
+    "Сидней"
+  ],
+  [
+    139,
+    44,
+    25,
+    "Эйфелеву башню"
+  ],
+  [
+    292,
+    45,
+    18,
+    "выздоравливает"
+  ],
+  [
+    807,
+    45,
+    18,
+    "нужна помощь"
+  ]
+];
+ assert.equal(finalDistinctModels.length,59);
+ assert.equal(new Set(finalDistinctModels.map(r=>r[1])).size,59);
+ for(const [lesson,index,head,form,hu,ru] of finalDistinctModels){
+  assert.equal(base[index][0],head);
+  const pair=courses.A2[lesson-1].grammarTable.find(r=>r[0]===hu&&r[1]===ru);
+  assert(pair&&inText(form,hu),head+' exact final distinct model form');
+  evidence(index,lesson,'reviewed-active-model',form,[pair]);
+  (byEntry[index].reviewedActiveWave??=[]).push({lesson,form,hu,ru});
+  (byEntry[index].reviewedFinalDistinctWave??=[]).push({lesson,form,hu,ru});
+ }
+ assert.equal(finalDistinctRecall.length,6);
+ for(const [index,later,earlier,prompt] of finalDistinctRecall){
+  const source=byEntry[index].senseEvidence?.find(x=>x.kind==='reviewed-active-model'&&x.lesson===earlier);
+  const target=courses.A2[later-1].composition[1];
+  assert(source&&earlier<later&&target.includes('Короткая проверка памяти')&&target.includes('прежде чем смотреть на примеры')&&target.includes(prompt),byEntry[index].head+' earlier model and later prompt');
+  (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'reviewed-context-transfer'});
+ }
+ // Source row 524 is a second example of the exact same headword and meaning as 523.
+ // Preserve both dictionary rows and original audio keys; do not inflate distinct sense coverage.
+ assert.equal(base[524][0],base[523][0]);assert.equal(base[524][1],base[523][1]);
+ assert.equal(base[524][0],'már');assert(byEntry[523].senseEvidence?.length);
+ assert(!byEntry[524].senseEvidence?.length);
+ byEntry[524].confirmedDuplicateAlias={canonicalIndex:523,head:base[523][0],meaning:base[523][1]};
+ console.error('PASS: 59 final reviewed distinct meaning links, six later recall links, one exact duplicate source alias.');
  const rows=byEntry.slice(0,1200);
+ assert.equal(rows.length,1200);
+ assert.equal(rows.filter(r=>r.senseEvidence?.length).length,1199);
+ assert.equal(rows.filter(r=>r.confirmedDuplicateAlias).length,1);
+ assert.equal(rows.filter(r=>r.senseEvidence?.length||r.confirmedDuplicateAlias).length,1200);
+ assert.equal(new Set(base.slice(0,1200).map(r=>JSON.stringify(r.slice(0,2)))).size,1199,'Exact headword/meaning duplicate inventory');
  // Recalculate the previously reported raw union with the reviewed active-wave inflections included.
  report.base.cardContextOrReviewed=rows.filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive||r.reviewedExistingContext||r.reviewedPriorPairs?.length||r.reviewedActiveWave?.length).length;
  report.base.activeExactOrReviewed=rows.filter(r=>r.active.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive||r.reviewedPriorPairs?.some(x=>x.active)||r.reviewedActiveWave?.length).length;
@@ -10226,6 +10767,9 @@ if(!process.env.A2_VOCAB_SOURCE){
   cleanHeadwordCardOrContext:rows.filter(r=>r.required.length||r.optional.length||r.cleanContext.length).length,
   confirmedBilingualSense:rows.filter(r=>r.senseEvidence?.length).length,
   confirmedActiveModelSense:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model')).length,
+  reviewedFinalDistinctWaveRows:rows.filter(r=>r.reviewedFinalDistinctWave?.length).length,
+  confirmedDuplicateAliasRows:rows.filter(r=>r.confirmedDuplicateAlias).length,
+  resolvedSourceRows:rows.filter(r=>r.senseEvidence?.length||r.confirmedDuplicateAlias).length,
   reviewedRemainingTermsWaveRows:rows.filter(r=>r.reviewedRemainingTermsWave?.length).length,
   reviewedCultureWaveRows:rows.filter(r=>r.reviewedCultureWave?.length).length,
   reviewedCommonUsageWaveRows:rows.filter(r=>r.reviewedCommonUsageWave?.length).length,
