@@ -11474,20 +11474,32 @@ window.A2ReviewedSpacedForms = (() => {
  const byId = new Map(rows.map(([lesson,head,ru,example,translation,form])=>[
   'book:A2:'+lesson+':word:'+head,{head,ru,example,translation,form}
  ]));
+ // The integrator's #60 corrected the Russian floor numbering for this assessed card.
+ // Accept only this exact, teacher-reviewed pair together; old saved tasks still match the original.
+ const reviewedTranslationPairs=new Map([
+  ['book:A2:1:word:emelet',{
+   ru:'этаж (венгерская нумерация: földszint — первый этаж; első emelet — второй этаж по российскому счёту)',
+   translation:'Мы живём на четвёртом этаже.'
+  }]
+ ]);
  const letterOrMark = c=>typeof c==='string'&&/[\p{L}\p{M}]/u.test(c);
  function variant(id,task,step){
   if(step<3||!task?.context)return null;
   const row=byId.get(id);
-  if(!row||task.prompt!==row.head||task.answer!==row.ru||
-     task.context.example!==row.example||task.context.translation!==row.translation)return null;
+  if(!row||task.prompt!==row.head||task.context.example!==row.example)return null;
+  const corrected=reviewedTranslationPairs.get(id);
+  const oldPair=task.answer===row.ru&&task.context.translation===row.translation;
+  const newPair=corrected&&task.answer===corrected.ru&&task.context.translation===corrected.translation;
+  if(!oldPair&&!newPair)return null;
+  const approved=newPair?corrected:row;
   const index=row.example.indexOf(row.form),end=index+row.form.length;
   if(index<0||row.example.indexOf(row.form,end)!==-1||
      letterOrMark(row.example[index-1])||letterOrMark(row.example[end]))return null;
   const blank=row.example.slice(0,index)+'_____'+row.example.slice(end);
   if(!/[\p{L}]/u.test(blank))return null;
   return {...task,prompt:blank,answer:row.form,choices:[],accept:[row.form],
-   instruction:'Восстановите пропущенную форму в знакомом предложении. Значение слова: '+row.ru+'. Это не проверка свободного перевода.',
-   translation:row.translation,hint:row.example+' — '+row.translation,contextExercise:true};
+   instruction:'Восстановите пропущенную форму в знакомом предложении. Значение слова: '+approved.ru+'. Это не проверка свободного перевода.',
+   translation:approved.translation,hint:row.example+' — '+approved.translation,contextExercise:true};
  }
  return Object.freeze({variant, size:byId.size});
 })();

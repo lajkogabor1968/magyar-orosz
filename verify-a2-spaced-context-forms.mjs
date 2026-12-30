@@ -53,6 +53,28 @@ for(let i=0;i<46;i++){
  }
 }
 assert.equal(total,289);assert.equal(previous,117);assert.equal(newly,172);assert.equal(bank.size,newly);assert.equal(same,117);
+
+// #60 corrected a single required card's Russian meaning AND example translation.
+// Keep legacy saved review tasks valid while admitting only the exact new pair.
+const floorId='book:A2:1:word:emelet';
+const floorExample='A harmadik emeleten lakunk.';
+const floorLegacy={ru:'этаж над уровнем земли (földszint — уровень земли)',translation:'Мы живём на третьем этаже по венгерскому счёту (над уровнем земли).'};
+const floorCorrected={ru:'этаж (венгерская нумерация: földszint — первый этаж; első emelet — второй этаж по российскому счёту)',translation:'Мы живём на четвёртом этаже.'};
+const floorTask=(ru,translation)=>({prompt:'emelet',answer:ru,choices:[ru,'другое слово'],context:{example:floorExample,translation,words:['emelet']}});
+for(const pair of [floorLegacy,floorCorrected]){
+ const task=floorTask(pair.ru,pair.translation),before=JSON.stringify(task);
+ const late=variant(floorId,task,3);
+ assert.equal(late.prompt,'A harmadik _____ lakunk.');
+ assert.equal(late.answer,'emeleten');assert.deepEqual(Array.from(late.accept),['emeleten']);
+ assert.equal(late.translation,pair.translation);assert.equal(late.hint,floorExample+' — '+pair.translation);
+ assert(late.instruction.includes(pair.ru));assert.equal(JSON.stringify(task),before);
+ assert.deepEqual(variant(floorId,task,2),old(floorId,task,2));
+}
+for(const [ru,translation] of [[floorLegacy.ru,floorCorrected.translation],[floorCorrected.ru,floorLegacy.translation],[floorCorrected.ru,'Другая фраза.']]){
+ assert.equal(bank.variant(floorId,floorTask(ru,translation),3),null,'No mixed or guessed sense/translation pair');
+}
+assert.equal(bank.variant(floorId,{...floorTask(floorCorrected.ru,floorCorrected.translation),context:{example:'A második emeleten lakunk.',translation:floorCorrected.translation}},3),null);
+
 assert.deepEqual(variant('advanced:B1:0:1',{prompt:'x',answer:'y',choices:['y'],reverseChoices:['x','z']},2),
  old('advanced:B1:0:1',{prompt:'x',answer:'y',choices:['y'],reverseChoices:['x','z']},2));
 if(process.env.A2_SPACED_BASE){
