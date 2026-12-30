@@ -1,0 +1,15 @@
+{
+  "text": "anya",
+  "path": "audio/elevenlabs/1772fcccb9a4498646f255626c08b30f.mp3",
+  "sha": "c913b837f04af8586264112673a3789fc824dcfc",
+  "cost": 0,
+  "mean": -20.1,
+  "peak": -3.3,
+  "duration": 0.76,
+  "source": "Az anya otthon van.",
+  "source_generation": "EziBLZbn7QpRESWGcJSN",
+  "word_start": 24.253,
+  "word_end": 24.718,
+  "cut_start": 24.1835,
+  "cut_end": 24.7645
+}
