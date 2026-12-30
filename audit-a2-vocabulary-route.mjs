@@ -10747,6 +10747,27 @@ if(!process.env.A2_VOCAB_SOURCE){
  assert(!byEntry[524].senseEvidence?.length);
  byEntry[524].confirmedDuplicateAlias={canonicalIndex:523,head:base[523][0],meaning:base[523][1]};
  console.error('PASS: 59 final reviewed distinct meaning links, six later recall links, one exact duplicate source alias.');
+ // Keep actual hidden-model transfer separate from earlier visible model and prompt counts.
+ const transferEnv={window:{}};
+ runInNewContext(read('a2-clothing-roleplay.js'),transferEnv);
+ const hiddenTransfer=transferEnv.window.A2TransferRecall;
+ assert.equal(Object.keys(hiddenTransfer).length,15);
+ const hiddenTargets=new Set();
+ for(const [id,task] of Object.entries(hiddenTransfer)){
+  assert.equal(ids[task.lesson-1],id);
+  for(const [index,earlier,head,form] of task.anchors){
+   const entry=byEntry[index];assert.equal(base[index][0],head);
+   assert(!hiddenTargets.has(index));hiddenTargets.add(index);
+   assert(task.lesson-earlier>=3);
+   const source=entry.senseEvidence?.find(e=>e.lesson===earlier);
+   assert(source&& !entry.senseEvidence.some(e=>e.kind==='reviewed-active-model'),head+' earlier meaning not yet active-model reviewed');
+   assert(!materials.some(m=>m.required.some(x=>norm(x.hu)===norm(entry.head)&&norm(x.ru)===norm(entry.meaning))),'Do not repeat an exact assessed card: '+head);
+   const confirmed=evidence(index,task.lesson,'reviewed-hidden-transfer-model',form,[[task.hu,task.ru]]);
+   entry.reviewedHiddenTransfer={earlier,later:task.lesson,form,sourceHu:source.hu,sourceRu:source.ru,prompt:task.prompt,hu:confirmed.hu,ru:confirmed.ru,initiallyHidden:true};
+  }
+ }
+ assert.equal(hiddenTargets.size,47);
+ console.error('PASS: 47 exact new hidden-response transfer links across 15 lessons, earlier evidence, no exact assessed-card duplication.');
  const rows=byEntry.slice(0,1200);
  assert.equal(rows.length,1200);
  assert.equal(rows.filter(r=>r.senseEvidence?.length).length,1199);
@@ -10766,6 +10787,8 @@ if(!process.env.A2_VOCAB_SOURCE){
   rawActiveSpanFourLessons:candidates.filter(r=>{const a=[...modelLessons(r)];return Math.max(...a)-Math.min(...a)>=4}).length,
   cleanHeadwordCardOrContext:rows.filter(r=>r.required.length||r.optional.length||r.cleanContext.length).length,
   confirmedBilingualSense:rows.filter(r=>r.senseEvidence?.length).length,
+  confirmedHiddenTransferSense:rows.filter(r=>r.reviewedHiddenTransfer).length,
+  confirmedActiveOrHiddenTransferSense:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model'||e.kind==='reviewed-hidden-transfer-model')).length,
   confirmedActiveModelSense:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model')).length,
   reviewedFinalDistinctWaveRows:rows.filter(r=>r.reviewedFinalDistinctWave?.length).length,
   confirmedDuplicateAliasRows:rows.filter(r=>r.confirmedDuplicateAlias).length,

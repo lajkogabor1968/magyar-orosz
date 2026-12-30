@@ -54,11 +54,469 @@
   };
   const make=(tag,text,lang)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(lang)e.lang=lang;return e};
   const action=(text,fn,lang)=>{const b=make('button',text,lang);b.type='button';b.onclick=fn;b.style.cssText='min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere';return b};
+  // Short, delayed productive retrieval: previous lexical choice/context → new situation.
+  // Existing lesson gates, roleplay/audio, scoring and learner storage are untouched.
+  const transferRecall = {
+  "new-colleague": {
+    "lesson": 14,
+    "title": "Знакомство на новой работе",
+    "prompt": "Коллега объясняет, как оформить документы. Спросите, когда принимают посетителей и что нужно сделать сначала: взять талон или заполнить бланк.",
+    "hu": "Mikor van ügyfélfogadás? Előbb sorszámot kell húznom, vagy ki kell töltenem az űrlapot?",
+    "ru": "Когда принимают посетителей? Мне сначала нужно взять талон электронной очереди или заполнить бланк?",
+    "why": "Уточните порядок действий; kell + инфинитив, а при личной необходимости — húznom / töltenem.",
+    "anchors": [
+      [
+        1015,
+        5,
+        "ügyfélfogadás",
+        "ügyfélfogadás"
+      ],
+      [
+        1016,
+        5,
+        "sorszámot húz",
+        "sorszámot kell húznom"
+      ],
+      [
+        1017,
+        5,
+        "űrlapot kitölt",
+        "ki kell töltenem az űrlapot"
+      ]
+    ]
+  },
+  "neighbourhood": {
+    "lesson": 16,
+    "title": "Перед заселением",
+    "prompt": "Вы осматриваете съёмную квартиру. Узнайте, можно ли посмотреть договор аренды, договориться о дате заселения и уточнить ежемесячную плату за содержание дома.",
+    "hu": "Megnézhetem a lakásbérleti szerződést? Megbeszélhetnénk a beköltözési dátumot? Mennyi a közös költség havonta?",
+    "ru": "Могу я посмотреть договор аренды квартиры? Не могли бы мы договориться о дате заселения? Сколько составляет ежемесячная плата за содержание дома?",
+    "why": "Три вежливых вопроса. szerződést, dátumot — винительный падеж; közös költség — не обязательно коммунальные расходы.",
+    "anchors": [
+      [
+        1044,
+        2,
+        "lakásbérleti szerződés",
+        "lakásbérleti szerződést"
+      ],
+      [
+        1049,
+        2,
+        "beköltözési dátum",
+        "beköltözési dátumot"
+      ],
+      [
+        1050,
+        2,
+        "közös költség",
+        "közös költség"
+      ]
+    ]
+  },
+  "technology": {
+    "lesson": 20,
+    "title": "Уточнение данных в онлайн-форме",
+    "prompt": "Вы не уверены, правильно ли поняли вопрос в анкете. Сообщите, что, возможно, неправильно его поняли, и попросите уточнить один пункт.",
+    "hu": "Nem vagyok benne biztos, hogy jól értettem. Lehet, hogy félreértettem a kérdést. Szeretnék pontosítani egy adatot.",
+    "ru": "Я не уверен(а), что правильно понял(а). Возможно, я неправильно понял(а) вопрос. Я хотел(а) бы уточнить один пункт.",
+    "why": "nem vagyok benne biztos — выражение неуверенности; félre- указывает на ошибку понимания; szeretnék + инфинитив.",
+    "anchors": [
+      [
+        1194,
+        1,
+        "nem vagyok benne biztos",
+        "Nem vagyok benne biztos"
+      ],
+      [
+        1180,
+        13,
+        "félreért valamit",
+        "félreértettem a kérdést"
+      ],
+      [
+        1181,
+        13,
+        "pontosít egy adatot",
+        "pontosítani egy adatot"
+      ]
+    ]
+  },
+  "travel-personal": {
+    "lesson": 25,
+    "title": "Рассказ о дороге",
+    "prompt": "Расскажите попутчику, что из-за пробки вы поздно приехали на вокзал, но успели на поезд. Скажите, что показали контролёру билет на телефоне.",
+    "hu": "A forgalmi dugó miatt későn értem a vasútállomásra, de elértem a vonatot. A jegyellenőrnek a telefonomon mutattam meg a jegyemet.",
+    "ru": "Из-за пробки я поздно приехал(а) на железнодорожный вокзал, но успел(а) на поезд. Я показал(а) контролёру билет на телефоне.",
+    "why": "miatt — из-за; vasútállomásra — направление; jegyellenőrnek — кому показали билет.",
+    "anchors": [
+      [
+        1088,
+        7,
+        "forgalmi dugó",
+        "forgalmi dugó"
+      ],
+      [
+        908,
+        7,
+        "vasútállomás",
+        "vasútállomásra"
+      ],
+      [
+        1085,
+        7,
+        "jegyellenőr",
+        "jegyellenőrnek"
+      ]
+    ]
+  },
+  "professions-role": {
+    "lesson": 26,
+    "title": "Собеседование",
+    "prompt": "На собеседовании скажите, что для вас важен гибкий график, и вежливо спросите о месячной зарплате.",
+    "hu": "Fontos nekem a rugalmas munkaidő. Mennyi a havi fizetés ennél a cégnél?",
+    "ru": "Для меня важен гибкий график. Какая месячная зарплата в этой компании?",
+    "why": "fontos nekem — важно для меня; fizetés здесь зарплата, не оплата покупки.",
+    "anchors": [
+      [
+        249,
+        2,
+        "fontos",
+        "Fontos"
+      ],
+      [
+        1132,
+        14,
+        "rugalmas munkaidő",
+        "rugalmas munkaidő"
+      ],
+      [
+        235,
+        14,
+        "fizetés",
+        "fizetés"
+      ]
+    ]
+  },
+  "restaurant-order": {
+    "lesson": 29,
+    "title": "Выбираем обед",
+    "prompt": "Перед заказом скажите официанту, что не любите острую еду. Спросите, свежий ли салат, и можно ли попробовать суп.",
+    "hu": "Nem szeretem az erős ételeket. Friss a saláta? Megkóstolhatom a levest?",
+    "ru": "Я не люблю острые блюда. Салат свежий? Можно попробовать суп?",
+    "why": "erős об еде — острый; megkóstolhatom — могу попробовать именно этот суп (определённое спряжение).",
+    "anchors": [
+      [
+        177,
+        23,
+        "erős",
+        "erős ételeket"
+      ],
+      [
+        261,
+        6,
+        "friss",
+        "Friss"
+      ],
+      [
+        455,
+        6,
+        "kóstol",
+        "Megkóstolhatom"
+      ]
+    ]
+  },
+  "hotel-planning": {
+    "lesson": 32,
+    "title": "В гостинице после перелёта",
+    "prompt": "Вы приехали в гостиницу после перелёта. Сообщите, что вчера забронировали номер; большой чемодан сдали в багаж, с собой только ручная кладь.",
+    "hu": "Tegnap foglaltam egy szobát. A nagy poggyászt feladtam, csak a kézipoggyászom van nálam.",
+    "ru": "Вчера я забронировал(а) номер. Большой багаж я сдал(а), у меня с собой только ручная кладь.",
+    "why": "foglaltam — прошедшее время; poggyászt felad — сдавать багаж; nálam van — у меня с собой.",
+    "anchors": [
+      [
+        242,
+        3,
+        "foglal",
+        "foglaltam"
+      ],
+      [
+        1096,
+        25,
+        "poggyászt felad",
+        "poggyászt feladtam"
+      ],
+      [
+        1097,
+        25,
+        "kézipoggyász",
+        "kézipoggyászom"
+      ]
+    ]
+  },
+  "library": {
+    "lesson": 35,
+    "title": "Вход в личный кабинет библиотеки",
+    "prompt": "Чтобы продлить книгу, вам нужно войти в электронный кабинет. Скажите, что хотите восстановить забытый пароль, и спросите, нужно ли загрузить файл и обновить приложение.",
+    "hu": "Szeretném visszaállítani az elfelejtett jelszavamat. Fel kell töltenem egy fájlt? Előbb frissítsem az alkalmazást?",
+    "ru": "Я хотел(а) бы восстановить забытый пароль. Мне нужно загрузить файл? Сначала обновить приложение?",
+    "why": "При kell приставка fel отделяется; frissítsem — вопрос, следует ли мне обновить конкретное приложение.",
+    "anchors": [
+      [
+        1154,
+        20,
+        "elfelejtett jelszó",
+        "elfelejtett jelszavamat"
+      ],
+      [
+        1152,
+        20,
+        "fájlt feltölt",
+        "Fel kell töltenem egy fájlt"
+      ],
+      [
+        1160,
+        20,
+        "alkalmazást frissít",
+        "frissítsem az alkalmazást"
+      ]
+    ]
+  },
+  "moving-home": {
+    "lesson": 37,
+    "title": "Свет в новой квартире",
+    "prompt": "После переезда включили свет на кухне, но в прихожей он не работает. Сообщите, что перед выходом выключите свет на кухне и позвоните электрику.",
+    "hu": "Felkapcsoltam a villanyt a konyhában, de az előszobában nem működik a világítás. Indulás előtt lekapcsolom a konyhai villanyt, és felhívom a villanyszerelőt.",
+    "ru": "Я включил(а) свет на кухне, но в прихожей освещение не работает. Перед выходом выключу свет на кухне и позвоню электрику.",
+    "why": "felkapcsol — включить; lekapcsol — выключить. Ситуация языковая: ремонт выполняет специалист.",
+    "anchors": [
+      [
+        214,
+        8,
+        "felkapcsolja (kapcsol) a villanyt",
+        "Felkapcsoltam a villanyt"
+      ],
+      [
+        495,
+        15,
+        "lekapcsolja (kapcsol) a villanyt",
+        "lekapcsolom a konyhai villanyt"
+      ],
+      [
+        932,
+        8,
+        "villanyszerelő",
+        "villanyszerelőt"
+      ]
+    ]
+  },
+  "course-enrolment": {
+    "lesson": 38,
+    "title": "Онлайн-занятие",
+    "prompt": "Расскажите преподавателю, что ходите на курсы два раза в неделю. Попросите поделиться экраном и объяснить пример ещё раз.",
+    "hu": "Hetente kétszer járok tanfolyamra. Meg tudná osztani a képernyőt? Elmagyarázná még egyszer a példát?",
+    "ru": "Я хожу на курсы два раза в неделю. Не могли бы вы поделиться экраном? Не могли бы вы ещё раз объяснить пример?",
+    "why": "jár valahová — регулярно ходить куда-либо; meg tudná osztani и elmagyarázná — вежливые просьбы.",
+    "anchors": [
+      [
+        375,
+        14,
+        "jár",
+        "járok tanfolyamra"
+      ],
+      [
+        1157,
+        20,
+        "képernyőt megoszt",
+        "Meg tudná osztani a képernyőt"
+      ],
+      [
+        1176,
+        11,
+        "elmagyaráz valamit",
+        "Elmagyarázná még egyszer a példát"
+      ]
+    ]
+  },
+  "directions": {
+    "lesson": 41,
+    "title": "Успеть на поезд",
+    "prompt": "Вы уже забронировали билет, но поезд отправляется раньше, чем ожидали. Скажите, что вам нужно спешить, и спросите, в какой стороне третий путь.",
+    "hu": "Már lefoglaltam a jegyet, de a vonat hamarabb indul, mint gondoltam. Sietnem kell. Merre van a harmadik vágány?",
+    "ru": "Я уже забронировал(а) билет, но поезд отправляется раньше, чем я думал(а). Мне нужно спешить. В какой стороне третий путь?",
+    "why": "hamarabb — раньше; sietnem kell — мне нужно спешить; lefoglaltam — забронировал(а) конкретный билет.",
+    "anchors": [
+      [
+        490,
+        25,
+        "lefoglal (foglal)",
+        "lefoglaltam a jegyet"
+      ],
+      [
+        303,
+        28,
+        "hamarabb",
+        "hamarabb"
+      ],
+      [
+        734,
+        28,
+        "siet",
+        "Sietnem"
+      ]
+    ]
+  },
+  "rules": {
+    "lesson": 43,
+    "title": "Условия аренды",
+    "prompt": "Прежде чем подписать договор, уточните размер ежемесячной арендной платы и коммунальных расходов. Спросите, где находятся счётчики.",
+    "hu": "Mielőtt aláírom a szerződést, szeretném tudni, mennyi a havi bérleti díj és a rezsiköltség. Hol vannak a közműórák?",
+    "ru": "Прежде чем подписать договор, я хотел(а) бы знать, сколько составляют ежемесячная арендная плата и коммунальные расходы. Где находятся счётчики?",
+    "why": "bérleti díj — арендная плата, rezsiköltség — коммунальные расходы; közműórák — счётчики (множественное число).",
+    "anchors": [
+      [
+        1045,
+        37,
+        "szerződést aláír",
+        "aláírom a szerződést"
+      ],
+      [
+        1046,
+        37,
+        "havi bérleti díj",
+        "havi bérleti díj"
+      ],
+      [
+        1047,
+        37,
+        "rezsiköltség",
+        "rezsiköltség"
+      ],
+      [
+        1051,
+        37,
+        "közműóra",
+        "közműórák"
+      ]
+    ]
+  },
+  "shopping-online": {
+    "lesson": 44,
+    "title": "Отправка посылки",
+    "prompt": "Вы хотите отправить подарок. Узнайте стоимость ускоренной доставки, можно ли здесь указать адрес доставки и когда доставят посылку.",
+    "hu": "Csomagot szeretnék feladni. Mennyibe kerül a gyorsított szállítás? Megadhatom itt a kézbesítési címet? Mikor kézbesítik a csomagot?",
+    "ru": "Я хотел(а) бы отправить посылку. Сколько стоит ускоренная доставка? Можно здесь указать адрес доставки? Когда доставят посылку?",
+    "why": "feladni — отправлять, kézbesíteni — доставлять получателю. Не путайте эти действия; címet — винительный падеж.",
+    "anchors": [
+      [
+        982,
+        4,
+        "csomagot felad",
+        "Csomagot szeretnék feladni"
+      ],
+      [
+        983,
+        4,
+        "gyorsított szállítás",
+        "gyorsított szállítás"
+      ],
+      [
+        1039,
+        4,
+        "kézbesítési cím",
+        "kézbesítési címet"
+      ],
+      [
+        1040,
+        4,
+        "csomagot kézbesít",
+        "kézbesítik a csomagot"
+      ]
+    ]
+  },
+  "help-neighbour": {
+    "lesson": 45,
+    "title": "Просьба о помощи с заказом",
+    "prompt": "Сосед помогает вам позвонить в службу поддержки. Попросите помочь с звонком; затем подайте жалобу и вежливо попросите сотрудника предложить решение.",
+    "hu": "Segítenél felhívni az ügyfélszolgálatot? Panaszt szeretnék tenni. Tudna megoldást javasolni?",
+    "ru": "Ты мог(ла) бы помочь мне позвонить в службу поддержки? Я хотел(а) бы подать жалобу. Не могли бы вы предложить решение?",
+    "why": "Segítenél — обращение к соседу на ты; tudna — вежливое обращение к сотруднику. panaszt tenni — подать жалобу.",
+    "anchors": [
+      [
+        1072,
+        42,
+        "ügyfélszolgálatot felhív",
+        "felhívni az ügyfélszolgálatot"
+      ],
+      [
+        1073,
+        42,
+        "panaszt tesz",
+        "Panaszt szeretnék tenni"
+      ],
+      [
+        1074,
+        42,
+        "megoldást javasol",
+        "megoldást javasolni"
+      ]
+    ]
+  },
+  "a2-recap": {
+    "lesson": 46,
+    "title": "Обсуждение курса",
+    "prompt": "На встрече группы вы хотите высказать мнение о курсе. Согласитесь с предложением и объясните почему: вам нужно больше разговорной практики.",
+    "hu": "Szeretnék véleményt mondani. Egyetértek a javaslattal, és meg is tudom indokolni a válaszomat: több beszédgyakorlatra van szükségünk.",
+    "ru": "Я хотел(а) бы высказать мнение. Я согласен (согласна) с предложением и могу обосновать свой ответ: нам нужно больше разговорной практики.",
+    "why": "egyetért valamivel — соглашаться с чем-либо (-val/-vel); a válaszomat — мой ответ в винительном падеже.",
+    "anchors": [
+      [
+        1169,
+        38,
+        "véleményt mond",
+        "véleményt mondani"
+      ],
+      [
+        1170,
+        38,
+        "egyetért valamivel",
+        "Egyetértek a javaslattal"
+      ],
+      [
+        1168,
+        38,
+        "választ megindokol",
+        "meg is tudom indokolni a válaszomat"
+      ]
+    ]
+  }
+};
+  window.A2TransferRecall=transferRecall;
+  function renderTransferRecall(dialog,id){
+    document.getElementById('a2TransferRecall')?.remove();
+    const task=Object.prototype.hasOwnProperty.call(transferRecall,id)?transferRecall[id]:null;
+    if(!task)return;
+    const panel=make('details');panel.id='a2TransferRecall';panel.dataset.a2TransferRecall=id;
+    panel.className='lesson-reference';panel.lang='ru';panel.style.minWidth='0';
+    panel.append(make('summary','Вспомните в новой ситуации · по желанию (1–2 минуты)'));
+    panel.append(make('h4',task.title),make('p',task.prompt));
+    const steps=make('ol');
+    for(const text of ['Скажите 1–4 короткие фразы по-венгерски, не открывая образец.','При желании запишите ответ ниже.','Откройте образец и сравните. Другие правильные варианты возможны.'])steps.append(make('li',text));
+    panel.append(make('p','Анна: три шага'),steps);
+    const label=make('label','Ваш ответ по-венгерски (необязательно)');
+    label.htmlFor='a2TransferDraft';
+    const input=make('textarea',null,'hu');input.id='a2TransferDraft';input.rows=3;input.spellcheck=false;input.maxLength=800;
+    input.style.cssText='display:block;width:100%;max-width:100%;box-sizing:border-box;min-height:84px';
+    panel.append(label,input,make('p','Без баллов и автоматической оценки. Текст не сохраняется и не отправляется. Можно открыть образец сразу.'));
+    const answer=make('details');answer.className='course-inline-translation';answer.id='a2TransferAnswer';
+    answer.append(make('summary','Показать возможный ответ и объяснение'),make('p',task.hu,'hu'),make('p',task.ru,'ru'),make('p',task.why,'ru'));
+    panel.append(answer);dialog.after(panel);
+  }
   let closeAudio=()=>{};
   window.TanmuhelyStopA2Roleplay=()=>closeAudio();
   window.TanmuhelyRenderA2Roleplay=(dialog,id)=>{
     closeAudio();
     for(const {panelId} of Object.values(roleplays))document.getElementById(panelId)?.remove();
+    renderTransferRecall(dialog,id);
     if(!Object.prototype.hasOwnProperty.call(roleplays,id))return;
     const {panelId,lines:activeLines,scenes:activeScenes,label,goal}=roleplays[id];
     const panel=make('details');
