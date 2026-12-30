@@ -218,7 +218,20 @@ try{
   // Synthetic legacy-format conversion in this isolated test only.
   await p.evaluate(i=>{const key='magyarorosz.lesson-route.v1',s=JSON.parse(localStorage.getItem(key)),r=s.completed['A2:'+i];delete r.bestScore;delete r.bestMax;delete r.attempts;localStorage.setItem(key,JSON.stringify(s));},n-1);
  }
- await passLesson(n,u,true);assert.equal(errors.length,before);console.log('PASS',width,n,u.id,baseline?'baseline loses best':'best and latest retained');}catch(e){const fail={width,n,id:u.id,error:String(e.stack||e).slice(0,1200),pageerrors:errors.slice(-3)};failures.push(fail);console.log('FAIL',JSON.stringify(fail));}}
+ const retake=await passLesson(n,u,true);
+ if(learnerEntry&&!baseline){
+  // The result screen is not enough: reload the actual lesson and verify
+  // latest score, best mark, error, attempts, draft and other results persisted.
+  const otherBefore=await otherRecords(n);
+  await open(n,u);
+  assert.deepEqual(await save(n),retake,'Latest and best results must survive a real reload');
+  assert.deepEqual(await otherRecords(n),otherBefore,'Other results must survive retake reload');
+  const option=await loc('integratedLessonSelect').locator('option[value="'+(n-1)+'"]').textContent();
+  assert.ok(option.endsWith(' · 100%'),option);
+  assert.equal(await loc('integratedCompositionText').inputValue(),u.lesson.composition[2].split(/\s+\/\s+/).join(' '),'Retake draft restored after reload');
+  console.log('RETAKE RELOAD PASS',width,n,process.env.A2_FULL_LEGACY==='1'?'legacy migrated':'normal');
+ }
+ assert.equal(errors.length,before);console.log('PASS',width,n,u.id,baseline?'baseline loses best':'best and latest retained');}catch(e){const fail={width,n,id:u.id,error:String(e.stack||e).slice(0,1200),pageerrors:errors.slice(-3)};failures.push(fail);console.log('FAIL',JSON.stringify(fail));}}
  await c.close();
  })));
 }finally{await browser.close();}
