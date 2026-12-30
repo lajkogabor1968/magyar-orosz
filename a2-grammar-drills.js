@@ -32,7 +32,7 @@ window.A2GrammarDrills={
   ],
   "core-2": [
     [
-      "Egy új lakás___ költözünk.",
+      "Egy új lakás___ költözünk. (в новую квартиру)",
       "ba",
       "ban",
       "ból",
@@ -113,7 +113,7 @@ window.A2GrammarDrills={
       "Вежливое условное наклонение с определённым объектом: megmutatná."
     ],
     [
-      "Kérem, írjon ___ itt!",
+      "Kérem, írjon ___ itt! (распишитесь здесь)",
       "alá",
       "fel",
       "be",
@@ -496,7 +496,7 @@ window.A2GrammarDrills={
       "Подлежащее filmek во множественном числе."
     ],
     [
-      "Anna___ tetszik a dal.",
+      "Anná___ tetszik a dal.",
       "nak",
       "tól",
       "val",
@@ -523,7 +523,7 @@ window.A2GrammarDrills={
       "Fájnak",
       "Fáj",
       "Fájt",
-      "Подлежащее lábaim во множественном числе; настоящее время."
+      "Подлежащее lábaim во множественном числе; настоящее время. О двух ногах по-венгерски часто говорят в единственном числе: Fáj a lábam. Здесь форма lábaim требует fájnak."
     ],
     [
       "Két napja köhög___. (én)",
@@ -579,7 +579,7 @@ window.A2GrammarDrills={
       "Определённое дополнение a jelszót: írd."
     ],
     [
-      "Tölts ___ egy alkalmazást!",
+      "Tölts ___ egy alkalmazást! (скачай приложение)",
       "le",
       "fel",
       "át",
@@ -736,7 +736,7 @@ window.A2GrammarDrills={
       "Нам — vennünk."
     ],
     [
-      "Pécs___ utazunk.",
+      "Pécs___ utazunk. (в Печ)",
       "re",
       "en",
       "ről",
@@ -826,7 +826,7 @@ window.A2GrammarDrills={
       "При отрицании elindul: nem indultunk el."
     ],
     [
-      "A rossz idő ___ jól éreztük magunkat.",
+      "A rossz idő ___ jól éreztük magunkat. (несмотря на плохую погоду)",
       "ellenére",
       "miatt",
       "alatt",
@@ -856,7 +856,7 @@ window.A2GrammarDrills={
       "Ezt a halat — определённое дополнение."
     ],
     [
-      "A sajtból húsz deka___ kérek.",
+      "A sajtból húsz deká___ kérek.",
       "t",
       "ban",
       "hoz",
@@ -1096,7 +1096,7 @@ window.A2GrammarDrills={
       "Местонахождение: -nál."
     ],
     [
-      "Elviszem a széket az ablak___.",
+      "Elviszem a széket az ablak___. (уношу стул от окна)",
       "tól",
       "nál",
       "hoz",
@@ -1142,7 +1142,7 @@ window.A2GrammarDrills={
   ],
   "gift": [
     [
-      "Anná___ veszek virágot.",
+      "Anná___ veszek virágot. (для Анны)",
       "nak",
       "tól",
       "hoz",
@@ -1193,7 +1193,7 @@ window.A2GrammarDrills={
       "Úszhatok — могу плавать."
     ],
     [
-      "Edzés___ megyek.",
+      "Edzés___ megyek. (на тренировку)",
       "re",
       "en",
       "ről",
