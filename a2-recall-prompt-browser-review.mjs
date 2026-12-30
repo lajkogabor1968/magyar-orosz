@@ -1,3 +1,4 @@
+import {revealA2WritingModels} from './a2-writing-test-helper.mjs';
 import {chromium} from 'playwright';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -39,6 +40,7 @@ try {
     await visible.waitFor({state:'visible'});
     assert.ok((await visible.textContent()).includes(prompt));
     assert.match(await visible.textContent(),/по желанию, без оценки/);
+    await revealA2WritingModels(p);
     const pairs=p.locator('#a2WritingModels .a2-learning-pair');
     assert.equal(await pairs.count(),8);
     for(let i=0;i<models.length;i++){

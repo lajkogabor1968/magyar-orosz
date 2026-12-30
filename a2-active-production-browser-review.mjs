@@ -1,3 +1,4 @@
+import {revealA2WritingModels} from './a2-writing-test-helper.mjs';
 import {chromium} from 'playwright';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -73,6 +74,7 @@ try {
      await open(n,'composition');const prompt=p.locator('#integratedCompositionPrompt');await prompt.waitFor({state:'visible'});
      assert.ok((await prompt.textContent()).includes(u.lesson.composition[1]));
      assert.match(await prompt.textContent(),/по желанию, без оценки.*прежде чем смотреть на примеры/);
+     await revealA2WritingModels(p);
      const models=p.locator('#a2WritingModels .a2-learning-pair');
      const expected=u.lesson.composition[2].split(/\s+\/\s+/);
      assert.equal(await models.count(),expected.length);

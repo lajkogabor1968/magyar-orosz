@@ -1,3 +1,4 @@
+import {revealA2WritingModels} from './a2-writing-test-helper.mjs';
 import {chromium} from 'playwright';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -40,6 +41,7 @@ try{
  }
  async function model(u,hu,expected){
   const content=u.lesson.composition[2].split(/\s+\/\s+/),i=content.indexOf(hu);assert.ok(i>=0);
+  await revealA2WritingModels(p);
   const pairs=p.locator('#a2WritingModels .a2-learning-pair');assert.equal(await pairs.count(),content.length);
   const pair=pairs.nth(i);assert.equal(await pair.locator(':scope > p').textContent(),hu);const ru=pair.locator('details > p');
   assert.equal(await ru.textContent(),expected||u.writingTranslations[i]);assert.equal(await ru.isVisible(),false);await pair.locator('summary').press('Enter');await ru.waitFor({state:'visible'});

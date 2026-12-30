@@ -1,3 +1,4 @@
+import {revealA2WritingModels} from './a2-writing-test-helper.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -40,6 +41,7 @@ try{
  const before=errors.length;
  await open(i);
  await p.waitForFunction(({counter,heading})=>document.querySelector('#integratedLessonCounter')?.textContent===counter&&document.querySelector('#integratedLessonHeading')?.textContent===heading,{counter:'Урок '+(i+1)+' из 46',heading:l.title});
+ await revealA2WritingModels(p);
  const models=p.locator('#a2WritingModels .a2-learning-pair');
  const hu=l.composition[2].split(/\s+\/\s+/);
  const prompt=p.locator('#integratedCompositionPrompt');assert.ok((await prompt.textContent()).includes(l.composition[1]));
