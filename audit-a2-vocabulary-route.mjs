@@ -9420,6 +9420,797 @@ if(!process.env.A2_VOCAB_SOURCE){
   (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'reviewed-context-transfer'});
  }
  console.error('PASS: 96 exact cultural communication model links and 8 later transfer prompt links.');
+
+ const remainingTermsModels=[
+  [
+    5,
+    310,
+    "háromnegyed",
+    "Háromnegyed kilencre",
+    "Háromnegyed kilencre kaptam időpontot a fodrászhoz. Még félóra van addig.",
+    "Я записался/записалась к парикмахеру на 8:45 (без пятнадцати девять). До этого ещё полчаса."
+  ],
+  [
+    5,
+    238,
+    "fodrász",
+    "fodrászhoz",
+    "Háromnegyed kilencre kaptam időpontot a fodrászhoz. Még félóra van addig.",
+    "Я записался/записалась к парикмахеру на 8:45 (без пятнадцати девять). До этого ещё полчаса."
+  ],
+  [
+    5,
+    218,
+    "félóra",
+    "félóra",
+    "Háromnegyed kilencre kaptam időpontot a fodrászhoz. Még félóra van addig.",
+    "Я записался/записалась к парикмахеру на 8:45 (без пятнадцати девять). До этого ещё полчаса."
+  ],
+  [
+    5,
+    152,
+    "életkor",
+    "életkoromat",
+    "Az időpontfoglalásnál megkérdezték az életkoromat. Sokat álltam sorban, mert én voltam az utolsó.",
+    "При записи спросили мой возраст. Я долго стоял(а) в очереди, потому что был(а) последним(ей)."
+  ],
+  [
+    5,
+    745,
+    "sor",
+    "sorban",
+    "Az időpontfoglalásnál megkérdezték az életkoromat. Sokat álltam sorban, mert én voltam az utolsó.",
+    "При записи спросили мой возраст. Я долго стоял(а) в очереди, потому что был(а) последним(ей)."
+  ],
+  [
+    5,
+    886,
+    "utolsó",
+    "utolsó",
+    "Az időpontfoglalásnál megkérdezték az életkoromat. Sokat álltam sorban, mert én voltam az utolsó.",
+    "При записи спросили мой возраст. Я долго стоял(а) в очереди, потому что был(а) последним(ей)."
+  ],
+  [
+    6,
+    482,
+    "lángos",
+    "lángosra",
+    "A lángosra fokhagymás olajat kérek. Van nálam egy százas és egy tízezres.",
+    "На лангош я прошу чесночное масло. У меня есть монета в сто форинтов и купюра в десять тысяч."
+  ],
+  [
+    6,
+    631,
+    "olaj",
+    "olajat",
+    "A lángosra fokhagymás olajat kérek. Van nálam egy százas és egy tízezres.",
+    "На лангош я прошу чесночное масло. У меня есть монета в сто форинтов и купюра в десять тысяч."
+  ],
+  [
+    6,
+    771,
+    "százas",
+    "százas",
+    "A lángosra fokhagymás olajat kérek. Van nálam egy százas és egy tízezres.",
+    "На лангош я прошу чесночное масло. У меня есть монета в сто форинтов и купюра в десять тысяч."
+  ],
+  [
+    6,
+    844,
+    "tízezres",
+    "tízezres",
+    "A lángosra fokhagymás olajat kérek. Van nálam egy százas és egy tízezres.",
+    "На лангош я прошу чесночное масло. У меня есть монета в сто форинтов и купюра в десять тысяч."
+  ],
+  [
+    6,
+    510,
+    "lista",
+    "listámon",
+    "A listámon van müzli, chips és egy csomag rágó. Ez elég hosszú lista, ugye?",
+    "В моём списке мюсли, чипсы и упаковка жвачки. Это довольно длинный список, правда?"
+  ],
+  [
+    6,
+    598,
+    "müzli",
+    "müzli",
+    "A listámon van müzli, chips és egy csomag rágó. Ez elég hosszú lista, ugye?",
+    "В моём списке мюсли, чипсы и упаковка жвачки. Это довольно длинный список, правда?"
+  ],
+  [
+    6,
+    75,
+    "chips",
+    "chips",
+    "A listámon van müzli, chips és egy csomag rágó. Ez elég hosszú lista, ugye?",
+    "В моём списке мюсли, чипсы и упаковка жвачки. Это довольно длинный список, правда?"
+  ],
+  [
+    6,
+    692,
+    "rágó",
+    "rágó",
+    "A listámon van müzli, chips és egy csomag rágó. Ez elég hosszú lista, ugye?",
+    "В моём списке мюсли, чипсы и упаковка жвачки. Это довольно длинный список, правда?"
+  ],
+  [
+    6,
+    147,
+    "elég",
+    "elég hosszú",
+    "A listámon van müzli, chips és egy csomag rágó. Ez elég hosszú lista, ugye?",
+    "В моём списке мюсли, чипсы и упаковка жвачки. Это довольно длинный список, правда?"
+  ],
+  [
+    7,
+    70,
+    "buszozik",
+    "buszozom",
+    "A pályaudvarra gyakran buszozom, de ma a taxisofőr visz ki. A taxis ismeri a rövidebb utat.",
+    "До вокзала я часто езжу на автобусе, но сегодня меня отвезёт водитель такси. Таксист знает более короткий путь."
+  ],
+  [
+    7,
+    819,
+    "taxisofőr",
+    "taxisofőr",
+    "A pályaudvarra gyakran buszozom, de ma a taxisofőr visz ki. A taxis ismeri a rövidebb utat.",
+    "До вокзала я часто езжу на автобусе, но сегодня меня отвезёт водитель такси. Таксист знает более короткий путь."
+  ],
+  [
+    7,
+    818,
+    "taxis",
+    "taxis",
+    "A pályaudvarra gyakran buszozom, de ma a taxisofőr visz ki. A taxis ismeri a rövidebb utat.",
+    "До вокзала я часто езжу на автобусе, но сегодня меня отвезёт водитель такси. Таксист знает более короткий путь."
+  ],
+  [
+    7,
+    370,
+    "ismer",
+    "ismeri",
+    "A pályaudvarra gyakran buszozom, de ma a taxisofőr visz ki. A taxis ismeri a rövidebb utat.",
+    "До вокзала я часто езжу на автобусе, но сегодня меня отвезёт водитель такси. Таксист знает более короткий путь."
+  ],
+  [
+    8,
+    583,
+    "modern",
+    "modern",
+    "A szerelő szerint modern a kávéautomata, de most borzasztó zajt csap. Nagyon hangos. Meg tudná nézni?",
+    "По словам мастера, кофейный автомат современный, но сейчас он издаёт ужасный шум. Он очень громкий. Не могли бы вы посмотреть?"
+  ],
+  [
+    8,
+    393,
+    "kávéautomata",
+    "kávéautomata",
+    "A szerelő szerint modern a kávéautomata, de most borzasztó zajt csap. Nagyon hangos. Meg tudná nézni?",
+    "По словам мастера, кофейный автомат современный, но сейчас он издаёт ужасный шум. Он очень громкий. Не могли бы вы посмотреть?"
+  ],
+  [
+    8,
+    305,
+    "hangos",
+    "hangos",
+    "A szerelő szerint modern a kávéautomata, de most borzasztó zajt csap. Nagyon hangos. Meg tudná nézni?",
+    "По словам мастера, кофейный автомат современный, но сейчас он издаёт ужасный шум. Он очень громкий. Не могли бы вы посмотреть?"
+  ],
+  [
+    8,
+    66,
+    "borzasztó",
+    "borzasztó zajt",
+    "A szerelő szerint modern a kávéautomata, de most borzasztó zajt csap. Nagyon hangos. Meg tudná nézni?",
+    "По словам мастера, кофейный автомат современный, но сейчас он издаёт ужасный шум. Он очень громкий. Не могли бы вы посмотреть?"
+  ],
+  [
+    8,
+    517,
+    "magnó",
+    "magnó",
+    "A régi magnó nem működik. Lehet, hogy ez a vezeték a hibás?",
+    "Старый магнитофон не работает. Может быть, этот провод неисправен?"
+  ],
+  [
+    8,
+    494,
+    "Lehet, hogy...",
+    "Lehet, hogy",
+    "A régi magnó nem működik. Lehet, hogy ez a vezeték a hibás?",
+    "Старый магнитофон не работает. Может быть, этот провод неисправен?"
+  ],
+  [
+    9,
+    344,
+    "húsvét",
+    "Húsvétkor",
+    "Húsvétkor idejössz hozzánk? Lesz házi sütemény, és a gyerekek is itt lesznek.",
+    "На Пасху придёшь к нам? Будет домашняя выпечка, дети тоже будут здесь."
+  ],
+  [
+    9,
+    350,
+    "idejön (jön)",
+    "idejössz",
+    "Húsvétkor idejössz hozzánk? Lesz házi sütemény, és a gyerekek is itt lesznek.",
+    "На Пасху придёшь к нам? Будет домашняя выпечка, дети тоже будут здесь."
+  ],
+  [
+    9,
+    319,
+    "házi",
+    "házi",
+    "Húsvétkor idejössz hozzánk? Lesz házi sütemény, és a gyerekek is itt lesznek.",
+    "На Пасху придёшь к нам? Будет домашняя выпечка, дети тоже будут здесь."
+  ],
+  [
+    9,
+    728,
+    "sehova (moving)",
+    "sehova",
+    "Nem akarok sehova menni ma este, csak pihenésre van szükségem. Holnap szívesen elmegyek a klubba.",
+    "Сегодня вечером никуда не хочу идти, мне просто нужен отдых. Завтра охотно пойду в клуб."
+  ],
+  [
+    9,
+    1119,
+    "pihenésre van szüksége",
+    "pihenésre van szükségem",
+    "Nem akarok sehova menni ma este, csak pihenésre van szükségem. Holnap szívesen elmegyek a klubba.",
+    "Сегодня вечером никуда не хочу идти, мне просто нужен отдых. Завтра охотно пойду в клуб."
+  ],
+  [
+    9,
+    440,
+    "klub",
+    "klubba",
+    "Nem akarok sehova menni ma este, csak pihenésre van szükségem. Holnap szívesen elmegyek a klubba.",
+    "Сегодня вечером никуда не хочу идти, мне просто нужен отдых. Завтра охотно пойду в клуб."
+  ],
+  [
+    11,
+    662,
+    "patika",
+    "patikában",
+    "A patikában azt kérdezték, milyen betegségem van. Influenza miatt jöttem, és fáj a gyomrom.",
+    "В аптеке спросили, какое у меня заболевание. Я пришёл/пришла из-за гриппа, и у меня болит желудок."
+  ],
+  [
+    11,
+    54,
+    "betegség",
+    "betegségem",
+    "A patikában azt kérdezték, milyen betegségem van. Influenza miatt jöttem, és fáj a gyomrom.",
+    "В аптеке спросили, какое у меня заболевание. Я пришёл/пришла из-за гриппа, и у меня болит желудок."
+  ],
+  [
+    11,
+    361,
+    "influenza",
+    "Influenza",
+    "A patikában azt kérdezték, milyen betegségem van. Influenza miatt jöttem, és fáj a gyomrom.",
+    "В аптеке спросили, какое у меня заболевание. Я пришёл/пришла из-за гриппа, и у меня болит желудок."
+  ],
+  [
+    11,
+    293,
+    "gyomor",
+    "gyomrom",
+    "A patikában azt kérdezték, milyen betegségem van. Influenza miatt jöttem, és fáj a gyomrom.",
+    "В аптеке спросили, какое у меня заболевание. Я пришёл/пришла из-за гриппа, и у меня болит желудок."
+  ],
+  [
+    11,
+    780,
+    "szemorvos",
+    "szemorvos",
+    "A szemorvos azt mondta, hogy sápadt vagyok. Elmeséltem neki, hogy a kórházban injekciót kaptam.",
+    "Офтальмолог сказал, что я бледный/бледная. Я рассказал(а) ему, что в больнице мне сделали укол."
+  ],
+  [
+    11,
+    721,
+    "sápadt",
+    "sápadt",
+    "A szemorvos azt mondta, hogy sápadt vagyok. Elmeséltem neki, hogy a kórházban injekciót kaptam.",
+    "Офтальмолог сказал, что я бледный/бледная. Я рассказал(а) ему, что в больнице мне сделали укол."
+  ],
+  [
+    11,
+    362,
+    "injekció",
+    "injekciót",
+    "A szemorvos azt mondta, hogy sápadt vagyok. Elmeséltem neki, hogy a kórházban injekciót kaptam.",
+    "Офтальмолог сказал, что я бледный/бледная. Я рассказал(а) ему, что в больнице мне сделали укол."
+  ],
+  [
+    12,
+    509,
+    "levetkőzik (vetkőzik)",
+    "levetkőzöm",
+    "A próbafülkében levetkőzöm, és felpróbálok egy másik ruhát. Egy pár cipőt is szeretnék.",
+    "В примерочной я раздеваюсь и примеряю другую одежду. Я хотел(а) бы ещё пару обуви."
+  ],
+  [
+    12,
+    658,
+    "pár",
+    "pár",
+    "A próbafülkében levetkőzöm, és felpróbálok egy másik ruhát. Egy pár cipőt is szeretnék.",
+    "В примерочной я раздеваюсь и примеряю другую одежду. Я хотел(а) бы ещё пару обуви."
+  ],
+  [
+    12,
+    944,
+    "vörös",
+    "vörös",
+    "Nem kérem ezt a vörös sálat. Van valami más? A rúzs színe sem tetszik.",
+    "Я не хочу этот красный шарф. Есть что-нибудь другое? Цвет помады мне тоже не нравится."
+  ],
+  [
+    12,
+    528,
+    "más",
+    "valami más",
+    "Nem kérem ezt a vörös sálat. Van valami más? A rúzs színe sem tetszik.",
+    "Я не хочу этот красный шарф. Есть что-нибудь другое? Цвет помады мне тоже не нравится."
+  ],
+  [
+    12,
+    717,
+    "rúzs",
+    "rúzs",
+    "Nem kérem ezt a vörös sálat. Van valami más? A rúzs színe sem tetszik.",
+    "Я не хочу этот красный шарф. Есть что-нибудь другое? Цвет помады мне тоже не нравится."
+  ],
+  [
+    13,
+    642,
+    "ön",
+    "Ön",
+    "Ön tudna segíteni? A véleménye fontos. A „Maga szerint?” kérdés helyett udvariasabban így kérdezek: „Ön szerint?”",
+    "Не могли бы Вы помочь? Ваше мнение важно. Вместо «Maga szerint?» я вежливее спрашиваю: «Ön szerint?»"
+  ],
+  [
+    13,
+    515,
+    "maga",
+    "Maga szerint",
+    "Ön tudna segíteni? A véleménye fontos. A „Maga szerint?” kérdés helyett udvariasabban így kérdezek: „Ön szerint?”",
+    "Не могли бы Вы помочь? Ваше мнение важно. Вместо «Maga szerint?» я вежливее спрашиваю: «Ön szerint?»"
+  ],
+  [
+    13,
+    915,
+    "vélemény",
+    "véleménye",
+    "Ön tudna segíteni? A véleménye fontos. A „Maga szerint?” kérdés helyett udvariasabban így kérdezek: „Ön szerint?”",
+    "Не могли бы Вы помочь? Ваше мнение важно. Вместо «Maga szerint?» я вежливее спрашиваю: «Ön szerint?»"
+  ],
+  [
+    13,
+    1172,
+    "szerintem jobb",
+    "Szerintem jobb",
+    "Szerintem jobb lenne holnap megbeszélni. A kollégám nem ért egyet velem, inkább másik időpontot választ.",
+    "По-моему, лучше обсудить это завтра. Коллега не согласен со мной, он предпочитает выбрать другое время."
+  ],
+  [
+    13,
+    1171,
+    "nem ért egyet",
+    "nem ért egyet",
+    "Szerintem jobb lenne holnap megbeszélni. A kollégám nem ért egyet velem, inkább másik időpontot választ.",
+    "По-моему, лучше обсудить это завтра. Коллега не согласен со мной, он предпочитает выбрать другое время."
+  ],
+  [
+    13,
+    1175,
+    "inkább választ",
+    "inkább másik időpontot választ",
+    "Szerintem jobb lenne holnap megbeszélni. A kollégám nem ért egyet velem, inkább másik időpontot választ.",
+    "По-моему, лучше обсудить это завтра. Коллега не согласен со мной, он предпочитает выбрать другое время."
+  ],
+  [
+    15,
+    600,
+    "napi",
+    "napi",
+    "A napi tervemet beírom a naptáramba. Reggel a tusolás után tojásrántottát eszem.",
+    "Я записываю ежедневный план в свой календарь. Утром после душа ем яичницу-болтунью."
+  ],
+  [
+    15,
+    605,
+    "naptár",
+    "naptáramba",
+    "A napi tervemet beírom a naptáramba. Reggel a tusolás után tojásrántottát eszem.",
+    "Я записываю ежедневный план в свой календарь. Утром после душа ем яичницу-болтунью."
+  ],
+  [
+    15,
+    861,
+    "tusolás",
+    "tusolás",
+    "A napi tervemet beírom a naptáramba. Reggel a tusolás után tojásrántottát eszem.",
+    "Я записываю ежедневный план в свой календарь. Утром после душа ем яичницу-болтунью."
+  ],
+  [
+    15,
+    846,
+    "tojásrántotta",
+    "tojásrántottát",
+    "A napi tervemet beírom a naptáramba. Reggel a tusolás után tojásrántottát eszem.",
+    "Я записываю ежедневный план в свой календарь. Утром после душа ем яичницу-болтунью."
+  ],
+  [
+    15,
+    584,
+    "mos",
+    "mosok",
+    "A munka után ruhát mosok. Megeszem a vacsorámat, majd ledőlök az ágyra, és egy kicsit fekszem.",
+    "После работы стираю одежду. Съедаю ужин, затем ложусь на кровать и немного лежу."
+  ],
+  [
+    15,
+    545,
+    "megeszik (eszik) valamit",
+    "Megeszem",
+    "A munka után ruhát mosok. Megeszem a vacsorámat, majd ledőlök az ágyra, és egy kicsit fekszem.",
+    "После работы стираю одежду. Съедаю ужин, затем ложусь на кровать и немного лежу."
+  ],
+  [
+    15,
+    204,
+    "fekszik",
+    "fekszem",
+    "A munka után ruhát mosok. Megeszem a vacsorámat, majd ledőlök az ágyra, és egy kicsit fekszem.",
+    "После работы стираю одежду. Съедаю ужин, затем ложусь на кровать и немного лежу."
+  ],
+  [
+    16,
+    1043,
+    "lakást megnéz",
+    "megnézni a lakást",
+    "Szeretném megnézni a lakást. Az ablak felett lámpa van, a földön pedig egy kis szőnyeg.",
+    "Я хотел(а) бы осмотреть квартиру. Над окном лампа, а на полу небольшой ковёр."
+  ],
+  [
+    16,
+    210,
+    "felett",
+    "felett",
+    "Szeretném megnézni a lakást. Az ablak felett lámpa van, a földön pedig egy kis szőnyeg.",
+    "Я хотел(а) бы осмотреть квартиру. Над окном лампа, а на полу небольшой ковёр."
+  ],
+  [
+    16,
+    256,
+    "föld",
+    "földön",
+    "Szeretném megnézni a lakást. Az ablak felett lámpa van, a földön pedig egy kis szőnyeg.",
+    "Я хотел(а) бы осмотреть квартиру. Над окном лампа, а на полу небольшой ковёр."
+  ],
+  [
+    16,
+    269,
+    "galamb",
+    "galamb",
+    "A ház előtt egy galamb és egy csiga van. A kertben egy levél hever a földön.",
+    "Перед домом голубь и улитка. В саду на земле лежит лист растения."
+  ],
+  [
+    16,
+    88,
+    "csiga",
+    "csiga",
+    "A ház előtt egy galamb és egy csiga van. A kertben egy levél hever a földön.",
+    "Перед домом голубь и улитка. В саду на земле лежит лист растения."
+  ],
+  [
+    16,
+    506,
+    "levél",
+    "levél",
+    "A ház előtt egy galamb és egy csiga van. A kertben egy levél hever a földön.",
+    "Перед домом голубь и улитка. В саду на земле лежит лист растения."
+  ],
+  [
+    19,
+    730,
+    "Semmi különös.",
+    "Semmi különös",
+    "Semmi különös. Csak unatkozom. Szóval keresek valamit, ami tényleg érdekel.",
+    "Ничего особенного. Просто скучаю. Словом, ищу что-нибудь, что действительно меня интересует."
+  ],
+  [
+    19,
+    872,
+    "unatkozik",
+    "unatkozom",
+    "Semmi különös. Csak unatkozom. Szóval keresek valamit, ami tényleg érdekel.",
+    "Ничего особенного. Просто скучаю. Словом, ищу что-нибудь, что действительно меня интересует."
+  ],
+  [
+    19,
+    803,
+    "szóval",
+    "Szóval",
+    "Semmi különös. Csak unatkozom. Szóval keresek valamit, ami tényleg érdekel.",
+    "Ничего особенного. Просто скучаю. Словом, ищу что-нибудь, что действительно меня интересует."
+  ],
+  [
+    19,
+    15,
+    "ami",
+    "ami",
+    "Semmi különös. Csak unatkozom. Szóval keresek valamit, ami tényleg érdekel.",
+    "Ничего особенного. Просто скучаю. Словом, ищу что-нибудь, что действительно меня интересует."
+  ],
+  [
+    19,
+    827,
+    "tényleg",
+    "tényleg",
+    "Semmi különös. Csak unatkozom. Szóval keresek valamit, ami tényleg érdekel.",
+    "Ничего особенного. Просто скучаю. Словом, ищу что-нибудь, что действительно меня интересует."
+  ],
+  [
+    19,
+    574,
+    "Micsoda?",
+    "Micsoda",
+    "Micsoda? Ez igaz? Komolyan mondod? Ez igazán nagyszerű hír!",
+    "Что?! Это правда? Ты серьёзно? Это действительно замечательная новость!"
+  ],
+  [
+    19,
+    353,
+    "igaz",
+    "igaz",
+    "Micsoda? Ez igaz? Komolyan mondod? Ez igazán nagyszerű hír!",
+    "Что?! Это правда? Ты серьёзно? Это действительно замечательная новость!"
+  ],
+  [
+    19,
+    446,
+    "komolyan",
+    "Komolyan",
+    "Micsoda? Ez igaz? Komolyan mondod? Ez igazán nagyszerű hír!",
+    "Что?! Это правда? Ты серьёзно? Это действительно замечательная новость!"
+  ],
+  [
+    19,
+    354,
+    "igazán",
+    "igazán",
+    "Micsoda? Ez igaz? Komolyan mondod? Ez igazán nagyszerű hír!",
+    "Что?! Это правда? Ты серьёзно? Это действительно замечательная новость!"
+  ],
+  [
+    19,
+    599,
+    "nagyszerű",
+    "nagyszerű",
+    "Micsoda? Ez igaz? Komolyan mondod? Ez igazán nagyszerű hír!",
+    "Что?! Это правда? Ты серьёзно? Это действительно замечательная новость!"
+  ],
+  [
+    22,
+    577,
+    "mindenhol",
+    "Mindenhol",
+    "Mindenhol kerestem, de semmilyen iratot nem találtam. A táska sincs itt, a kulcs se.",
+    "Я искал(а) везде, но не нашёл/нашла никаких документов. Сумки здесь тоже нет, ключа тоже."
+  ],
+  [
+    22,
+    731,
+    "semmilyen",
+    "semmilyen",
+    "Mindenhol kerestem, de semmilyen iratot nem találtam. A táska sincs itt, a kulcs se.",
+    "Я искал(а) везде, но не нашёл/нашла никаких документов. Сумки здесь тоже нет, ключа тоже."
+  ],
+  [
+    22,
+    737,
+    "sincs",
+    "sincs",
+    "Mindenhol kerestem, de semmilyen iratot nem találtam. A táska sincs itt, a kulcs se.",
+    "Я искал(а) везде, но не нашёл/нашла никаких документов. Сумки здесь тоже нет, ключа тоже."
+  ],
+  [
+    22,
+    726,
+    "se",
+    "se",
+    "Mindenhol kerestem, de semmilyen iratot nem találtam. A táska sincs itt, a kulcs se.",
+    "Я искал(а) везде, но не нашёл/нашла никаких документов. Сумки здесь тоже нет, ключа тоже."
+  ],
+  [
+    22,
+    705,
+    "rendőrség",
+    "rendőrségen",
+    "A rendőrségen egy másik személy táskáját mutatták meg. Megkérdezték, hogy az enyém-e.",
+    "В полиции мне показали сумку другого человека и спросили, моя ли она."
+  ],
+  [
+    22,
+    777,
+    "személy",
+    "személy",
+    "A rendőrségen egy másik személy táskáját mutatták meg. Megkérdezték, hogy az enyém-e.",
+    "В полиции мне показали сумку другого человека и спросили, моя ли она."
+  ],
+  [
+    24,
+    512,
+    "lovaglás",
+    "lovaglásra",
+    "A hétvégén lovaglásra megyünk, utána pihenés lesz. Nekem ez sokkal jobb, mint egész nap unatkozni.",
+    "На выходных мы поедем на конную прогулку, затем будет отдых. Для меня это гораздо лучше, чем скучать весь день."
+  ],
+  [
+    24,
+    668,
+    "pihenés",
+    "pihenés",
+    "A hétvégén lovaglásra megyünk, utána pihenés lesz. Nekem ez sokkal jobb, mint egész nap unatkozni.",
+    "На выходных мы поедем на конную прогулку, затем будет отдых. Для меня это гораздо лучше, чем скучать весь день."
+  ],
+  [
+    24,
+    673,
+    "pizzéria",
+    "pizzériába",
+    "Lehet, hogy esni fog az eső. A pizzériába megyünk, hogy ne maradjunk le a közös vacsoráról.",
+    "Возможно, пойдёт дождь. Мы пойдём в пиццерию, чтобы не пропустить общий ужин."
+  ],
+  [
+    24,
+    1185,
+    "lemarad valamiről",
+    "maradjunk le a közös vacsoráról",
+    "Lehet, hogy esni fog az eső. A pizzériába megyünk, hogy ne maradjunk le a közös vacsoráról.",
+    "Возможно, пойдёт дождь. Мы пойдём в пиццерию, чтобы не пропустить общий ужин."
+  ],
+  [
+    39,
+    706,
+    "repülőgépmodell",
+    "repülőgépmodellt",
+    "Egy repülőgépmodellt szeretnék venni a kisfiamnak, a másik gyerek egy sportautó makettjét kéri. A képeslapra azt írom: sok puszi!",
+    "Я хотел(а) бы купить сыну модель самолёта, а другой ребёнок просит модель спортивной машины. На открытке пишу: целую!"
+  ],
+  [
+    39,
+    749,
+    "sportautó",
+    "sportautó",
+    "Egy repülőgépmodellt szeretnék venni a kisfiamnak, a másik gyerek egy sportautó makettjét kéri. A képeslapra azt írom: sok puszi!",
+    "Я хотел(а) бы купить сыну модель самолёта, а другой ребёнок просит модель спортивной машины. На открытке пишу: целую!"
+  ],
+  [
+    39,
+    690,
+    "puszi",
+    "puszi",
+    "Egy repülőgépmodellt szeretnék venni a kisfiamnak, a másik gyerek egy sportautó makettjét kéri. A képeslapra azt írom: sok puszi!",
+    "Я хотел(а) бы купить сыну модель самолёта, а другой ребёнок просит модель спортивной машины. На открытке пишу: целую!"
+  ],
+  [
+    42,
+    875,
+    "úr",
+    "urat",
+    "Kérem, hívja vissza Kovács urat, amint lehet. Komoly ügyről van szó.",
+    "Пожалуйста, перезвоните господину Ковачу, как только сможете. Речь идёт о серьёзном деле."
+  ],
+  [
+    42,
+    1191,
+    "amint lehet",
+    "amint lehet",
+    "Kérem, hívja vissza Kovács urat, amint lehet. Komoly ügyről van szó.",
+    "Пожалуйста, перезвоните господину Ковачу, как только сможете. Речь идёт о серьёзном деле."
+  ],
+  [
+    42,
+    445,
+    "komoly",
+    "Komoly",
+    "Kérem, hívja vissza Kovács urat, amint lehet. Komoly ügyről van szó.",
+    "Пожалуйста, перезвоните господину Ковачу, как только сможете. Речь идёт о серьёзном деле."
+  ],
+  [
+    42,
+    821,
+    "tele",
+    "tele",
+    "Azt mondta, hogy tele van a busz, ezért sokszor kell várnia. Sajnos ma lemaradt a találkozóról.",
+    "Он(а) сказал(а), что автобус переполнен, поэтому часто приходится ждать. К сожалению, сегодня он(а) пропустил(а) встречу."
+  ],
+  [
+    42,
+    743,
+    "sokszor",
+    "sokszor",
+    "Azt mondta, hogy tele van a busz, ezért sokszor kell várnia. Sajnos ma lemaradt a találkozóról.",
+    "Он(а) сказал(а), что автобус переполнен, поэтому часто приходится ждать. К сожалению, сегодня он(а) пропустил(а) встречу."
+  ]
+];
+ const remainingTermsRecall=[
+  [
+    238,
+    7,
+    5,
+    "к парикмахеру"
+  ],
+  [
+    310,
+    7,
+    5,
+    "без пятнадцати девять"
+  ],
+  [
+    218,
+    7,
+    5,
+    "полчаса"
+  ],
+  [
+    1043,
+    25,
+    16,
+    "осмотреть квартиру"
+  ],
+  [
+    210,
+    25,
+    16,
+    "над окном"
+  ],
+  [
+    256,
+    25,
+    16,
+    "на полу"
+  ],
+  [
+    512,
+    40,
+    24,
+    "верховую езду"
+  ],
+  [
+    668,
+    40,
+    24,
+    "отдых"
+  ]
+];
+ assert.equal(remainingTermsModels.length,90);
+ assert.equal(new Set(remainingTermsModels.map(r=>r[1])).size,90);
+ for(const [lesson,index,head,form,hu,ru] of remainingTermsModels){
+  assert.equal(base[index][0],head);
+  const pair=courses.A2[lesson-1].grammarTable.find(r=>r[0]===hu&&r[1]===ru);
+  assert(pair&&inText(form,hu),head+' exact remaining term model form');
+  evidence(index,lesson,'reviewed-active-model',form,[pair]);
+  (byEntry[index].reviewedActiveWave??=[]).push({lesson,form,hu,ru});
+  (byEntry[index].reviewedRemainingTermsWave??=[]).push({lesson,form,hu,ru});
+ }
+ assert.equal(remainingTermsRecall.length,8);
+ for(const [index,later,earlier,prompt] of remainingTermsRecall){
+  const source=byEntry[index].senseEvidence?.find(x=>x.kind==='reviewed-active-model'&&x.lesson===earlier);
+  const target=courses.A2[later-1].composition[1];
+  assert(source&&earlier<later&&target.includes('Короткая проверка памяти')&&target.includes('прежде чем смотреть на примеры')&&target.includes(prompt),byEntry[index].head+' earlier model and later prompt');
+  (byEntry[index].laterRecall??=[]).push({earlier,later,prompt,hu:source.hu,ru:source.ru,beforeExamples:true,sourceKind:'reviewed-context-transfer'});
+ }
+ console.error('PASS: 90 exact remaining term model links and 8 later transfer prompt links.');
  const rows=byEntry.slice(0,1200);
  // Recalculate the previously reported raw union with the reviewed active-wave inflections included.
  report.base.cardContextOrReviewed=rows.filter(r=>r.required.length||r.optional.length||r.context.length||r.reviewed||r.reviewedProduction||r.reviewedMiddleProduction||r.reviewedExistingActive||r.reviewedExistingContext||r.reviewedPriorPairs?.length||r.reviewedActiveWave?.length).length;
@@ -9435,6 +10226,7 @@ if(!process.env.A2_VOCAB_SOURCE){
   cleanHeadwordCardOrContext:rows.filter(r=>r.required.length||r.optional.length||r.cleanContext.length).length,
   confirmedBilingualSense:rows.filter(r=>r.senseEvidence?.length).length,
   confirmedActiveModelSense:rows.filter(r=>r.senseEvidence?.some(e=>e.kind==='reviewed-active-model')).length,
+  reviewedRemainingTermsWaveRows:rows.filter(r=>r.reviewedRemainingTermsWave?.length).length,
   reviewedCultureWaveRows:rows.filter(r=>r.reviewedCultureWave?.length).length,
   reviewedCommonUsageWaveRows:rows.filter(r=>r.reviewedCommonUsageWave?.length).length,
   reviewedDailyLifeWaveRows:rows.filter(r=>r.reviewedDailyLifeWave?.length).length,
