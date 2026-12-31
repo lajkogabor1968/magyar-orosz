@@ -1,3 +1,4 @@
+import {reviewedReadingWritingSource} from './a2-integrated-test-source.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
@@ -21,7 +22,7 @@ for(const u of [...units.slice(0,43),...core.map((lesson,i)=>({lesson,id:coreIds
  assert(a.options.every(nonempty));assert(Number.isInteger(a.answer)&&a.answer>=0&&a.answer<3);
  assert(nonempty(a.q)&&nonempty(a.explanation));
 }
-const shared=read('lesson-book.js');
+const shared=reviewedReadingWritingSource(read('lesson-book.js'));
 const anchor=" const id=window.A2Units?.[lessonIndex-3]?.id;\n const reading=window.A2IndependentReading?.[id];";
 const updated=" const id=lessonIndex<3?'core-'+(lessonIndex+1):window.A2Units?.[lessonIndex-3]?.id;\n const reading=window.A2IndependentReading?.[id];";
 const baseline=shared.replace(updated,anchor);
