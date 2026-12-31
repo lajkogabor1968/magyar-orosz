@@ -212,7 +212,7 @@ assert.equal(story.check.a[story.check.ok],'ezért');
 const family=units.find(u=>u.id==='family-possessive');
 assert.match(family.lesson.bridge,/Van testvéred.*a testvérem.*a testvéreim/);
 assert.match(family.lesson.grammar[1],/barátom.*barátaim.*-i-.*-m.*Két testvérem van/);
-assert.match(family.lesson.composition[1],/пять предложений.*две формы на -im.*По желанию, устно: 1\).*2\).*3\)/);
+assert.match(family.lesson.composition[1],/пять предложений.*две формы со значением «мои».*testvéreim \(-eim\).*barátaim \(-aim\).*По желанию, устно: 1\).*2\).*3\)/);
 const familyInvite=family.lesson.composition[2].split(' / ');
 assert.equal(familyInvite.length,5);
 assert.match(familyInvite[1],/A nagymamám főz/);

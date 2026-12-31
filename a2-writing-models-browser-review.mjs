@@ -100,6 +100,17 @@ try{await Promise.all([320,820].flatMap(width=>groups.map(async(selected,lane)=>
     await activate(p.locator('#integratedCompositionCheck'));
     assert.match(await p.locator('#integratedCompositionFeedback').textContent(),/Исправьте отмеченные пункты/);
     const valid='Tegnap Budapesten jártam. Találkoztam egy barátommal. Együtt ebédeltünk. Sétáltunk a Duna mellett. Este hazamentem. Ma korán keltem fel. Magyarul tanulok. Holnap dolgozni fogok. Szeretnék új helyeket megismerni. Jó élmény volt.';
+    if(n===46){
+     const sentences=valid.match(/[^.!?]+[.!?]+/g).map(s=>s.trim());
+     await input.fill(sentences.slice(0,7).join(' '));
+     await activate(p.locator('#integratedCompositionCheck'));
+     assert.match(await p.locator('#integratedCompositionFeedback').textContent(),/Предложений: 7 \/ 8/);
+     assert.equal(await p.locator('#integratedStepNext').isDisabled(),true);
+     await input.fill(sentences.slice(0,8).join(' '));
+     await activate(p.locator('#integratedCompositionCheck'));
+     assert.match(await p.locator('#integratedCompositionFeedback').textContent(),/Предложений: 8 \/ 8/);
+     assert.equal(await p.locator('#integratedStepNext').isEnabled(),true);
+    }
     await input.fill(valid);
     await activate(p.locator('#integratedCompositionCheck'));
     assert.match(await p.locator('#integratedCompositionFeedback').textContent(),/✓ Формальные условия выполнены.*не полная оценка грамматики и содержания/);
