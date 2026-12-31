@@ -1,7 +1,8 @@
+import {reviewedReadingWritingSource} from './a2-integrated-test-source.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {applyA2WritingModelsReview,gitBlobSha} from './a2-writing-models-januari-review.mjs';
-const actual=readFileSync(new URL('./lesson-book.js',import.meta.url),'utf8');
+const actual=reviewedReadingWritingSource(readFileSync(new URL('./lesson-book.js',import.meta.url),'utf8'));
 const approved=[process.env.A2_WRITING_MODELS_BASE_SHA||'086676a370ebf19d8f33ca80678e007c5d078848','e7bb1b099377ef0801b8cabfa20991cadc29cef0'];
 const oldHint=" hints.textContent=level==='A2'?'Примеры начала предложений:':'Примеры начала предложений: '+l.composition[2];";
 const newHint=" hints.textContent=level==='A2'?'Анна: 1. Попробуйте написать текст самостоятельно. 2. Если нужно, откройте примеры. 3. Сравните с ними свой текст.':'Примеры начала предложений: '+l.composition[2];";
