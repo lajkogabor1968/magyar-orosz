@@ -9,7 +9,7 @@ try{await Promise.all([390,820].map(async width=>{
  await c.addInitScript(()=>{const Native=window.Audio;window.auditAudio=[];function Observed(...args){const a=new Native(...args);for(const type of ['playing','ended','error'])a.addEventListener(type,()=>window.auditAudio.push({src:String(args[0]),type,time:a.currentTime,duration:a.duration}));return a;}Observed.prototype=Native.prototype;window.Audio=Observed;});
  const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
  await p.goto(origin+'index.html',{waitUntil:'domcontentloaded'});
- const credit=p.locator('.teacher-credit');assert.equal(await credit.textContent(),'Курс венгерского языка под методическим руководством опытного педагога (Lajkó Gábor Mesterpedagógus, Венгрия).');assert(await credit.isVisible());console.log('CREDIT PASS',width);
+ const credit=p.locator('.teacher-credit');assert.equal(await credit.textContent(),'Курс венгерского языка под методическим руководством опытного педагога (Lajkó Gábor, Mesterpedagógus, Венгрия).');assert(await credit.isVisible());console.log('CREDIT PASS',width);
  await p.goto(origin+'a1-szokincs-trener.html?mode=route',{waitUntil:'domcontentloaded'});
  await p.waitForFunction(()=>window.MAGYAR_OROSZ_DATA?.A1?.some(r=>r[0]==='báty'));
  await p.evaluate(()=>{const rows=window.MAGYAR_OROSZ_DATA.A1;const mastered=Object.fromEntries(rows.filter(r=>r[0]!=='báty').map(r=>[JSON.stringify([r[0].normalize('NFC').trim().toLocaleLowerCase('hu-HU'),r[1].normalize('NFC').trim()]),{typedVerified:true,due:Date.now()+864000000}]));localStorage.setItem('magyarorosz.a1-coverage-trainer-senses.v1',JSON.stringify(mastered));});

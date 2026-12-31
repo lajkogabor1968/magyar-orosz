@@ -15,7 +15,7 @@ const m=env.window.TanuloElevenLabsPilot.clips;
 assert.equal(m[JSON.stringify(['female','báty'])],'audio/elevenlabs/f540e554a68893abae0d8a6d8e591bed.mp3');
 assert.equal(m[JSON.stringify(['female','bátya'])],'audio/elevenlabs/4a059ef8c7b0914b3bc748b59006ad3e.mp3');
 const clip=fs.readFileSync(new URL(m[JSON.stringify(['female','báty'])],import.meta.url));assert.equal(createHash('sha1').update('blob '+clip.length+'\0').update(clip).digest('hex'),'419a7b03e742bfa6dbc97a9d839cf6d03016b90b');
-assert(read('index.html').includes('<p class="teacher-credit">Курс венгерского языка под методическим руководством опытного педагога (Lajkó Gábor Mesterpedagógus, Венгрия).</p>'));
+assert(read('index.html').includes('<p class="teacher-credit">Курс венгерского языка под методическим руководством опытного педагога (Lajkó Gábor, Mesterpedagógus, Венгрия).</p>'));
 const historyEnv={window:{}};vm.runInNewContext(read('a1-sense-history.js'),historyEnv);
 const oldKey=JSON.stringify(['bátya','старший брат']),newKey=JSON.stringify(['báty','старший брат']),old={typedVerified:true,due:123,correct:4},other={x:1};
 const original={[oldKey]:old,other},migrated=historyEnv.window.TanmuhelyA1SenseHistory(original);
