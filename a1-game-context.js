@@ -443,7 +443,7 @@ window.TanmuhelyA1GameFallback=[
         "translation": "Папа дома."
       },
       {
-        "hu": "bátya",
+        "hu": "báty",
         "ru": "старший брат",
         "example": "Ez a bátyám, Tamás.",
         "translation": "Это мой старший брат Тамаш."

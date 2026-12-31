@@ -202,7 +202,7 @@ window.TanmuhelyA1TopicSupplements={
       "Папа дома."
     ],
     [
-      "bátya",
+      "báty",
       "старший брат",
       "Ez a bátyám, Tamás.",
       "Это мой старший брат Тамаш."
