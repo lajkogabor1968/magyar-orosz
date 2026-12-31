@@ -11,3 +11,20 @@ export async function revealA2WritingModels(page){
  assert.equal(await disclosure.getAttribute('open'),'');
  assert.equal(await firstHu.isVisible(),true);
 }
+
+// Older renderer: all text in the prompt. January split renderer: explicitly
+// reveal optional instructions before verifying historical recall text.
+export async function revealA2CompositionInstructions(page){
+ const prompt=page.locator('#integratedCompositionPrompt');
+ await prompt.waitFor({state:'visible'});
+ const required=await prompt.textContent(),optional=page.locator('details#a2CompositionOptional');
+ if(!await optional.count())return required;
+ const text=optional.locator(':scope > p');
+ if(await optional.getAttribute('open')===null){
+  assert.equal(await text.isVisible(),false,'Optional instructions should initially be concealed');
+  const summary=optional.locator(':scope > summary');
+  await summary.focus();await summary.press('Enter');
+ }
+ assert.equal(await text.isVisible(),true,'Historical recall remains available by choice');
+ return required+' '+await text.textContent();
+}

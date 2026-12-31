@@ -1,4 +1,4 @@
-import {revealA2WritingModels} from './a2-writing-test-helper.mjs';
+import {revealA2WritingModels,revealA2CompositionInstructions} from './a2-writing-test-helper.mjs';
 import {chromium} from 'playwright';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -38,8 +38,8 @@ try {
     await open(n,'composition');
     const before=await snap(),visible=p.locator('#integratedCompositionPrompt');
     await visible.waitFor({state:'visible'});
-    assert.ok((await visible.textContent()).includes(prompt));
-    assert.match(await visible.textContent(),/по желанию, без оценки/);
+    assert.ok((await revealA2CompositionInstructions(p)).includes(prompt));
+    assert.match(await revealA2CompositionInstructions(p),/по желанию, без оценки/);
     await revealA2WritingModels(p);
     const pairs=p.locator('#a2WritingModels .a2-learning-pair');
     assert.equal(await pairs.count(),8);

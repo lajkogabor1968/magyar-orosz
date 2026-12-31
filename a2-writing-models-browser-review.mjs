@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {chromium} from 'playwright';
-import {revealA2WritingModels} from './a2-writing-test-helper.mjs';
+import {revealA2WritingModels,revealA2CompositionInstructions} from './a2-writing-test-helper.mjs';
 const folder=path.resolve(process.env.A2_REVIEW_DIR||'.')+path.sep;
 const book=fs.readFileSync(folder+'lesson-book.js','utf8');
 assert(book.includes("const models=el('details');models.id='a2WritingModels';"),'Run against explicitly prepared candidate');
@@ -64,7 +64,7 @@ try{await Promise.all([320,820].flatMap(width=>groups.map(async(selected,lane)=>
    assert.equal(await panel.count(),1);assert.equal(await panel.getAttribute('open'),null);
    assert.equal(await summary.textContent(),'Показать примеры (по желанию)');
    assert.match(await p.locator('#integratedCompositionHints').textContent(),/Анна: 1\..*2\..*3\./);
-   assert.ok((await p.locator('#integratedCompositionPrompt').textContent()).includes(l.composition[1]));
+   assert.ok((await revealA2CompositionInstructions(p)).includes(l.composition[1]));
    assert.equal(await input.inputValue(),drafts['A2:'+(n-1)]);
    assert.equal(await input.isEditable(),true);
    assert.equal(await models.count(),hu.length);

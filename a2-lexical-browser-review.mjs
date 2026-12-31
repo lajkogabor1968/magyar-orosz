@@ -1,4 +1,4 @@
-import {revealA2WritingModels} from './a2-writing-test-helper.mjs';
+import {revealA2WritingModels,revealA2CompositionInstructions} from './a2-writing-test-helper.mjs';
 import {chromium} from 'playwright';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -63,7 +63,7 @@ try{
   const ru=row.locator('details > p[lang=ru]').first();assert.equal(await ru.isVisible(),false);
   await row.locator('details > summary').first().press('Enter');await ru.waitFor({state:'visible'});
   await open(chain.late,'composition');
-  const prompt=p.locator('#integratedCompositionPrompt');assert.ok((await prompt.textContent()).includes(late.lesson.composition[1]));
+  const prompt=p.locator('#integratedCompositionPrompt');assert.ok((await revealA2CompositionInstructions(p)).includes(late.lesson.composition[1]));
   assert.match(late.lesson.composition[1],/По желанию, устно: 1\).*2\).*3\)/);
   assert.ok(late.lesson.composition[1].includes('уроке '+chain.early)||late.lesson.composition[1].includes('урока '+chain.early));
   await model(late,chain.lateModel);

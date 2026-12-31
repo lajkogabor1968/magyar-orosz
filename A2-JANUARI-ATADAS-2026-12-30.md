@@ -66,3 +66,14 @@ node a2-listening-navigation-januari-review.mjs /tmp/a2-book.js /tmp/a2-book-lis
 ```
 
 6/6 végső célzott stop/404/retry/panel/lépés, 2/2 konkurens hang helyesen folytatódik, 2/2 A1 kontroll, végső teljes playback 92/92. Közös hangmotor, A1, kötelező pontok, text keys és mentések változatlanok. Nem merge, nem élesítés, 0 új hang/kredit. [Részletes hang QA](A2-HALLAS-LEJATSZAS-2026-12-30.md). A course-review adapter 38892b1d59f427cc1f83eaad8ca5350554d2723a változatlan, teljes integrációs CI továbbra szükséges.
+
+## 2026-12-31 08:20 – ötödik A2-only integrátori recept: fő instrukció és opcionális ismétlés
+
+A 46 eredeti instrukció szövege veszteség nélkül tagolva (28 998 → 11 870 azonnal látható karakter, nem számítva a panelcímeket); önkéntes beszéd/recall alapból zárt „Дополнительно: устная практика и повторение (по желанию)” panelben, magyar minta külön zárt. Az előző három könyvrecept után:
+
+```sh
+node a2-writing-instructions-januari-review.mjs /tmp/a2-book-listening.js /tmp/a2-book-instructions.js c307fa251e527dbbbb842a0b555c1a75692c5201
+# -> 5fa442250ab64218e10c497102b2d9c82b609469
+```
+
+92/92 teljes új panelpróba, 4/4 válaszadás panel nélkül, 2/2 azonos dokumentumon leckeváltás, 2/2 A1 kontroll, 10/10 adaptált minta-retake; 46/46 pontos szöveg visszaállítás. [Részletes QA](A2-INSTRUKCIO-TERHELES-2026-12-31.md). A course-review adapter, A1, pont/ID/mentés, min=5/8, HU audio és minden új/korábbi A2 adat megmaradt. Nem merge, 0 új hang/kredit.

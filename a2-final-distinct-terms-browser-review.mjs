@@ -1,4 +1,4 @@
-import {revealA2WritingModels} from './a2-writing-test-helper.mjs';
+import {revealA2WritingModels,revealA2CompositionInstructions} from './a2-writing-test-helper.mjs';
 import {chromium} from 'playwright';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -79,8 +79,8 @@ try {
     }
     if([33, 44, 45].includes(n)){
      await open(n,'composition');const prompt=p.locator('#integratedCompositionPrompt');await prompt.waitFor({state:'visible'});
-     assert.ok((await prompt.textContent()).includes(u.lesson.composition[1]));
-     assert.match(await prompt.textContent(),/Короткая проверка памяти.*по желанию, без оценки.*прежде чем смотреть на примеры/);
+     assert.ok((await revealA2CompositionInstructions(p)).includes(u.lesson.composition[1]));
+     assert.match(await revealA2CompositionInstructions(p),/Короткая проверка памяти.*по желанию, без оценки.*прежде чем смотреть на примеры/);
      await revealA2WritingModels(p);
      const models=p.locator('#a2WritingModels .a2-learning-pair');
      const expected=u.lesson.composition[2].split(/\s+\/\s+/);
