@@ -11,8 +11,14 @@ courses.A2.push(...env.window.A2Units.map(u=>u.lesson));assert.equal(courses.A2.
 const rowSource=book.match(/function rowsFor\(lessonIndex,level\)\{[\s\S]*?\nreturn result\}/)?.[0];
 assert(rowSource,'Runtime card renderer changed; review manually');
 const rowsFor=runInNewContext(rowSource+';rowsFor',{window:env.window,courses});
-const base=read('course-review.js'),baseSha=gitBlobSha(base);
+const installed=read('course-review.js');
+const adapter="    // A2-only teacher-reviewed inflected forms for the existing late recall.\n    const reviewed=window.A2ReviewedSpacedForms?.variant(id,task,step);\n    if(reviewed)return reviewed;\n";
+const integrated=gitBlobSha(installed)==='38892b1d59f427cc1f83eaad8ca5350554d2723a';
+if(integrated)assert.equal(installed.split(adapter).length,2);
+const base=integrated?installed.replace(adapter,''):installed,baseSha=gitBlobSha(base);
+if(integrated)assert.equal(baseSha,'ff9839d6725a4c4b3d29123a7634ebeb9cbfdc38');
 const candidate=applyA2SpacedContextReview(base,baseSha);
+if(integrated)assert.equal(candidate,installed,'The exact tested candidate is installed');
 assert.equal(candidate.replace(/    \/\/ A2-only teacher-reviewed[^\n]*\n    const reviewed=window\.A2ReviewedSpacedForms\?\.variant\(id,task,step\);\n    if\(reviewed\)return reviewed;\n/,''),
  base,'Only a three-line A2 adapter may differ in the candidate');
 assert.throws(()=>applyA2SpacedContextReview(base+'\n',baseSha));
