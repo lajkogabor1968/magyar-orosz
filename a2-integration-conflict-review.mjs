@@ -83,9 +83,15 @@ assert(a1plus.includes('На третьем этаже, рядом с лифто
 a1plus=one(a1plus,'src="audio/elevenlabs-pilot.js?v=20261202-a1-1"','src="audio/elevenlabs-pilot.js?v='+tag+'"');
 assert(show(main,'a1plus.html').includes('src="audio/elevenlabs-pilot.js?v=20261231-baty"'));
 assert(a1plus.includes('На третьем этаже, рядом с лифтом.'));
+const map=one(show(base,'tanulasi-terkep.html'),'src="a2-guided-lessons.js?v=20261227-a2-integrated2"','src="a2-guided-lessons.js?v='+tag+'"');
+const legacyA2=one(show(claude,'a2.html'),'src="audio/elevenlabs-pilot.js?v=20261202-a1-1"','src="audio/elevenlabs-pilot.js?v='+tag+'"');
+// Existing route test pins the old cache string (even when all routes work).
+// The scratch copy pins the NEW identical cache tag for both index and map.
+const routeTest=show(a2,'verify-a2-complete-path.mjs').replaceAll('a2-guided-lessons.js?v=20261227-a2-integrated2','a2-guided-lessons.js?v='+tag);
+assert.equal(routeTest.split('a2-guided-lessons.js?v='+tag).length,3);
 const drillTest=show(a2,'verify-a2-claude-grammar.mjs');
 assert(drillTest.includes('rows.length === 4 || rows.length === 8'));
 assert(show(claude,'verify-a2-claude-grammar.mjs').includes('flat().length, 184'));
 mkdirSync(dir);mkdirSync(join(dir,'audio'));
-for(const [p,s] of Object.entries({'data.js':data,'index.html':index,'audio/elevenlabs-pilot.js':manifest,'a1plus.html':a1plus,'verify-a2-claude-grammar.mjs':drillTest})){write(p,s);console.log(p,sha(s));}
+for(const [p,s] of Object.entries({'data.js':data,'index.html':index,'audio/elevenlabs-pilot.js':manifest,'a1plus.html':a1plus,'a2.html':legacyA2,'tanulasi-terkep.html':map,'verify-a2-complete-path.mjs':routeTest,'verify-a2-claude-grammar.mjs':drillTest})){write(p,s);console.log(p,sha(s));}
 console.log('PASS: #60 all '+changedA2+' A2 rows retained; exact main A1 row; '+Object.keys(union.clips).length+' union keys, '+files.size+' MP3 paths, 19 untouched tracks, one contextual anya choice; '+assets.length+' cache references; exact script list. Candidate only, no branch merge.');
