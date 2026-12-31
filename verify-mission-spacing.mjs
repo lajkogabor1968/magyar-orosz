@@ -46,7 +46,7 @@ try{
    localStorage.setItem(key,JSON.stringify({version:1,next:3,doneDays:4,mission:{day:day0,index:0,cursor:1,answers:[0],variant:1},mistakes:{[id+':1']:more,[id+':2']:less,[id+':4']:legacy}}));
   },{key,id,day0});
   await open('index.html?level='+level);
-  await workshopPanel(page,'review');await page.locator('#homeReview > summary').click();
+  await workshopPanel(page,'review');await page.locator('#homeReview[open]').waitFor({state:'visible'});
   const link=page.locator('a[href="'+reviewUrl+'"]');
   assert.match(await link.textContent(),/ · 2$/);
   await link.click();
