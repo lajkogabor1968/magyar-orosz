@@ -90,3 +90,22 @@ node a2-grammar-examples-januari-review.mjs /tmp/a2-book-instructions.js /tmp/a2
 A pontos `a2-grammar-primary-prefixes.json` a #56 forrásból, eltérésnél fail-open (minden példa látható). Form adapter 38892b1d59f427cc1f83eaad8ca5350554d2723a változatlan. [Részletes QA](A2-NYELVTANI-PELDA-TERHELES-2026-12-31.md).
 
 **Main 57857ad9f05cb63ab9efbf17d6c43e8a916beae0**: Gábor külön kérte a „bátya”→„báty” címszót és a főoldali orosz Lajkó Gábor Mesterpedagógus feliratot. Pontos #58 női báty MP3 f540e554a68893abae0d8a6d8e591bed (blob 419a7b03e742bfa6dbc97a9d839cf6d03016b90b), a végső anya megőrizve. A main konkrét egy A1 data.js címszó-cserét és history/adaptive kompatibilis aliasokat, A1 forrásokat és teacher-creditet megőrizni a scratch integrációban; a #60 teljes data.js A2 fordításjavításait nem írjuk felül. 0 új hang/kredit, nem januári merge.
+
+
+## 2026-12-31 11:20 – pontos konfliktusfeloldási recept és kombinált utópróba
+
+A #56/57/58/59/60 és main fejeket ellenőriztem, a #56 CI 52573877855 még failure. Szimulált Git: #56 + #57 (369564f3) ütközésmentes tree `4fe8b9728c3608782378462f0606d1b172d46be6`; #57 + #60 egy add/add konfliktus `verify-a2-claude-grammar.mjs`, ahol a #57 184/368 kompatibilis változata (8a166a2...) a megőrzendő. #58+#59 konfliktus: manifest és index; #56+main konfliktus: manifest, data.js, index. A standard merge **nem** elég.
+
+Az új [a2-integration-conflict-review.mjs](a2-integration-conflict-review.mjs) (`6db54122acfbbd3e222990dd3c98cb209e305e67`) a hat pontos commitból, új üres könyvtárba elkészíti a nyolc SHA-ellenőrzött jelöltet; az ágakon **nem** módosítja a közös forrásokat. Futtatás a repo helyi másolatában, az ott rögzített hat ref letöltése után:
+
+```sh
+node a2-integration-conflict-review.mjs /tmp/januari-konfliktus-jelolt
+```
+
+- `data.js` 517bda2e0fb775f45e29c54c9170c76adcfda6ff: #60 **mind a 32 A2 sora** és összes többi adata érintetlen; egyetlen A1 címszó a main pontos báty javítása. A main teljes A2 adata nem kerül vissza.
+- `audio/elevenlabs-pilot.js` e55c74ac61f2c4f829995ae59c30c59ef9d66a51: 8786 kulcs, a négy Git fa 9195 egyedi MP3 útvonala (útvonal-azonosság esetén blob is egyezik), minden hivatkozott fájl megvan a forrásfák uniójában, 19 track byte-tartalom szerint azonos, egyetlen engedett eltérés a végső contextual anya. Régi bátya és pontos báty is megvan. Nem hanggenerálás és nem független fonetikai lektor.
+- `index.html` 64d7e20a9ee61b6163065c26d6053a36a02e80d6: #56 eredeti script-sorrend, vesszős main teacher credit, 11 friss cache-hivatkozás. `tanulasi-terkep.html` 7ea4c845a8bcb156a788da3c7da5fdedfdc5cd42 ugyanazon új A2 guided cache; `a2.html` 181b0e693343284b86465c4a660dd99fe00a5759 és `a1plus.html` a57978a7ad5e1f6d761c4613e33e253f8324938c a #60 javított tartalmával és friss manifest hivatkozással.
+- Valós új integrációs regresszió: `verify-a2-complete-path.mjs` régi cache stringhez kötött, a friss jelölttel bukott; az elkülönített tesztjelölt (6a092301b64bcc3df1861687717fea1dbd5afc27) mindkét oldalon pontosan az új közös címkét követeli. A javítás után 45 A2 és 45 A1 transfer kapcsolat és mind a 46 lecke szerkezete sikeres. A #60 hiányos mondatok, #57 368 grammar sprint és main báty/legacy mentés Node teszt sikeres.
+- Elkülönített **kombinált** 6/6 Chromium: A1 főoldal és báty exact native playback 390/820 (2/2); A2 #2 és #46 320/820 normál hatlépéses út (4/4, 32/32 helyes szóválasz, visszatérés és best=100%). Valós böngésző, szintetikus profil; a hat A2-only recept 41cf57b94e1d2de8a9ecafc31e8dced82491e397, course-review 38892b1d59f427cc1f83eaad8ca5350554d2723a; a négy manifest teljes uniója és #60/main targeted javítások ugyanabban a scratch jelöltben. A két A1 audio-clipet pontos helyi Git fájlokból szolgáltuk ki, nem a teljes 9195 fájlt. A teljes kombinált CI, minden közvetlen régi HTML cache-felülvizsgálata, fizikai mobil és független magyar/orosz lektor/pilot továbbra nyitott.
+
+Következő: a friss integrációs visszajelzések alapján a #56 CI ténylegesen fennmaradt A2 review-panel regressziójának elkülönített, érdemi javítása; ne ismételd a már lezárt teljes A2 lecke/hallás/grammatika auditokat. A teljes integrátori egyesítést külön kell végrehajtani, új kreditet, élesítést, közös runtime-írást nem indítottam.
