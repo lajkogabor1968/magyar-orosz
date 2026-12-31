@@ -77,3 +77,16 @@ node a2-writing-instructions-januari-review.mjs /tmp/a2-book-listening.js /tmp/a
 ```
 
 92/92 teljes új panelpróba, 4/4 válaszadás panel nélkül, 2/2 azonos dokumentumon leckeváltás, 2/2 A1 kontroll, 10/10 adaptált minta-retake; 46/46 pontos szöveg visszaállítás. [Részletes QA](A2-INSTRUKCIO-TERHELES-2026-12-31.md). A course-review adapter, A1, pont/ID/mentés, min=5/8, HU audio és minden új/korábbi A2 adat megmaradt. Nem merge, 0 új hang/kredit.
+
+## 2026-12-31 08:36 – hatodik A2-only recept, opcionális nyelvtani példák
+
+A #56 43 bővített leckéjének eredeti 141 sora pontos prefix, #57 516 sor; a plusz375 modell a meglévő tartalom változtatása nélkül zárt „Дополнительные примеры” panelben. 46/46×2 végső playback nélküli UI/nyelvtani gate próba, 2/2 fail-open, 2/2 leckeváltás, 2/2 A1. Az előző négy könyvrecept után:
+
+```sh
+node a2-grammar-examples-januari-review.mjs /tmp/a2-book-instructions.js /tmp/a2-book-grammar.js 5fa442250ab64218e10c497102b2d9c82b609469
+# -> 41cf57b94e1d2de8a9ecafc31e8dced82491e397
+```
+
+A pontos `a2-grammar-primary-prefixes.json` a #56 forrásból, eltérésnél fail-open (minden példa látható). Form adapter 38892b1d59f427cc1f83eaad8ca5350554d2723a változatlan. [Részletes QA](A2-NYELVTANI-PELDA-TERHELES-2026-12-31.md).
+
+**Main 57857ad9f05cb63ab9efbf17d6c43e8a916beae0**: Gábor külön kérte a „bátya”→„báty” címszót és a főoldali orosz Lajkó Gábor Mesterpedagógus feliratot. Pontos #58 női báty MP3 f540e554a68893abae0d8a6d8e591bed (blob 419a7b03e742bfa6dbc97a9d839cf6d03016b90b), a végső anya megőrizve. A main konkrét egy A1 data.js címszó-cserét és history/adaptive kompatibilis aliasokat, A1 forrásokat és teacher-creditet megőrizni a scratch integrációban; a #60 teljes data.js A2 fordításjavításait nem írjuk felül. 0 új hang/kredit, nem januári merge.

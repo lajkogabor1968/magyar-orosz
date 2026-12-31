@@ -28,3 +28,17 @@ export async function revealA2CompositionInstructions(page){
  assert.equal(await text.isVisible(),true,'Historical recall remains available by choice');
  return required+' '+await text.textContent();
 }
+
+// A2 appended grammar models remain optional; reveal actual visible examples
+// before checking nested translations. The original renderer still works.
+export async function revealA2GrammarExamples(page){
+ const disclosure=page.locator('details#a2AdditionalGrammarExamples');
+ if(await disclosure.count()&&await disclosure.getAttribute('open')===null){
+  const first=disclosure.locator('.a2-learning-pair').first();
+  assert.equal(await first.isVisible(),false,'Added examples start concealed');
+  const summary=disclosure.locator(':scope > summary');await summary.focus();await summary.press('Enter');
+  assert.equal(await disclosure.getAttribute('open'),'');
+  assert.equal(await first.isVisible(),true);
+ }
+ return page.locator('#integratedGrammarExamples > .a2-learning-pair, #a2AdditionalGrammarExamples .a2-learning-pair');
+}

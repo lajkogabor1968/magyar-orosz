@@ -1,4 +1,4 @@
-import {revealA2WritingModels,revealA2CompositionInstructions} from './a2-writing-test-helper.mjs';
+import {revealA2WritingModels,revealA2CompositionInstructions,revealA2GrammarExamples} from './a2-writing-test-helper.mjs';
 import {chromium} from 'playwright';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -64,7 +64,7 @@ try {
     }
     assert.deepEqual(await snap(),before,'Optional production must not change scores or progress');
     for(const [hu,ru] of added){
-     const pair=p.locator('#integratedGrammarExamples > .a2-learning-pair').filter({hasText:hu});
+     const pair=(await revealA2GrammarExamples(p)).filter({hasText:hu});
      const detail=pair.locator('details');
      assert.equal(await detail.getAttribute('open'),null);
      await detail.locator('summary').focus();await detail.locator('summary').press('Enter');
