@@ -1,4 +1,4 @@
-import {workshopPanel} from './test-workshop-navigation.mjs';
+import {workshopPanel,workshopPractice} from './test-workshop-navigation.mjs';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
@@ -98,6 +98,8 @@ try {
   const old = await route();
   await click('landingChooseLesson'); await pressClose();
   assert.equal(await route(),old);
+  await workshopPanel(page,'home');
+  assert.equal(await page.locator('#landingStart').isVisible(),true);
   await click('landingStart');
   assert.equal(await page.locator('#integratedLessonSelect').inputValue(),'9');
   assert.equal(await page.locator('#lessonDialogue').isVisible(),true);
@@ -156,6 +158,7 @@ try {
     await extras();
     assert.ok(await page.locator('#openCourseMap').isVisible());
     assert.equal(await text('homeLessonPosition'),'Диалог 1 из '+dialogues+' · учебный маршрут '+level);
+    await workshopPractice(page);
     const daily=page.locator('.a1-daily-mission-entry a').first();
     assert.ok(await daily.isVisible());
     assert.equal(await daily.getAttribute('href'),'a1-mission.html?level='+level+'&start=1');

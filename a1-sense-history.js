@@ -186,6 +186,11 @@
         result[newKey] = records[oldKey];
       }
     }
+    const oldBrother = JSON.stringify(['bátya','старший брат']);
+    const newBrother = JSON.stringify(['báty','старший брат']);
+    if (Object.prototype.hasOwnProperty.call(records, oldBrother) && !Object.prototype.hasOwnProperty.call(result, newBrother)) {
+      result[newBrother] = records[oldBrother];
+    }
     return result;
   };
 })();

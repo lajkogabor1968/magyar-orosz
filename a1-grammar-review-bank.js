@@ -1838,7 +1838,7 @@ window.TanmuhelyGrammarReviewBank=[
   {
     "id": "A1:12:v4",
     "title": "Родные: кто кому приходится",
-    "q": "A ___ magas. (Твой старший брат; bátya.)",
+    "q": "A ___ magas. (Твой старший брат; báty.)",
     "type": "input",
     "answers": [
       "bátyád"

@@ -153,19 +153,30 @@ try {
   for (const index of lessons.keys()) {
     await click('landingChooseLesson');
     await page.locator('#courseCatalogList button').nth(index).click();
-    const words=[];
+    const cards=[];
     for(let i=0;i<5;i++){
-      words.push(await el('integratedCardHungarian').innerText());
+      const hu=await el('integratedCardHungarian').innerText();
       await click('integratedCardFlip');
+      cards.push({hu,ru:await el('integratedCardRussian').innerText()});
       if(i<4)await click('integratedCardNext');
     }
-    for(const word of [words[1],words[3]]){
-      await el('a1CardCheckOptions').getByRole('button',{name:word,exact:true}).click();
+    for(let q=1;q<=2;q++){
+      const prompt=await el('a1CardCheckPrompt').innerText();
+      assert.match(prompt,new RegExp('Блок 1 · Вопрос '+q+' из 2'));
+      const ru=prompt.match(/«([^»]+)»/)?.[1];
+      assert(ru);
+      const choices=await el('a1CardCheckOptions').getByRole('button').allTextContents();
+      const matches=[...new Set(cards.filter(card=>card.ru===ru&&choices.includes(card.hu)).map(card=>card.hu))];
+      assert.equal(matches.length,1,'Adaptive checkpoint must ask a taught meaning with one visible answer');
+      await el('a1CardCheckOptions').getByRole('button',{name:matches[0],exact:true}).click();
       assert.match(await el('a1CardCheckFeedback').innerText(),/Верно/);
       await el('a1CardCheckOptions').locator('button.primary').click();
     }
     const sixth=await el('integratedCardHungarian').innerText();
-    assert.match(await el('integratedCardPosition').innerText(),/Блок 2 · Слово 1/);
+    assert.equal(await el('workshopWordBlockLabel').isVisible(),true);
+    assert.match(await el('workshopWordBlockLabel').innerText(),/Блок 2 из 2/);
+    assert.equal(await el('integratedCardPosition').isVisible(),true);
+    assert.match(await el('integratedCardPosition').innerText(),/^Слово 1 из \d+$/);
     await click('a1PackPause');
     assert.equal(new URL(page.url()).searchParams.has('a1lesson'),false,'Pausing a deep-linked A1 lesson returns to a reloadable home');
     await page.reload();

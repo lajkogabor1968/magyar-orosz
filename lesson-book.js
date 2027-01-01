@@ -783,7 +783,7 @@ function save(){
  state[key][lessonIndex]=step;
  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){}
 }
-function say(text,callbacks={}){try{if(window.tanmuhelyActiveTeacherReading){window.tanmuhelyActiveTeacherReading.pause();window.tanmuhelyActiveTeacherReading=null}const u=window.SpeechSynthesisUtterance?new SpeechSynthesisUtterance(text):{text};u.lang='hu-HU';u.rate=1;u.onstart=callbacks.onstart;u.onend=callbacks.onend;u.onerror=callbacks.onerror;if(window.TanuloTTS?.speak)return window.TanuloTTS.speak(u);speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(_){return false}}
+function say(text,callbacks={}){try{if(level==='A2'&&!callbacks.a2IndependentListening)a2ListeningStopIfActive?.();if(window.tanmuhelyActiveTeacherReading){window.tanmuhelyActiveTeacherReading.pause();window.tanmuhelyActiveTeacherReading=null}const u=window.SpeechSynthesisUtterance?new SpeechSynthesisUtterance(text):{text};u.lang='hu-HU';u.rate=1;u.onstart=callbacks.onstart;u.onend=callbacks.onend;u.onerror=callbacks.onerror;if(window.TanuloTTS?.speak)return window.TanuloTTS.speak(u);speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(_){return false}}
 function el(tag,txt,cl){const node=document.createElement(tag);if(txt!==undefined)node.textContent=txt;if(cl)node.className=cl;return node}
 function lesson(){return courses[level][lessonIndex]}
 function rows(){return rowsFor(lessonIndex,level)}
@@ -1191,7 +1191,7 @@ function dialogueStudyPairs(hu,ru){
 function renderA2IndependentReading(feedback){
  document.getElementById('a2IndependentReading')?.remove();
  if(level!=='A2'||!feedback)return;
- const id=window.A2Units?.[lessonIndex-3]?.id;
+ const id=lessonIndex<3?'core-'+(lessonIndex+1):window.A2Units?.[lessonIndex-3]?.id;
  const reading=window.A2IndependentReading?.[id];
  if(!reading)return;
  const panel=el('details',undefined,'lesson-reference');panel.id='a2IndependentReading';
@@ -1334,8 +1334,20 @@ function renderGrammarExamples(){
  const examples=lesson().grammarTable||[];
  const heading=el('h4','Примеры правила — Nyelvtani minták');
  if(level==='A2'){
-  target.append(heading,...examples.map(([hu,ru,explanation])=>a2Pair(hu,ru,explanation)));
   const tableLessonId=lessonIndex<3?'core-'+(lessonIndex+1):window.A2Units?.[lessonIndex-3]?.id;
+  // Reviewed #56 primary models. Exact row comparison fails open if the curriculum changes.
+  const primaryRows={"parcel":[["Szeretnék átvenni egy csomagot.","Я хотел(а) бы забрать посылку.","egy csomagot — одну посылку"],["Megmutatná a kódot?","Не могли бы вы показать код?","-ná выражает вежливую просьбу"],["Elég a telefonomon megmutatni?","Достаточно показать на телефоне?","elég + инфинитив — достаточно сделать"],["Igen, utána itt írjon alá.","Да, потом распишитесь здесь.","írjon alá — распишитесь"]],"appointment":[["Módosíthatjuk a keddi időpontot?","Можем перенести встречу, назначенную на вторник?","-hat — возможность"],["Mikor ér rá szerdán?","Когда вы свободны в среду?","szerdán — в среду"],["Kettőtől négyig ráérek.","Я свободен с двух до четырёх.","kettő → kettőtől"],["Akkor találkozzunk háromkor!","Тогда встретимся в три!","-kor — в указанное время"]],"market":[["Melyik alma édesebb?","Какое яблоко слаще?","édes → édesebb"],["A piros édesebb a zöldnél.","Красное слаще зелёного.","zöld → zöldnél"],["És melyik olcsóbb?","А какое дешевле?","olcsó → olcsóbb"],["A zöld olcsóbb, mint a piros.","Зелёное дешевле красного.","mint — чем"]],"train":[["Át kell szállni Szeged felé?","По пути в Сегед нужна пересадка?","át + kell + szállni"],["Igen, Kecskeméten kell átszállni.","Да, нужно пересесть в Кечкемете.","В фокусе место пересадки."],["Mennyi időnk van?","Сколько у нас времени?","időnk — наше время"],["Tíz percünk van a következő vonatig.","У нас десять минут до следующего поезда.","vonatig — до поезда"]],"repair":[["Miért hívott?","Почему вы позвонили?","miért? — почему?"],["Azért, mert csöpög a csap.","Потому что кран капает.","azért, mert — потому что"],["Most dolgozom, ezért csak este tudok menni.","Сейчас я работаю, поэтому смогу прийти только вечером.","ezért — поэтому"],["Rendben, hat után otthon leszek.","Хорошо, после шести я буду дома.","leszek — буду"]],"invitation":[["Eljössz szombaton vacsorára?","Придёшь в субботу на ужин?","eljössz — придёшь"],["Szívesen! Vigyek valamit?","С удовольствием! Что-нибудь принести?","vigyek? — мне принести?"],["Ha van időd, hozz süteményt!","Если есть время, принеси выпечку!","ha — если"],["Ha korán végzek, sütök egy tortát.","Если закончу рано, испеку торт.","sütök — испеку"]],"lost":[["Elveszítettem a fekete táskámat.","Я потерял(а) свою чёрную сумку.","táska → táskám → táskámat"],["Ez a táska az öné?","Это ваша сумка?","az öné — ваша"],["Nem, az enyémen két zseb van.","Нет, у моей сумки два кармана.","enyém + -en — на моей"],["Akkor nézze meg ezt a másikat!","Тогда посмотрите на другую сумку!","ezt a másikat — эту другую"]],"pharmacy":[["Hol találom az utasítást?","Где мне найти инструкцию?","találom — определённое спряжение"],["Olvassa el a dobozon lévő utasítást!","Прочитайте инструкцию на коробке!","olvassa el — вежливое побуждение"],["És ha nem értem?","А если я не понимаю?","ha — если"],["Kérdezze meg a gyógyszerészt!","Спросите фармацевта!","kérdezze meg — определённое спряжение"]],"clothes":[["Felpróbálhatom ezt a kabátot?","Можно примерить это пальто?","ezt a kabátot — определённый объект"],["Persze, ott van a próbafülke.","Конечно, примерочная там.","ott van — находится там"],["Ez túl szűk. Van nagyobb méret?","Оно слишком тесное. Есть размер побольше?","nagyobb — больше"],["Igen, tessék, itt van.","Да, пожалуйста, вот оно.","tessék — пожалуйста"],["Köszönöm, ezt megveszem.","Спасибо, я куплю это пальто.","megveszem — определённое спряжение"]],"workhelp":[["Tudnál egy percre segíteni?","Не мог(ла) бы ты помочь на минутку?","tudnál — обращение на ты"],["Persze. Mi a probléma?","Конечно. В чём проблема?","mi — что"],["Megmutatnád a példát?","Не мог(ла) бы ты показать этот пример?","megmutatnád — определённое спряжение"],["Igen, utána befejezheted a feladatot.","Да, потом сможешь закончить задание.","-het — возможность"]],"new-colleague":[["Most dolgozom.","Сейчас я работаю.","настоящее"],["Tegnap dolgoztam.","Вчера я работал(а).","прошедшее"],["Holnap dolgozni fogok.","Завтра я буду работать.","будущее: инфинитив + fogok"]],"weekday":[["Reggel teát szoktam inni.","Обычно утром я пью чай.","szoktam + inni"],["Nyolctól négyig dolgozom.","Я работаю с восьми до четырёх.","-tól … -ig"],["Soha nem kések el.","Я никогда не опаздываю.","soha + nem"]],"neighbourhood":[["A piacon vagyok.","Я на рынке.","hol?"],["A piacra megyek.","Я иду на рынок.","hová?"],["A piacról jövök.","Я иду с рынка.","honnan?"]],"culture-leisure":[["Szeretek zenét hallgatni.","Я люблю слушать музыку.","инфинитив"],["Szeretem a zenét.","Я люблю музыку.","определённый объект"],["Nekem tetszenek a dalok.","Мне нравятся песни.","множественное число"]],"doctor":[["Fáj a fejem.","У меня болит голова.","fej + -em"],["Fájnak a lábaim.","У меня болят ноги.","множественное число"],["Pihennem kell.","Мне нужно отдохнуть.","личная форма инфинитива"]],"emotions":[["Örülök a sikernek.","Я рад(а) успеху.","-nak/-nek"],["Félek a vizsgától.","Я боюсь экзамена.","-tól/-től"],["Büszke vagyok a barátomra.","Я горжусь другом.","-ra/-re"]],"technology":[["Kapcsold be a telefont!","Включи телефон!","определённый объект"],["Tölts le egy alkalmazást!","Скачай приложение!","неопределённый объект"],["Ne kapcsold ki!","Не выключай!","отрицание с ne"]],"wishes":[["Ha lenne kertem, virágokat ültetnék.","Если бы у меня был сад, я бы посадил(а) цветы.","условие и результат"],["Megnézném a tengert.","Я бы посмотрел(а) на море.","определённый объект"],["Megnéznék egy filmet.","Я бы посмотрел(а) фильм.","неопределённый объект"]],"lost-past":[["Vettem egy kenyeret.","Я купил(а) хлеб.","неопределённый объект"],["Megtaláltam a táskát.","Я нашёл (нашла) сумку.","определённый объект"],["Nem hívtam fel a kávézót.","Я не позвонил(а) в кафе.","nem + глагол + приставка"]],"market-quantity":[["Három alma van az asztalon.","На столе три яблока.","числительное + единственное число"],["Kérek három almát.","Мне три яблока, пожалуйста.","винительный падеж"],["Kártyával fizetek.","Я плачу картой.","-val/-vel"]],"weekend-future":[["Holnap sütök egy tortát.","Завтра я испеку торт.","настоящее со значением будущего"],["Holnap sütni fogok.","Завтра я буду печь.","инфинитив + fogok"],["Ha esik az eső, otthon maradunk.","Если пойдёт дождь, останемся дома.","реальное условие"]],"travel-personal":[["Át kell szállnom.","Мне нужно пересесть.","я"],["Át kell szállnod.","Тебе нужно пересесть.","ты"],["Át kell szállnunk.","Нам нужно пересесть.","мы"]],"professions-role":[["Autószerelő vagyok.","Я автомеханик.","профессия"],["Autószerelőként dolgozom.","Я работаю автомехаником.","роль: -ként"],["Tudok autót szerelni.","Я умею ремонтировать автомобили.","tudok + инфинитив"]],"family-possessive":[["Ez a barátom.","Это мой друг.","один друг"],["Ők a barátaim.","Это мои друзья.","несколько друзей"],["Ezek a könyveim.","Это мои книги.","könyv → könyveim"]],"memorable-day":[["Mert esett az eső, később indultunk.","Поскольку шёл дождь, мы отправились позже.","причина: mert"],["Esett az eső, ezért később indultunk.","Шёл дождь, поэтому мы отправились позже.","следствие: ezért"],["Végül hazaértünk.","В конце мы добрались домой.","завершение"]],"restaurant-order":[["Kérek egy levest.","Мне суп, пожалуйста.","неопределённое"],["Kérem ezt a levest.","Мне этот суп, пожалуйста.","определённое"],["Abból kérek húsz dekát.","Мне двести граммов того продукта.","abból — из того"]],"city-village":[["A falu csendesebb, mint a város.","Деревня тише города.","-bb + mint"],["Itt sokkal jobb a levegő.","Здесь воздух гораздо лучше.","jó → jobb"],["Ez a legjobb megoldás.","Это лучшее решение.","leg- + jobb"]],"clothing-description":[["Kék kabátokat keresek.","Я ищу синие пальто.","прилагательное перед существительным"],["A kabátok kékek.","Пальто синие.","сказуемое во множественном числе"],["Ez a szín jól áll neked.","Этот цвет тебе идёт.","jól áll + -nak/-nek"]],"hotel-planning":[["Három napra utazunk.","Мы едем на три дня.","-ra"],["Két éjszakára foglalok szobát.","Я бронирую номер на две ночи.","-ra"],["A parkolásért külön fizetünk.","За парковку платим отдельно.","-ért — за"]],"unexpected-meeting":[["Két évvel ezelőtt érkeztem.","Я приехал(а) два года назад.","событие"],["Két éve itt élek.","Я живу здесь уже два года.","продолжающееся действие"],["Azóta tanulok magyarul.","С тех пор я учу венгерский.","azóta"]],"life-experience":[["Már jártam Pécsen.","Я уже побывал(а) в Пече.","már"],["Még nem voltam Egerben.","Я ещё не был(а) в Эгере.","még nem"],["Még soha nem voltam Debrecenben.","Я ещё ни разу не был(а) в Дебрецене.","még soha nem"]],"library":[["Péntekig nálam lehet a könyv.","Книга может оставаться у меня до пятницы.","meddig? — как долго книга может оставаться у вас"],["Péntekre visszahozom.","Я верну её к пятнице.","mikorra? — к какому дню вы обещаете её вернуть"],["Két hétre kölcsönzöm ki.","Я беру её на две недели.","на какой срок берёте книгу: две недели"]],"weather-change":[["Az eső miatt otthon maradunk.","Из-за дождя мы останемся дома.","существительное + miatt"],["Esik az eső, ezért otthon maradunk.","Идёт дождь, поэтому мы останемся дома.","ezért"],["A szél miatt elmarad a program.","Из-за ветра мероприятие отменяется.","причина"]],"moving-home":[["Az ablakhoz teszem a széket.","Я ставлю стул к окну.","hová?"],["A szék az ablaknál van.","Стул у окна.","hol?"],["Elviszem a széket az ablaktól.","Я убираю стул от окна.","honnan?"]],"course-enrolment":[["Jelentkezem egy tanfolyamra.","Я записываюсь на курсы.","-ra/-re"],["Részt veszek a tanfolyamon.","Я участвую в занятиях.","-on/-en/-ön"],["Érdeklődöm a tanfolyam iránt.","Я интересуюсь курсами.","iránt"]],"gift":[["Annának veszek virágot.","Я покупаю Анне цветы.","получатель: -nak"],["Péternek adok egy könyvet.","Я дарю Петеру книгу.","-nek"],["Neki készítem a tortát.","Я готовлю торт для него/неё.","neki"]],"sports":[["Tudok úszni.","Я умею плавать.","умение"],["Itt lehet úszni.","Здесь можно плавать.","общая возможность"],["Ma úszhatok.","Сегодня я могу поплавать.","личная возможность"]],"directions":[["A ház előtt állok.","Я стою перед домом.","hol?"],["A ház elé megyek.","Я иду к месту перед домом.","hová?"],["A két bolt között van a posta.","Почта между двумя магазинами.","között"]],"phone-message":[["Anna: „Később jövök.”","Анна: «Я приду позже».","прямая речь"],["Anna azt mondta, hogy később jön.","Анна сказала, что придёт позже.","передача речи"],["Azt kérte, hogy hívjam vissza.","Она попросила, чтобы я ей перезвонил(а).","просьба"]],"rules":[["Itt szabad fényképezni.","Здесь можно фотографировать.","разрешение"],["Itt tilos enni.","Здесь запрещено есть.","запрет"],["Nem kell jegyet venni.","Не нужно покупать билет.","нет необходимости"]],"shopping-online":[["Már megérkezett a csomag.","Посылка уже пришла.","már"],["Még nem érkezett meg.","Она ещё не пришла.","még nem + глагол + приставка"],["Holnap átveszem.","Завтра я её заберу.","настоящее со значением будущего"]],"help-neighbour":[["A szomszédommal beszélgetek.","Я разговариваю с соседом.","-val/-vel"],["Segítünk egymásnak.","Мы помогаем друг другу.","получатель"],["Megbeszéljük egymással.","Мы обсуждаем это друг с другом.","совместность"]],"a2-recap":[["Tegnap megvettem a jegyet.","Вчера я купил(а) билет.","прошедшее, определённый объект"],["Holnap utazni fogok.","Завтра я поеду.","будущее"],["Szeretnék többet beszélni.","Я хотел(а) бы больше говорить.","желание"],["Tudna segíteni?","Не могли бы вы помочь?","вежливая просьба к собеседнику"]]};
+  const original=primaryRows[tableLessonId];
+  const count=Array.isArray(original)&&JSON.stringify(examples.slice(0,original.length))===JSON.stringify(original)?original.length:examples.length;
+  target.append(heading,...examples.slice(0,count).map(([hu,ru,explanation])=>a2Pair(hu,ru,explanation)));
+  if(count<examples.length){
+   const extra=el('details',undefined,'lesson-reference');extra.id='a2AdditionalGrammarExamples';extra.lang='ru';
+   const summary=el('summary','Дополнительные примеры (по желанию) · '+(examples.length-count)),indicator=el('span','Открыть');
+   indicator.setAttribute('aria-hidden','true');summary.append(indicator);
+   const body=el('div',undefined,'lesson-reference-content');
+   body.append(...examples.slice(count).map(([hu,ru,explanation])=>a2Pair(hu,ru,explanation)));
+   extra.append(summary,body);target.append(extra);
+  }
   // Contextual recall: no score, no new mandatory item and no saved index changes.
   const phrase=window.A2ContextPhrases?.[tableLessonId];
   if(phrase){
@@ -1772,12 +1784,27 @@ function writingBridge(hints){
  box.append(link,document.createTextNode(' · По желанию. Тренажёр объяснит типичные ошибки, но не оценивает весь текст.'));
  hints.before(box);
 }
-function composition(){const l=lesson(),key=level+':'+lessonIndex;$('integratedCompositionPrompt').textContent=l.composition[0]+'. '+l.composition[1];const hints=$('integratedCompositionHints'),old=$('a2WritingModels');
+function composition(){const l=lesson(),key=level+':'+lessonIndex,prompt=$('integratedCompositionPrompt'),raw=l.composition[1];
+ prompt.textContent=l.composition[0]+'. '+raw;
+ $('a2CompositionOptional')?.remove();
+ if(level==='A2'){
+  const at=raw.indexOf(' По желанию, устно:');
+  if(at>=0){
+   prompt.textContent=l.composition[0]+'. '+raw.slice(0,at);
+   const optional=el('details',undefined,'lesson-reference');optional.id='a2CompositionOptional';optional.lang='ru';
+   const summary=el('summary','Дополнительно: устная практика и повторение (по желанию)'),indicator=el('span','Открыть');
+   indicator.setAttribute('aria-hidden','true');summary.append(indicator);
+   optional.append(summary,el('p',raw.slice(at+1),'lesson-reference-content'));
+   prompt.after(optional);
+  }
+ }
+ const hints=$('integratedCompositionHints'),old=$('a2WritingModels');
  if(old)old.remove();
  writingBridge(hints);
- hints.textContent=level==='A2'?'Примеры начала предложений:':'Примеры начала предложений: '+l.composition[2];
+ hints.textContent=level==='A2'?'Анна: 1. Попробуйте написать текст самостоятельно. 2. Если нужно, откройте примеры. 3. Сравните с ними свой текст.':'Примеры начала предложений: '+l.composition[2];
  if(level==='A2'){
-  const models=el('div');models.id='a2WritingModels';
+  const models=el('details');models.id='a2WritingModels';
+  models.append(el('summary','Показать примеры (по желанию)'));
   l.composition[2].split(/\s+\/\s+/).forEach((hu,i)=>models.append(a2Pair(hu,(window.A2Units?.[lessonIndex-3]?.writingTranslations||a2WritingTranslations[lessonIndex])?.[i])));
   hints.after(models);
  }$('integratedCompositionText').value=read('magyarorosz.lesson-writing.v1')[key]||'';$('integratedCompositionFeedback').textContent=level==='A2'?'Самопроверка. Кнопка проверяет количество и оформление предложений, но не оценивает грамматику и смысл. Текст сохраняется только в этом браузере.':'Напишите собственный текст. Он сохранится только в этом браузере.';restoreCompositionChecklist()}
@@ -2166,7 +2193,7 @@ function stageView(){
  if(quick){quick.hidden=level!=='A1';quick.querySelectorAll('[data-preview-section]').forEach(b=>{b.setAttribute('aria-pressed','false');});$('integratedQuickReturn').hidden=true;$('integratedQuickHint').textContent='Просмотр не меняет ваш этап и не заменяет проверку знаний.';}
  $('integratedStepNext').hidden=false;
  steps.forEach((id,i)=>$(id).hidden=i!==step);
- if(step!==2)window.TanmuhelyStopA2Roleplay?.();
+ if(step!==2){window.TanmuhelyStopA2Roleplay?.();if(level==='A2')a2ListeningStopIfActive?.();}
  $('integratedPreviousStep').hidden=step===0;
  $('integratedRouteProgress').textContent='Этап '+(step+1)+' из 6 · '+stepsRu[step];
  $('integratedRouteBar').value=step+1;
@@ -2193,9 +2220,9 @@ function stageView(){
  document.querySelector('.lesson-end').hidden=true;
  view.scrollIntoView({block:'start',behavior:'instant'});
 }
-let a2ListeningStopCleanup=null;
+let a2ListeningStopCleanup=null,a2ListeningStopIfActive=null;
 function renderA2Listening(){
- a2ListeningStopCleanup?.();a2ListeningStopCleanup=null;
+ a2ListeningStopCleanup?.();a2ListeningStopCleanup=null;a2ListeningStopIfActive=null;
  $('a2IndependentListening')?.remove();
  if(level!=='A2')return;
  const id=lessonIndex<3?'core-'+(lessonIndex+1):window.A2Units?.[lessonIndex-3]?.id;
@@ -2215,20 +2242,21 @@ function renderA2Listening(){
   if(!done){heard=false;enable();transcript.hidden=true;transcript.open=false;}
   const request=++token;play.disabled=true;stop.disabled=false;feedback.textContent='Воспроизведение…';
   const finish=ok=>{if(request!==token||!panel.isConnected)return;play.disabled=false;stop.disabled=true;if(ok){heard=true;feedback.textContent='Теперь выберите ответ.';enable();}else feedback.textContent='Звук недоступен. Попробуйте ещё раз или откройте текст для чтения.';if(!ok)transcript.hidden=false;};
-  if(!say(item.text,{onend:()=>finish(true),onerror:()=>finish(false)}))finish(false);
+  if(!say(item.text,{a2IndependentListening:true,onend:()=>finish(true),onerror:()=>finish(false)}))finish(false);
  };
  const stopped=()=>{cancel();feedback.textContent='Остановлено. Можно прослушать снова.';};
  stop.onclick=stopped;
- const globalStop=()=>{if(panel.isConnected&&play.disabled&&!stop.disabled)stopped();};
- window.addEventListener('tanulo-audio-stopped',globalStop);
- a2ListeningStopCleanup=()=>window.removeEventListener('tanulo-audio-stopped',globalStop);
+ const stopIfActive=()=>{if(panel.isConnected&&play.disabled&&!stop.disabled)stopped();};
+ a2ListeningStopIfActive=stopIfActive;
+ window.addEventListener('tanulo-audio-stopped',stopIfActive);
+ a2ListeningStopCleanup=()=>{stopIfActive();window.removeEventListener('tanulo-audio-stopped',stopIfActive);};
  function reset(){cancel();heard=false;done=false;transcript.hidden=true;transcript.open=false;retry.hidden=true;feedback.textContent='';choices.replaceChildren();
   for(const option of randomOrder(item.options.map((text,i)=>({text,i})))){
    const b=el('button',option.text,'integrated-answer');b.type='button';b.disabled=true;
    b.onclick=()=>{if(!heard||done)return;done=true;cancel();const ok=option.i===item.answer;highlightAnswerButtons(choices,b,item.options[item.answer]);enable();feedback.textContent=ok?'✓ Верно!':'Правильный ответ: '+item.options[item.answer];transcript.hidden=false;retry.hidden=false;};choices.append(b);
   }
  }
- retry.onclick=reset;panel.addEventListener('toggle',()=>{if(!panel.open)cancel();});
+ retry.onclick=reset;panel.addEventListener('toggle',()=>{if(!panel.open)stopIfActive();});
  controls.append(play,stop);panel.append(intro,controls,question,choices,feedback,transcript,retry);parent.append(panel);reset();
 }
 function renderDialogueUnderstanding(){
