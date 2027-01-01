@@ -1,0 +1,9 @@
+# Célzott tulajdonosi javítás – 2026-12-31
+
+Gábor közvetlenül kérte a szótári „bátya” → „báty” javítását és a főoldali orosz bemutatkozás pontos szövegét: „Курс венгерского языка под методическим руководством опытного педагога (Lajkó Gábor Mesterpedagógus, Венгрия).”
+
+- Hat konkrét megjelenítő/adatforrásban a szótári alak és az orosz nyelvtani súgó javítva, `Ez a bátyám, Tamás.` és `bátyád` változatlan. Az A1 sense-history a régi `["bátya","старший брат"]` mentéshez új kulcsot ad csak akkor, ha újabb nem létezik; régi adatot nem töröl. Az adaptív régi statisztika nem enumerálható alias segítségével olvasható és a régi kulcson folytatódik, nincs duplaszámlálás, a gépelt válasz normalizálása nem fogadja el a régi szót a „báty” helyett.
+- Pontos már meglévő #58 női `báty` hang, `audio/elevenlabs/f540e554a68893abae0d8a6d8e591bed.mp3`, blob 419a7b03e742bfa6dbc97a9d839cf6d03016b90b, 0,627 s, FFmpeg decode PASS. A régi `bátya` audio kulcs és fájl a régi mentések miatt megmarad, de nem használjuk a javított címszóhoz. 0 új hang/kredit.
+- Főoldal pontos teacher-credit csere, a main és A1 oldalak kizárólag érintett script cache-verziója friss. A #56 januári integráció, A2, A1 többi tartalom, fizetés és közös hangmotor nem módosult.
+- `verify-a1-baty-hotfix.mjs`, 3 további Node A1 sense/writing/mistake teszt PASS. **2/2 Chromium 390/820** tényleges főoldali látható pontos szöveg, A1 írásos szókincstrénerben a „báty” kártya és saját gombján valódi Noémi MP3 playing/ended, 0 JS hiba. Nem független fonetikai lektor.
+- Az integrátornak: a main hotfixet célzottan megőrizni a #56 próbaágban. A #60 adat.js teljes A2 RU javításait NEM szabad a main teljes data.js-ével kiváltani; csak az egy A1 címszó és a fenti forrásazonos módosítások átvétele. A manifest-unióban a #58 exact báty és a Dec30 végső anya mapping maradjon, régi összes többi kulcs/track megőrzése. Nem januári merge, nem éles fizetés.

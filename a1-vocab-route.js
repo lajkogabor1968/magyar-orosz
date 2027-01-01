@@ -80,7 +80,7 @@ window.TanmuhelyA1VocabularyRoute=[
       "testvér",
       "anyuka",
       "apuka",
-      "bátya",
+      "báty",
       "barátnő",
       "ember",
       "kisfiú",
