@@ -31,7 +31,7 @@ try{
  const openSettings=async()=>{
   await p.goto(base);await p.waitForFunction(()=>navigator.serviceWorker.controller);
   await p.locator(".workshop-nav-more").click();await p.locator("#workshop-nav-settings").click();
-  await p.getByText("Аудио карточек одного урока офлайн",{exact:true}).click();
+  await p.getByText("Аудио одного урока офлайн",{exact:true}).click();
   await p.waitForFunction(()=>!document.querySelector("#tanmuhelyOfflineAudioPrepare").disabled);
  };
  const prepare=async(id,ok=true)=>{
@@ -55,8 +55,40 @@ try{
   assert.equal(await p.evaluate(()=>window.qaMedia[0].events.includes("error")),false);
   return expected;
  };
+ const stage=async(level,step)=>{
+  await p.evaluate(({level,step})=>{const k="magyarorosz.lesson-route.v1",v=JSON.parse(localStorage.getItem(k)||"{}");v.migratedFirstUnit20261121=true;v[level]={lessonIndex:0,step};v[level.toLowerCase()+"LessonStages"]={...v[level.toLowerCase()+"LessonStages"],0:step};localStorage.setItem(k,JSON.stringify(v));},{level,step});
+  await p.goto(base+"?level="+level+(level==="A1"?"&a1lesson=1":"&lesson=1"));
+  await p.locator("#integratedLessonCounter").waitFor({state:"visible"});
+ };
+ const nativeExact=async(level,button,text)=>{
+  const expected=await p.evaluate(t=>window.TanuloElevenLabsPilot.clips[JSON.stringify(["female",t.normalize("NFC").replace(/\s+/g," ").trim()])],text);
+  assert(expected&&catalog.packs[level+":1"].files.includes(expected),text);
+  const n=await p.evaluate(()=>window.qaMedia.length);
+  await button.click();
+  await p.waitForFunction(n=>window.qaMedia[n]?.events.includes("playing"),n,{timeout:20000});
+  await p.waitForFunction(n=>window.qaMedia[n]?.events.includes("ended"),n,{timeout:30000});
+  assert.equal(await p.evaluate(n=>window.qaMedia[n].src,n),expected);
+  assert.equal(await p.evaluate(n=>window.qaMedia[n].events.includes("error"),n),false);
+ };
+ const dialogueReading=async level=>{
+  await stage(level,2);const line=p.locator("#integratedDialogue p[lang=hu]").first(),btn=p.locator("#integratedDialogue button[aria-label^='Прослушать:']").first();
+  await nativeExact(level,btn,await line.textContent());
+  if(level==="A2"){
+   await p.locator("#a2IndependentListening summary").first().click();
+   const panel=p.locator("#a2IndependentListening");const answers=panel.locator(".integrated-answer");
+   assert(await answers.first().isDisabled());assert(!(await panel.locator("details").isVisible()));
+   const item=await p.evaluate(()=>window.A2IndependentListening["core-1"]);
+   await nativeExact(level,panel.getByRole("button",{name:"🔊 Слушать",exact:true}),item.text);
+   assert(!(await answers.first().isDisabled()));assert(!(await panel.locator("details").isVisible()));
+   await answers.filter({hasText:item.options[item.answer]}).click();assert(await panel.locator("details").isVisible());
+   assert.match(await panel.locator("[role=status]").textContent(),/Верно/);
+  }
+  await stage(level,4);const readLine=p.locator("#lessonReadingLines p[lang=hu]").first(),readBtn=p.locator("#lessonReadingLines button[aria-label^='Прослушать:']").first();
+  await nativeExact(level,readBtn,await readLine.textContent());
+  console.log("PASS",level,"native offline dialogue and reading"+(level==="A2"?", independent audio answer gate and exact text":""));
+ };
  await openSettings();await prepare("A1:1");
- let data=await cachesForAudio();assert.equal(Object.keys(data).length,1);assert.equal(Object.values(data)[0].length,20);
+ let data=await cachesForAudio();assert.equal(Object.keys(data).length,1);assert.equal(Object.values(data)[0].length,catalog.packs["A1:1"].files.length);
  await online(false);const first=await nativePlay("A1");
  const bytes=readFileSync(first);
  const range=await p.evaluate(async url=>{
@@ -70,10 +102,11 @@ try{
  await assert.rejects(p.evaluate(url=>fetch(url),new URL(other,base).href));
  await assert.rejects(p.evaluate(url=>fetch(url+"?private=1"),new URL(first,base).href));
  console.log("PASS A1 Noémi native offline playing→ended, exact range bytes, suffix, 416; non-selected/query denied");
+ await dialogueReading("A1");
  await online(true);await openSettings();corrupt=true;await prepare("A2:1",false);
- data=await cachesForAudio();assert.equal(Object.keys(data).length,1);assert.equal(Object.values(data)[0].length,20);
- corrupt=false;await prepare("A2:1");data=await cachesForAudio();assert.equal(Object.keys(data).length,1);assert.equal(Object.values(data)[0].length,22);
- await online(false);await nativePlay("A2");await assert.rejects(p.evaluate(url=>fetch(url),new URL(first,base).href));
+ data=await cachesForAudio();assert.equal(Object.keys(data).length,1);assert.equal(Object.values(data)[0].length,catalog.packs["A1:1"].files.length);
+ corrupt=false;await prepare("A2:1");data=await cachesForAudio();assert.equal(Object.keys(data).length,1);assert.equal(Object.values(data)[0].length,catalog.packs["A2:1"].files.length);
+ await online(false);await nativePlay("A2");await dialogueReading("A2");await assert.rejects(p.evaluate(url=>fetch(url),new URL(first,base).href));
  console.log("PASS failed replacement preserves A1; successful A2 replaces it and plays exact native Noémi offline");
  await ctx.close();
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

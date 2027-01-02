@@ -1,7 +1,7 @@
-name: January A1-A2 selected offline card audio
+name: January A1-A2 selected offline lesson audio
 on:
   push:
-    branches: [doti/january-pwa-card-audio-20270102]
+    branches: [doti/january-pwa-card-audio-20270102, doti/january-pwa-lesson-audio-20270102]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
       - run: node --test tests/pwa-offline-gate.test.cjs
       - run: npm install --no-save --package-lock=false playwright@1.55.0
       - run: npx playwright install --with-deps chromium
-      - name: Verify all 92 free workbook packs against exact female keys and Git
+      - name: Verify 92 free lesson packs, missing key report and 8 MiB bound against Git
         run: |
           python3 -m http.server 8765 >/tmp/pwa-card-http.log 2>&1 &
           pid=$!
