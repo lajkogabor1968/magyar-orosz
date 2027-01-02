@@ -69,7 +69,7 @@ try{
  assert.equal(await p.locator("#integratedWritingInput").inputValue(),"Offline próba");
  assert.equal(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)).completed["A1:0"].bestScore,route),10);
  console.log("PASS real A1/A2 offline route + actual spelling task, exact reload and prior result");
- for (const dest of ["billing-account.html?course=A1","paddle-sandbox.html","index.html?_ptxn=local","index.html?code=local","index.html?level=A2&lesson=3&token=no","index.html?level=A1&level=A2","index.html?level=B1","index.html?level=A2&lesson=47"]){
+ for (const dest of ["billing-account.html?course=A1","paddle-sandbox.html","index.html?_ptxn=local","index.html?code=local","index.html?level=A2&lesson=3&token=no","index.html?level=A1&level=A2","index.html?level=B1","index.html?account-study=1&level=A1&a1lesson=1","index.html?level=A2&lesson=47"]){
   await assert.rejects(p.goto(base+dest,{waitUntil:"domcontentloaded",timeout:10000}),dest);
  }
  console.log("PASS online-only account, arbitrary/auth/payment query and out-of-scope course links fail closed");

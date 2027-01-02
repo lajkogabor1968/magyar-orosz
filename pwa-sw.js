@@ -3,7 +3,7 @@
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = "tanmuhely-pwa-offline-" + encodeURIComponent(SCOPE.href) + "-";
 // Generated from the public index dependencies by tests/pwa-shell-manifest.cjs.
-const SHELL_BUILD = "7ab21f0d204016ae7640";
+const SHELL_BUILD = "c2efc24b602a07702516";
 const SHELL_ASSETS = [
  [
   "a1-a2-study-pairs.js?v=1",
@@ -166,6 +166,10 @@ const SHELL_ASSETS = [
   "3b3efd9aca58e322970f38d62a69439e73410dbef004d2fae5b77b1ec928c9e7"
  ],
  [
+  "account-workbook-scope.js?v=20270102",
+  "7db51933b49e40cf2e3b29082459afaf43714deb5674c78fffeb95cd8f87d284"
+ ],
+ [
   "anna-character.webp",
   "8e9acf4d4a66d10300aa2e7e4e630965b5157e8dfc67646fb4f378dad5f15393"
  ],
@@ -243,7 +247,7 @@ const SHELL_ASSETS = [
  ],
  [
   "index.html",
-  "689a68d926bbcc7275ea854ca9881719f5b8a98a00a8fd51521e83461fdedaf8"
+  "35d1b6c4244f3ce24c777b180be7394451894cd385a4997e69a5c533e408e723"
  ],
  [
   "landing.css?v=20261123-a1-less-clutter3",

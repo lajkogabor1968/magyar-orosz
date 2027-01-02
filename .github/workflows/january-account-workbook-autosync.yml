@@ -1,0 +1,60 @@
+name: January isolated account workbook and automatic scores
+on:
+  push:
+    branches: [doti/january-account-workbook-autosync-20270102]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  account-workbook:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [360,390,412,768,820]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Real isolated workbook, actual quiz, two devices, account switch, CAS and quota
+        env:
+          QA_WIDTH: ${{ matrix.width }}
+        run: |
+          set -e
+          python3 -m http.server 8765 >/tmp/account-workbook-http.log 2>&1 &
+          pid=$!
+          trap 'kill $pid' EXIT
+          sleep .5
+          node tests/account-workbook-auto-sync-browser.mjs
+  regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/account-workbook-scope.test.cjs tests/pwa-offline-gate.test.cjs
+      - run: node tests/pwa-shell-manifest.cjs
+      - name: Existing explicit guest account transfer retained
+        run: |
+          set -e
+          python3 -m http.server 8765 >/tmp/account-regression-http.log 2>&1 &
+          pid=$!
+          trap 'kill $pid' EXIT
+          sleep .5
+          QA_WIDTH=390 node tests/free-score-sync-browser.mjs
+          QA_WIDTH=390 QA_LEVEL=A1 node tests/free-active-lesson-browser.mjs
+          QA_WIDTH=390 QA_LEVEL=A2 node tests/free-active-lesson-browser.mjs
+          QA_WIDTH=390 node tests/premium-progress-browser.mjs
+      - run: node tests/pwa-shell-browser.mjs
