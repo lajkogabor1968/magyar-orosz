@@ -1,0 +1,61 @@
+name: January isolated account workbook active draft synchronization
+on:
+  push:
+    branches: [doti/january-account-workbook-active-sync-20270102]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  account-active:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [360,390,412,768,820]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Actual displayed A2, spelling draft automated restore, competing versions, opt-out and actual A1 completion
+        env:
+          QA_WIDTH: ${{ matrix.width }}
+        run: |
+          set -e
+          python3 -m http.server 8765 >/tmp/account-active-http.log 2>&1 &
+          pid=$!
+          trap 'kill $pid' EXIT
+          sleep .5
+          node tests/account-workbook-active-sync-browser.mjs
+          node tests/account-workbook-auto-sync-browser.mjs
+  regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.55.0 @electric-sql/pglite@0.3.15
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/account-workbook-scope.test.cjs tests/free-active-lesson.test.cjs tests/free-score-sync.test.cjs tests/premium-progress-cas.test.cjs tests/billing-sandbox-gate.test.cjs tests/pwa-offline-gate.test.cjs
+      - run: node tests/pwa-shell-manifest.cjs
+      - name: Manual score, active transfer and Premium remain unchanged
+        run: |
+          set -e
+          python3 -m http.server 8765 >/tmp/account-active-regression-http.log 2>&1 &
+          pid=$!
+          trap 'kill $pid' EXIT
+          sleep .5
+          QA_WIDTH=390 node tests/free-score-sync-browser.mjs
+          QA_WIDTH=390 QA_LEVEL=A1 node tests/free-active-lesson-browser.mjs
+          QA_WIDTH=390 QA_LEVEL=A2 node tests/free-active-lesson-browser.mjs
+          QA_WIDTH=390 node tests/premium-progress-browser.mjs
+      - run: node tests/pwa-shell-browser.mjs
