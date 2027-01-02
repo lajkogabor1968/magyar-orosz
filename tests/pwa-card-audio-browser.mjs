@@ -100,7 +100,18 @@ try{
   await nativeExact(level,readBtn,await readLine.textContent());
   console.log("PASS",level,"native offline dialogue and reading"+(level==="A2"?", independent audio answer gate and exact text":""));
  };
- await openSettings();await prepare("A1:1");
+ await openSettings();
+ // Independent online native-media control (unselected file -> network)
+ // proves the runner has a working audio sink before the PWA test.
+ const controlFile=catalog.packs["A1:1"].files[0],controlCount=await p.evaluate(()=>window.qaMedia.length);
+ await p.evaluate(url=>{const b=document.createElement("button");b.id="qaNativeControl";b.textContent="QA native online control";b.style.cssText="position:fixed;top:8px;left:8px;z-index:2147483647;background:white;color:black;padding:12px";b.onclick=()=>{const a=new Audio(url);a.play().catch(()=>{});};document.body.append(b);},new URL(controlFile,base).href);
+ await p.locator("#qaNativeControl").click();
+ await p.waitForFunction(n=>window.qaMedia[n]?.events.includes("playing"),controlCount,{timeout:20000});
+ await p.waitForFunction(n=>window.qaMedia[n]?.events.includes("ended"),controlCount,{timeout:30000});
+ const control=await p.evaluate(n=>({events:window.qaMedia[n].events,details:window.qaMedia[n].details}),controlCount);
+ assert.equal(control.events.includes("error"),false,"Native online audio sink control: "+JSON.stringify(control));await p.locator("#qaNativeControl").evaluate(b=>b.remove());
+ console.log("PASS native online unselected audio sink control, playing/ended without error");
+ await prepare("A1:1");
  let data=await cachesForAudio();assert.equal(Object.keys(data).length,1);assert.equal(Object.values(data)[0].length,catalog.packs["A1:1"].files.length);
  // The selected approved pack serves exact full bytes even online;
  // unselected recordings are still network-only.

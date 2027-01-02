@@ -18,7 +18,7 @@ const server=createServer((req,res)=>{
   let body=readFileSync(file);
   if(file===root+"/pwa-sw.js"&&updated)body=sw.replace('const SHELL_BUILD = "'+build+'"','const SHELL_BUILD = "'+build+'-next"');
   if(badAsset&&file===root+"/style.css")body=Buffer.from("/* wrong version */");
-  res.writeHead(200,{"Content-Type":mime[extname(file)]||"application/octet-stream","Cache-Control":"no-store"});res.end(body);
+  res.writeHead(200,{"Content-Type":mime[extname(file)]||"application/octet-stream","Cache-Control":"no-store","Connection":"close","Content-Length":String(body.length)});res.end(body);
  }catch{res.writeHead(404);res.end();}
 });
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
@@ -29,7 +29,16 @@ try{
  const ctx=await browser.newContext({viewport:{width:390,height:844},...(qaEngineName==="firefox"?{}:{isMobile:true,hasTouch:true}),serviceWorkers:"allow"});
  const p=await ctx.newPage();
  console.log("Offline test mode:",qaEngineName==="webkit"?"server connection destroyed (WebKit DevTools offline nav caveat)":"server disconnect + browser offline emulation");
- const online=async value=>{disconnected=!value;if(qaEngineName!=="webkit")await ctx.setOffline(!value);};
+ const online=async value=>{
+  disconnected=!value;if(qaEngineName!=="webkit")await ctx.setOffline(!value);
+  if(value){
+   server.closeIdleConnections();
+   // Verify the fixture is actually reachable again, rather than racing
+   // a destroyed keep-alive connection on the first new navigation.
+   const ready=await fetch(base+"?qa-heartbeat=1",{cache:"no-store"});
+   assert.equal(ready.status,200);await ready.arrayBuffer();
+  }
+ };
  await p.goto(base);
  const btn=p.locator("#tanmuhelyOfflinePrepare"), status=p.locator("#tanmuhelyOfflineStatus");
  await p.waitForFunction(()=>navigator.serviceWorker.controller);
@@ -40,9 +49,19 @@ try{
   const c=await caches.open(name);return {keys,name,urls:(await c.keys()).map(x=>x.url)};
  });
  assert.equal((await cacheInfo()).urls.length,1,"opt-in not automatic");
+ // Existing eligible A1 bookmark: the guided route is deliberately
+ // reachable after reconnect, rather than bypassing a locked lesson.
+ await p.evaluate(k=>localStorage.setItem(k,JSON.stringify({migratedFirstUnit20261121:true,A1:{lessonIndex:1,step:0},a1LessonStages:{1:0},guidedPath:{A1:{frontier:1}}})),route);
  await online(false);await p.goto(base+"?level=A1&a1lesson=2&guided=1");
  assert.match(await p.locator("body").innerText(),/Нет подключения к интернету/);
- await online(true);await p.goto(base);await p.waitForFunction(()=>!document.querySelector("#tanmuhelyOfflinePrepare").disabled);
+ await online(true);
+ // The real cold-offline page offers a retry button, which must recover
+ // the saved public route when the connection has returned.
+ await p.getByRole("button",{name:"Повторить / Újra"}).click();
+ await p.locator("#integratedLessonCounter").waitFor({state:"visible",timeout:30000});
+ assert.equal(await p.locator("#integratedLessonCounter").textContent(),"Урок 2 из 46");
+ console.log("PASS cold offline retry recovers actual requested lesson on reconnect");
+ await p.goto(base);await p.waitForFunction(()=>!document.querySelector("#tanmuhelyOfflinePrepare").disabled);
  await settings();badAsset=true;await btn.click();await p.waitForFunction(()=>document.querySelector("#tanmuhelyOfflineStatus").textContent.includes("Не удалось"),{},{timeout:60000});
  assert.equal((await cacheInfo()).urls.length,1,"failed download leaves only fallback");
  console.log("PASS cold offline fallback; corrupted asset rejected, no false readiness");

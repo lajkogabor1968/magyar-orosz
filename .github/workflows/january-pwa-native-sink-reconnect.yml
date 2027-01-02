@@ -1,0 +1,51 @@
+name: January PWA native audio sink and reconnect
+on:
+  push:
+    branches: [doti/january-pwa-native-sink-20270102]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pwa-cross-engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, firefox]
+    env:
+      QA_BROWSER: ${{ matrix.engine }}
+      QA_WIDTH: 390
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.57.0
+      - name: Install browser engine and native dependencies
+        id: engine
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Real PulseAudio session with virtual output sink for native decode
+        id: sink
+        run: |
+          set -e
+          sudo apt-get install -y pulseaudio pulseaudio-utils
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/pulse-runtime"
+          mkdir -p "$XDG_RUNTIME_DIR"
+          chmod 700 "$XDG_RUNTIME_DIR"
+          echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          pulseaudio --start --exit-idle-time=-1
+          pactl info
+          pactl load-module module-null-sink sink_name=tanmuhely_qa
+          pactl set-default-sink tanmuhely_qa
+          pactl list short sinks
+      - run: node --test tests/pwa-offline-gate.test.cjs
+      - run: node tests/pwa-shell-manifest.cjs
+      - name: Public shell offline and reconnect using retry UI
+        if: ${{ always() && steps.engine.outcome == 'success' }}
+        run: node tests/pwa-shell-browser.mjs
+      - name: Independent online audio sink control then native selected MP3 offline
+        if: ${{ always() && steps.engine.outcome == 'success' && steps.sink.outcome == 'success' }}
+        run: node tests/pwa-card-audio-browser.mjs
