@@ -85,6 +85,9 @@ window.CourseReview = (() => {
     if(step<3||typeof example!=='string'||typeof translation!=='string'||!translation.trim()){
       return reverse.choices.length>1?reverse:task;
     }
+    // A2-only teacher-reviewed inflected forms for the existing late recall.
+    const reviewed=window.A2ReviewedSpacedForms?.variant(id,task,step);
+    if(reviewed)return reviewed;
     const tokens=[...example.matchAll(/\p{L}+/gu)];
     const matches=tokens.filter(m=>m[0].toLocaleLowerCase('hu-HU')===target.toLocaleLowerCase('hu-HU'));
     if(matches.length!==1)return reverse.choices.length>1?reverse:task;
@@ -118,15 +121,20 @@ window.CourseReview = (() => {
       dialog.append(form,report);
       const norm=task.normalization==='grammar' ? window.GrammarHabit.normalize : s=>s.trim().normalize('NFC').toLocaleLowerCase('hu-HU');
       let hadError=false;
+      const prioritized=/^(book|grammar):A[12]:/.test(id);
       function answer(value,btn){
         if(!value.trim())return;
         const ok=(task.accept||[task.answer]).some(a=>norm(value)===norm(a));
-        const advanced=id.startsWith('advanced:');
+        const advanced=id.startsWith('advanced:'),firstError=!ok&&!hadError;
         if(!ok)hadError=true;
-        if(!advanced||!ok||!hadError){StudyHabit.answer(id,ok);StudyHabit.practice(id,ok,original);}
+        // A corrected error completes this encounter, not an independent
+        // retrieval. Keep it due today and count the first lapse once.
+        if(prioritized?firstError||(ok&&!hadError):(!advanced||!ok||!hadError)){
+          StudyHabit.answer(id,ok);StudyHabit.practice(id,ok,original);
+        }
 
         if(btn){btn.className=ok?'right':'wrong';btn.disabled=true;}
-        report.textContent=ok?'✓ Верно! '+task.answer+' · '+(task.hint||''):'Попробуйте ещё раз. '+(task.hint||'');
+        report.textContent=ok?'✓ Верно! '+task.answer+' · '+(task.hint||'')+(prioritized&&hadError?' Повторим ещё сегодня: это исправление без новых баллов.':''):'Попробуйте ещё раз. '+(task.hint||'');
         if(!ok)return;
         for(const field of form.elements)field.disabled=true;
         const next=node('button',ids.length?'Дальше →':'Готово');next.onclick=draw;dialog.append(next);next.focus();
@@ -144,7 +152,8 @@ window.CourseReview = (() => {
         if(task.contextExercise){
           const reveal=node('button','Показать образец и повторить позже');reveal.type='button';
           reveal.onclick=()=>{
-            StudyHabit.practice(id,false,original);
+            if(!prioritized||!hadError)StudyHabit.practice(id,false,original);
+            hadError=true;
             report.textContent=task.hint+' · Это повторение без баллов.';
             for(const field of form.elements)field.disabled=true;
             const next=node('button',ids.length?'Дальше →':'Готово');next.onclick=draw;dialog.append(next);next.focus();

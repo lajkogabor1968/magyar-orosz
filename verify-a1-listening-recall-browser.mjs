@@ -1,3 +1,4 @@
+import {workshopPanel,workshopPractice} from './test-workshop-navigation.mjs';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
@@ -13,7 +14,7 @@ const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const home = new URL('index.html', import.meta.url).href;
 const el = id => page.locator('#' + id);
-const click = async id => {if(id==='landingChooseLesson'&&await el('landingExtras').getAttribute('open')===null)await page.locator('#landingExtras > summary').click();return el(id).click();};
+const click = async id => {if(id==='landingChooseLesson')await workshopPanel(page,'route');return el(id).click();};
 const esc = () => page.keyboard.press('Escape');
 const go = query => page.goto(home + (query ? '?' + query : ''));
 const fixed = date => page.clock.setFixedTime(new Date(date+'T12:00:00Z'));
@@ -152,30 +153,41 @@ try {
   for (const index of lessons.keys()) {
     await click('landingChooseLesson');
     await page.locator('#courseCatalogList button').nth(index).click();
-    const words=[];
+    const cards=[];
     for(let i=0;i<5;i++){
-      words.push(await el('integratedCardHungarian').innerText());
+      const hu=await el('integratedCardHungarian').innerText();
       await click('integratedCardFlip');
+      cards.push({hu,ru:await el('integratedCardRussian').innerText()});
       if(i<4)await click('integratedCardNext');
     }
-    for(const word of [words[1],words[3]]){
-      await el('a1CardCheckOptions').getByRole('button',{name:word,exact:true}).click();
+    for(let q=1;q<=2;q++){
+      const prompt=await el('a1CardCheckPrompt').innerText();
+      assert.match(prompt,new RegExp('Блок 1 · Вопрос '+q+' из 2'));
+      const ru=prompt.match(/«([^»]+)»/)?.[1];
+      assert(ru);
+      const choices=await el('a1CardCheckOptions').getByRole('button').allTextContents();
+      const matches=[...new Set(cards.filter(card=>card.ru===ru&&choices.includes(card.hu)).map(card=>card.hu))];
+      assert.equal(matches.length,1,'Adaptive checkpoint must ask a taught meaning with one visible answer');
+      await el('a1CardCheckOptions').getByRole('button',{name:matches[0],exact:true}).click();
       assert.match(await el('a1CardCheckFeedback').innerText(),/Верно/);
       await el('a1CardCheckOptions').locator('button.primary').click();
     }
     const sixth=await el('integratedCardHungarian').innerText();
-    assert.match(await el('integratedCardPosition').innerText(),/Блок 2 · Слово 1/);
+    assert.equal(await el('workshopWordBlockLabel').isVisible(),true);
+    assert.match(await el('workshopWordBlockLabel').innerText(),/Блок 2 из 2/);
+    assert.equal(await el('integratedCardPosition').isVisible(),true);
+    assert.match(await el('integratedCardPosition').innerText(),/^Слово 1 из \d+$/);
     await click('a1PackPause');
     assert.equal(new URL(page.url()).searchParams.has('a1lesson'),false,'Pausing a deep-linked A1 lesson returns to a reloadable home');
     await page.reload();
-    await el('landingExtras').waitFor({state:'visible'});
+    await el('landingScreen').waitFor({state:'visible'});
     if(index===0){
       assert.match(await el('homeLessonPosition').innerText(),/блок 2 из 2/);
       await click('landingChooseLesson');
       await page.locator('#courseCatalogList button').nth(index).click();
     }else{
       assert.match(await el('homeLessonPosition').innerText(),/Урок 1 из 46/);
-      if(await el('landingExtras').getAttribute('open')===null)await el('landingExtras').locator('summary').first().click();
+      await workshopPractice(page);
       const last=el('recentOpenedA1');
       assert.match(await last.innerText(),/блок 2 из 2/);
       assert.equal(new URL(await last.getAttribute('href'),page.url()).searchParams.get('a1lesson'),String(index+1));

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import {join} from 'node:path';
+const {chromium}=process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES
+ ?await import(join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright/index.mjs')):await import('playwright');
 
 const base = process.env.QUICK_PLACEMENT_URL || 'http://127.0.0.1:8765/';
 const live = base.startsWith('https:');
@@ -17,7 +19,7 @@ const url = path => {
 };
 
 try {
-  for(const width of [320,820]){
+  for(const width of (process.env.QA_WIDTHS?process.env.QA_WIDTHS.split(',').map(Number):[320,820])){
     const context=await browser.newContext({viewport:{width,height:820},serviceWorkers:'block',ignoreHTTPSErrors:live});
     const page=await context.newPage();
     const errors=[];

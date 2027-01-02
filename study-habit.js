@@ -87,6 +87,10 @@
     save(state);
   }
   // The workbook stores the original prompt, never a learner's free text.
+  // Only free A1/A2 book/grammar reviews get the new priority metadata.
+  // Existing dedicated journals, Premium and advanced/B1/B2 stay unchanged.
+  const prioritized=id=>/^(book|grammar):A[12]:/.test(id);
+  const lapseCount=row=>Number.isSafeInteger(row?.lapses)&&row.lapses>=0?Math.min(row.lapses,1000):0;
   function practice(id,ok,task,scheduleNew=false){
     const state=read(), old=state.review[id], d=day();
     // A selected course can enroll newly learned words too. Other journals
@@ -95,12 +99,17 @@
     if(ok){
       const step=Math.min(4,(old?.step||0)+1);
       state.review[id]={...old,task:old?.task||task,step,due:d+[0,1,3,7,21][step]};
-    } else state.review[id]={step:0,due:d,task};
+    } else {
+      state.review[id]=prioritized(id)?{...old,step:0,due:d,task,lapses:Math.min(1000,lapseCount(old)+1)}:{step:0,due:d,task};
+    }
     save(state);
   }
   function due(prefix) {
+    const rank=prioritized(prefix);
     return Object.entries(read().review).filter(([id, r]) => id.startsWith(prefix) && r.due <= day())
-      .sort((a, b) => a[1].due - b[1].due).map(([id]) => id);
+      // Keep old overdue work first; among items due on the same day the
+      // repeatedly missed items are presented before less difficult ones.
+      .sort((a, b) => a[1].due - b[1].due||(rank?lapseCount(b[1])-lapseCount(a[1]):0)).map(([id]) => id);
   }
   function redraw() { if (widget?.isConnected && drawWidget) drawWidget(); }
   window.addEventListener('storage', redraw);

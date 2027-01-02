@@ -1,0 +1,25 @@
+name: January corrected release audit contracts
+on:
+  push:
+    branches: [doti/january-technical-release-qa-20270102]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact seven previously failed audit contracts
+        run: |
+          set -e
+          for script in audit-a1-release.mjs verify-a1-card-chunks.mjs verify-a1-teach-before-test.mjs verify-a2-grammar-quality.mjs verify-a2-independent-reading.mjs verify-a2-writing-models-review.mjs a1-quality-audit.cjs; do
+            node "$script"
+          done
+          echo 'PASS 7/7 previously failed contracts; actual current source'

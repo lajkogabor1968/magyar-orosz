@@ -41,7 +41,7 @@ for(const [index,cards] of Object.entries(context.window.TanmuhelyA1TopicSupplem
 }
 assert.equal(courses.A1.length,46);
 assert.equal(courses.A2.length,3,'A2 course stays unchanged');
-const rendered=courses.A1.map((lesson,lessonIndex)=>runInNewContext(`${rowsFn};rows()`,{
+const rendered=courses.A1.map((lesson,lessonIndex)=>runInNewContext(`const courses={A1:{[lessonIndex]:lesson()}};\n${rowsFn};rows()`,{
  window:context.window,level:'A1',lessonIndex,lesson:()=>lesson
 }));
 let totalCards=0;const issues=[];
