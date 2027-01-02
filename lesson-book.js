@@ -56,7 +56,7 @@ alignA1StarterExamples();
 let writingMisses=0;
 let spokenTargetSentence='';
 let guided=false;
-let level='A1',lessonIndex=0,step=0,cardIndex=0,writeIndex=0,correctWriting=new Set(),testIndex=0,testCorrect=0,hasAnswered=false,testCompleted=false,compositionChecked=false,flashcardsOpened=false,grammarReviewed=false,dialoguePractised=false,dialogueUnderstood=false,spokenTargetIndex=0,flippedWords=new Set(),checkedBatches=new Set(),checkBatch=-1,checkStep=0,checkRendered='',checkTargets=[],testOrder=[],quizMisses=[];
+let level='A1',lessonIndex=0,step=0,cardIndex=0,writeIndex=0,correctWriting=new Set(),testIndex=0,testCorrect=0,hasAnswered=false,testCompleted=false,compositionChecked=false,flashcardsOpened=false,grammarReviewed=false,dialoguePractised=false,dialogueUnderstood=false,spokenTargetIndex=0,flippedWords=new Set(),checkedBatches=new Set(),checkBatch=-1,checkStep=0,checkRendered='',checkTargets=[],checkChoices=[],checkWrong=new Set(),checkAnswered=false,testOrder=[],quizMisses=[];
 const steps=['lessonWords','lessonGrammar','lessonDialogue','lessonWriting','lessonComposition','lessonExercise'];
 const stepsRu=['Слова','Грамматика','Разговор','Письмо','Мини-сочинение','Проверка'];
 const checkpointKey='magyarorosz.lesson-checkpoint.v1',quizKey='magyarorosz.lesson-quiz.v1',compositionDraftKey='magyarorosz.lesson-writing.v1';
@@ -162,7 +162,13 @@ function writeLesson(key,id,value){
 }
 function saveCheckpoint(){
  const id=lessonKey(),word=rows()[writeIndex];
- const value={flipped:[...flippedWords],written:[...correctWriting],grammar:grammarReviewed,dialogue:dialoguePractised,dialogueUnderstood:dialogueUnderstood,sentence:$('lessonSentenceInput').value,...(level==='A1'?{a1CheckedBatches:[...checkedBatches]}:{}),...(id==='A2:1'?{a2HousingRowsVersion:2}:{}),...(compositionVerifiedDraft!==null?{compositionVerification:{version:1,draft:compositionVerifiedDraft}}:{}),...(word?{spellingDraft:{hu:word.hu,ru:word.ru,value:$('integratedWritingInput').value,misses:writingMisses}}:{})};
+ const currentCard=rows()[cardIndex],shown=currentCard&&$('integratedCardHungarian').textContent===currentCard.hu&&$('integratedCardRussian').textContent===currentCard.ru;
+ const cardResume=shown?{hu:currentCard.hu,ru:currentCard.ru,revealed:!$('integratedCardRussian').hidden}:null;
+ const cardCheck=level==='A1'&&checkBatch>=0&&!checkedBatches.has(checkBatch)&&checkChoices.length?{
+  version:1,batch:checkBatch,step:checkStep,targets:checkTargets.map(i=>cardPair(rows()[i])),
+  choices:checkChoices.map(cardPair),wrong:[...checkWrong],answered:checkAnswered
+ }:null;
+ const value={...(cardResume?{cardResume}:{}),...(cardCheck?{cardCheck}:{}),flipped:[...flippedWords],written:[...correctWriting],grammar:grammarReviewed,dialogue:dialoguePractised,dialogueUnderstood:dialogueUnderstood,sentence:$('lessonSentenceInput').value,...(level==='A1'?{a1CheckedBatches:[...checkedBatches]}:{}),...(id==='A2:1'?{a2HousingRowsVersion:2}:{}),...(compositionVerifiedDraft!==null?{compositionVerification:{version:1,draft:compositionVerifiedDraft}}:{}),...(word?{spellingDraft:{hu:word.hu,ru:word.ru,value:$('integratedWritingInput').value,misses:writingMisses}}:{})};
  return writeLesson(checkpointKey,id,value);
 }
 function restoreCheckpoint(){
@@ -183,7 +189,7 @@ function restoreCheckpoint(){
    if([...Array(last-first).keys()].every(offset=>flippedWords.has(first+offset))&&i===chunks.length-1)checkedBatches.add(i);
   }
  }
- checkBatch=-1;checkStep=0;checkRendered='';
+ resetCardCheck();restoreCardCheck(c.cardCheck);
  grammarReviewed=!!c.grammar;dialoguePractised=!!c.dialogue;
  // A fully completed lesson from before this new check must remain completed.
  // Keep the new objective check for active, incomplete A1 lessons.
@@ -1788,44 +1794,80 @@ function renderCardCheckpoint(){
  const chunks=cardChunks();
  const eligible=chunks.findIndex(([first,last],i)=>!checkedBatches.has(i)&&[...Array(last-first).keys()].every(offset=>flippedWords.has(first+offset)));
  if(eligible<0){panel.hidden=true;return}
- if(checkBatch!==eligible){checkBatch=eligible;checkStep=0;checkRendered='';const [first,last]=chunks[eligible];checkTargets=window.TanmuhelyA1LoadGuide?.checkpointTargets(a1LoadInfo(),first,last)||[Math.min(last-1,first+1),Math.min(last-1,first+3)]}
+ if(checkBatch!==eligible){
+  resetCardCheck();checkBatch=eligible;const [first,last]=chunks[eligible];
+  checkTargets=window.TanmuhelyA1LoadGuide?.checkpointTargets(a1LoadInfo(),first,last)||[Math.min(last-1,first+1),Math.min(last-1,first+3)];
+ }
  const token=eligible+':'+checkStep;
  if(checkRendered===token&&!panel.hidden)return;
  checkRendered=token;panel.hidden=false;
  const [first,last]=chunks[eligible],wordIndex=checkTargets[checkStep]??checkTargets[0]??first;
  const target=rows()[wordIndex],choices=$('a1CardCheckOptions');
  $('a1CardCheckPrompt').textContent='Блок '+(eligible+1)+' · Вопрос '+(checkStep+1)+' из 2. Как по-венгерски: «'+target.ru+'»?';
- $('a1CardCheckFeedback').textContent='Выберите одно из трёх слов.';
+ if(!checkChoices.length){
+  const distractors=randomOrder(rows().slice(first,last).filter(item=>item.hu!==target.hu&&item.ru!==target.ru)).slice(0,2);
+  checkChoices=randomOrder([target,...distractors]);
+ }
+ $('a1CardCheckFeedback').textContent=checkAnswered?'✓ Верно! '+target.hu+' — '+target.ru:checkWrong.size?'Пока неверно. Вспомните карточку «'+target.ru+'» и попробуйте ещё раз.':'Выберите одно из трёх слов.';
  choices.replaceChildren();
- const distractors=randomOrder(rows().slice(first,last).filter(item=>item.hu!==target.hu&&item.ru!==target.ru)).slice(0,2);
- for(const item of randomOrder([target,...distractors])){
+ for(const item of checkChoices){
   const button=el('button',item.hu,'integrated-answer');button.type='button';button.lang='hu';
+  if(checkWrong.has(item.hu)){button.classList.add('wrong');button.disabled=true;}
+  if(checkAnswered){button.disabled=true;if(item.hu===target.hu)button.classList.add('right');}
   button.onclick=()=>{
-   rememberPractice('card',item.hu===target.hu,target.ru,target.hu,[target,...distractors].map(v=>v.hu),target.example,target.hu);
-   if(item.hu!==target.hu){
-    $('a1CardCheckFeedback').textContent='Пока неверно. Вспомните карточку «'+target.ru+'» и попробуйте ещё раз.';
-    button.classList.add('wrong');button.disabled=true;return;
-   }
-   button.classList.add('right');
-   choices.querySelectorAll('button').forEach(b=>b.disabled=true);
-   $('a1CardCheckFeedback').textContent='✓ Верно! '+target.hu+' — '+target.ru;
-   const next=el('button',checkStep===0?'Следующий вопрос →':'Дальше →','primary');
-   next.type='button';choices.append(next);
-   next.onclick=()=>{
-   checkStep++;
-   if(checkStep<2){checkRendered='';renderCardCheckpoint();$('a1CardCheckOptions').querySelector('button')?.focus();return}
-   checkedBatches.add(eligible);saveCheckpoint();checkBatch=-1;checkStep=0;checkRendered='';
-   if(eligible<chunks.length-1)cardIndex=chunks[eligible+1][0];
-   card();
-   if(step===0&&canAdvance())stepButton.disabled=false;
-   if(step===0){const target=canAdvance()?stepButton:$('integratedCardFlip');target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});}
-   note(eligible<chunks.length-1?'✓ Первый блок закреплён. Можно сделать перерыв или перейти к следующей пятёрке.':'✓ Оба блока закреплены. Можно перейти к правилу.');
-   };
+   if(checkAnswered||checkWrong.has(item.hu))return;
+   if(isPending(checkpointKey,lessonKey())&&!flushLessonWrites())return;
+   rememberPractice('card',item.hu===target.hu,target.ru,target.hu,checkChoices.map(v=>v.hu),target.example,target.hu);
+   if(item.hu!==target.hu)checkWrong.add(item.hu);else checkAnswered=true;
+   saveCheckpoint();checkRendered='';renderCardCheckpoint();
+   if(checkAnswered)$('a1CardCheckOptions').querySelector('button.primary')?.focus();
+   else $('a1CardCheckOptions').querySelector('button:not(:disabled)')?.focus({preventScroll:true});
   };
   choices.append(button);
  }
+ if(checkAnswered){
+  const next=el('button',checkStep===0?'Следующий вопрос →':'Дальше →','primary');next.type='button';choices.append(next);
+  next.onclick=()=>{
+   if(isPending(checkpointKey,lessonKey())&&!flushLessonWrites())return;
+   checkStep++;checkChoices=[];checkWrong=new Set();checkAnswered=false;checkRendered='';
+   if(checkStep<2){renderCardCheckpoint();saveCheckpoint();$('a1CardCheckOptions').querySelector('button')?.focus();return}
+   checkedBatches.add(eligible);resetCardCheck();
+   if(eligible<chunks.length-1)cardIndex=chunks[eligible+1][0];
+   card();saveCheckpoint();
+   if(step===0&&canAdvance())stepButton.disabled=false;
+   if(step===0){const target=canAdvance()?stepButton:$('integratedCardFlip');target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});}
+   note(eligible<chunks.length-1?'✓ Первый блок закреплён. Можно сделать перерыв или перейти к следующей пятёрке.':'✓ Оба блока закреплены. Можно перейти к правилу.');
+  };
+ }
 }
+// Store actual HU/RU identities instead of implicit indices. A changed
+// vocabulary edition invalidates incompatible choices without losing mastery.
+function cardPair(v){return v?{hu:v.hu,ru:v.ru}:null}
+function cardPairIndex(pair){return pair&&typeof pair.hu==='string'&&typeof pair.ru==='string'?rows().findIndex(v=>v.hu===pair.hu&&v.ru===pair.ru):-1}
+function resetCardCheck(){checkBatch=-1;checkStep=0;checkRendered='';checkTargets=[];checkChoices=[];checkWrong=new Set();checkAnswered=false;}
+function restoreCardCheck(c){
+ if(level!=='A1'||!c||c.version!==1||![0,1].includes(c.step)||typeof c.answered!=='boolean'||!Array.isArray(c.targets)||c.targets.length!==2||!Array.isArray(c.choices)||c.choices.length<1||c.choices.length>3||!Array.isArray(c.wrong))return;
+ const chunks=cardChunks(),eligible=chunks.findIndex(([first,last],i)=>!checkedBatches.has(i)&&blockSeen(first,last)===last-first);
+ if(eligible<0||c.batch!==eligible)return;
+ const [first,last]=chunks[eligible],inBlock=i=>Number.isInteger(i)&&i>=first&&i<last;
+ const targets=c.targets.map(cardPairIndex),options=c.choices.map(cardPairIndex);
+ if(!targets.every(inBlock)||!options.every(inBlock)||new Set(options).size!==options.length||!options.includes(targets[c.step]))return;
+ const target=rows()[targets[c.step]],items=options.map(i=>rows()[i]);
+ if(items.some(v=>v.hu!==target.hu&&v.ru===target.ru)||new Set(c.wrong).size!==c.wrong.length||!c.wrong.every(hu=>typeof hu==='string'&&items.some(v=>v.hu===hu&&hu!==target.hu)))return;
+ checkBatch=eligible;checkStep=c.step;checkTargets=targets;checkChoices=items;checkWrong=new Set(c.wrong);checkAnswered=c.answered;
+}
+function savedCardIndex(){
+ const c=checkpoint().cardResume,i=cardPairIndex(c);
+ if(i<0||typeof c.revealed!=='boolean'||(c.revealed&&!flippedWords.has(i)))return -1;
+ if(level==='A1'){
+  const chunks=cardChunks(),locked=chunks.findIndex((_,b)=>!checkedBatches.has(b));
+  if(locked>=0&&i>=chunks[locked][1])return -1;
+ }
+ return i;
+}
+
 function resumeWordCard(){
+ const exact=savedCardIndex();if(exact>=0)return exact;
  if(level!=='A1'){
   const first=Array.from({length:requiredCardCount()},(_,i)=>i).find(i=>!flippedWords.has(i));
   return first??0;
@@ -1839,7 +1881,7 @@ function resumeWordCard(){
  }
  return 0;
 }
-function card(){
+function card(revealed=false){
  const w=rows(),v=w[cardIndex%w.length];if(!v)return;
  const guide=$('a1LoadGuide');
  if(guide){guide.hidden=level!=='A1'||!window.TanmuhelyA1LoadGuide;if(!guide.hidden){const info=a1LoadInfo(w);$('a1LoadSummary').textContent='Обязательные слова: '+info.core+' · новых среди обязательных: '+info.newCore+' · другой перевод или значение: '+info.newSense+' · были в обязательных карточках раньше: '+info.earlier+' · проверены письменно: '+info.verified+'. Дополнительно: '+info.optional+'.';const pack=info.blocks.find(x=>cardIndex>=x.first&&cardIndex<x.last);$('a1LoadAdvice').textContent=pack?'В этом блоке: '+(pack.newCore+pack.newSense)+' новых слов или переводов, '+(pack.earlier+pack.verified)+' для повторения. '+(info.highLoad?'После проверки можно сделать перерыв. Дополнительные слова оставьте на другое занятие.':'Вспомните знакомые карточки и изучите новые.'):'Дополнительные слова изучайте отдельно, блоками до 5.';$('a1LoadCardStatus').textContent=({new:'Новое среди обязательных карточек',newSense:'Знакомое слово — другой перевод или значение',earlier:'Встречалось в обязательных карточках — вспомните значение',verified:'Ранее проверено письменно'})[info.status[cardIndex]]||'Дополнительная карточка';}}
@@ -1848,10 +1890,10 @@ function card(){
  $('integratedCardPosition').textContent=block?'Слово '+(cardIndex-block[0]+1)+' из '+(block[1]-block[0]):'Дополнительно · '+(cardIndex-core+1)+' из '+(w.length-core);
  $('integratedCardHungarian').textContent=v.hu;
  $('integratedCardRussian').textContent=v.ru;
- $('integratedCardRussian').hidden=true;
- const example=$('a1CardExample');if(example){example.hidden=true;example.open=false;$('a1CardExampleHu').textContent=v.example;$('a1CardExampleRu').textContent=v.translation;}
- $('integratedCardFlip').textContent='Показать перевод';
- $('integratedCardFlip').setAttribute('aria-expanded','false');
+ $('integratedCardRussian').hidden=!revealed;
+ const example=$('a1CardExample');if(example){example.hidden=level!=='A1'||!revealed;example.open=false;$('a1CardExampleHu').textContent=v.example;$('a1CardExampleRu').textContent=v.translation;}
+ $('integratedCardFlip').textContent=revealed?'Скрыть перевод':'Показать перевод';
+ $('integratedCardFlip').setAttribute('aria-expanded',String(revealed));
  updateCardProgress();
 }
 function norm(s){return String(s).normalize('NFC').toLocaleLowerCase('hu-HU').trim().replace(/[.!?]+$/,'').replace(/\s+/g,' ')}
@@ -2343,7 +2385,7 @@ function stageView(){
  // A saved stage may predate the current vocabulary gate. Before a new
  // quiz, review the assessed words; do not touch an already-started quiz.
  if((level==='A2'||(level==='A1'&&guided))&&step===5&&!quizAnswers.length&&!requiredCardsSeen()){
-  step=0;save();cardIndex=resumeWordCard();card();
+  step=0;save();cardIndex=resumeWordCard();card(savedCardIndex()===cardIndex&&checkpoint().cardResume?.revealed===true);
   note('Перед новой проверкой изучите оставшиеся обязательные слова. Ваши предыдущие результаты сохранены.');
  }
  if($('annaLesson'))$('annaLesson').hidden=!['A1','A2'].includes(level);
@@ -2585,7 +2627,7 @@ if(prerequisite){
   const translation=el('p',ru);translation.lang='ru';
   disclosure.append(summary,translation);words.append(disclosure);
  }
- row.append(words);dialog.append(row)}window.TanmuhelyRenderA2Roleplay?.(dialog,level==='A2'?window.A2Units?.[lessonIndex-3]?.id:null);cardIndex=0;writeIndex=0;writingMisses=0;correctWriting=new Set();testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;flashcardsOpened=false;grammarReviewed=false;dialoguePractised=false;dialogueUnderstood=false;spokenTargetIndex=0;spokenTargetSentence='';flippedWords=new Set();checkedBatches=new Set();checkBatch=-1;checkStep=0;checkRendered='';quizMisses=[];testOrder=randomOrder(rows().map((_,i)=>i));restoreCheckpoint();cardIndex=resumeWordCard();grammarQuestion();renderDialogueUnderstanding();renderA2Listening();resumeQuiz();sentencePractice(true);$('integratedFlashcard').hidden=false;card();spelling(true);composition();test();stageView();renderGameRecommendation(testCompleted)}
+ row.append(words);dialog.append(row)}window.TanmuhelyRenderA2Roleplay?.(dialog,level==='A2'?window.A2Units?.[lessonIndex-3]?.id:null);cardIndex=0;writeIndex=0;writingMisses=0;correctWriting=new Set();testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;flashcardsOpened=false;grammarReviewed=false;dialoguePractised=false;dialogueUnderstood=false;spokenTargetIndex=0;spokenTargetSentence='';flippedWords=new Set();checkedBatches=new Set();resetCardCheck();quizMisses=[];testOrder=randomOrder(rows().map((_,i)=>i));restoreCheckpoint();cardIndex=resumeWordCard();grammarQuestion();renderDialogueUnderstanding();renderA2Listening();resumeQuiz();sentencePractice(true);$('integratedFlashcard').hidden=false;card(savedCardIndex()===cardIndex&&checkpoint().cardResume?.revealed===true);spelling(true);composition();test();stageView();renderGameRecommendation(testCompleted)}
 function validStep(value){
  const number=Number(value);
  return Number.isInteger(number)&&number>=0&&number<steps.length?number:0;
@@ -2769,8 +2811,8 @@ $('integratedLessonSelect').addEventListener('change',e=>{
 $('integratedLessonPrev').addEventListener('click',()=>confirmLessonChange(lessonIndex-1));
 $('integratedLessonForward').addEventListener('click',()=>confirmLessonChange(lessonIndex+1));
 $('a1PackPause').onclick=()=>document.querySelector('.landing-back')?.click();
-$('integratedFlashcardOpen').onclick=()=>{window.TanuloTTS?.cancel?.();cardIndex=0;card();$('integratedFlashcard').hidden=false;note('Повторите карточки. Уже открытые переводы сохраняются в прогрессе урока.')};
-$('integratedCardFlip').onclick=()=>{const node=$('integratedCardRussian');node.hidden=!node.hidden;const example=$('a1CardExample');if(example){example.hidden=level!=='A1'||node.hidden;if(example.hidden)example.open=false;}$('integratedCardFlip').setAttribute('aria-expanded',String(!node.hidden));if(!node.hidden){flippedWords.add(cardIndex);saveCheckpoint();if(step===0&&canAdvance())stepButton.disabled=false;const count=[...flippedWords].filter(i=>i<requiredCardCount()).length;note(level==='A1'&&canAdvance()?'✓ Два блока изучены и проверены. Можно перейти к правилу.':'Открыто переводов: '+count+' / '+requiredCardCount()+(level==='A1'?' · после пяти слов ответьте на два коротких вопроса.':'.'));updateCardProgress()} $('integratedCardFlip').textContent=node.hidden?'Показать перевод':'Скрыть перевод'};
+$('integratedFlashcardOpen').onclick=()=>{window.TanuloTTS?.cancel?.();cardIndex=0;card();saveCheckpoint();$('integratedFlashcard').hidden=false;note('Повторите карточки. Уже открытые переводы сохраняются в прогрессе урока.')};
+$('integratedCardFlip').onclick=()=>{const node=$('integratedCardRussian');node.hidden=!node.hidden;const example=$('a1CardExample');if(example){example.hidden=level!=='A1'||node.hidden;if(example.hidden)example.open=false;}$('integratedCardFlip').setAttribute('aria-expanded',String(!node.hidden));if(!node.hidden){flippedWords.add(cardIndex);if(step===0&&canAdvance())stepButton.disabled=false;const count=[...flippedWords].filter(i=>i<requiredCardCount()).length;note(level==='A1'&&canAdvance()?'✓ Два блока изучены и проверены. Можно перейти к правилу.':'Открыто переводов: '+count+' / '+requiredCardCount()+(level==='A1'?' · после пяти слов ответьте на два коротких вопроса.':'.'));updateCardProgress()} $('integratedCardFlip').textContent=node.hidden?'Показать перевод':'Скрыть перевод';saveCheckpoint()};
 function nextCardIndex(){
  const total=rows().length;
  if(level!=='A1'){
@@ -2793,7 +2835,7 @@ $('workshopBlockCheckJump').onclick=()=>{
  panel.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
  panel.scrollIntoView({block:'start',behavior:'instant'});
 };
-$('integratedCardNext').onclick=()=>{const next=nextCardIndex();if(next!==cardIndex)window.TanuloTTS?.cancel?.();cardIndex=next;card()};
+$('integratedCardNext').onclick=()=>{const next=nextCardIndex();if(next!==cardIndex)window.TanuloTTS?.cancel?.();cardIndex=next;card();saveCheckpoint()};
 $('integratedCardSpeak').onclick=()=>say(rows()[cardIndex%rows().length].hu);
 const grammarLinks={
  'A1:0':'A magyar magánhangzók',
