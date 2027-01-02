@@ -783,7 +783,7 @@ if(step===4)return compositionChecked;
 if(step===5)return testCompleted;
 return true
 }
-function moveNext(){if(view.classList.contains('lesson-finished'))return;if(!canAdvance()){note(['Сначала откройте переводы первых '+requiredCardCount()+' обязательных карточек.','Прочитайте правило и выберите правильный ответ.',level==='A1'?'Отметьте повторение вслух и правильно выберите русский перевод венгерской реплики.':'Прослушайте диалог и повторите хотя бы одну реплику вслух.','Сначала правильно напишите не менее трёх слов.','Сначала напишите мини-сочинение и проверьте его структуру.','Сначала ответьте на все вопросы итоговой проверки.'][step]);return}if(step<5){step++;save();stageView()}else{
+function moveNext(){if(view.classList.contains('lesson-finished'))return;if(!canAdvance()){note(['Сначала откройте переводы первых '+requiredCardCount()+' обязательных карточек.','Прочитайте правило и выберите правильный ответ.',level==='A1'?'Отметьте повторение вслух и правильно выберите русский перевод венгерской реплики.':'Прослушайте диалог и повторите хотя бы одну реплику вслух.','Сначала правильно напишите не менее трёх слов.','Сначала напишите мини-сочинение и проверьте его структуру.','Сначала ответьте на все вопросы итоговой проверки.'][step]);return}window.TanuloTTS?.cancel?.();if(step<5){step++;save();stageView()}else{
 if(!persistQuiz()){note('Сначала сохраните ответы. Повторите сохранение.');return;}
 const old=read(KEY);const finished=old.completed||{};const previous=finished[lessonKey()];
 const max=Math.min(10,rows().length);
@@ -2662,7 +2662,7 @@ if(annaLessonPanel&&typeof MutationObserver==='function'){
   if(annaLessonPanel.open&&!annaLessonPanel.hidden)renderAnnaLesson();
  }).observe(stepButton,{attributes:true,attributeFilter:['disabled','hidden']});
 }
-$('integratedPreviousStep').onclick=()=>{if(step>0){step--;save();stageView();note('Вы вернулись к предыдущему шагу. Уже проверенные ответы сохранены.') }};
+$('integratedPreviousStep').onclick=()=>{if(step>0){window.TanuloTTS?.cancel?.();step--;save();stageView();note('Вы вернулись к предыдущему шагу. Уже проверенные ответы сохранены.') }};
 
 $('integratedQuickSections')?.querySelectorAll('[data-preview-section]').forEach(button=>{
  button.addEventListener('click',()=>{
@@ -2702,6 +2702,7 @@ function confirmLessonChange(targetIndex){
   note('Сначала завершите проверку слов в текущем уроке маршрута.');return;
  }
  if(targetIndex===lessonIndex){$('integratedAdvanceAdvice').hidden=true;return;}
+ window.TanuloTTS?.cancel?.();
  const advice=reviewAdvice(targetIndex);
  // Save the current lesson before changing the selected lesson.
  // Older progress (without a per-lesson map) stays readable.
@@ -2731,7 +2732,7 @@ $('integratedLessonSelect').addEventListener('change',e=>{
 $('integratedLessonPrev').addEventListener('click',()=>confirmLessonChange(lessonIndex-1));
 $('integratedLessonForward').addEventListener('click',()=>confirmLessonChange(lessonIndex+1));
 $('a1PackPause').onclick=()=>document.querySelector('.landing-back')?.click();
-$('integratedFlashcardOpen').onclick=()=>{cardIndex=0;card();$('integratedFlashcard').hidden=false;note('Повторите карточки. Уже открытые переводы сохраняются в прогрессе урока.')};
+$('integratedFlashcardOpen').onclick=()=>{window.TanuloTTS?.cancel?.();cardIndex=0;card();$('integratedFlashcard').hidden=false;note('Повторите карточки. Уже открытые переводы сохраняются в прогрессе урока.')};
 $('integratedCardFlip').onclick=()=>{const node=$('integratedCardRussian');node.hidden=!node.hidden;const example=$('a1CardExample');if(example){example.hidden=level!=='A1'||node.hidden;if(example.hidden)example.open=false;}$('integratedCardFlip').setAttribute('aria-expanded',String(!node.hidden));if(!node.hidden){flippedWords.add(cardIndex);saveCheckpoint();if(step===0&&canAdvance())stepButton.disabled=false;const count=[...flippedWords].filter(i=>i<requiredCardCount()).length;note(level==='A1'&&canAdvance()?'✓ Два блока изучены и проверены. Можно перейти к правилу.':'Открыто переводов: '+count+' / '+requiredCardCount()+(level==='A1'?' · после пяти слов ответьте на два коротких вопроса.':'.'));updateCardProgress()} $('integratedCardFlip').textContent=node.hidden?'Показать перевод':'Скрыть перевод'};
 function nextCardIndex(){
  const total=rows().length;
@@ -2755,7 +2756,7 @@ $('workshopBlockCheckJump').onclick=()=>{
  panel.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
  panel.scrollIntoView({block:'start',behavior:'instant'});
 };
-$('integratedCardNext').onclick=()=>{cardIndex=nextCardIndex();card()};
+$('integratedCardNext').onclick=()=>{const next=nextCardIndex();if(next!==cardIndex)window.TanuloTTS?.cancel?.();cardIndex=next;card()};
 $('integratedCardSpeak').onclick=()=>say(rows()[cardIndex%rows().length].hu);
 const grammarLinks={
  'A1:0':'A magyar magánhangzók',
@@ -2817,7 +2818,7 @@ $('integratedDialogueMic').onclick=()=>{
 $('integratedSpeakPractice').onclick=()=>location.href=level.toLowerCase()+'.html#spokenDialogue';
 $('integratedWritingListen').onclick=()=>say(rows()[writeIndex%rows().length].hu);
 $('integratedWritingCheck').onclick=()=>{spellingCheck();sentencePractice();if(canAdvance()){stepButton.disabled=false;note('✓ Условия письма выполнены. Можно продолжать.')}else{stepButton.disabled=true;note('Правильно записано '+correctWriting.size+' слов. В первом уроке среди них должны быть хотя бы два слова с долгой гласной (например metró, rádió, banán).')}};
-$('integratedWritingNext').onclick=()=>{writeIndex=(writeIndex+1)%rows().length;spelling();saveCheckpoint()};
+$('integratedWritingNext').onclick=()=>{window.TanuloTTS?.cancel?.();writeIndex=(writeIndex+1)%rows().length;spelling();saveCheckpoint()};
 $('integratedWritingInput').addEventListener('input',saveCheckpoint);
 $('integratedCompositionSave').onclick=saveComposition;
 $('integratedCompositionCheck').onclick=checkComposition;
@@ -2826,7 +2827,7 @@ $('integratedNextQuestion').onclick=()=>{if(isPending(quizKey,lessonKey())){flus
 $('integratedNextLesson').onclick=()=>confirmLessonChange(Math.min(courses[level].length-1,lessonIndex+1));
 $('integratedAllWords').onclick=()=>{root.classList.remove('study-book');view.hidden=true;document.querySelector('.tab[data-view="list"]')?.click();root.classList.add('study-active')};
 const accentBox=$('integratedAccentKeys');for(const letter of 'áéíóöőúüű'){const b=el('button',letter);b.type='button';b.onclick=()=>{const input=$('integratedWritingInput');const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;input.value=input.value.slice(0,start)+letter+input.value.slice(end);input.focus();input.setSelectionRange(start+1,start+1);saveCheckpoint()};accentBox.append(b)}
-back.addEventListener('click',()=>{resetLessonCompletion();view.hidden=true;root.classList.remove('study-book')});
+back.addEventListener('click',()=>{window.TanuloTTS?.cancel?.();resetLessonCompletion();view.hidden=true;root.classList.remove('study-book')});
 /* Non-destructive review deep links: ?review=1&level=A1&lesson=1&section=dialogue
    Unlike the older workbook=1 route, this does NOT overwrite saved lesson progress. */
 const reviewParams=new URLSearchParams(location.search);

@@ -1,0 +1,37 @@
+name: January A1-A2 mobile audio and inventory
+on:
+  push:
+    branches: [doti/january-mobile-audio-20270102]
+    paths:
+      - '.github/workflows/january-mobile-audio.yml'
+      - 'tests/a1-a2-mobile-audio.mjs'
+      - 'tests/verify-elevenlabs-inventory.cjs'
+      - 'lesson-book.js'
+      - 'clean-interface.css'
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/verify-elevenlabs-inventory.cjs
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Native approved MP3 on touch viewports, failure/retry and cancellation
+        shell: bash
+        run: |
+          export CHROMIUM_EXECUTABLE="$(node -p "require('playwright').chromium.executablePath()")"
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/audio-mobile-http.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          for level in A1 A2; do
+            for width in 360 390 412 768 820; do
+              QA_LEVEL=$level QA_WIDTH=$width node tests/a1-a2-mobile-audio.mjs
+            done
+          done
