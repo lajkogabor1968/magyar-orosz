@@ -28,8 +28,8 @@
  const manage=document.createElement("button"), details=document.createElement("div");
  manage.textContent="Управление подпиской";manage.hidden=true;
  details.setAttribute("aria-live","polite");$("access").after(manage,details);
- function show(signed){resetFreeSync();manage.hidden=true;details.replaceChildren();$("access").textContent="";plans(false);$("login").hidden=signed;$("member").hidden=!signed;$("lesson").hidden=true;closeBook();}
- function lock(v){busy=v;manage.disabled=v;["forgot","saveReset","cancelReset","signin","signup","monthly","yearly","refresh","lesson","signout","freeSyncPlan","freeSyncApply"].forEach(id=>$(id).disabled=v);updateMail();}
+ function show(signed){resetFreeSync();resetActiveSync();manage.hidden=true;details.replaceChildren();$("access").textContent="";plans(false);$("login").hidden=signed;$("member").hidden=!signed;$("lesson").hidden=true;closeBook();}
+ function lock(v){busy=v;manage.disabled=v;["forgot","saveReset","cancelReset","signin","signup","monthly","yearly","refresh","lesson","signout","freeSyncPlan","freeSyncApply","freeActivePlan","freeActiveSave","freeActiveRestore","freeActiveDelete","freeActiveLevel","freeActiveConsent"].forEach(id=>$(id).disabled=v);updateMail();}
  async function work(fn){if(busy)return;lock(true);try{await fn();}catch(e){say(e.name==="TimeoutError"||e.name==="TypeError"?"Ошибка подключения. Попробуйте ещё раз.":e.message);$("status").scrollIntoView({block:"nearest"});}finally{lock(false);}}
  // Anonymous browser scores are not automatically owned by the account.
  // A fresh, explicit consent and preview is required on every synchronization.
@@ -91,6 +91,71 @@
    syncText("✓ Результаты объединены. Сохранено в аккаунте: "+Object.keys(confirmed.completed).length+". Черновики и другие данные не изменены."+(next.conflicts?" Несовместимые старые записи сохранены только на устройстве.":""));
   }catch{syncText("Результаты в аккаунте подтверждены, но браузер не разрешил сохранить их здесь. Попробуйте снова.");}
   $("freeSyncConsent").checked=false;
+ });
+ // One explicitly chosen active lesson, the SAME private row and CAS
+ // revision as free scores. No background upload from anonymous storage.
+ let activePreview=null;
+ const activeButtons=["freeActiveSave","freeActiveRestore","freeActiveDelete"];
+ function activeText(s){$("freeActiveStatus").textContent=s;}
+ function hideActive(){activePreview=null;for(const id of activeButtons)$(id).hidden=true;$("freeActiveContinue").hidden=true;}
+ function resetActiveSync(){hideActive();$("freeActiveConsent").checked=false;$("freeActiveSync").open=false;activeText("");}
+ for(const id of ["freeActiveConsent","freeActiveLevel"])$(id).onchange=()=>{hideActive();activeText("");};
+ const activeDescription=d=>d?d.level+" · Урок "+(d.lessonIndex+1)+" · Этап "+(d.step+1)+" из 6":"нет";
+ const activeRecord=r=>{
+  if(r===null)return {revision:null,active:null};
+  if(!r||!/^([a-f0-9]{8}-){1}[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(r.revision||"")||
+      !(r.active===null||scoreCore?.validActiveLesson(r.active)))throw Error("Не удалось проверить черновик аккаунта.");
+  return r;
+ };
+ $("freeActivePlan").onclick=()=>work(async()=>{
+  hideActive();
+  if(!token||!learner||!scoreCore?.activeProjection||!$("freeActiveConsent").checked){activeText("Сначала подтвердите принадлежность урока.");return;}
+  const session=generation,kind=$("freeActiveLevel").value;
+  let local;try{local=scoreCore.activeProjection(kind,k=>localStorage.getItem(k));}
+  catch{activeText("Старый или неподдерживаемый черновик. Используйте локальную резервную копию.");return;}
+  const remote=activeRecord((await call({action:"free-active-read"})).progress);
+  if(session!==generation)return;
+  if(!scoreCore.activeSame(local,scoreCore.activeProjection(kind,k=>localStorage.getItem(k)))){activeText("Урок на этом устройстве изменился. Проверьте ещё раз.");return;}
+  let restore=null;
+  if(remote.active)try{restore=scoreCore.activeRestorePlan(remote.active,k=>localStorage.getItem(k));}catch{}
+  activePreview={session,kind,local,remote,restore};
+  $("freeActiveSave").hidden=!local||scoreCore.activeSame(local,remote.active);
+  $("freeActiveSave").textContent=remote.active?"Заменить черновик в аккаунте выбранным уроком":"Сохранить выбранный урок в аккаунте";
+  $("freeActiveRestore").hidden=!restore||restore.conflict||restore.same;
+  $("freeActiveDelete").hidden=!remote.active;
+  activeText("На этом устройстве: "+activeDescription(local)+". В аккаунте: "+activeDescription(remote.active)+". "+
+   (restore?.conflict||remote.active&&!restore?"Здесь уже есть незавершённая работа или несовместимые данные: не заменяем их. Используйте другое устройство или резервную копию.":restore?.same?"Этот черновик уже есть на устройстве.":"Выберите действие. Ничего ещё не изменено."));
+ });
+ async function writeActive(remove){
+  const p=activePreview;hideActive();
+  if(!p||p.session!==generation||!$("freeActiveConsent").checked||!token){activeText("Проверьте урок заново.");return;}
+  const draft=remove?null:p.local;
+  if(remove?!p.remote.active:!draft||!scoreCore.activeSame(draft,scoreCore.activeProjection(p.kind,k=>localStorage.getItem(k)))){activeText("Данные изменились. Проверьте урок заново.");return;}
+  try{
+   const op=crypto.randomUUID(),r=await call({action:"free-active-write",expected:p.remote.revision,operation:op,consent:true,active:draft});
+   const saved=activeRecord(r.progress);
+   if(saved.revision!==op||!scoreCore.activeSame(saved.active,draft))throw Error("Unconfirmed");
+   if(p.session!==generation)return;
+   activeText(remove?"✓ Черновик удалён только из аккаунта. Данные этого устройства и оценки сохранены.":"✓ Урок сохранён в аккаунте. На другом устройстве войдите в этот аккаунт и восстановите урок.");
+   $("freeActiveConsent").checked=false;
+  }catch(e){if(p.session===generation)activeText(e.status===409?"Аккаунт изменился на другом устройстве. Проверьте урок заново.":"Сохранение не подтверждено. Проверьте аккаунт заново; локальные данные не изменены.");}
+ }
+ $("freeActiveSave").onclick=()=>work(()=>writeActive(false));
+ $("freeActiveDelete").onclick=()=>work(()=>writeActive(true));
+ $("freeActiveRestore").onclick=()=>work(async()=>{
+  const p=activePreview;hideActive();
+  if(!p?.restore||p.session!==generation||!$("freeActiveConsent").checked||!token){activeText("Проверьте урок заново.");return;}
+  const remote=activeRecord((await call({action:"free-active-read"})).progress);
+  if(p.session!==generation)return;
+  if(remote.revision!==p.remote.revision||!scoreCore.activeSame(remote.active,p.remote.active)){activeText("Аккаунт изменился. Проверьте урок заново.");return;}
+  let result;try{result=scoreCore.activeRestoreApply(p.restore,localStorage);}catch{result="failed";}
+  if(result!=="ok"){
+   activeText(result==="partial"?"Не все данные перенесены. Черновик сохранён в аккаунте; создайте резервную копию этого устройства. Не заменяем данные автоматически.":result==="changed"||result==="conflict"?"Данные устройства изменились. Ничего не заменяем. Проверьте заново.":"Не удалось сохранить урок здесь. Черновик остаётся в аккаунте; повторите попытку.");return;
+  }
+  $("freeActiveConsent").checked=false;
+  $("freeActiveContinue").href="./?level="+remote.active.level+"&lesson="+(remote.active.lessonIndex+1);
+  $("freeActiveContinue").hidden=false;
+  activeText("✓ Незавершённый урок восстановлен. Оценки и другие уроки не изменены.");
  });
  function plans(visible){for(const id of ["plans","monthly","yearly"])$(id).hidden=!visible||!ready||pending;}
  const when=value=>new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Budapest",dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
