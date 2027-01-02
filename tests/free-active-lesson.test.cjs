@@ -79,3 +79,34 @@ test("Shared lesson core: exact active projection, clean-level restore, strict c
  const p=c.activeRestorePlan(projected,receiver.getItem);assert.equal(c.activeRestoreApply(p,receiver),"failed");assert.equal(fresh.size,0);
  fresh.set(keys[0],JSON.stringify({"A1:1":{sentence:"changed after preview"}}));assert.equal(c.activeRestoreApply(p,receiver),"changed");
 });
+
+test("Previously used receiving device: transfer only to a never-started lesson after verified completed history",()=>{
+ const ctx={TextEncoder};runInNewContext(file("lesson-progress-core.js"),ctx);const c=ctx.TanmuhelyLessonProgress;
+ const route=c.routeKey,keys=c.lessonMaps;
+ for(const level of ["A1","A2"]){
+  const incoming=draft(level),prior=level+":0",target=level+":2",stage=level.toLowerCase()+"LessonStages";
+  const history={migratedFirstUnit20261121:true,[level]:{lessonIndex:0,step:5},[stage]:{0:5},guidedPath:{[level]:{frontier:4}},completed:{[prior]:{score:5,max:6,bestScore:6,bestMax:6,attempts:2}}};
+  const oldQuiz={done:true,order:["telefon"],answers:["телефон"],index:0};
+  const receiver=new Map([[route,JSON.stringify(history)],[keys[0],JSON.stringify({[prior]:{sentence:"completed prior"}})],[keys[1],JSON.stringify({[prior]:oldQuiz})],[keys[2],JSON.stringify({[prior]:"old text"})]]);
+  const dev={getItem:k=>receiver.get(k)??null,setItem:(k,v)=>receiver.set(k,v),removeItem:k=>receiver.delete(k)};
+  const original=new Map(receiver),plan=c.activeRestorePlan(incoming,dev.getItem);assert(!plan.conflict,level);
+  assert.equal(c.activeRestoreApply(plan,dev),"ok");
+  const restored=JSON.parse(receiver.get(route));
+  assert.deepEqual(restored.completed,history.completed);
+  assert.deepEqual(restored[level],{lessonIndex:2,step:3});
+  assert.equal(restored[stage][0],5);assert.equal(restored[stage][2],3);assert.equal(restored.guidedPath[level].frontier,4);
+  assert.equal(JSON.parse(receiver.get(keys[2]))[prior],"old text");assert.equal(JSON.parse(receiver.get(keys[2]))[target],incoming.writing);
+  assert.deepEqual(JSON.parse(receiver.get(keys[1]))[prior],oldQuiz);
+  assert(c.activeSame(c.activeProjection(level,dev.getItem),{...incoming,frontier:4}));
+  // A prior score is not enough if a retake has begun, the target was
+  // already started, the quiz is absent, or numbering is incompatible.
+  for(const kind of ["retake","target","missing","legacy"]){
+   receiver.clear();for(const [k,v] of original)receiver.set(k,v);
+   if(kind==="retake")receiver.set(keys[1],JSON.stringify({[prior]:{...oldQuiz,done:false}}));
+   if(kind==="target")receiver.set(keys[0],JSON.stringify({[prior]:{},[target]:{sentence:"private newer draft"}}));
+   if(kind==="missing")receiver.delete(keys[1]);
+   if(kind==="legacy"){if(level!=="A1")continue;receiver.set(route,JSON.stringify({...history,migratedFirstUnit20261121:false}));}
+   assert(c.activeRestorePlan(incoming,dev.getItem).conflict,level+":"+kind);
+  }
+ }
+});

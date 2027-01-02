@@ -1,7 +1,7 @@
 name: January free account active lesson transfer
 on:
   push:
-    branches: [doti/january-free-active-lesson-20270102]
+    branches: [doti/january-free-active-lesson-20270102, doti/january-active-history-20270102]
   workflow_dispatch:
 permissions:
   contents: read
