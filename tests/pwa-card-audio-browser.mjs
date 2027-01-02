@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {resolve,extname,join} from "node:path";
 import {qaEngine,qaLaunch,qaEngineName} from "./browser-engine.mjs";
 const root=resolve("."), catalog=JSON.parse(readFileSync("pwa-card-audio.json"));
-let disconnected=false,corrupt=false,browser;
+let disconnected=false,corrupt=false,browser,badOnlineFile=null,networkBadRequests=0;
 const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".css":"text/css",".json":"application/json",".webmanifest":"application/manifest+json",".png":"image/png",".webp":"image/webp",".mp3":"audio/mpeg"};
 const server=createServer((req,res)=>{
  if(disconnected){res.destroy();return;}
@@ -15,7 +15,19 @@ const server=createServer((req,res)=>{
  try{
   let body=readFileSync(file);
   if(corrupt&&url.pathname.endsWith(catalog.packs["A2:1"].files[0]))body=Buffer.from("not the pinned recording");
-  res.writeHead(200,{"Content-Type":mime[extname(file)]||"application/octet-stream","Cache-Control":"no-store"});res.end(body);
+  if(badOnlineFile&&url.pathname.endsWith(badOnlineFile)){networkBadRequests++;body=Buffer.from("unverified online bytes");}
+  const type=mime[extname(file)]||"application/octet-stream";
+  const headers={"Content-Type":type,"Cache-Control":"no-store","Content-Length":String(body.length)};
+  if(type==="audio/mpeg")headers["Accept-Ranges"]="bytes";
+  if(type==="audio/mpeg"&&req.headers.range){
+   const match=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+   if(match&&(match[1]||match[2])){
+    const start=match[1]?Number(match[1]):Math.max(0,body.length-Number(match[2])),end=match[1]&&match[2]?Math.min(body.length-1,Number(match[2])):body.length-1;
+    if(start>=0&&start<=end&&start<body.length){res.writeHead(206,{...headers,"Content-Length":String(end-start+1),"Content-Range":"bytes "+start+"-"+end+"/"+body.length});res.end(body.subarray(start,end+1));return;}
+   }
+   res.writeHead(416,{"Content-Range":"bytes */"+body.length});res.end();return;
+  }
+  res.writeHead(200,headers);res.end(body);
  }catch{res.writeHead(404);res.end();}
 });
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
@@ -25,9 +37,10 @@ try{
  const ctx=await browser.newContext({viewport:{width:390,height:844},...(qaEngineName==="firefox"?{}:{isMobile:true,hasTouch:true}),serviceWorkers:"allow"});
  await ctx.addInitScript(()=>{
   const NativeAudio=window.Audio;window.qaMedia=[];
-  window.Audio=function(...args){const a=new NativeAudio(...args),events=[];window.qaMedia.push({a,events,src:String(args[0]||"")});for(const name of ["playing","ended","error"])a.addEventListener(name,()=>events.push(name));return a;};window.Audio.prototype=NativeAudio.prototype;
+  window.Audio=function(...args){const a=new NativeAudio(...args),events=[],details=[];window.qaMedia.push({a,events,details,src:String(args[0]||"")});for(const name of ["playing","ended","error"])a.addEventListener(name,()=>{events.push(name);details.push({name,code:a.error?.code||null,message:a.error?.message||null,currentTime:a.currentTime,duration:a.duration,readyState:a.readyState,networkState:a.networkState,src:a.currentSrc})});return a;};window.Audio.prototype=NativeAudio.prototype;
  });
- const p=await ctx.newPage(), online=async value=>{disconnected=!value;await ctx.setOffline(!value)};
+ console.log("Offline test mode:",qaEngineName==="webkit"?"server connection destroyed (WebKit DevTools offline nav caveat)":"server disconnect + browser offline emulation");
+ const p=await ctx.newPage(), online=async value=>{disconnected=!value;if(qaEngineName!=="webkit")await ctx.setOffline(!value)};
  const openSettings=async()=>{
   await p.goto(base);await p.waitForFunction(()=>navigator.serviceWorker.controller);
   await p.locator(".workshop-nav-more").click();await p.locator("#workshop-nav-settings").click();
@@ -52,7 +65,7 @@ try{
   await play.click();await p.waitForFunction(()=>window.qaMedia[0]?.events.includes("playing"),{},{timeout:20000});
   await p.waitForFunction(()=>window.qaMedia[0]?.events.includes("ended"),{},{timeout:20000});
   assert.equal(await p.evaluate(()=>window.qaMedia[0].src),expected);
-  assert.equal(await p.evaluate(()=>window.qaMedia[0].events.includes("error")),false);
+  const events=await p.evaluate(()=>({events:window.qaMedia[0].events,details:window.qaMedia[0].details}));assert.equal(events.events.includes("error"),false,JSON.stringify(events));
   return expected;
  };
  const stage=async(level,step)=>{
@@ -68,7 +81,7 @@ try{
   await p.waitForFunction(n=>window.qaMedia[n]?.events.includes("playing"),n,{timeout:20000});
   await p.waitForFunction(n=>window.qaMedia[n]?.events.includes("ended"),n,{timeout:30000});
   assert.equal(await p.evaluate(n=>window.qaMedia[n].src,n),expected);
-  assert.equal(await p.evaluate(n=>window.qaMedia[n].events.includes("error"),n),false);
+  const media=await p.evaluate(n=>({events:window.qaMedia[n].events,details:window.qaMedia[n].details}),n);assert.equal(media.events.includes("error"),false,JSON.stringify(media));
  };
  const dialogueReading=async level=>{
   await stage(level,2);const line=p.locator("#integratedDialogue p[lang=hu]").first(),btn=p.locator("#integratedDialogue button[aria-label^='Прослушать:']").first();
@@ -89,6 +102,11 @@ try{
  };
  await openSettings();await prepare("A1:1");
  let data=await cachesForAudio();assert.equal(Object.keys(data).length,1);assert.equal(Object.values(data)[0].length,catalog.packs["A1:1"].files.length);
+ // The selected approved pack serves exact full bytes even online;
+ // unselected recordings are still network-only.
+ const verifyFile=catalog.packs["A1:1"].files[0];badOnlineFile=verifyFile;
+ const full=await p.evaluate(async url=>{const r=await fetch(url);return {status:r.status,length:r.headers.get("content-length"),ranges:r.headers.get("accept-ranges"),bytes:[...new Uint8Array(await r.arrayBuffer())]};},new URL(verifyFile,base).href);
+ assert.equal(full.status,200);assert.equal(full.length,String(readFileSync(verifyFile).length));assert.equal(full.ranges,"bytes");assert.deepEqual(full.bytes,[...readFileSync(verifyFile)]);assert.equal(networkBadRequests,0,"selected exact pack cache-first");badOnlineFile=null;
  await online(false);const first=await nativePlay("A1");
  const bytes=readFileSync(first);
  const range=await p.evaluate(async url=>{

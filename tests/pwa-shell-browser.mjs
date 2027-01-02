@@ -28,7 +28,8 @@ try{
  browser=await qaEngine.launch(qaLaunch);
  const ctx=await browser.newContext({viewport:{width:390,height:844},...(qaEngineName==="firefox"?{}:{isMobile:true,hasTouch:true}),serviceWorkers:"allow"});
  const p=await ctx.newPage();
- const online=async value=>{disconnected=!value;await ctx.setOffline(!value);};
+ console.log("Offline test mode:",qaEngineName==="webkit"?"server connection destroyed (WebKit DevTools offline nav caveat)":"server disconnect + browser offline emulation");
+ const online=async value=>{disconnected=!value;if(qaEngineName!=="webkit")await ctx.setOffline(!value);};
  await p.goto(base);
  const btn=p.locator("#tanmuhelyOfflinePrepare"), status=p.locator("#tanmuhelyOfflineStatus");
  await p.waitForFunction(()=>navigator.serviceWorker.controller);

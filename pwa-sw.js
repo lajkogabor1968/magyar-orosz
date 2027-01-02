@@ -481,11 +481,13 @@ async function prepareAudio(id) {
 async function offlineAudio(url,range) {
   const id=await selectedPack(), catalog=await audioCatalog();
   const pack=catalog?.packs[id];
-  if (!pack || !pack.files.includes(url.pathname.slice(SCOPE.pathname.length))) return Response.error();
+  if (!pack || !pack.files.includes(url.pathname.slice(SCOPE.pathname.length))) return null;
   const response=await caches.match(url.href,{cacheName:audioCache(id)});
-  if (!response) return Response.error();
-  if (!range) return response;
+  if (!response) return null;
+  // A full, exact, hash-verified body also needs deterministic media
+  // metadata: browsers may make a second byte-range probe while decoding.
   const bytes=await response.arrayBuffer(), total=bytes.byteLength;
+  if (!range) return new Response(bytes,{status:200,headers:{"Content-Type":"audio/mpeg","Accept-Ranges":"bytes","Content-Length":String(total)}});
   const match=/^bytes=(\d*)-(\d*)$/.exec(range);
   let start=0,end=total-1;
   if (match && (match[1]||match[2])) {
@@ -532,8 +534,12 @@ self.addEventListener("fetch", event => {
   if(request.mode!=="navigate" && !url.search && url.pathname.startsWith(SCOPE.pathname) &&
       /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(url.pathname.slice(SCOPE.pathname.length))){
     event.respondWith((async()=>{
-      try{return await fetch(request);}
-      catch{return offlineAudio(url,request.headers.get("range"));}
+      // Only a user-selected, complete and version-pinned recording pack
+      // is cache-first. Unselected audio still uses the network, never
+      // another cache or another voice. Avoid offline speculative probes.
+      let saved;try{saved=await offlineAudio(url,request.headers.get("range"));}catch{/* Storage disabled: the online recording can still play. */}
+      if(saved)return saved;
+      try{return await fetch(request);}catch{return Response.error();}
     })());return;
   }
   if(request.headers.has("range"))return;
