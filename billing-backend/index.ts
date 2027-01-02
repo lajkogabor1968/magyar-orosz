@@ -114,6 +114,41 @@ function validFreeSnapshot(v:any){
   &&Array.isArray(x.errors)&&x.errors.length<=10&&x.errors.every((w:any)=>typeof w==="string"&&w.length<=120)
   &&(x.date===undefined||(typeof x.date==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(x.date)&&date(x.date))));
 }
+// Fixed schema for one explicitly transferred active A1/A2 lesson.
+// No arbitrary storage keys, tokens, profile, recordings or Premium records.
+function validActiveLesson(v:any){
+ const obj=(x:any)=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const only=(x:any,keys:string[])=>obj(x)&&Object.keys(x).every(k=>keys.includes(k));
+ const int=(x:any,max:number)=>Number.isInteger(x)&&x>=0&&x<=max;
+ const text=(x:any,max:number)=>typeof x==='string'&&x.length<=max;
+ const words=(x:any,max=100)=>Array.isArray(x)&&x.length<=max&&x.every(s=>text(s,240));
+ const ints=(x:any,max=100)=>Array.isArray(x)&&x.length<=max&&x.every(n=>int(n,1000));
+ const pair=(x:any)=>only(x,['hu','ru'])&&Object.keys(x).length===2&&text(x.hu,240)&&text(x.ru,240);
+ const pairs=(x:any,max:number)=>Array.isArray(x)&&x.length<=max&&x.every(pair);
+ if(!only(v,['version','level','lessonIndex','step','frontier','checkpoint','quiz','writing','spellingErrors','reviewedErrors','checklist'])||
+    Object.keys(v).length!==11||v.version!==1||!['A1','A2'].includes(v.level)||!int(v.lessonIndex,45)||!int(v.step,5)||
+    !(v.frontier===null||int(v.frontier,46))||new TextEncoder().encode(JSON.stringify(v)).length>32000)return false;
+ const c=v.checkpoint;
+ if(c!==null){
+  if(!only(c,['flipped','written','grammar','dialogue','dialogueUnderstood','sentence','a1CheckedBatches','a2HousingRowsVersion','compositionVerification','spellingDraft','cardResume','cardCheck']))return false;
+  for(const k of ['flipped','written','a1CheckedBatches'])if(k in c&&!ints(c[k]))return false;
+  for(const k of ['grammar','dialogue','dialogueUnderstood'])if(k in c&&typeof c[k]!=='boolean')return false;
+  if('sentence' in c&&!text(c.sentence,4000))return false;
+  if('a2HousingRowsVersion' in c&&c.a2HousingRowsVersion!==2)return false;
+  if('compositionVerification' in c&&!(only(c.compositionVerification,['version','draft'])&&c.compositionVerification.version===1&&text(c.compositionVerification.draft,4000)))return false;
+  if('spellingDraft' in c&&!(only(c.spellingDraft,['hu','ru','value','misses'])&&text(c.spellingDraft.hu,240)&&text(c.spellingDraft.ru,240)&&text(c.spellingDraft.value,1000)&&int(c.spellingDraft.misses,100000)))return false;
+  if('cardResume' in c&&!(only(c.cardResume,['hu','ru','revealed'])&&text(c.cardResume.hu,240)&&text(c.cardResume.ru,240)&&typeof c.cardResume.revealed==='boolean'))return false;
+  if('cardCheck' in c){const a=c.cardCheck;if(!(v.level==='A1'&&only(a,['version','batch','step','targets','choices','wrong','answered'])&&a.version===1&&int(a.batch,20)&&int(a.step,1)&&pairs(a.targets,2)&&a.targets.length===2&&pairs(a.choices,3)&&a.choices.length>=1&&words(a.wrong,3)&&typeof a.answered==='boolean'))return false;}
+ }
+ const q=v.quiz;
+ if(q!==null){
+  if(!only(q,['order','answers','index','done','choices','attemptId'])||!words(q.order,100)||!q.order.length||!words(q.answers,10)||!int(q.index,9)||q.index>=Math.min(10,q.order.length)||
+      ![q.index,q.index+1].includes(q.answers.length)||q.done!==false)return false;
+  if('attemptId'in q&&!(text(q.attemptId,100)&&/^[a-z0-9-]{10,100}$/i.test(q.attemptId)))return false;
+  if('choices'in q&&!(obj(q.choices)&&Object.entries(q.choices).every(([i,a])=>/^\d$/.test(i)&&Array.isArray(a)&&a.length>=1&&a.length<=4&&a.every(p=>Array.isArray(p)&&p.length===2&&p.every(t=>text(t,240))))))return false;
+ }
+ return (v.writing===null||text(v.writing,4000))&&(v.spellingErrors===null||words(v.spellingErrors))&&(v.reviewedErrors===null||words(v.reviewedErrors))&&(v.checklist===null||v.level==='A1'&&ints(v.checklist,5)&&v.checklist.every(n=>n<5));
+}
 Deno.serve(async(req)=>{
  const origin=req.headers.get("Origin")||"";
  if(req.method==="OPTIONS")return origin===ORIGIN?new Response(null,{status:204,headers:headers(origin)}):reply(403,{error:"Origin"});
@@ -128,6 +163,20 @@ Deno.serve(async(req)=>{
   const user=await auth(req);if(!user)return reply(401,{error:"Sign in and verify email"},origin);
   const body=await req.json();
   // Available to any verified account; it is NOT a paid entitlement.
+  // Same account row and revision as completed scores. Never include a
+  // learner's draft in a routine score read, and never upload implicitly.
+  if(body.action==="free-active-read"){
+   const rows=await db("tm_free_progress_snapshot?select=revision,active_lesson&user_id=eq."+encodeURIComponent(user.id)+"&limit=1");
+   return reply(200,{progress:rows.length?{revision:rows[0].revision,active:rows[0].active_lesson}:null},origin);
+  }
+  if(body.action==="free-active-write"){
+   const {expected,operation,active}=body;
+   if(body.consent!==true||!snapshotUUID(operation)||!(expected===null||snapshotUUID(expected))||operation===expected||!(active===null||validActiveLesson(active)))
+    return reply(400,{error:"Invalid active lesson"},origin);
+   const saved=await db("rpc/tm_put_free_progress_active","POST",{p_user:user.id,p_expected:expected,p_operation:operation,p_active:active});
+   if(!saved||saved.revision!==operation)return reply(409,{error:"Progress changed"},origin);
+   return reply(200,{progress:saved},origin);
+  }
   if(body.action==="free-progress-read"){
    const rows=await db("tm_free_progress_snapshot?select=revision,snapshot&user_id=eq."+encodeURIComponent(user.id)+"&limit=1");
    return reply(200,{progress:rows[0]||null},origin);
