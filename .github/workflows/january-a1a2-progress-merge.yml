@@ -1,0 +1,32 @@
+name: January A1-A2 progress transfer QA
+# Isolated review branch, no production deployment or account access.
+on:
+  push:
+    branches: [doti/january-progress-transfer-20270102]
+    paths:
+      - '.github/workflows/january-a1a2-progress-merge.yml'
+      - 'progress-backup.js'
+      - 'verify-a1-a2-progress-merge.mjs'
+permissions:
+  contents: read
+jobs:
+  progress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Verify actual course and backup transfers
+        shell: bash
+        run: |
+          export CHROMIUM_EXECUTABLE="$(node -p "require('playwright').chromium.executablePath()")"
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/progress-http.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          node verify-a1-a2-progress-merge.mjs
+          node verify-progress-transfer.mjs

@@ -89,7 +89,7 @@
     $('clinicLink').href = 'kontrasztiv-nyelvtan.html?level=' + level;
     StudyHabit.redraw();
   }
-  let startWithAnna=false;
+  let startWithAnna=false,startWithA2=false;
   function refreshLanding() {
     const level = selected();
     const regular = window.TanuloWorkbook.overview(level);
@@ -107,6 +107,8 @@
     let prepared=0;
     try{prepared=JSON.parse(localStorage.getItem('magyarorosz.zero-start.v1'))?.at||0;}catch{}
     startWithAnna=level==='A1'&&prepared<8&&!regular?.started&&!regular?.lessons.some(lesson=>lesson.completed);
+    startWithA2=level==='A1'&&!!course?.complete;
+    $('homeRepeatA1').hidden=!startWithA2;
     if(zero){
       zero.hidden=level!=='A1'||startWithAnna;
       $('zeroStartLink').textContent=prepared===8?'Повторить первые фразы':prepared>0?'Продолжить с Анной':'Начать с нуля · 5 минут';
@@ -141,8 +143,17 @@
       picker.setAttribute('aria-haspopup', 'dialog');
       $('homeProgressBar').max = lessons.length;
       $('homeProgressBar').value = completed;
-      $('homeProgressLabel').textContent = 'Пройдено уроков: ' + completed + ' из ' + lessons.length;
+      $('homeProgressLabel').textContent = (startWithA2?'A1 · ':'')+'Пройдено уроков: ' + completed + ' из ' + lessons.length;
       $('homeProgressPercent').textContent = Math.round(100 * completed / lessons.length) + '%';
+      if(startWithA2){
+        const a2=window.TanuloWorkbook.guidedOverview('A2')||window.TanuloWorkbook.overview('A2');
+        if(a2){
+          start.textContent=a2.complete?'Повторить A2 →':a2.started?'Продолжить A2 →':'Начать A2 →';
+          $('homeLessonPosition').textContent='A2 · Урок '+(a2.index+1)+' из '+a2.lessons.length+(a2.started?' · '+a2.stageName:'');
+          $('homeLessonTitle').textContent=a2.lessons[a2.index].title;
+          $('homeLessonGoal').textContent='Анна: 1. '+(a2.started?'Продолжите A2 с сохранённого этапа.':'Откройте первый урок A2.')+' 2. Повторите трудные слова. 3. Выполните следующий шаг в своём темпе. Это рекомендация; можно вернуться к A1.';
+        }
+      }
     } else {
       const {rows,state,next:suggested,attempted,flawless}=CourseRoutes.read(level);
       const guided=CourseRoutes.guidedDialogues(level);
@@ -331,6 +342,10 @@
   start.addEventListener('click', () => {
     const level=selected();
     if(startWithAnna){location.assign('kezdes.html');return;}
+    if(startWithA2&&level==='A1'){
+      const a2=window.TanuloWorkbook.guidedOverview('A2')||window.TanuloWorkbook.overview('A2');
+      if(a2){location.assign('index.html?level=A2&lesson='+(a2.index+1)+'&guided=1');return;}
+    }
     if(window.TanuloWorkbook.overview(level))return enterLesson(undefined,true);
     const guided=CourseRoutes.guidedDialogues(level);
     if(!guided.complete){location.assign(guided.href(guided.first));return;}
@@ -338,6 +353,7 @@
     try{CourseRoutes.write(key,{...state,last:next[0]})}catch{}
     location.assign(next[3]);
   });
+  $('homeRepeatA1').addEventListener('click',()=>{if(selected()==='A1')enterLesson(undefined,true);});
   picker.addEventListener('click', () => openCatalog());
   catalog.querySelector('.dialog-close').onclick = () => catalog.close();
   function launchRecommended() {
@@ -367,8 +383,10 @@
   home.setAttribute('aria-label', 'Вернуться на главную страницу');
   home.onclick = () => {
     const url = new URL(location.href);
-    if (url.searchParams.get('level') === 'A1' && url.searchParams.has('a1lesson')) {
-      url.searchParams.delete('a1lesson');
+    const levelParam=url.searchParams.get('level');
+    const lessonParam=levelParam==='A1'?'a1lesson':levelParam==='A2'?'lesson':null;
+    if (lessonParam&&url.searchParams.has(lessonParam)) {
+      url.searchParams.delete(lessonParam);
       url.searchParams.delete('guided');
       history.replaceState(history.state, '', url);
     }

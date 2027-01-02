@@ -1,0 +1,23 @@
+name: January sandbox billing gate
+# Isolated test of the actual Edge Function source; mocked network only.
+on:
+  push:
+    branches: [qa/january-billing-entitlement-20270102]
+    paths:
+      - 'billing-backend/index.ts'
+      - 'tests/billing-sandbox-gate.test.cjs'
+      - '.github/workflows/january-billing-sandbox-gate.yml'
+permissions:
+  contents: read
+jobs:
+  mock-entitlement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/billing-sandbox-gate.test.cjs

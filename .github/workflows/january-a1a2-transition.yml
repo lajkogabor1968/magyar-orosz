@@ -1,0 +1,36 @@
+name: January A1-A2 optional transition and placement
+on:
+  push:
+    branches: [doti/january-a1a2-transition-20270102]
+    paths:
+      - '.github/workflows/january-a1a2-transition.yml'
+      - 'landing.js'
+      - 'lesson-book.js'
+      - 'tests/a1-a2-transition-browser.mjs'
+      - 'verify-quick-placement.mjs'
+permissions:
+  contents: read
+jobs:
+  navigation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: A1-A2 transition and exact resume on five viewports
+        shell: bash
+        run: |
+          export CHROMIUM_EXECUTABLE="$(node -p "require('playwright').chromium.executablePath()")"
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/transition-http.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          for width in 360 390 412 768 820; do
+            QA_WIDTH=$width node tests/a1-a2-transition-browser.mjs
+          done
+          QA_WIDTH=390 QA_COMPLETION=1 node tests/a1-a2-transition-browser.mjs
+          QA_WIDTHS=360,390,412,768,820 node verify-quick-placement.mjs

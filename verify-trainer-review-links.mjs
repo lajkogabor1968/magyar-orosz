@@ -1,3 +1,4 @@
+import {workshopPanel,workshopPractice} from './test-workshop-navigation.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox']});
@@ -32,9 +33,10 @@ try{for(const width of [390,820]){
   assert.equal(initial.run.answers.length,1);
   await p.evaluate(k=>{const s=JSON.parse(localStorage.getItem(k));s.last={good:4,total:6};localStorage.setItem(k,JSON.stringify(s));},key);
   await open('index.html?level=A2');
-  await p.locator('#landingExtras > summary').click();
-  await p.locator('#homeReview > summary').click();
+  await workshopPanel(p,'review');
+  assert.equal(await p.locator('#homeReview').evaluate(panel=>panel.open),true,'Review navigation must open the panel');
   const link=p.locator('#reviewLinks a[href="'+href+'"]');
+  assert.equal(await link.isVisible(),true,'Targeted trainer review link must be visible');
   assert.match(await link.textContent(),/ · 1$/);
   await link.click();
   await p.getByText('Повторение · 1 / 1',{exact:true}).waitFor();

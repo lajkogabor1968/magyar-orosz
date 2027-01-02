@@ -65,7 +65,7 @@ for (const [offset, lesson] of lessons.entries()) {
   assert.ok(checks[key]?.a[checks[key].ok] && checks[key].why, `${key}: hiányzó nyelvtani javítókulcs.`);
   assert.equal(new Set(checks[key].a).size, checks[key].a.length, `${key}: azonos nyelvtani opciók.`);
   const runtime = {window: ctx.window, level: 'A1', lessonIndex: offset + 16, lesson: () => lesson};
-  const cards = runInNewContext(`${rowsSource}; rows()`, runtime);
+  const cards = runInNewContext(`const courses={A1:{[lessonIndex]:lesson()}};\n${rowsSource}; rows()`, runtime);
   assert.ok(cards.length >= lesson.words.length && cards.length <= 20,
     `${key}: a kártyaszám legyen fokozatosan tanulható (legfeljebb 20).`);
   assert.ok(cards.every(card => card.hu && card.ru && card.example && card.translation),

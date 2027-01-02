@@ -9,7 +9,7 @@ const scripts=['data.js','ecl-vocab.js','quizlet-reviewed.js','quizlet-reviewed-
 for(const f of scripts)vm.runInContext(read(f),ctx,{filename:f});
 const s=read('lesson-book.js');
 function segment(source,a,b){const start=source.indexOf(a),end=source.indexOf(b,start);assert.ok(start>=0&&end>start,a);return source.slice(start,end)}
-vm.runInContext(segment(s,'const courses=','let writingMisses=')+segment(s,'const checks=','function lessonKey()')+"let level='A1',lessonIndex=0;"+segment(s,'function rows()','// Teacher-authored transfer questions')+segment(s,'const integratedReadingSentencePairs=','function renderReading()')+"window.inventory=Object.fromEntries(['A1','A2'].map(level=>[level,courses[level].map((l,i)=>({l,rows:rowsFor(i,level),translation:dialogueTranslations[l.title]}))]));window.readingPairs=integratedReadingSentencePairs;window.splitDialogue=dialogueStudyPairs;",ctx);
+vm.runInContext(segment(s,'const courses=','let writingMisses=')+segment(s,'const checks=','function lessonKey()')+"let level='A1',lessonIndex=0;"+segment(s,'function rows()','// Teacher-authored transfer questions')+segment(s,'const integratedReadingSentencePairs=','function renderReading()')+"window.inventory=Object.fromEntries(['A1','A2'].map(level=>[level,courses[level].map((l,i)=>({l,rows:rowsFor(i,level),translation:level==='A2'?a2DialogueTranslations[i]:dialogueTranslations[l.title]}))]));window.readingPairs=integratedReadingSentencePairs;window.splitDialogue=dialogueStudyPairs;",ctx);
 const w=ctx.window, manifest=w.TanuloElevenLabsPilot;
 assert.equal(manifest.voiceMode,'female-only');
 for(const level of ['A1','A2'])assert.equal(w.inventory[level].length,46);

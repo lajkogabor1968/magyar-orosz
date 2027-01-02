@@ -1,0 +1,62 @@
+name: January A1-A2 concurrent draft protection
+on:
+  push:
+    branches: [doti/january-draft-conflict-20270102]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  two-tab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [A1, A2]
+        width: [360, 390, 412, 768, 820]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Active same-lesson tabs and quota recovery
+        env:
+          QA_LEVEL: ${{ matrix.level }}
+          QA_WIDTH: ${{ matrix.width }}
+          QA_EMERGENCY: '1'
+        run: |
+          python3 -m http.server 8765 >/tmp/draft-conflict-http.log 2>&1 &
+          pid=$!
+          trap 'kill $pid' EXIT
+          sleep .5
+          node tests/a1-a2-two-tab-draft.mjs
+  regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tests/pwa-shell-manifest.cjs
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Existing progress and audio pack invariants
+        run: |
+          python3 -m http.server 8765 >/tmp/draft-regressions-http.log 2>&1 &
+          pid=$!
+          trap 'kill $pid' EXIT
+          sleep .5
+          node tests/generate-pwa-card-audio.mjs
+          for level in A1 A2; do
+            QA_LEVEL=$level QA_WIDTH=390 QA_ROUTE=1 QA_EMERGENCY=1 node tests/a1-a2-storage-recovery.mjs
+            QA_LEVEL=$level QA_WIDTH=390 QA_CONFLICT=1 node tests/a1-a2-spelling-resume.mjs
+            QA_LEVEL=$level QA_WIDTH=390 QA_LEGACY=1 node tests/a1-a2-quiz-resume.mjs
+          done
+      - run: node tests/pwa-shell-browser.mjs
