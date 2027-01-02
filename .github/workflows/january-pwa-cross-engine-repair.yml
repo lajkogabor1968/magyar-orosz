@@ -1,0 +1,37 @@
+name: January PWA media transport cross-browser repair
+on:
+  push:
+    branches: [doti/january-pwa-cross-engine-20270102]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pwa-cross-engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, firefox]
+    env:
+      QA_BROWSER: ${{ matrix.engine }}
+      QA_WIDTH: 390
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.57.0
+      - name: Install browser engine and native dependencies
+        id: engine
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node --test tests/pwa-offline-gate.test.cjs
+      - run: node tests/pwa-shell-manifest.cjs
+      - name: Public shell offline and exact saved draft
+        if: ${{ always() && steps.engine.outcome == 'success' }}
+        run: node tests/pwa-shell-browser.mjs
+      - name: Exact selected recording transport and actual native MP3
+        if: ${{ always() && steps.engine.outcome == 'success' }}
+        run: node tests/pwa-card-audio-browser.mjs
