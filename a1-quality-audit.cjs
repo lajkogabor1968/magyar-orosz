@@ -190,7 +190,7 @@ let resumed=0, beginner=0;
 if(startHandler){
  for(const startWithAnna of [false,true]){
   vm.runInNewContext(startHandler[0],{
-   startWithAnna,
+   startWithAnna,startWithA2:false,
    start:{addEventListener(event,handler){if(event==='click')handler();}},
    location:{assign(url){if(startWithAnna&&url==='kezdes.html')beginner++;}},
    selected:()=> 'A1',
@@ -199,7 +199,15 @@ if(startHandler){
   },{timeout:3000});
  }
 }
-const directLessonEntry = resumed===1 && beginner===1 &&
+let a2Handoff='';
+if(startHandler)vm.runInNewContext(startHandler[0],{
+ startWithAnna:false,startWithA2:true,selected:()=> 'A1',
+ start:{addEventListener(_,handler){handler();}},
+ location:{assign(url){a2Handoff=url;}},
+ window:{TanuloWorkbook:{guidedOverview:()=>({index:8}),overview:()=>null}},
+ enterLesson(){throw Error('must not reopen A1 after completed transition');}
+},{timeout:3000});
+const directLessonEntry = resumed===1 && beginner===1 && a2Handoff==='index.html?level=A2&lesson=9&guided=1' &&
  landing.includes('if(guided)window.TanuloWorkbook.openGuided(index);') &&
  landing.includes('else window.TanuloWorkbook.openLesson(index);') &&
  source.includes("openLesson:index=>open('resume',index)") &&
@@ -233,11 +241,13 @@ try{
   progressBackupUseText:{addEventListener(_,fn){handlers.restore=fn;}},
   progressBackupDownload:{addEventListener(){}},progressBackupFile:{addEventListener(){}}
  };
- vm.runInNewContext(localBackup,{
+ const sandbox=vm.createContext({
   document:{getElementById(id){return el[id]||null;}},
   Blob,confirm:()=>true,Event,window:{dispatchEvent:event=>events.push(event.type)},
   localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
- },{filename:'progress-backup.js',timeout:3000});
+ });
+ vm.runInContext(fs.readFileSync(path.join(dir,'lesson-progress-core.js'),'utf8'),sandbox,{filename:'lesson-progress-core.js',timeout:3000});
+ vm.runInContext(localBackup,sandbox,{filename:'progress-backup.js',timeout:3000});
  const restore=(version,data)=>{
   text.value=JSON.stringify({format:'tanmuhely-progress-backup',version,exportedAt:'2026-01-01T10:00:00Z',data});
   handlers.restore();

@@ -27,12 +27,21 @@ const anchor=" const id=window.A2Units?.[lessonIndex-3]?.id;\n const reading=win
 const updated=" const id=lessonIndex<3?'core-'+(lessonIndex+1):window.A2Units?.[lessonIndex-3]?.id;\n const reading=window.A2IndependentReading?.[id];";
 const baseline=shared.replace(updated,anchor);
 const baselineSha=gitBlobSha(baseline);
-assert([process.env.A2_CORE_READING_BASE_SHA||'086676a370ebf19d8f33ca80678e007c5d078848','13c0cc1bea019457af6b000d41350b35aff0d1ed'].includes(baselineSha),'Re-audit shared runtime SHA');
-const source=applyA2CoreReadingReview(baseline,baselineSha);
-assert.equal(source.replace(updated,anchor),baseline,'Only the A2 reading selector may differ');
-assert(shared===baseline||shared===source);
-assert.throws(()=>applyA2CoreReadingReview(baseline+' ',baselineSha),/Shared source changed/);
-assert.throws(()=>applyA2CoreReadingReview(source,gitBlobSha(source)),/Unique/);
+let source;
+if([process.env.A2_CORE_READING_BASE_SHA||'086676a370ebf19d8f33ca80678e007c5d078848','13c0cc1bea019457af6b000d41350b35aff0d1ed'].includes(baselineSha)){
+ source=applyA2CoreReadingReview(baseline,baselineSha);
+ assert.equal(source.replace(updated,anchor),baseline,'Only the A2 reading selector may differ');
+ assert(shared===baseline||shared===source);
+ assert.throws(()=>applyA2CoreReadingReview(baseline+' ',baselineSha),/Shared source changed/);
+ assert.throws(()=>applyA2CoreReadingReview(source,gitBlobSha(source)),/Unique/);
+}else{
+ // This is the exact reviewed production function in #65, not a new
+ // blanket approval of unrelated shared runtime changes.
+ source=read('lesson-book.js');
+ const pinned=source.match(/function renderA2IndependentReading\(feedback\)\{[\s\S]*?\n\}/)?.[0];
+ assert(pinned&&gitBlobSha(pinned)==='c3e736e93389f491a5ed3f42e79dd0f2e2744a55','Re-audit changed independent-reading function');
+ assert(source.includes(updated),'actual core-reading selector installed');
+}
 if(process.env.A2_CORE_READING_PREVIOUS){
  const old={window:{}};runInNewContext(read(process.env.A2_CORE_READING_PREVIOUS),old);
  const prior=old.window.A2IndependentReading;

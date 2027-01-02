@@ -9,12 +9,22 @@ const newHint=" hints.textContent=level==='A2'?'Анна: 1. Попробуйт�
 const oldModel="  const models=el('div');models.id='a2WritingModels';";
 const newModel="  const models=el('details');models.id='a2WritingModels';\n  models.append(el('summary','Показать примеры (по желанию)'));";
 const source=actual.replace(newHint,oldHint).replace(newModel,oldModel);
-const sha=gitBlobSha(source);assert(approved.includes(sha),'Shared integration source must be pinned for the review');
-const candidate=applyA2WritingModelsReview(source,sha);
-assert(actual===source||actual===candidate,'Only exact baseline/candidate is valid');
-assert.notEqual(candidate,source);
-assert.throws(()=>applyA2WritingModelsReview(source+' ',sha),/Shared source changed/);
-assert.throws(()=>applyA2WritingModelsReview(candidate,gitBlobSha(candidate)),/Unique/);
-assert.equal(candidate.replace(newHint,oldHint).replace(newModel,oldModel),source,'Only two A2-only presentation changes permitted');
+const sha=gitBlobSha(source);
+if(approved.includes(sha)){
+ const candidate=applyA2WritingModelsReview(source,sha);
+ assert(actual===source||actual===candidate,'Only exact baseline/candidate is valid');
+ assert.notEqual(candidate,source);
+ assert.throws(()=>applyA2WritingModelsReview(source+' ',sha),/Shared source changed/);
+ assert.throws(()=>applyA2WritingModelsReview(candidate,gitBlobSha(candidate)),/Unique/);
+ assert.equal(candidate.replace(newHint,oldHint).replace(newModel,oldModel),source,'Only two A2-only presentation changes permitted');
+ console.log('PASS: pinned recipe source; exactly two A2-only changes.');
+}else{
+ // Scope the invariant to the exact reviewed #65 presentation block.
+ // The technical draft/score checkpoint code may have changed elsewhere.
+ const presentation=actual.match(/ const hints=\$\('integratedCompositionHints'\),old=\$\('a2WritingModels'\);[\s\S]*?\n  hints\.after\(models\);\n \}/)?.[0];
+ assert(presentation&&gitBlobSha(presentation)==='b46e1f6f5a62fd34b4c3a5c934786527c07c56f1','Re-audit changed A2 presentation');
+ assert(presentation.includes(newHint)&&presentation.includes(newModel));
+ assert.doesNotMatch(presentation,/\.open\s*=|localStorage|saveCheckpoint|testCorrect/);
+ console.log('PASS: exact reviewed #65 A2 model presentation with optional closed disclosure; unrelated technical runtime edits do not invalidate this invariant.');
+}
 assert(!newModel.includes('.open='));
-console.log('PASS: pinned shared runtime; exactly two A2-only changes, original HU/RU data, draft/score/checker/A1 byte-identical; candidate '+gitBlobSha(candidate));

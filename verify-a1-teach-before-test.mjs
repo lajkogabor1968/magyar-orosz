@@ -10,7 +10,7 @@ const order=source.match(/function initialTestOrder\(\)\{[\s\S]*?\n\}/)?.[0];
 const canAdvance=source.match(/function canAdvance\(\)\{[\s\S]*?\n\}/)?.[0];
 const nextCard=source.match(/function nextCardIndex\(\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(required&&chunks&&seen&&order&&canAdvance&&nextCard,'A1 two-part teaching and test-order gates must exist');
-assert.match(source,/function resumeQuiz\(\)\{\s*quizAnswers=\[\];\s*testOrder=initialTestOrder\(\)/,
+assert.match(source,/function resumeQuiz\(\)\{\s*(?:captureDisplayedBase\(quizKey,lessonKey\(\)\);\s*)?quizAnswers=\[\];\s*(?:quizChoices=\{\};quizAttemptId=newQuizAttempt\(\);\s*)?testOrder=initialTestOrder\(\)/,
  'New guided quizzes at both levels start with the taught word subset');
 assert.match(source,/testOrder=order;testIndex=saved\.index;quizAnswers=saved\.answers/,
  'Previously saved active quizzes must retain their exact original ordering');

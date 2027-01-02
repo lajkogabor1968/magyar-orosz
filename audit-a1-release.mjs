@@ -116,7 +116,7 @@ if(!book.includes('placeReadingAfterTeaching()')||!book.includes('writing.prepen
 const countFn=book.match(/function requiredCardCount\(\)\{[^\n]+?\}/)?.[0];
 const orderFn=book.match(/function initialTestOrder\(\)\{[\s\S]*?\n\}/)?.[0];
 const poolFn=book.match(/function quizDistractorPool\(cards,order\)\{[\s\S]*?\n\}/)?.[0];
-if(!countFn||!orderFn||!poolFn||!/function resumeQuiz\(\)\{\s*quizAnswers=\[\];\s*testOrder=initialTestOrder\(\)/.test(book)||
+if(!countFn||!orderFn||!poolFn||!/function resumeQuiz\(\)\{\s*(?:captureDisplayedBase\(quizKey,lessonKey\(\)\);\s*)?quizAnswers=\[\];\s*(?:quizChoices=\{\};quizAttemptId=newQuizAttempt\(\);\s*)?testOrder=initialTestOrder\(\)/.test(book)||
  !/const distractors=quizDistractorPool\(w,testOrder\)/.test(book)||!rowFn){
  fail('A1','UNVERIFIED_QUIZ_WORDS','A záróteszt feladatainak és válaszlehetőségeinek forrása nem ellenőrizhető.');
 }else for(const [index,lesson] of courses.A1.entries()){
