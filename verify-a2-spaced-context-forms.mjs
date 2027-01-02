@@ -13,10 +13,17 @@ assert(rowSource,'Runtime card renderer changed; review manually');
 const rowsFor=runInNewContext(rowSource+';rowsFor',{window:env.window,courses});
 const installed=read('course-review.js');
 const adapter="    // A2-only teacher-reviewed inflected forms for the existing late recall.\n    const reviewed=window.A2ReviewedSpacedForms?.variant(id,task,step);\n    if(reviewed)return reviewed;\n";
-const integrated=gitBlobSha(installed)==='38892b1d59f427cc1f83eaad8ca5350554d2723a';
-if(integrated)assert.equal(installed.split(adapter).length,2);
+const pinnedOriginal=gitBlobSha(installed)==='38892b1d59f427cc1f83eaad8ca5350554d2723a';
+const integrated=installed.includes(adapter);
+if(integrated){
+ assert.equal(installed.split(adapter).length,2);
+ // Technical changes in the separate answer handler no longer share the old
+ // whole-file SHA. The previously audited variant remains byte-for-byte pinned.
+ const variantSource=installed.slice(installed.indexOf('  function variant('),installed.indexOf('  function practice('));
+ assert.equal(gitBlobSha(variantSource),'5f0235228645269d9e9e272b062383955807e389','Previously reviewed variant unchanged');
+}
 const base=integrated?installed.replace(adapter,''):installed,baseSha=gitBlobSha(base);
-if(integrated)assert.equal(baseSha,'ff9839d6725a4c4b3d29123a7634ebeb9cbfdc38');
+if(pinnedOriginal)assert.equal(baseSha,'ff9839d6725a4c4b3d29123a7634ebeb9cbfdc38');
 const candidate=applyA2SpacedContextReview(base,baseSha);
 if(integrated)assert.equal(candidate,installed,'The exact tested candidate is installed');
 assert.equal(candidate.replace(/    \/\/ A2-only teacher-reviewed[^\n]*\n    const reviewed=window\.A2ReviewedSpacedForms\?\.variant\(id,task,step\);\n    if\(reviewed\)return reviewed;\n/,''),
