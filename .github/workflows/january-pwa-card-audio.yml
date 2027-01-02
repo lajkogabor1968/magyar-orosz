@@ -1,0 +1,32 @@
+name: January A1-A2 selected offline lesson audio
+on:
+  push:
+    branches: [doti/january-pwa-card-audio-20270102, doti/january-pwa-lesson-audio-20270102]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  card-audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tests/pwa-shell-manifest.cjs
+      - run: node --test tests/pwa-offline-gate.test.cjs
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Verify 92 free lesson packs, missing key report and 8 MiB bound against Git
+        run: |
+          python3 -m http.server 8765 >/tmp/pwa-card-http.log 2>&1 &
+          pid=$!
+          trap 'kill $pid' EXIT
+          sleep .5
+          node tests/generate-pwa-card-audio.mjs
+      - run: node tests/pwa-browser-offline.cjs
+      - run: node tests/pwa-shell-browser.mjs
+      - run: node tests/pwa-card-audio-browser.mjs

@@ -1,3 +1,4 @@
+import {workshopPanel,workshopPractice} from './test-workshop-navigation.mjs';
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
 const {chromium}=process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?await import(join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright/index.mjs')):await import('playwright');
@@ -16,7 +17,7 @@ try{
   const getHabit=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),habitKey);
   const demo=(width===390);
   await open('index.html?level=A1');
-  await page.locator('#landingExtras > summary').click();
+  await workshopPractice(page);
   const entry=page.getByRole('link',{name:'Пять минут сегодня · A1',exact:true});
   assert.equal(await entry.getAttribute('href'),'a1-mission.html?start=1');
   if(demo)await open('a1-mission.html?demo=payment');

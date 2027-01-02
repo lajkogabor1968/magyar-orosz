@@ -1,3 +1,4 @@
+import {workshopPanel,workshopPractice} from './test-workshop-navigation.mjs';
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
 const {chromium}=process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?await import(join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright/index.mjs')):await import('playwright');
@@ -12,12 +13,12 @@ try {
   await open();const primary=p.locator('#landingStart');
   assert.match(await primary.textContent(),/Начать с нуля · 5 минут/);
   assert.equal(await p.locator('#landingExtras').getAttribute('open'),null);
-  assert.equal(await p.locator('#landingChooseLesson').isVisible(),true,'Free lesson access stays separate from Continue');
+  assert.equal(await p.locator('#landingChooseLesson').isVisible(),false,'Free lesson access is in its separate route panel');
   assert.equal(await p.locator('#openCourseSearch').isVisible(),false);
   await primary.click();await p.locator('#anna-plan').waitFor();
   assert.match(p.url(),/kezdes.html/);
   await open('?level=A1');
-  await p.locator('#landingExtras > summary').click();assert.equal(await p.locator('#landingChooseLesson').isVisible(),true);assert.equal(await p.locator('#openCourseSearch').isVisible(),true);
+  await workshopPanel(p,'dictionary');assert.equal(await p.locator('#openCourseSearch').isVisible(),true);await workshopPanel(p,'route');assert.equal(await p.locator('#landingChooseLesson').isVisible(),true);
   await p.locator('#landingChooseLesson').click();await p.locator('#courseCatalogList button').first().waitFor();
   assert.equal(await p.locator('#courseCatalogList button').count(),46);
   await p.keyboard.press('Escape');

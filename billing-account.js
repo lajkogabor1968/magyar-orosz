@@ -23,14 +23,332 @@
  const call=async(body)=>{const r=await fetch(cfg.projectUrl+"/functions/v1/tanmuhely-billing",{method:"POST",cache:"no-store",signal:AbortSignal.timeout(15000),headers:{apikey:cfg.publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});if(r.status===401){clear();throw Error("Jelentkezz be újra, és erősítsd meg az e-mail-címed. / Войдите снова и подтвердите почту.");}
  if(r.status===429)throw Error("Várj egy percet az újabb próbával. / Повторите через минуту.");
  if(r.status===403&&["lesson","catalog","progress","audio"].includes(body.action)){closeBook();$("lesson").hidden=true;}
- if(!r.ok)throw Error("Не удалось выполнить запрос ("+r.status+").");return r.json();};
+ if(!r.ok){const e=Error("Не удалось выполнить запрос ("+r.status+").");e.status=r.status;throw e;}return r.json();};
  function clear(){wipe();generation++;StudyHabit.setProfile(null);token="";learner="";pending=false;resetStudy();show(false);}
  const manage=document.createElement("button"), details=document.createElement("div");
  manage.textContent="Управление подпиской";manage.hidden=true;
  details.setAttribute("aria-live","polite");$("access").after(manage,details);
- function show(signed){manage.hidden=true;details.replaceChildren();$("access").textContent="";plans(false);$("login").hidden=signed;$("member").hidden=!signed;$("lesson").hidden=true;closeBook();}
- function lock(v){busy=v;manage.disabled=v;["forgot","saveReset","cancelReset","signin","signup","monthly","yearly","refresh","lesson","signout"].forEach(id=>$(id).disabled=v);updateMail();}
+ function show(signed){resetAccountStudy();resetFreeSync();resetActiveSync();manage.hidden=true;details.replaceChildren();$("access").textContent="";plans(false);$("login").hidden=signed;$("member").hidden=!signed;$("lesson").hidden=true;closeBook();}
+ function lock(v){busy=v;manage.disabled=v;["forgot","saveReset","cancelReset","signin","signup","monthly","yearly","refresh","lesson","signout","freeSyncPlan","freeSyncApply","freeActivePlan","freeActiveSave","freeActiveRestore","freeActiveDelete","freeActiveLevel","freeActiveConsent"].forEach(id=>$(id).disabled=v);updateMail();}
  async function work(fn){if(busy)return;lock(true);try{await fn();}catch(e){say(e.name==="TimeoutError"||e.name==="TypeError"?"Ошибка подключения. Попробуйте ещё раз.":e.message);$("status").scrollIntoView({block:"nearest"});}finally{lock(false);}}
+ // Anonymous browser scores are not automatically owned by the account.
+ // A fresh, explicit consent and preview is required on every synchronization.
+ const scoreCore=window.TanmuhelyLessonProgress;
+ // Dedicated integrated-workbook mode. Automatic score transfer is opt-in
+ // and reads only this verified account's namespace, never guest storage.
+ let accountStudy=null;
+ const studyStatus=text=>$("accountStudyStatus").textContent=text;
+ function studyLive(s){return !!s&&s===accountStudy&&s.generation===generation&&s.identity===learner&&!!token}
+ function resetAccountStudy(){
+  const s=accountStudy;accountStudy=null;
+  if(s){clearTimeout(s.timer);clearInterval(s.poll);s.frame?.remove()}
+  $("accountStudyFrameHost").replaceChildren();$("accountStudyConsent").checked=false;$("accountStudyActiveConsent").checked=false;$("accountStudyActiveConflict").hidden=true;activeStudyStatus("");
+  $("accountStudyStop").hidden=true;document.body.classList.remove("account-study-open");
+  studyStatus("");
+ }
+ function queueAccountStudy(s){
+  if(!studyLive(s))return;clearTimeout(s.timer);s.timer=setTimeout(()=>syncAccountStudy(s,false),Math.max(s.activeConsent?1400:900,(s.retryAfter||0)-Date.now()));
+ }
+ function scopedScore(s){return scoreCore.scoreProjection(s.storage.getItem(scoreCore.routeKey))}
+ // Explicitly separate consent: active drafts include learner-entered
+ // text. This path uses the existing selected-draft row and same revision.
+ const activeStudyStatus=text=>$("accountStudyActiveStatus").textContent=text;
+ function activeStudyLevel(s){
+  try{const k=new URL(s.frame?.contentWindow?.location.href||location.href).searchParams.get("level");return ["A1","A2"].includes(k)?k:s.level}catch{return s.level}
+ }
+ function scopedActive(s){
+  if(s.frame?.contentDocument?.querySelector("#lessonCheckpointWarning:not([hidden])"))throw Error("Pending local save");
+  if(s.frame?.contentDocument?.querySelector("#lessonCompletion:not([hidden])"))return null;
+  return scoreCore.activeProjection(s.frame?activeStudyLevel(s):s.level,k=>s.storage.getItem(k));
+ }
+ const sameLesson=(a,b)=>a&&b&&a.level===b.level&&a.lessonIndex===b.lessonIndex;
+ function completionId(s,draft){
+  if(!draft)return null;
+  const state=JSON.parse(s.storage.getItem(scoreCore.routeKey)||"{}");
+  return state.completed?.[draft.level+":"+draft.lessonIndex]?.completionAttemptId||null;
+ }
+ function baseline(s,draft,completion=completionId(s,draft)){s.activeBase=draft;s.baseCompletion=completion;s.activeKnown=true;s.pendingActive=null;}
+ function clearActiveConflict(s){s.activeConflict=null;$("accountStudyActiveConflict").hidden=true;$("accountStudyActiveReplace").hidden=true}
+ function activeConflict(s,remote,local){
+  s.activeConflict={remote,local};s.activePaused=true;
+  $("accountStudyActiveConflict").hidden=false;
+  $("accountStudyActiveDownload").hidden=!remote.active;
+  $("accountStudyActiveReplace").hidden=!local;
+  activeStudyStatus("В аккаунте: "+activeDescription(remote.active)+". Здесь: "+activeDescription(local)+". Версии различаются. Автоматическая передача черновика приостановлена; обе версии сохранены.");
+ }
+ function completedBaseline(s,confirmed){
+  if(!s.activeBase)return false;
+  const id=s.activeBase.level+":"+s.activeBase.lessonIndex,attempt=completionId(s,s.activeBase);
+  // Only a freshly recorded actual quiz completion, sent through the prior
+  // score CAS, can retire our own previously acknowledged draft.
+  return !!attempt&&attempt!==s.baseCompletion&&!!confirmed.completed[id];
+ }
+ async function writeStudyActive(s,remote,local){
+  const operation=crypto.randomUUID(),completion=completionId(s,local);
+  s.pendingActive={draft:local,completion};
+  const saved=activeRecord((await call({action:"free-active-write",expected:remote.revision,operation,consent:true,active:local})).progress);
+  if(!studyLive(s))return false;
+  if(saved.revision!==operation||!scoreCore.activeSame(saved.active,local))throw Error("Unconfirmed active draft");
+  baseline(s,local,completion);s.activeAck=local;
+  activeStudyStatus(local?"✓ Черновик сохранён в аккаунте.":"✓ Завершённый урок сохранён в результатах; старый черновик больше не нужен.");
+  return true;
+ }
+ async function syncStudyActive(s,initial,confirmed){
+  if(!studyLive(s)||!s.activeConsent||s.activePaused)return;
+  try{
+   let local=scopedActive(s);
+   const remote=activeRecord((await call({action:"free-active-read"})).progress);
+   if(!studyLive(s)||s.activePaused)return;
+   if(!scoreCore.activeSame(local,scopedActive(s))){s.again=true;return}
+   // A lost response is resolved by comparing the exact submitted payload,
+   // not by repeating a blind write or treating the revision as a draft id.
+   if(s.pendingActive&&scoreCore.activeSame(remote.active,s.pendingActive.draft)){baseline(s,remote.active,s.pendingActive.completion)}
+   if(!s.activeKnown){
+    if(remote.active&&!scoreCore.activeSame(local,remote.active)){
+     if(initial&&remote.active.level===s.level&&!local){
+      const plan=scoreCore.activeRestorePlan(remote.active,k=>s.storage.getItem(k));
+      if(!plan.conflict&&scoreCore.activeRestoreApply(plan,s.storage)==="ok"){
+       baseline(s,remote.active);local=scopedActive(s);s.activeAck=local;
+       activeStudyStatus("✓ Черновик восстановлен из аккаунта. Продолжайте с сохранённого места.");return;
+      }
+     }
+     activeConflict(s,remote,local);return;
+    }
+    baseline(s,remote.active);
+   }
+   if(!scoreCore.activeSame(remote.active,s.activeBase)){
+    if(scoreCore.activeSame(remote.active,local)){baseline(s,remote.active);s.activeAck=local;activeStudyStatus("✓ Черновик уже сохранён в аккаунте.");return}
+    activeConflict(s,remote,local);return;
+   }
+   if(scoreCore.activeSame(local,remote.active)){
+    s.activeAck=local;activeStudyStatus(local?"✓ Черновик сохранён в аккаунте.":"Незавершённого урока для сохранения пока нет.");return;
+   }
+   if(remote.active&&!sameLesson(remote.active,local)&&!completedBaseline(s,confirmed)){
+    // A changed selected lesson or a finished-but-not-recorded quiz is
+    // not authorization to overwrite a different cloud attempt.
+    if(!local){s.activeAck=local;activeStudyStatus("Облачный черновик сохранён отдельно; завершите урок, чтобы записать результат.");return}
+    activeConflict(s,remote,local);return;
+   }
+   await writeStudyActive(s,remote,local);
+  }catch(e){if(studyLive(s)){s.retryAfter=Math.max(s.retryAfter||0,Date.now()+(e.status===409?2000:/Повторите через минуту/.test(e.message)?60000:5000));activeStudyStatus(e.status===409?"Черновик изменился в другом сеансе. Проверим ещё раз, не заменяя его.":"Черновик пока не подтверждён в аккаунте; сохранённое на устройстве осталось здесь.");}}
+ }
+ $("accountStudyActiveKeep").onclick=()=>{const s=accountStudy;if(!studyLive(s))return;s.activePaused=true;clearActiveConflict(s);activeStudyStatus("Черновик в аккаунте оставлен без изменений. Здесь урок сохраняется на устройстве; результаты по-прежнему синхронизируются.");};
+ $("accountStudyActiveDownload").onclick=()=>{const s=accountStudy,p=s?.activeConflict;if(!studyLive(s)||!p?.remote.active)return;try{
+  const plan=scoreCore.activeRestorePlan(p.remote.active,()=>null);
+  if(plan.conflict)throw Error("Invalid backup");
+  const data=Object.fromEntries(plan.changes.map(x=>[x.k,x.v]));
+  const now=new Date().toISOString(),blob=new Blob([JSON.stringify({format:"tanmuhely-progress-backup",version:3,exportedAt:now,data})],{type:"application/json"});
+  const link=document.createElement("a"),url=URL.createObjectURL(blob);link.href=url;link.download="tanmuhely-account-draft-"+now.slice(0,10)+".json";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ }catch{activeStudyStatus("Не удалось создать файл. Черновики не изменены.");}};
+ $("accountStudyActiveReplace").onclick=()=>work(async()=>{
+  const s=accountStudy,p=s?.activeConflict;if(!studyLive(s)||!p?.local)return;
+  if(s.running)await s.running;if(!studyLive(s))return;
+  try{const local=scopedActive(s),remote=activeRecord((await call({action:"free-active-read"})).progress);
+   if(!studyLive(s))return;
+   if(!scoreCore.activeSame(local,p.local)||!scoreCore.activeSame(local,scopedActive(s))||remote.revision!==p.remote.revision||!scoreCore.activeSame(remote.active,p.remote.active)){
+    activeConflict(s,remote,scopedActive(s));return;
+   }
+   await writeStudyActive(s,remote,local);if(!studyLive(s))return;
+   s.activePaused=false;clearActiveConflict(s);queueAccountStudy(s);
+  }catch{if(studyLive(s)){activeStudyStatus("Замена не подтверждена. Ваш локальный черновик сохранён; состояние аккаунта нужно проверить снова.");s.activePaused=false;clearActiveConflict(s);queueAccountStudy(s);}}
+ });
+
+ async function syncAccountStudy(s,initial=false,force=false){
+  if(!studyLive(s))return false;
+  if(!initial&&!force&&Date.now()<(s.retryAfter||0)){queueAccountStudy(s);return false;}
+  if(s.running){s.again=true;return s.running}
+  const job=(async()=>{
+   try{
+    const local=scopedScore(s),r=await call({action:"free-progress-read"});if(!studyLive(s))return false;
+    const remote=r.progress;
+    if(remote&&(!/^[a-f0-9-]{36}$/i.test(remote.revision||"")||!remote.snapshot?.completed||remote.snapshot.migratedFirstUnit20261121!==true))throw Error("Invalid snapshot");
+    const cloud=scoreCore.scoreProjection(remote?JSON.stringify(remote.snapshot):null);
+    if(remote&&Object.keys(cloud.completed).length!==Object.keys(remote.snapshot.completed).length)throw Error("Invalid score");
+    let combined=scoreCore.joinScores(cloud,local);
+    if(!scoreCore.activeSame(cloud,combined)){
+     const operation=crypto.randomUUID();
+     const saved=await call({action:"free-progress-write",expected:remote?.revision??null,operation,consent:true,snapshot:combined});
+     if(!studyLive(s)||saved.progress?.revision!==operation)throw Error("Unconfirmed score");
+     const confirmed=scoreCore.scoreProjection(JSON.stringify(saved.progress.snapshot));
+     if(!scoreCore.activeSame(combined,confirmed))throw Error("Unexpected score");
+     combined=confirmed;
+    }
+    if(!studyLive(s))return false;
+    // Merge server results before the workbook first mounts; during an
+    // interactive lesson its displayed CAS baseline must not be changed
+    // by a background pull. The next account session sees the union.
+    if(initial){
+     const plan=scoreCore.syncPlan(combined,k=>s.storage.getItem(k));
+     if(!plan.guards.every(({k,old})=>s.storage.getItem(k)===old))throw Error("Changed profile");
+     if(plan.value!==null&&plan.value!==s.storage.getItem(scoreCore.routeKey))s.storage.setItem(scoreCore.routeKey,plan.value);
+    }
+    s.ack=JSON.stringify(scopedScore(s));
+    if(!scoreCore.activeSame(local,scopedScore(s))&&!initial){s.ack=JSON.stringify(local);s.again=true;}
+    s.retryAfter=0;studyStatus("✓ Результаты в аккаунте: "+Object.keys(combined.completed).length+"."+(!s.activeConsent?" Черновик хранится на этом устройстве.":""));
+    if(s.activeConsent)await syncStudyActive(s,initial,combined);
+    return true;
+   }catch(e){if(studyLive(s)){s.retryAfter=Date.now()+(e.status===409?2000:/Повторите через минуту/.test(e.message)?60000:5000);studyStatus(e.status===409?"Аккаунт изменился на другом устройстве. Повторим синхронизацию; местные данные сохранены.":"Нет подтверждения синхронизации. Результаты остаются в отдельном профиле этого устройства.");}return false;}
+  })();
+  s.running=job;
+  try{return await job;}finally{s.running=null;if(s.again&&studyLive(s)){s.again=false;queueAccountStudy(s)}}
+ }
+ window.TanmuhelyAccountWorkbook=Object.freeze({scopeFor(child){
+  const s=accountStudy;if(!studyLive(s)||s.frame?.contentWindow!==child)return null;
+  return Object.freeze({storage:s.storage,notice:()=>{if(studyLive(s))studyStatus("Этот дополнительный раздел пока доступен только вне режима аккаунта. Для выхода нажмите кнопку над уроком.");},fail:()=>{if(studyLive(s)){resetAccountStudy();studyStatus("Не удалось открыть отдельный профиль. Гостевые данные не изменены.");}}});
+ }});
+ $("accountStudyStart").onclick=()=>work(async()=>{
+  if(!token||!learner||!scoreCore||!window.TanmuhelyAccountStorage||!$("accountStudyConsent").checked){studyStatus("Подтвердите автоматическое сохранение результатов отдельного профиля.");return}
+  if(accountStudy)return;
+  const level=$("accountStudyLevel").value;if(!["A1","A2"].includes(level))return;
+  const s={generation,identity:learner,level,activeConsent:$("accountStudyActiveConsent").checked};accountStudy=s;
+  try{s.storage=window.TanmuhelyAccountStorage.storageFor(localStorage,learner,()=>studyLive(s),key=>{if(s.frame&&(key===scoreCore.routeKey||s.activeConsent&&!s.activePaused&&scoreCore.lessonMaps.includes(key)))queueAccountStudy(s);});
+   await syncAccountStudy(s,true);
+   if(!studyLive(s))return;
+   const state=JSON.parse(s.storage.getItem(scoreCore.routeKey)||"{}"),position=state[level]?.lessonIndex;
+   const lesson=Number.isInteger(position)&&position>=0&&position<46?position+1:1;
+   const frame=document.createElement("iframe");frame.title="Отдельный урок "+level;frame.setAttribute("data-account-workbook","");
+   frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-downloads");s.frame=frame;
+   frame.src="./?account-study=1&level="+level+(level==="A1"?"&a1lesson=":"&lesson=")+lesson;
+   document.body.classList.add("account-study-open");$("accountStudyStop").hidden=false;
+   $("accountStudyFrameHost").append(frame);
+   s.poll=setInterval(()=>{if(!studyLive(s)||s.running||Date.now()<(s.retryAfter||0))return;try{if(JSON.stringify(scopedScore(s))!==s.ack||s.activeConsent&&!s.activePaused&&(!s.activeKnown||s.pendingActive||!scoreCore.activeSame(scopedActive(s),s.activeAck)))syncAccountStudy(s,false)}catch{}},5000);
+  }catch{if(studyLive(s)){resetAccountStudy();studyStatus("Не удалось открыть отдельный профиль. Попробуйте снова.");}}
+ });
+ $("accountStudyStop").onclick=()=>work(async()=>{
+  const s=accountStudy;if(!studyLive(s))return;
+  const child=s.frame?.contentDocument;
+  if(child?.querySelector("#lessonCheckpointWarning:not([hidden])")){
+   child.querySelector("#lessonCheckpointRetry")?.click();
+   if(child.querySelector("#lessonCheckpointWarning:not([hidden])")){studyStatus("Ответы ещё не сохранены. Повторите сохранение в уроке или скачайте аварийную копию. Режим не закрыт.");return;}
+  }
+  if(s.running)await s.running;
+  if(!studyLive(s))return;await syncAccountStudy(s,false,true);if(!studyLive(s))return;
+  const msg=$("accountStudyStatus").textContent,activeMsg=$("accountStudyActiveStatus").textContent;resetAccountStudy();studyStatus(msg);activeStudyStatus(activeMsg);
+ });
+
+ let freePreview=null;
+ function syncText(s){$("freeSyncStatus").textContent=s;}
+ function resetFreeSync(){
+  freePreview=null;$("freeSyncConsent").checked=false;$("freeSyncApply").hidden=true;
+  $("freeScoreSync").open=false;syncText("");
+ }
+ function syncGuards(plan){
+  return plan.guards.every(({k,old})=>localStorage.getItem(k)===old);
+ }
+ $("freeSyncConsent").onchange=()=>{
+  freePreview=null;$("freeSyncApply").hidden=true;syncText("");
+ };
+ $("freeSyncPlan").onclick=()=>work(async()=>{
+  freePreview=null;$("freeSyncApply").hidden=true;
+  if(!token||!learner||!scoreCore||!$("freeSyncConsent").checked){syncText("Сначала подтвердите, что результаты принадлежат вам.");return;}
+  const session=generation,local=scoreCore.scoreProjection(localStorage.getItem(scoreCore.routeKey));
+  const result=await call({action:"free-progress-read"});if(session!==generation)return;
+  const remote=result.progress;
+  if(remote&&(!/^[a-f0-9-]{36}$/i.test(remote.revision||"")||!remote.snapshot?.completed||remote.snapshot.migratedFirstUnit20261121!==true))throw Error("Не удалось прочитать результаты аккаунта.");
+  const cloud=remote?scoreCore.scoreProjection(JSON.stringify(remote.snapshot)):scoreCore.scoreProjection(null);
+  if(remote&&Object.keys(cloud.completed).length!==Object.keys(remote.snapshot.completed).length)throw Error("Не удалось проверить результаты аккаунта. Данные не изменены.");
+  const combined=scoreCore.joinScores(cloud,local),plan=scoreCore.syncPlan(combined,k=>localStorage.getItem(k));
+  // Local data may have changed while reading the account. Never upload
+  // a replacement from an unreviewed browser snapshot.
+  if(JSON.stringify(local)!==JSON.stringify(scoreCore.scoreProjection(localStorage.getItem(scoreCore.routeKey)))){
+   syncText("Результаты на этом устройстве изменились. Проверьте их ещё раз.");return;
+  }
+  const total=Object.keys(combined.completed).length;
+  if(!total){syncText("Пока нет завершённых уроков для объединения.");return;}
+  freePreview={session,expected:remote?.revision??null,combined,plan,cloud};
+  $("freeSyncApply").hidden=false;
+  syncText("На этом устройстве: "+Object.keys(local.completed).length+". В аккаунте: "+Object.keys(cloud.completed).length+". После объединения: "+total+". Лучшие результаты сохраняются."+(plan.conflicts?" Несовместимые старые записи остаются на устройстве.":"")+" Подтвердите объединение.");
+ });
+ $("freeSyncApply").onclick=()=>work(async()=>{
+  const p=freePreview;
+  freePreview=null;$("freeSyncApply").hidden=true;
+  if(!p||p.session!==generation||!token||!$("freeSyncConsent").checked||!syncGuards(p.plan)){
+   syncText("Данные изменились. Проверьте результаты ещё раз.");return;
+  }
+  let confirmed=p.combined;
+  if(JSON.stringify(p.cloud)!==JSON.stringify(p.combined)){
+   const operation=crypto.randomUUID();
+   try{
+    const r=await call({action:"free-progress-write",expected:p.expected,operation,consent:true,snapshot:p.combined});
+    if(r.progress?.revision!==operation)throw Error("Не удалось подтвердить сохранение.");
+    confirmed=scoreCore.scoreProjection(JSON.stringify(r.progress.snapshot));
+   }catch(e){if(p.session===generation)syncText(e.status===409?"Аккаунт изменился на другом устройстве. Проверьте результаты заново.":"Сохранение не подтверждено. Проверьте результаты заново; локальные данные не изменены.");return;}
+  }
+  if(p.session!==generation)return;
+  if(!syncGuards(p.plan)){syncText("Результаты аккаунта подтверждены, но данные браузера изменились. Проверьте их снова.");return;}
+  try{
+   const next=scoreCore.syncPlan(confirmed,k=>localStorage.getItem(k));
+   if(!syncGuards(next))throw Error();
+   if(next.value!==null&&next.value!==localStorage.getItem(scoreCore.routeKey))localStorage.setItem(scoreCore.routeKey,next.value);
+   syncText("✓ Результаты объединены. Сохранено в аккаунте: "+Object.keys(confirmed.completed).length+". Черновики и другие данные не изменены."+(next.conflicts?" Несовместимые старые записи сохранены только на устройстве.":""));
+  }catch{syncText("Результаты в аккаунте подтверждены, но браузер не разрешил сохранить их здесь. Попробуйте снова.");}
+  $("freeSyncConsent").checked=false;
+ });
+ // One explicitly chosen active lesson, the SAME private row and CAS
+ // revision as free scores. No background upload from anonymous storage.
+ let activePreview=null;
+ const activeButtons=["freeActiveSave","freeActiveRestore","freeActiveDelete"];
+ function activeText(s){$("freeActiveStatus").textContent=s;}
+ function hideActive(){activePreview=null;for(const id of activeButtons)$(id).hidden=true;$("freeActiveContinue").hidden=true;}
+ function resetActiveSync(){hideActive();$("freeActiveConsent").checked=false;$("freeActiveSync").open=false;activeText("");}
+ for(const id of ["freeActiveConsent","freeActiveLevel"])$(id).onchange=()=>{hideActive();activeText("");};
+ const activeDescription=d=>d?d.level+" · Урок "+(d.lessonIndex+1)+" · Этап "+(d.step+1)+" из 6":"нет";
+ const activeRecord=r=>{
+  if(r===null)return {revision:null,active:null};
+  if(!r||!/^([a-f0-9]{8}-){1}[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(r.revision||"")||
+      !(r.active===null||scoreCore?.validActiveLesson(r.active)))throw Error("Не удалось проверить черновик аккаунта.");
+  return r;
+ };
+ $("freeActivePlan").onclick=()=>work(async()=>{
+  hideActive();
+  if(!token||!learner||!scoreCore?.activeProjection||!$("freeActiveConsent").checked){activeText("Сначала подтвердите принадлежность урока.");return;}
+  const session=generation,kind=$("freeActiveLevel").value;
+  let local;try{local=scoreCore.activeProjection(kind,k=>localStorage.getItem(k));}
+  catch{activeText("Старый или неподдерживаемый черновик. Используйте локальную резервную копию.");return;}
+  const remote=activeRecord((await call({action:"free-active-read"})).progress);
+  if(session!==generation)return;
+  if(!scoreCore.activeSame(local,scoreCore.activeProjection(kind,k=>localStorage.getItem(k)))){activeText("Урок на этом устройстве изменился. Проверьте ещё раз.");return;}
+  let restore=null;
+  if(remote.active)try{restore=scoreCore.activeRestorePlan(remote.active,k=>localStorage.getItem(k));}catch{}
+  activePreview={session,kind,local,remote,restore};
+  $("freeActiveSave").hidden=!local||scoreCore.activeSame(local,remote.active);
+  $("freeActiveSave").textContent=remote.active?"Заменить черновик в аккаунте выбранным уроком":"Сохранить выбранный урок в аккаунте";
+  $("freeActiveRestore").hidden=!restore||restore.conflict||restore.same;
+  $("freeActiveDelete").hidden=!remote.active;
+  activeText("На этом устройстве: "+activeDescription(local)+". В аккаунте: "+activeDescription(remote.active)+". "+
+   (restore?.conflict||remote.active&&!restore?"Здесь уже есть незавершённая работа или несовместимые данные: не заменяем их. Используйте другое устройство или резервную копию.":restore?.same?"Этот черновик уже есть на устройстве.":"Выберите действие. Ничего ещё не изменено."));
+ });
+ async function writeActive(remove){
+  const p=activePreview;hideActive();
+  if(!p||p.session!==generation||!$("freeActiveConsent").checked||!token){activeText("Проверьте урок заново.");return;}
+  const draft=remove?null:p.local;
+  if(remove?!p.remote.active:!draft||!scoreCore.activeSame(draft,scoreCore.activeProjection(p.kind,k=>localStorage.getItem(k)))){activeText("Данные изменились. Проверьте урок заново.");return;}
+  try{
+   const op=crypto.randomUUID(),r=await call({action:"free-active-write",expected:p.remote.revision,operation:op,consent:true,active:draft});
+   const saved=activeRecord(r.progress);
+   if(saved.revision!==op||!scoreCore.activeSame(saved.active,draft))throw Error("Unconfirmed");
+   if(p.session!==generation)return;
+   activeText(remove?"✓ Черновик удалён только из аккаунта. Данные этого устройства и оценки сохранены.":"✓ Урок сохранён в аккаунте. На другом устройстве войдите в этот аккаунт и восстановите урок.");
+   $("freeActiveConsent").checked=false;
+  }catch(e){if(p.session===generation)activeText(e.status===409?"Аккаунт изменился на другом устройстве. Проверьте урок заново.":"Сохранение не подтверждено. Проверьте аккаунт заново; локальные данные не изменены.");}
+ }
+ $("freeActiveSave").onclick=()=>work(()=>writeActive(false));
+ $("freeActiveDelete").onclick=()=>work(()=>writeActive(true));
+ $("freeActiveRestore").onclick=()=>work(async()=>{
+  const p=activePreview;hideActive();
+  if(!p?.restore||p.session!==generation||!$("freeActiveConsent").checked||!token){activeText("Проверьте урок заново.");return;}
+  const remote=activeRecord((await call({action:"free-active-read"})).progress);
+  if(p.session!==generation)return;
+  if(remote.revision!==p.remote.revision||!scoreCore.activeSame(remote.active,p.remote.active)){activeText("Аккаунт изменился. Проверьте урок заново.");return;}
+  let result;try{result=scoreCore.activeRestoreApply(p.restore,localStorage);}catch{result="failed";}
+  if(result!=="ok"){
+   activeText(result==="partial"?"Не все данные перенесены. Черновик сохранён в аккаунте; создайте резервную копию этого устройства. Не заменяем данные автоматически.":result==="changed"||result==="conflict"?"Данные устройства изменились. Ничего не заменяем. Проверьте заново.":"Не удалось сохранить урок здесь. Черновик остаётся в аккаунте; повторите попытку.");return;
+  }
+  $("freeActiveConsent").checked=false;
+  $("freeActiveContinue").href="./?level="+remote.active.level+"&lesson="+(remote.active.lessonIndex+1);
+  $("freeActiveContinue").hidden=false;
+  activeText("✓ Незавершённый урок восстановлен. Оценки и другие уроки не изменены.");
+ });
  function plans(visible){for(const id of ["plans","monthly","yearly"])$(id).hidden=!visible||!ready||pending;}
  const when=value=>new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Budapest",dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
  function renderAccount(r){
@@ -368,6 +686,33 @@
   if(!steps.length){finish();return;}
   step(id?Math.min(starterPosition(id),steps.length-1):0,false);
  }
+ // One durable, account-scoped pending answer. Never store credentials or
+ // Premium content; only the question/answer indices and revision identifiers.
+ const revisioned=slug=>/^a[12]-/.test(slug);
+ const uuid=v=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+ const answerKey=slug=>"tm:answer-pending:1:"+learner+":"+slug;
+ function readAnswer(slug){
+  if(!learner||!revisioned(slug))return null;
+  const raw=localStorage.getItem(answerKey(slug));if(raw===null)return null;
+  const p=JSON.parse(raw);
+  if(!p||!uuid(p.operation)||!(p.expected===null||uuid(p.expected))||
+     !Number.isInteger(p.index)||p.index<0||!Number.isInteger(p.answer)||p.answer<0)throw Error("Не удалось прочитать ожидающий ответ.");
+  return p;
+ }
+ function forgetAnswer(key,p){
+  // A different tab's pending answer may not be erased.
+  const current=JSON.parse(localStorage.getItem(key)||"null");
+  if(current?.operation===p.operation)localStorage.removeItem(key);
+ }
+ async function deliverAnswer(slug,p,key){
+  const session=generation;
+  const r=await call({action:"progress",slug,...p});
+  if(!r.saved||r.progress?.revision!==p.operation||r.progress.answered!==p.index+1)throw Error("Не удалось подтвердить сохранение.");
+  if(session!==generation)throw Error("Сеанс изменился.");
+  // Even if clearing storage fails, replaying this same id is harmless.
+  try{forgetAnswer(key,p);}catch{}
+  return r.progress;
+ }
  function activity(a,slug,saved,recorded=[],daily=false,keys=[]){
   const a1=slug.startsWith("a1-")&&!daily&&a.words?.length&&a.lines.length;
   const prep=a1?node(book,"section",""):null;
@@ -655,7 +1000,41 @@
   const area=node(body,"div","");
   const saveStatus=node(body,"p","");saveStatus.setAttribute("role","status");
   const version=bookVersion;
+  const guarded=revisioned(slug)&&!daily;
+  let synced=saved,restartButton;
   let queue=Promise.resolve();
+  function saveGuarded(index,answer,nextButton){
+   let entry,key;
+   if(restartButton)restartButton.disabled=true;
+   const retry=button(area,"Повторить сохранение",()=>submit());
+   retry.hidden=true;
+   const reload=button(area,"К сохранённому прогрессу аккаунта",()=>work(()=>loadBook(slug)));
+   reload.hidden=true;
+   function submit(){
+    if(version!==bookVersion||!token)return;
+    try{
+     if(!learner||(!synced&&index!==0)||(synced&&!uuid(synced.revision)))throw Error();
+     key=answerKey(slug);
+     const existing=readAnswer(slug);
+     if(existing&&existing.operation!==entry?.operation){saveStatus.textContent="На этом устройстве уже есть ожидающий ответ. Откройте урок заново.";reload.hidden=false;return;}
+     entry??={index,answer,expected:synced?.revision??null,operation:crypto.randomUUID()};
+     localStorage.setItem(key,JSON.stringify(entry));
+    }catch{saveStatus.textContent="Не удалось сохранить ответ на устройстве. Проверьте доступ к хранилищу и повторите.";retry.hidden=false;return;}
+    retry.hidden=true;retry.disabled=true;
+    saveStatus.textContent="Сохраняем ответ в аккаунте…";
+    queue=deliverAnswer(slug,entry,key).then(p=>{
+     if(version!==bookVersion)return;
+     synced=p;saveStatus.textContent="✓ Сохранено в аккаунте";retry.remove();reload.remove();nextButton.disabled=false;if(restartButton)restartButton.disabled=false;
+    }).catch(e=>{
+     if(version!==bookVersion)return;
+     retry.disabled=false;
+     if(e.status===409||e.status===400){saveStatus.textContent="Прогресс изменился на другом устройстве или обновился урок. Ответ сохранён здесь; откройте урок для проверки.";reload.hidden=false;}
+     else{saveStatus.textContent="Ответ сохранён на этом устройстве. Повторите отправку, когда появится интернет.";retry.hidden=false;}
+    });
+    latestSave=queue;
+   }
+   submit();
+  }
   function save(index,answer){
    const session=generation;
    saveStatus.textContent="Mentés… / Сохранение…";
@@ -718,7 +1097,7 @@
    const order=answers.map((_,j)=>j);if(retry)order.push(order.shift());
    order.forEach(j=>{const entry=node(opts,"div","");entry.className="answerRow";button(entry,answers[j],()=>{
     for(const b of opts.querySelectorAll("button"))b.disabled=true;
-    if(!retry)save(i,j);
+    if(!retry&&!guarded)save(i,j);
     const ok=j===correct;
     StudyHabit.answer("quiz:"+slug+":"+i,ok);
     remember(i,ok);
@@ -734,7 +1113,8 @@
      button(area,retry.length>1?"Tovább / Дальше":"Eredmény / Итог",()=>round(retry[1]??a.quiz.length,score,retry.slice(1)));
      return;
     }
-    button(area,i+1===a.quiz.length?"Beszédpróba / Практика речи":"Tovább / Дальше",()=>round(i+1,next));
+    const nextButton=button(area,i+1===a.quiz.length?"Beszédpróba / Практика речи":"Tovább / Дальше",()=>round(i+1,next));
+    if(guarded){nextButton.disabled=true;saveGuarded(i,j,nextButton);}
    });if(beginner)answerHints.push([entry,ru?.[j+1]]);else hint(entry,ru?.[j+1],"RU");});
   }
   if(daily){
@@ -742,7 +1122,7 @@
    requestAnimationFrame(()=>{if(area.isConnected)progress.scrollIntoView({block:"start"});});
    return;
   }
-  if(saved&&saved.total===a.quiz.length){round(saved.answered,saved.score);if(saved.answered<a.quiz.length)button(body,"Elölről / Сначала",()=>round(0,0));}else round(0,0);
+  if(saved&&saved.total===a.quiz.length){round(saved.answered,saved.score);if(saved.answered<a.quiz.length)restartButton=button(body,"Elölről / Сначала",()=>round(0,0));}else round(0,0);
  }
  const levels=["A1","A2","B1","B2"];
  let selectedLevel=new URLSearchParams(location.search).get("course");
@@ -787,16 +1167,17 @@
    });
    const clinicDue=StudyHabit.due('clinic:').length;
    const due=review.filter(r=>r.quiz||r.cards);
-   const target=items.find(partial)||items.find(x=>progress.get(x.slug)?.best==null)||items.reduce((a,b)=>{
+   const waiting=x=>{try{return !!readAnswer(x.slug);}catch{return false;}};
+   const target=items.find(waiting)||items.find(partial)||items.find(x=>progress.get(x.slug)?.best==null)||items.reduce((a,b)=>{
     const ratio=x=>{const p=progress.get(x.slug);return p.total?(p.best??p.score)/p.total:1;};
     return ratio(b)<ratio(a)?b:a;
    });
-   const first=target.slug==='a1-pekseg'&&!starterDone('first')&&!items.some(x=>levelOf(x)==='A1'&&progress.get(x.slug)?.answered>0);
+   const first=!waiting(target)&&target.slug==='a1-pekseg'&&!starterDone('first')&&!items.some(x=>levelOf(x)==='A1'&&progress.get(x.slug)?.answered>0);
    const card=node(contents,'section','');card.className='nextStep';
    node(card,'h4',first?'A1 · Первые слова':target.title);
    const p=progress.get(target.slug);
    node(card,'p',first?'Сначала выучите несколько слов, затем соедините их в короткую фразу.':
-    partial(target)?'Следующий вопрос: '+(p.answered+1)+' из '+p.total+'.':p?.best!=null?'Маршрут пройден. Можно закрепить этот урок.':'Следующий урок вашего маршрута.');
+    waiting(target)?'Есть ответ, ожидающий отправки в аккаунт.':partial(target)?'Следующий вопрос: '+(p.answered+1)+' из '+p.total+'.':p?.best!=null?'Маршрут пройден. Можно закрепить этот урок.':'Следующий урок вашего маршрута.');
    button(card,first&&!starterPosition('first')?'Начать со слов':'Продолжить',()=>{
     if(!first){work(()=>loadBook(target.slug));return;}
     card.replaceChildren();StudyHabit.track(()=>card.isConnected&&!contents.hidden);
@@ -863,7 +1244,34 @@
    button(book,"← К маршруту",()=>work(()=>loadBook()));
    node(book,"h3",data.title);
    StudyHabit.track(()=>!!token&&book.childElementCount>0);
-   if(data.activity)activity(data.activity,slug,data.progress,data.recorded,daily,keys);else node(book,"p",data.text);
+   if(data.activity){
+    if(revisioned(slug)){
+     let attempted;
+     try{attempted=readAnswer(slug);}catch{
+      node(book,"p","Не удалось прочитать ожидающий ответ. Ваши результаты в аккаунте не изменены.");return;
+     }
+     if(attempted){
+      const key=answerKey(slug),local=node(book,"section","");local.className="nextStep";
+      const status=node(local,"p","Найден ответ, который ещё не подтверждён аккаунтом.");status.setAttribute("role","status");
+      const op=attempted;
+      const send=button(local,"Отправить сохранённый ответ",()=>work(async()=>{
+       try{await deliverAnswer(slug,op,key);if(v===bookVersion)await loadBook(slug,daily,openCards);}
+       catch(e){if(v!==bookVersion)return;if(e.status===409){status.textContent="На другом устройстве уже сохранён новый результат. Чтобы не перезаписать его, этот ответ не отправлен.";discard.hidden=false;}else if(e.status===400){status.textContent="Этот ответ больше не подходит к текущей версии урока. Результат аккаунта не изменён.";discard.hidden=false;}else status.textContent="Ответ остаётся на устройстве. Повторите отправку позже.";}
+      }));
+      const discard=button(local,"Удалить только ожидающий ответ и открыть прогресс аккаунта",()=>work(async()=>{
+       forgetAnswer(key,op);await loadBook(slug,daily,openCards);
+      }));discard.hidden=true;
+      // Exact returned operation is proof of a previous successful save.
+      if(data.progress?.revision===op.operation&&data.progress.answered===op.index+1){
+       forgetAnswer(key,op);local.remove();
+      }else{
+       if((data.progress?.revision??null)!==op.expected){status.textContent="Прогресс изменился. Ответ остаётся на устройстве; не перезаписываем результат аккаунта.";send.hidden=true;discard.hidden=false;}
+       return;
+      }
+     }
+    }
+    activity(data.activity,slug,data.progress,data.recorded,daily,keys);
+   }else node(book,"p",data.text);
    if(openCards){const prep=book.querySelector(".a1-prep");if(prep){prep.hidden=true;prep.nextElementSibling.hidden=false;}const target=book.querySelector(".flashcards");if(target){target.open=true;requestAnimationFrame(()=>target.scrollIntoView({block:"start"}));}}
   }
   button(book,"Закрыть",closeBook);

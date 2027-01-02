@@ -33,6 +33,11 @@ const studyKeys=new Set([
  'tm:habit:1:guest','hu-ru-a1-daily-speaking-v1','hu-ru-a2-headings-v1','hu-ru-a2-reading-v1','hu-ru-ecl-progress'
 ]);
 const familyKey='tanmuhely-a1-youtube-csalad-v1';
+// The exact same directional merge is also used for authenticated score sync.
+const core=globalThis.TanmuhelyLessonProgress;
+if(!core){show('Не удалось загрузить обработчик переноса. Обновите страницу.');return;}
+const {routeKey,gameKey,lessonMaps,lessonImportPlan}=core;
+
 const scoreKey=k=>/^hu-ru-b[12]-dialogues-v1$/.test(k);
 const positionKey=k=>/^hu-ru-b[12]-practice-position\.v1$/.test(k);
 const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -101,6 +106,7 @@ function normalized(k,value){
  }
  const data=JSON.parse(value);
  if(!data||typeof data!=='object')throw Error('json');
+ if([routeKey,gameKey,...lessonMaps].includes(k)&&!object(data))throw Error('lesson map');
  if(k===familyKey)return JSON.stringify(normalizedFamily(data));
  if(k===annaScoreKey)return JSON.stringify(normalizedAnnaScores(data));
  if(k===annaReviewKey)return JSON.stringify(normalizedAnnaSchedule(data));
@@ -145,9 +151,14 @@ function restore(raw){
   // Validate the entire recognized portion before writing any entry. Unknown keys are never read from or written to local storage.
   const allowed=entries.filter(([k])=>known(k)).map(([k,v])=>[k,normalized(k,v)]);
   const ignored=entries.length-allowed.length, changes=[];
-  let added=0,improved=0,annaMerged=0;const guards=[];
+  let added=0,improved=0,annaMerged=0;const course=lessonImportPlan(allowed);const guards=[...course.guards];
   for(const [k,v] of allowed){
    const old=localStorage.getItem(k);
+   if(course.output.has(k)){
+    const planned=course.output.get(k);
+    if(planned!==null&&planned!==old){changes.push({k,v:planned,old});if(old===null)added++;}
+    continue;
+   }
    if(k===annaReviewKey&&old===null&&localStorage.getItem(annaLegacyKey)!==null){
     const legacy=localStorage.getItem(annaLegacyKey);guards.push({k:annaLegacyKey,old:legacy});
     try{const source=JSON.parse(legacy);if(!Array.isArray(source))throw Error('legacy');const {schedule,migrated}=annaModel().readSchedule();if(!migrated)throw Error('legacy');const merged=JSON.stringify(mergeAnnaSchedule([...schedule],JSON.parse(v)));changes.push({k,v:merged,old});added++;annaMerged++;}catch{/* Preserve an unknown legacy record. */}continue;
@@ -169,8 +180,9 @@ function restore(raw){
    }catch{/* Preserve an existing local record if its structure is unknown. */}
   }
   const suffix=ignored?' Неподдерживаемых записей пропущено: '+ignored+'.':'';
-  if(!changes.length){show('Нет новых данных для добавления. Существующие результаты не изменились.'+suffix);return;}
-  const message='Перенести данные из копии от '+new Date(date).toISOString().slice(0,10)+'? Новых записей: '+added+'. Новых или улучшенных результатов диалогов B1–B2: '+improved+'. Объединено записей Анны A1: '+annaMerged+'. Для её повторений сохраняется более ранний срок и меньший этап. Другие существующие записи и более высокие баллы останутся без изменений.'+suffix;
+  const lessonSummary=' Уроки A1–A2: добавлено или улучшено записей '+course.merged+'. Конфликтующих записей сохранено на этом устройстве: '+course.conflicts+'.';
+  if(!changes.length){show('Нет новых данных для добавления. Существующие результаты не изменились.'+lessonSummary+suffix);return;}
+  const message='Перенести данные из копии от '+new Date(date).toISOString().slice(0,10)+'? Новых записей: '+added+'. Новых или улучшенных результатов диалогов B1–B2: '+improved+'. Объединено записей Анны A1: '+annaMerged+'. Для её повторений сохраняется более ранний срок и меньший этап. Текущая позиция и незавершённые попытки на этом устройстве не заменяются.'+lessonSummary+suffix;
   const apply=()=>{
    const written=[];
    try{
@@ -178,7 +190,7 @@ function restore(raw){
      show('Данные на этом устройстве изменились. Откройте копию заново для проверки.');return;
     }
     for(const change of changes){localStorage.setItem(change.k,change.v);written.push(change);}
-    show('Готово. Добавлено записей: '+added+'. Новых или улучшенных результатов диалогов B1–B2: '+improved+'. Объединено записей Анны A1: '+annaMerged+'.'+suffix+' Чтобы увидеть результаты, вернитесь к курсу.');
+    show('Готово. Добавлено записей: '+added+'. Новых или улучшенных результатов диалогов B1–B2: '+improved+'. Объединено записей Анны A1: '+annaMerged+'.'+lessonSummary+suffix+' Чтобы увидеть результаты, вернитесь к курсу.');
     window.dispatchEvent(new Event('tanmuhely-progress-restored'));
    }catch{
     for(const {k,old} of written.reverse())if(old===null)localStorage.removeItem(k);else localStorage.setItem(k,old);

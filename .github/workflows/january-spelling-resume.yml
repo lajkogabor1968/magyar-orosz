@@ -1,0 +1,35 @@
+name: January A1-A2 exact spelling resume
+on:
+  push:
+    branches: [doti/january-spelling-resume-20270102]
+    paths:
+      - '.github/workflows/january-spelling-resume.yml'
+      - 'lesson-book.js'
+      - 'tests/a1-a2-spelling-resume.mjs'
+permissions:
+  contents: read
+jobs:
+  spelling:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Actual A1–A2 spelling continuation
+        shell: bash
+        run: |
+          export CHROMIUM_EXECUTABLE="$(node -p "require('playwright').chromium.executablePath()")"
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/spelling-http.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          for level in A1 A2; do
+            for width in 360 390 412 768 820; do
+              QA_LEVEL=$level QA_WIDTH=$width node tests/a1-a2-spelling-resume.mjs
+            done
+          done
+          QA_LEVEL=A2 QA_WIDTH=390 QA_CONFLICT=1 node tests/a1-a2-spelling-resume.mjs

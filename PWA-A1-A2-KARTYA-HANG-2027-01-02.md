@@ -1,0 +1,14 @@
+# Opcionális offline kártyahangok, A1–A2
+2027-01-02. #77 alap: 5f4da021eede8e6ed8a935bdb0b6f9388fde1b6c. Review-only.
+
+A meglévő #77 offline csomaghoz, ugyanaz a service worker: Настройки → Аудио карточек одного урока офлайн, 92 választható A1/A2 lecke. Egy kiválasztott lecke már meglévő női Noémi szó- és példamondat-fájljai, max 8 MiB + szükség esetén a kb. 5 MB alapcsomag. Nem teljes lecke audio: párbeszéd, hallásértés, videó és egyéb hang továbbra hálózatos. Fizetős kredit nincs, hangmotor és MP3 byte-for-byte változatlan. Egy aktív csomag; sikertelen csere nem törli a korábbi teljes csomagot; sikeresnél a régi törlődik. A UI oroszul pontosan jelzi a meglévő és hiányzó helyi kulcsok számát.
+
+## Leltár, tényleges beépült kártyák
+A QA-only Chromium instrumentálás a valóban összeállított `rowsFor` tömböt olvassa; nem szótári előfordulást feltételez. Exact NFC/whitespace female registry; Git tree exact MP3 SHA. 92 csomag, 1460 különböző meglévő fájl, csomagonként legfeljebb 65; A1 és A2 kötelező első legfeljebb tíz kártyáján 460+289 HU címszóhely és 457+287 külön példamondat-hely, **0 hiányzó exact kulcs**. A2 összes 295 szó, 293 példamondat-hely is 0 hiányzó. A1 teljes (opcionálisakkal) 1038 szóhelyből 352, 957 példamondat-helyből 399 nem rendelkezik exact female key-jel; a két halmaz uniójában 743 tanegységenként deduplikált kulcshiány, nem 743 külön felvétel vagy kötelező feladat. A korábbi #74 0 broken file reference megállapítása ezzel nem ellentétes: ott meglévő manifest-hivatkozásokat ellenőriztünk. Nincs új hanggenerálás.
+
+## Mechanika
+- `pwa-card-audio.json` exact public workbook pack-only paths + Git blob SHA, része a 86 SHA-256 shell assetnek; auth/Premium/API/payment semmilyen csomagban nincs.
+- Anonymous same-origin response, redirect forbidden, full 200 and pinned Git blob byte SHA, limit; explicit consent, marker csak a teljes csomag után. Offline exact selected path, no query/unknown file. HTTP single byte range 206/416 (offset, suffix, invalid); online network-first. Nem módosítjuk a beszédmotort.
+- Aktualizáláskor a végső kombinált fán `node tests/generate-pwa-card-audio.mjs --write` (helyi HTTP, Chromium, git tree), majd `node tests/pwa-shell-manifest.cjs --write`. Új build új explicit letöltést kér, nincs progressz törlés.
+- Valódi Chromium 390 px, szerver lekapcsolás + browser offline: A1.1 20 fájl, A2.1 22 fájl. Natív Noémi playing→ended mindkettőn, exact range bytes és suffix, invalid 416; másik lecke/query elutasítva. Korrupció miatt A2-csere sikertelen marad, A1 megőrzött; jó A2 csere eltávolítja A1-et és natív lejátszás működik. #77 shell és #64 scope regresszió külön fut.
+- Nem állítjuk, hogy minden 1460 klip natív playback tesztelt, fizikai Android/iOS, minden hallásértési hang offline, vagy élő account sync kész. A generátor ellenőrzi mind a 92 csomag kártyakulcsait és file SHA-ját. No merge/deploy.

@@ -31,7 +31,8 @@ async function auth(req:Request){
 }
 async function account(userId:string){
  const rows=await db("tm_subscription?select=subscription_id,status,paid_until,price_id,review_hold&order=paid_until.desc&user_id=eq."+encodeURIComponent(userId));
- const current=rows.find((r:any)=>r.status==="active"&&!r.review_hold&&Date.parse(r.paid_until)>Date.now());
+ // Fail closed if a stored plan is no longer configured or hold metadata is missing.
+ const current=rows.find((r:any)=>r.status==="active"&&r.review_hold===false&&allowed(r.price_id)&&Date.parse(r.paid_until)>Date.now());
  const open=rows.find((r:any)=>r.status!=="canceled");
  return {premium:!!current,blocked:!!open,row:current||open||rows[0]};
 }
@@ -40,7 +41,8 @@ async function accountInfo(userId:string,detail:boolean){
  const {premium,blocked,row}=await account(userId);
  if(!row)return {premium,blocked};
  const plan=row.price_id===PRICES.monthly?"monthly":row.price_id===PRICES.yearly?"yearly":null;
- const info={premium,blocked,plan,until:row.paid_until,state:row.review_hold?"review":row.status};
+ const needsReview=row.review_hold!==false||(!allowed(row.price_id)&&row.status!=="canceled");
+ const info={premium,blocked,plan,until:row.paid_until,state:needsReview?"review":row.status};
  if(!detail||!ident(row.subscription_id,"sub"))return info;
  const sub=(await paddle("/subscriptions/"+row.subscription_id)).data;
  if(sub.id!==row.subscription_id)throw Error("Subscription mismatch");
@@ -79,7 +81,7 @@ async function webhook(req:Request){
   const known=await db("tm_subscription?select=subscription_id&subscription_id=eq."+d.subscription_id);
   if(!pending.length&&!known.length)return reply(200,{ignored:true});
   const sub=(await paddle("/subscriptions/"+d.subscription_id)).data;
-  if(!date(sub.updated_at)||!date(d.billing_period?.ends_at))return reply(503,{error:"Billing period not yet available"});
+  if(sub?.id!==d.subscription_id||!date(sub.updated_at)||!date(d.billing_period?.ends_at))return reply(503,{error:"Billing period not yet available"});
   const ok=await db("rpc/tm_apply_payment","POST",{p_tx:d.id,p_sub:d.subscription_id,p_price:price,p_status:sub.items?.length===1&&sub.items[0].price?.id===price?sub.status:"review",p_updated:sub.updated_at,p_until:d.billing_period.ends_at});
   if(ok!==true)return reply(409,{error:"Payment mapping failed"});
  }else if(typeof type==="string"&&type.startsWith("subscription.")){
@@ -87,7 +89,7 @@ async function webhook(req:Request){
   const known=await db("tm_subscription?select=subscription_id,price_id&subscription_id=eq."+d.id);
   if(!known.length)return reply(200,{ignored:true});
   const sub=(await paddle("/subscriptions/"+d.id)).data;
-  if(!date(sub.updated_at))return reply(503,{error:"Subscription state unavailable"});
+  if(sub?.id!==d.id||!date(sub.updated_at))return reply(503,{error:"Subscription state unavailable"});
   const price=sub.items?.length===1?sub.items[0].price?.id:null;
   // Plan changes and unknown plans fail closed; manually review before supporting migrations.
   await db("tm_subscription?subscription_id=eq."+d.id+"&provider_updated_at=lte."+encodeURIComponent(sub.updated_at),"PATCH",{status:allowed(price)&&known[0].price_id===price?sub.status:"review",provider_updated_at:sub.updated_at});
@@ -96,6 +98,56 @@ async function webhook(req:Request){
   await db("rpc/tm_hold_adjustment","POST",{p_id:d.id,p_tx:d.transaction_id});
  }
  return reply(200,{ok:true});
+}
+// Strict, bounded projection; client-side merge is not a security boundary.
+// No free text, credentials, Premium records, or arbitrary backup keys.
+const snapshotUUID=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+function validFreeSnapshot(v:any){
+ const obj=(x:any)=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+ const score=(n:any,m:any)=>Number.isInteger(n)&&Number.isInteger(m)&&m>0&&m<=200&&n>=0&&n<=m;
+ if(!obj(v)||Object.keys(v).length!==2||v.migratedFirstUnit20261121!==true||!obj(v.completed)||
+    Object.keys(v.completed).length>92||new TextEncoder().encode(JSON.stringify(v)).length>60000)return false;
+ return Object.entries(v.completed).every(([id,x]:[string,any])=>/^(A1|A2):(?:[0-9]|[1-3][0-9]|4[0-5])$/.test(id)&&obj(x)
+  &&Object.keys(x).every(k=>["score","max","bestScore","bestMax","attempts","errors","date"].includes(k))
+  &&score(x.score,x.max)&&score(x.bestScore,x.bestMax)&&x.bestScore*x.max>=x.score*x.bestMax
+  &&Number.isInteger(x.attempts)&&x.attempts>=1&&x.attempts<=1000000
+  &&Array.isArray(x.errors)&&x.errors.length<=10&&x.errors.every((w:any)=>typeof w==="string"&&w.length<=120)
+  &&(x.date===undefined||(typeof x.date==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(x.date)&&date(x.date))));
+}
+// Fixed schema for one explicitly transferred active A1/A2 lesson.
+// No arbitrary storage keys, tokens, profile, recordings or Premium records.
+function validActiveLesson(v:any){
+ const obj=(x:any)=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const only=(x:any,keys:string[])=>obj(x)&&Object.keys(x).every(k=>keys.includes(k));
+ const int=(x:any,max:number)=>Number.isInteger(x)&&x>=0&&x<=max;
+ const text=(x:any,max:number)=>typeof x==='string'&&x.length<=max;
+ const words=(x:any,max=100)=>Array.isArray(x)&&x.length<=max&&x.every(s=>text(s,240));
+ const ints=(x:any,max=100)=>Array.isArray(x)&&x.length<=max&&x.every(n=>int(n,1000));
+ const pair=(x:any)=>only(x,['hu','ru'])&&Object.keys(x).length===2&&text(x.hu,240)&&text(x.ru,240);
+ const pairs=(x:any,max:number)=>Array.isArray(x)&&x.length<=max&&x.every(pair);
+ if(!only(v,['version','level','lessonIndex','step','frontier','checkpoint','quiz','writing','spellingErrors','reviewedErrors','checklist'])||
+    Object.keys(v).length!==11||v.version!==1||!['A1','A2'].includes(v.level)||!int(v.lessonIndex,45)||!int(v.step,5)||
+    !(v.frontier===null||int(v.frontier,46))||new TextEncoder().encode(JSON.stringify(v)).length>32000)return false;
+ const c=v.checkpoint;
+ if(c!==null){
+  if(!only(c,['flipped','written','grammar','dialogue','dialogueUnderstood','sentence','a1CheckedBatches','a2HousingRowsVersion','compositionVerification','spellingDraft','cardResume','cardCheck']))return false;
+  for(const k of ['flipped','written','a1CheckedBatches'])if(k in c&&!ints(c[k]))return false;
+  for(const k of ['grammar','dialogue','dialogueUnderstood'])if(k in c&&typeof c[k]!=='boolean')return false;
+  if('sentence' in c&&!text(c.sentence,4000))return false;
+  if('a2HousingRowsVersion' in c&&c.a2HousingRowsVersion!==2)return false;
+  if('compositionVerification' in c&&!(only(c.compositionVerification,['version','draft'])&&c.compositionVerification.version===1&&text(c.compositionVerification.draft,4000)))return false;
+  if('spellingDraft' in c&&!(only(c.spellingDraft,['hu','ru','value','misses'])&&text(c.spellingDraft.hu,240)&&text(c.spellingDraft.ru,240)&&text(c.spellingDraft.value,1000)&&int(c.spellingDraft.misses,100000)))return false;
+  if('cardResume' in c&&!(only(c.cardResume,['hu','ru','revealed'])&&text(c.cardResume.hu,240)&&text(c.cardResume.ru,240)&&typeof c.cardResume.revealed==='boolean'))return false;
+  if('cardCheck' in c){const a=c.cardCheck;if(!(v.level==='A1'&&only(a,['version','batch','step','targets','choices','wrong','answered'])&&a.version===1&&int(a.batch,20)&&int(a.step,1)&&pairs(a.targets,2)&&a.targets.length===2&&pairs(a.choices,3)&&a.choices.length>=1&&words(a.wrong,3)&&typeof a.answered==='boolean'))return false;}
+ }
+ const q=v.quiz;
+ if(q!==null){
+  if(!only(q,['order','answers','index','done','choices','attemptId'])||!words(q.order,100)||!q.order.length||!words(q.answers,10)||!int(q.index,9)||q.index>=Math.min(10,q.order.length)||
+      ![q.index,q.index+1].includes(q.answers.length)||q.done!==false)return false;
+  if('attemptId'in q&&!(text(q.attemptId,100)&&/^[a-z0-9-]{10,100}$/i.test(q.attemptId)))return false;
+  if('choices'in q&&!(obj(q.choices)&&Object.entries(q.choices).every(([i,a])=>/^\d$/.test(i)&&Array.isArray(a)&&a.length>=1&&a.length<=4&&a.every(p=>Array.isArray(p)&&p.length===2&&p.every(t=>text(t,240))))))return false;
+ }
+ return (v.writing===null||text(v.writing,4000))&&(v.spellingErrors===null||words(v.spellingErrors))&&(v.reviewedErrors===null||words(v.reviewedErrors))&&(v.checklist===null||v.level==='A1'&&ints(v.checklist,5)&&v.checklist.every(n=>n<5));
 }
 Deno.serve(async(req)=>{
  const origin=req.headers.get("Origin")||"";
@@ -110,11 +162,38 @@ Deno.serve(async(req)=>{
   if(origin!==ORIGIN)return reply(403,{error:"Origin"},origin);
   const user=await auth(req);if(!user)return reply(401,{error:"Sign in and verify email"},origin);
   const body=await req.json();
+  // Available to any verified account; it is NOT a paid entitlement.
+  // Same account row and revision as completed scores. Never include a
+  // learner's draft in a routine score read, and never upload implicitly.
+  if(body.action==="free-active-read"){
+   const rows=await db("tm_free_progress_snapshot?select=revision,active_lesson&user_id=eq."+encodeURIComponent(user.id)+"&limit=1");
+   return reply(200,{progress:rows.length?{revision:rows[0].revision,active:rows[0].active_lesson}:null},origin);
+  }
+  if(body.action==="free-active-write"){
+   const {expected,operation,active}=body;
+   if(body.consent!==true||!snapshotUUID(operation)||!(expected===null||snapshotUUID(expected))||operation===expected||!(active===null||validActiveLesson(active)))
+    return reply(400,{error:"Invalid active lesson"},origin);
+   const saved=await db("rpc/tm_put_free_progress_active","POST",{p_user:user.id,p_expected:expected,p_operation:operation,p_active:active});
+   if(!saved||saved.revision!==operation)return reply(409,{error:"Progress changed"},origin);
+   return reply(200,{progress:saved},origin);
+  }
+  if(body.action==="free-progress-read"){
+   const rows=await db("tm_free_progress_snapshot?select=revision,snapshot&user_id=eq."+encodeURIComponent(user.id)+"&limit=1");
+   return reply(200,{progress:rows[0]||null},origin);
+  }
+  if(body.action==="free-progress-write"){
+   const {expected,operation,snapshot}=body;
+   if(body.consent!==true||!snapshotUUID(operation)||!(expected===null||snapshotUUID(expected))||operation===expected||!validFreeSnapshot(snapshot))
+    return reply(400,{error:"Invalid free progress snapshot"},origin);
+   const saved=await db("rpc/tm_put_free_progress_snapshot","POST",{p_user:user.id,p_expected:expected,p_operation:operation,p_snapshot:snapshot});
+   if(!saved||saved.revision!==operation)return reply(409,{error:"Progress changed"},origin);
+   return reply(200,{progress:saved},origin);
+  }
   if(body.action==="status"||body.action==="manage")return reply(200,await accountInfo(user.id,body.action==="manage"),origin);
   if(["lesson","catalog","progress","audio"].includes(body.action)){
    const access=await account(user.id);
    if(!access.premium)return reply(403,{error:"Active paid subscription required"},origin);
-   const history="tm_lesson_progress?select=slug,total,answered,score,best&user_id=eq."+encodeURIComponent(user.id);
+   const history="tm_lesson_progress?select=slug,total,answered,score,best,revision&user_id=eq."+encodeURIComponent(user.id);
    if(body.action==="catalog"){
     const lessons=await db("tm_premium_lesson?select=slug,title&published=is.true&order=slug.asc");
     const progress=await db(history);
@@ -137,6 +216,21 @@ Deno.serve(async(req)=>{
     if(body.action==="progress"){
      const {index,answer}=body,total=activity.quiz.length;
      if(!Number.isInteger(index)||index<0||index>=total||!Number.isInteger(answer)||answer<0||answer>=activity.quiz[index][1].length)return reply(400,{error:"Invalid answer"},origin);
+     // A1/A2 require a revision and a stable operation ID; stale clients fail closed.
+     if(/^a[12]-/.test(slug)){
+      const uuid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+      const {expected,operation}=body;
+      if(!uuid(operation)||!(expected===null||uuid(expected))||operation===expected)
+       return reply(409,{error:"Reload updated lesson"},origin);
+      if(progress?.revision===operation&&progress.total===total&&progress.answered===index+1)
+       return reply(200,{saved:true,score:progress.score,progress},origin);
+      if((progress?.revision??null)!==expected||(index!==0&&(!progress||progress.answered!==index||progress.total!==total)))
+       return reply(409,{error:"Progress changed"},origin);
+      const score=(index?progress.score:0)+Number(answer===activity.quiz[index][2]);
+      const updated=await db("rpc/tm_save_progress_cas","POST",{p_user:user.id,p_slug:slug,p_total:total,p_answered:index+1,p_score:score,p_expected:expected,p_operation:operation});
+      if(!updated||updated.revision!==operation)return reply(409,{error:"Progress changed"},origin);
+      return reply(200,{saved:true,score:updated.score,progress:updated},origin);
+     }
      if(index!==0&&(!progress||progress.answered!==index||progress.total!==total))return reply(409,{error:"Reload lesson"},origin);
      const score=(index?progress.score:0)+Number(answer===activity.quiz[index][2]);
      await db("rpc/tm_save_progress","POST",{p_user:user.id,p_slug:slug,p_total:total,p_answered:index+1,p_score:score});

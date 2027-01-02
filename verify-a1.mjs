@@ -29,7 +29,8 @@ for (const [level, count] of Object.entries(expected)) {
 // A helyben tárolt tanulói eredmények szócikkazonosítója a szint és az index.
 const a1HeadwordHash = crypto.createHash('sha256')
   .update(JSON.stringify(levels.A1.map(row => row[0]))).digest('hex');
-const expectedA1Hash = 'e45687b411e97b7035fba78f5395bbe3ef1c10e3aa4aa290d6e8c47eab36a651';
+// 2026-12-31: owner-approved bátya → báty at the same A1 index 36; all other 599 headwords and order unchanged.
+const expectedA1Hash = 'b7305914879bc1cd7bd82fffee83207ad25b7fcb53946d8afbfd094441143af3';
 if (a1HeadwordHash !== expectedA1Hash) errors.push('Az A1 címszavak sorrendje vagy szövege megváltozott.');
 
 const manifest = context.window.TanuloAudioManifest || {};

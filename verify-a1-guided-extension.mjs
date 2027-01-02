@@ -61,11 +61,11 @@ const rowsSource = book.match(/function rows\(\)\{[\s\S]*?\nreturn result\}/)?.[
 assert.ok(rowsSource, 'Nem található a szókártyák sorrendjét előállító függvény.');
 for (const [offset, expected] of [[2, numberSpellings.slice(0, 10)], [3, numberSpellings.slice(10)]]) {
   const runtime = {window: context.window, level: 'A1', lessonIndex: offset + 8, lesson: () => lessons[offset]};
-  const rows = runInNewContext(`${rowsSource}; rows()`, runtime);
+  const rows = runInNewContext(`const courses={A1:{[lessonIndex]:lesson()}};\n${rowsSource}; rows()`, runtime);
   assert.deepEqual(Array.from(rows, row => row.hu).slice(0, 10), expected,
     `A ${offset + 9}. lecke kártyái nem a számokkal, helyes sorrendben kezdődnek.`);
 }
-assert.match(book, /render\(\)\{(?:window\.TanuloVoiceCompareReset\?\.\(\);)?\$\('integratedAdvanceAdvice'\)\.hidden=true;note\(''\)/,
+assert.match(book, /render\(\)\{(?:resetLessonCompletion\(\);)?(?:window\.TanuloVoiceCompareReset\?\.\(\);)?\$\('integratedAdvanceAdvice'\)\.hidden=true;note\(''\)/,
   'Leckeváltás után az előző lecke visszajelzését törölni kell.');
 assert.match(book, /const answer=reading\.options\[reading\.answer\];/,
   'Az olvasmány-visszajelzésnek egyetlen záró írásjelet szabad hozzáadnia.');

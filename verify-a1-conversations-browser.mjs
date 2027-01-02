@@ -1,3 +1,4 @@
+import {workshopPanel,workshopPractice} from './test-workshop-navigation.mjs';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
@@ -12,7 +13,7 @@ const page = await browser.newPage({ viewport: {width: 360, height: 760}, reduce
 page.setDefaultTimeout(5000);
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
-const extras=async()=>{if(await page.locator('#landingExtras').getAttribute('open')===null)await page.locator('#landingExtras > summary').click();};
+const extras=()=>workshopPanel(page,'route');
 const click = async id => { if(id==='landingChooseLesson')await extras();return page.locator('#' + id).click(); };
 const pressClose = () => page.keyboard.press('Escape');
 const text = id => page.locator('#' + id).textContent();
@@ -97,6 +98,8 @@ try {
   const old = await route();
   await click('landingChooseLesson'); await pressClose();
   assert.equal(await route(),old);
+  await workshopPanel(page,'home');
+  assert.equal(await page.locator('#landingStart').isVisible(),true);
   await click('landingStart');
   assert.equal(await page.locator('#integratedLessonSelect').inputValue(),'9');
   assert.equal(await page.locator('#lessonDialogue').isVisible(),true);
@@ -155,6 +158,7 @@ try {
     await extras();
     assert.ok(await page.locator('#openCourseMap').isVisible());
     assert.equal(await text('homeLessonPosition'),'Диалог 1 из '+dialogues+' · учебный маршрут '+level);
+    await workshopPractice(page);
     const daily=page.locator('.a1-daily-mission-entry a').first();
     assert.ok(await daily.isVisible());
     assert.equal(await daily.getAttribute('href'),'a1-mission.html?level='+level+'&start=1');

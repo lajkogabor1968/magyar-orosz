@@ -1,0 +1,18 @@
+# Ingyenes A1–A2 lezárt eredmények – fiókhoz kötött szinkronjelölt
+2027-01-02. Elkülönített review ág, #70 pontos alap. Nem élesítés, nem fizetési jogosultság és nem a teljes automatikus, félbehagyott-lecke szinkron.
+
+## Mit tud a jelölt
+- A meglévő #67 `lessonImportPlan` és pontszám-összevonás egyetlen, UI-független közös modulba került. Az eddigi kézi backup ugyanazt használja; nem építünk párhuzamos összevonási rendszert.
+- A meglévő fiókoldalon bejelentkezett, e-mailben igazolt ingyenes vagy Premium tanuló **opcionálisan** összekapcsolhatja a lezárt A1/A2 kvízeredményeit. Előzetes személyes jóváhagyás, eszköz/fiók darabszám és külön megerősítés kell minden alkalommal. Nem feltételezzük, hogy a közös böngésző anonim rekordja a bejelentkezett fiók tulajdona. Nem küldünk auth tokent a backupban, nem változtatjuk a meglévő memóriabeli, bezáráskor törölt hitelesítést.
+- Csak lezárt leckeazonosító, legutóbbi és legjobb pont/nevező, próbák száma, dátum és hibázott **célnyelvi szavak** kerülnek a fiókhoz. Kifejezetten kizárt: szabad szöveg, piszkozat, beírt válasz, hang, jelszó, fizetés, B1/B2, Premium-journal. A régi, eltérő A1-leckeszámozást nem keverjük, A2 továbbra átvihető.
+- Két külön eszköz eredményeinek uniója, meglévő legjobb eredmény védelme, nem összeadott próbák; a helyi aktív lecke és íráspiszkozat nem változik. A preview után megváltozott helyi adatnál nincs írás. A felhőben az atomi CAS revízió mellett adatbázis-védelem is megakadályozza a meglévő lezárt lecke törlését, best/próbaszám/dátum visszarontását. Más eszköz versenyhelyzetében új előnézet, elveszett válasznál csak visszaolvasás utáni egyeztetés. Sikeres fiókmentés, sérült helyi tárolás esetén külön egyértelmű üzenet.
+- Új additív, külön sandboxban alkalmazandó SQL: `billing-backend/free-progress-snapshot.sql`. A saját, e-mailben igazolt felhasználó rekordját olvasó Edge Function; külön felhasználói rekordok, RLS és service-role-only végpont, szigorú mező/azonosító/tartalom/méret ellenőrzés, fióktörléskor cascade. Nem függ a Premium hozzáféréstől (az eddigi sandbox konfiguráció érvényességi kapuja érintetlen). A meglévő Premium jogosultság/mentés nem változott.
+
+## Tesztek
+- 15 célzott valódi Chromium-eset, 360/390/412/768/820 px (3 eset/méret; szintetikus fiók/végpont): opt-in nélküli küldés tiltása, elavult helyi preview, adatszűrés; két elkülönített eszköz, A1/A2 unió és best, B1/B2/piszkozat/pozíció érintetlen, másik fiók; atomi ütközés, elveszett hálózati válasz után újraolvasás, legacy A1 elkülönítése, A2 mentés.
+- 28 Node: a #63/#68 korábbi 25/25, új 3/3: tényleges PostgreSQL motor (PGlite 0.3.15) migráció, szerepkör, CAS, monotónia, idempotencia és fióktörlés; tényleges Edge forrás strict mock szerverrel; a közös core összevonás/modern A1 flag. Nincs valódi fiókadat sem fizetési forgalom.
+- A közös core miatt a régi kézi átviteli 8+3 Chromium-mátrix újra lefuttatva és zöld (11/11): régi formátum, B1/B2, Anna, konfliktus, valódi böngészőbezárás után pontos korábbi A2 piszkozat, token kizárás.
+- Új read-only GitHub CI ellenőrzendő; összevonás/élesítés nem történt.
+
+## Nyitott kapuk
+Ez **szándékosan opcionális fiókoldali, lezárt eredmények szinkronja**. A teljes automatikus folyamatos fiókszinkronhoz szükséges az anonim és fiókhoz kötött progressz profil különválasztása, biztonságos belépési életciklus, a félbehagyott állapot többeszközös konfliktus- és adatvédelmi szerződése. Az ingyenes helyi és kézi mentés továbbra is működik. Szükséges a valódi elkülönített Supabase sandbox (migráció, két szintetikus tesztfiók), fizikai eszköz, adatvédelmi/UX ellenőrzés. Élő adatmódosítás, új audio kredit, fizetési tranzakció és automatikus kiadás nem történt.

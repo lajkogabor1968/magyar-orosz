@@ -1,0 +1,90 @@
+name: January technical candidate cross-regression
+on:
+  push:
+    branches: [doti/january-integrated-account-release-20270102]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preserved-tree:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Confirm exact integrated ancestry, teaching content and audio
+        shell: bash
+        run: |
+          set -euo pipefail
+          for commit in 789e5702134b204c412c5a2773ff0fb3e0a77762 480a77a038c86b0d9a6fa5e74135df3ec68a04d8 672a5763adcbd7b8823c58cd04501c012d4645b4 a3398740502ee6313212d6933966913bafef7578 d40cf525b9f17e29219ba19cb71cb4ecd4816dbb 0dedb08e4c81123efc19e6c84ada5517efddf6cb 1416551e6331c257f23b15317014a83d10ec260f 31a7635a5134ff4fb89d1a148bf357c983bb25c9 04289be5fb787d98afcf7e4b0a3358e98eef202d 0df28023e9692f041f9a92ee252fec06de8fa08b ea378cd6c7a5320841318ba1c445a608478e3741 220091faad9f15d2e4a8efe5f0d4a0d0e9b7d76e 0cfb344027474bfdb362b72ca7145923f9587710 f7d0c114c72c6ae12e6d95e77cb98d18a63e2c1d 166781cd19680f65180aed097744b539981cda12 a92205ac8f5e3d24ade21feb1d4aa1c01eec3571 5f4da021eede8e6ed8a935bdb0b6f9388fde1b6c ca831d0ef32556a576cccab1244d91d2a614117a e3d89a7cf618826d1b2184e1d1a8923243e9cb33 124013ffaa22b0c3fd97cd5ccb4cd43f52b0575a c9a62d657ebc422b4421746078fe5fcdc706562b 1ab694f53e25add3350db6c1341bed4d10fa6225 41a034af8cc5f1261d595b9f687ac0e20e9304c0 d7a81350b010f7c1a19c598bd9c178c159d02d1a 3dbcd653dfe4b1665941c10eee473718c0043a65 4315a79bb9909fc20dae51aa028afa029c81bf28 517464b7cef64ff780b33c4a7933c54c1de13deb 2ff4a304d1c30e38d09d1586751b7b4de065cdf8; do
+            git merge-base --is-ancestor "$commit" HEAD
+          done
+          git diff --exit-code 0dedb08e4c81123efc19e6c84ada5517efddf6cb HEAD -- data.js a2-guided-lessons.js a2-grammar-drills.js audio/
+          test "$(git ls-tree -r --name-only HEAD audio/elevenlabs | grep '\.mp3$' | wc -l)" -eq 9195
+          echo 'PASS 28 ancestor commits, exact post-#66 curriculum/audio, 9195 MP3'
+          node tests/verify-elevenlabs-inventory.cjs
+          node tests/pwa-shell-manifest.cjs
+          node verify-a2-spaced-vocabulary.mjs
+          node verify-a2-spaced-context-forms.mjs
+          node verify-a2-grammar-quality.mjs
+  account-and-resume:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.55.0 @electric-sql/pglite@0.3.15
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/account-workbook-scope.test.cjs tests/free-active-lesson.test.cjs tests/free-score-sync.test.cjs tests/billing-sandbox-gate.test.cjs tests/premium-progress-cas.test.cjs tests/a1-a2-review-priority.test.cjs
+      - name: Combined account, navigation, review and durable draft controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CHROMIUM_EXECUTABLE="$(node -p "require('playwright').chromium.executablePath()")"
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/candidate-http.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          sleep .5
+          QA_WIDTH=390 node tests/account-workbook-active-sync-browser.mjs
+          QA_WIDTH=820 node tests/account-workbook-auto-sync-browser.mjs
+          QA_LEVEL=A1 QA_WIDTH=360 node tests/free-active-lesson-browser.mjs
+          QA_LEVEL=A2 QA_WIDTH=820 node tests/free-active-lesson-browser.mjs
+          QA_WIDTH=390 node tests/free-score-sync-browser.mjs
+          QA_WIDTH=390 node tests/premium-progress-browser.mjs
+          QA_LEVEL=A1 QA_WIDTH=360 QA_EMERGENCY=1 node tests/a1-a2-two-tab-draft.mjs
+          QA_LEVEL=A2 QA_WIDTH=820 QA_EMERGENCY=1 node tests/a1-a2-two-tab-draft.mjs
+          QA_LEVEL=A1 QA_WIDTH=390 node tests/a1-a2-card-resume.mjs
+          QA_LEVEL=A2 QA_WIDTH=412 node tests/a1-a2-card-resume.mjs
+          QA_LEVEL=A2 QA_WIDTH=390 QA_CONTEXT=1 node tests/a1-a2-review-priority-browser.mjs
+          QA_WIDTH=390 node tests/a1-a2-transition-browser.mjs
+  offline-audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/pwa-offline-gate.test.cjs
+      - name: Real current tree lesson-audio catalogue, byte bounds and playback
+        run: |
+          python3 -m http.server 8765 >/tmp/candidate-audio.log 2>&1 &
+          pid=$!
+          trap 'kill $pid' EXIT
+          sleep .5
+          node tests/generate-pwa-card-audio.mjs
+      - run: node tests/pwa-shell-browser.mjs
+      - run: node tests/pwa-card-audio-browser.mjs
