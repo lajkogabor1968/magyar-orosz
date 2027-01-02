@@ -28,9 +28,70 @@
  const manage=document.createElement("button"), details=document.createElement("div");
  manage.textContent="Управление подпиской";manage.hidden=true;
  details.setAttribute("aria-live","polite");$("access").after(manage,details);
- function show(signed){manage.hidden=true;details.replaceChildren();$("access").textContent="";plans(false);$("login").hidden=signed;$("member").hidden=!signed;$("lesson").hidden=true;closeBook();}
- function lock(v){busy=v;manage.disabled=v;["forgot","saveReset","cancelReset","signin","signup","monthly","yearly","refresh","lesson","signout"].forEach(id=>$(id).disabled=v);updateMail();}
+ function show(signed){resetFreeSync();manage.hidden=true;details.replaceChildren();$("access").textContent="";plans(false);$("login").hidden=signed;$("member").hidden=!signed;$("lesson").hidden=true;closeBook();}
+ function lock(v){busy=v;manage.disabled=v;["forgot","saveReset","cancelReset","signin","signup","monthly","yearly","refresh","lesson","signout","freeSyncPlan","freeSyncApply"].forEach(id=>$(id).disabled=v);updateMail();}
  async function work(fn){if(busy)return;lock(true);try{await fn();}catch(e){say(e.name==="TimeoutError"||e.name==="TypeError"?"Ошибка подключения. Попробуйте ещё раз.":e.message);$("status").scrollIntoView({block:"nearest"});}finally{lock(false);}}
+ // Anonymous browser scores are not automatically owned by the account.
+ // A fresh, explicit consent and preview is required on every synchronization.
+ const scoreCore=window.TanmuhelyLessonProgress;
+ let freePreview=null;
+ function syncText(s){$("freeSyncStatus").textContent=s;}
+ function resetFreeSync(){
+  freePreview=null;$("freeSyncConsent").checked=false;$("freeSyncApply").hidden=true;
+  $("freeScoreSync").open=false;syncText("");
+ }
+ function syncGuards(plan){
+  return plan.guards.every(({k,old})=>localStorage.getItem(k)===old);
+ }
+ $("freeSyncConsent").onchange=()=>{
+  freePreview=null;$("freeSyncApply").hidden=true;syncText("");
+ };
+ $("freeSyncPlan").onclick=()=>work(async()=>{
+  freePreview=null;$("freeSyncApply").hidden=true;
+  if(!token||!learner||!scoreCore||!$("freeSyncConsent").checked){syncText("Сначала подтвердите, что результаты принадлежат вам.");return;}
+  const session=generation,local=scoreCore.scoreProjection(localStorage.getItem(scoreCore.routeKey));
+  const result=await call({action:"free-progress-read"});if(session!==generation)return;
+  const remote=result.progress;
+  if(remote&&(!/^[a-f0-9-]{36}$/i.test(remote.revision||"")||!remote.snapshot?.completed||remote.snapshot.migratedFirstUnit20261121!==true))throw Error("Не удалось прочитать результаты аккаунта.");
+  const cloud=remote?scoreCore.scoreProjection(JSON.stringify(remote.snapshot)):scoreCore.scoreProjection(null);
+  if(remote&&Object.keys(cloud.completed).length!==Object.keys(remote.snapshot.completed).length)throw Error("Не удалось проверить результаты аккаунта. Данные не изменены.");
+  const combined=scoreCore.joinScores(cloud,local),plan=scoreCore.syncPlan(combined,k=>localStorage.getItem(k));
+  // Local data may have changed while reading the account. Never upload
+  // a replacement from an unreviewed browser snapshot.
+  if(JSON.stringify(local)!==JSON.stringify(scoreCore.scoreProjection(localStorage.getItem(scoreCore.routeKey)))){
+   syncText("Результаты на этом устройстве изменились. Проверьте их ещё раз.");return;
+  }
+  const total=Object.keys(combined.completed).length;
+  if(!total){syncText("Пока нет завершённых уроков для объединения.");return;}
+  freePreview={session,expected:remote?.revision??null,combined,plan,cloud};
+  $("freeSyncApply").hidden=false;
+  syncText("На этом устройстве: "+Object.keys(local.completed).length+". В аккаунте: "+Object.keys(cloud.completed).length+". После объединения: "+total+". Лучшие результаты сохраняются."+(plan.conflicts?" Несовместимые старые записи остаются на устройстве.":"")+" Подтвердите объединение.");
+ });
+ $("freeSyncApply").onclick=()=>work(async()=>{
+  const p=freePreview;
+  freePreview=null;$("freeSyncApply").hidden=true;
+  if(!p||p.session!==generation||!token||!$("freeSyncConsent").checked||!syncGuards(p.plan)){
+   syncText("Данные изменились. Проверьте результаты ещё раз.");return;
+  }
+  let confirmed=p.combined;
+  if(JSON.stringify(p.cloud)!==JSON.stringify(p.combined)){
+   const operation=crypto.randomUUID();
+   try{
+    const r=await call({action:"free-progress-write",expected:p.expected,operation,consent:true,snapshot:p.combined});
+    if(r.progress?.revision!==operation)throw Error("Не удалось подтвердить сохранение.");
+    confirmed=scoreCore.scoreProjection(JSON.stringify(r.progress.snapshot));
+   }catch(e){if(p.session===generation)syncText(e.status===409?"Аккаунт изменился на другом устройстве. Проверьте результаты заново.":"Сохранение не подтверждено. Проверьте результаты заново; локальные данные не изменены.");return;}
+  }
+  if(p.session!==generation)return;
+  if(!syncGuards(p.plan)){syncText("Результаты аккаунта подтверждены, но данные браузера изменились. Проверьте их снова.");return;}
+  try{
+   const next=scoreCore.syncPlan(confirmed,k=>localStorage.getItem(k));
+   if(!syncGuards(next))throw Error();
+   if(next.value!==null&&next.value!==localStorage.getItem(scoreCore.routeKey))localStorage.setItem(scoreCore.routeKey,next.value);
+   syncText("✓ Результаты объединены. Сохранено в аккаунте: "+Object.keys(confirmed.completed).length+". Черновики и другие данные не изменены."+(next.conflicts?" Несовместимые старые записи сохранены только на устройстве.":""));
+  }catch{syncText("Результаты в аккаунте подтверждены, но браузер не разрешил сохранить их здесь. Попробуйте снова.");}
+  $("freeSyncConsent").checked=false;
+ });
  function plans(visible){for(const id of ["plans","monthly","yearly"])$(id).hidden=!visible||!ready||pending;}
  const when=value=>new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Budapest",dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
  function renderAccount(r){

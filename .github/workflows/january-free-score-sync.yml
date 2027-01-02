@@ -1,0 +1,40 @@
+name: January free A1-A2 account score sync
+on:
+  push:
+    branches: [doti/january-free-score-sync-20270102]
+    paths:
+      - '.github/workflows/january-free-score-sync.yml'
+      - 'lesson-progress-core.js'
+      - 'progress-backup.js'
+      - 'billing-account.js'
+      - 'billing-account.html'
+      - 'billing-backend/**'
+      - 'tests/free-score-sync*'
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.55.0 @electric-sql/pglite@0.3.15
+      - run: npx playwright install --with-deps chromium
+      - name: Postgres, Edge and merge tests (synthetic only)
+        run: node --test tests/free-score-sync.test.cjs tests/billing-sandbox-gate.test.cjs tests/premium-progress-cas.test.cjs
+      - name: Actual account and backup browser regressions
+        shell: bash
+        run: |
+          export CHROMIUM_EXECUTABLE="$(node -p "require('playwright').chromium.executablePath()")"
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/free-score-http.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          for width in 360 390 412 768 820; do
+            QA_WIDTH=$width node tests/free-score-sync-browser.mjs
+          done
+          node verify-a1-a2-progress-merge.mjs
+          node verify-progress-transfer.mjs
