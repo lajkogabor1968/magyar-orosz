@@ -1,7 +1,7 @@
 name: January isolated account workbook active draft synchronization
 on:
   push:
-    branches: [doti/january-account-workbook-active-sync-20270102]
+    branches: [doti/january-account-workbook-active-sync-20270102, doti/january-account-separate-restore-20270102]
   workflow_dispatch:
 permissions:
   contents: read
