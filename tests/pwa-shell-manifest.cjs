@@ -9,13 +9,13 @@ const root = path.join(__dirname, "..");
 const read = file => readFileSync(path.join(root,file));
 const hash = body => crypto.createHash("sha256").update(body).digest("hex");
 const html = read("index.html").toString();
-const paths = new Set(["index.html","pwa-icon-512.png"]);
+const paths = new Set(["index.html","pwa-icon-512.png","pwa-card-audio.json"]);
 for(const match of html.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)="([^"]+)"/g)) paths.add(match[1]);
 for(const file of [...paths]) if(file.split("?")[0].endsWith(".css")){
   for(const match of read(file.split("?")[0]).toString().matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) paths.add(match[1]);
 }
 const assets = [...paths].sort().map(url=>{
-  assert.match(url,/^(?:[\w-]+\/)*[\w.-]+\.(?:html|js|css|webmanifest|png|webp)(?:\?v=[\w.-]+)?$/);
+  assert.match(url,/^(?:[\w-]+\/)*[\w.-]+\.(?:html|js|css|webmanifest|png|webp|json)(?:\?v=[\w.-]+)?$/);
   // Only public runtime index dependencies; no account or private page.
   assert.ok(!/(?:billing|premium|checkout|paddle|supabase|payment|auth)/i.test(url),url);
   assert.ok(!url.includes(".."),url);

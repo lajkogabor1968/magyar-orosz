@@ -3,7 +3,7 @@
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = "tanmuhely-pwa-offline-" + encodeURIComponent(SCOPE.href) + "-";
 // Generated from the public index dependencies by tests/pwa-shell-manifest.cjs.
-const SHELL_BUILD = "306169c6af3d7500ea3f";
+const SHELL_BUILD = "7d48cdba96e4769d64d4";
 const SHELL_ASSETS = [
  [
   "a1-a2-study-pairs.js?v=1",
@@ -243,7 +243,7 @@ const SHELL_ASSETS = [
  ],
  [
   "index.html",
-  "4ad741ea015994e0d88bfa21b14e75d8a72e481c0c7db8ddbf9ad62c9a5b2176"
+  "beed3b186d95a32f33647f79e4a8d6f6a9838c351eafc46fde9f178435704ac0"
  ],
  [
   "landing.css?v=20261123-a1-less-clutter3",
@@ -282,6 +282,10 @@ const SHELL_ASSETS = [
   "fb4f61bb2eaca8a70660f6782657c4f0706af673e3bb0bad22346b8b9c7f567b"
  ],
  [
+  "pwa-card-audio.json",
+  "6d3934d1ee2d36a22bd14f1f305a3ecba3bb2da2bbb6244d619a042c98f89588"
+ ],
+ [
   "pwa-icon-192.png",
   "60e18e9142fee2ff8a3e7fb6df683b18a9f46ff6e904ae55daae63dcd5fddf00"
  ],
@@ -290,8 +294,8 @@ const SHELL_ASSETS = [
   "05e023f1ee132a33077724d2e241660593ba0066f2b4b560f4e5c4b08835e640"
  ],
  [
-  "pwa-install.js?v=20270102-offline-shell",
-  "a8bc470605ce222162f504e3804718e3c03bdd05c43404d34c0ee14134734d5d"
+  "pwa-install.js?v=20270102-offline-card-audio",
+  "61af52d7d2ebb477055fc96eb9041318a6a171d4cde27a0b84bc765b973403ea"
  ],
  [
   "quizlet-lesson-links.js?v=20261122-lesson-links1",
@@ -350,13 +354,17 @@ const CACHE = PREFIX + "v4-" + SHELL_BUILD;
 const OFFLINE = new URL("pwa-offline.html", SCOPE).href;
 const INDEX = new URL("index.html", SCOPE).href;
 const MARKER = new URL(".pwa-shell-ready-" + SHELL_BUILD, SCOPE).href;
+const AUDIO_LIST = new URL("pwa-card-audio.json",SCOPE).href;
+const AUDIO_SELECTED = new URL(".pwa-card-audio-selected",SCOPE).href;
+const AUDIO_PREFIX = CACHE + "-cards-";
+const AUDIO_LIMIT = 8 * 1024 * 1024;
 const ASSETS = new Map(SHELL_ASSETS.map(([path, hash]) => [new URL(path, SCOPE).href, hash]));
 const PUBLIC_PATHS = new Set(["", "index.html", "szintfelmero.html", "napi-magyar.html"]
   .map(path => new URL(path, SCOPE).pathname));
 const anonymous = url => new Request(url, {
   cache: "reload", credentials: "omit", redirect: "error", mode: "same-origin"
 });
-let preparation;
+let preparation, audioPreparation;
 // Reading a retired worker cache must not recreate it during controllerchange.
 const readCache = {match: url => caches.match(url,{cacheName: CACHE})};
 
@@ -368,7 +376,7 @@ self.addEventListener("install", event => event.waitUntil((async () => {
 
 self.addEventListener("activate", event => event.waitUntil((async () => {
   const keys = await caches.keys();
-  await Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE)
+  await Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE && !key.startsWith(AUDIO_PREFIX))
     .map(key => caches.delete(key)));
   await self.clients.claim();
 })()));
@@ -412,13 +420,96 @@ async function prepare() {
     throw error;
   }
 }
+async function audioCatalog() {
+  const response = await readCache.match(AUDIO_LIST);
+  return response ? response.json() : null;
+}
+async function selectedPack() {
+  const response = await readCache.match(AUDIO_SELECTED);
+  if (!response) return null;
+  const id = await response.text();
+  return /^(A1|A2):(?:[1-9]|[1-3][0-9]|4[0-6])$/.test(id) ? id : null;
+}
+function audioCache(id) { return AUDIO_PREFIX + id.replace(":", "-"); }
+async function audioStatus(id) {
+  const selected = await selectedPack(), catalog = await audioCatalog();
+  const pack = catalog?.packs[id];
+  let complete = selected === id && !!pack;
+  if (complete) for (const file of pack.files) {
+    if (!await caches.match(new URL(file,SCOPE).href,{cacheName:audioCache(id)})) { complete=false; break; }
+  }
+  return {ready:complete,selected,count:pack?.files.length||0,missing:pack?.missing||0,available:!!pack};
+}
+async function prepareAudio(id) {
+  if (!preparation) preparation=prepare().finally(()=>{preparation=undefined;});
+  await preparation;
+  const catalog=await audioCatalog(), pack=catalog?.packs[id];
+  if (!pack || pack.files.length>180) throw Error("unknown pack");
+  if ((await audioStatus(id)).ready) return;
+  const previous=await selectedPack(), name=audioCache(id), cache=await caches.open(name);
+  try {
+    let size=0;
+    for (const file of pack.files) {
+      if (!/^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(file)) throw Error("invalid path");
+      const url=new URL(file,SCOPE).href, expected=catalog.assets[file];
+      const response=await fetch(anonymous(url));
+      if (!response.ok || response.status!==200 || response.url!==url || response.redirected) throw Error("audio response");
+      const bytes=new Uint8Array(await response.clone().arrayBuffer());
+      size+=bytes.length;
+      if (!bytes.length || size>AUDIO_LIMIT) throw Error("audio size limit");
+      // Git blob SHA-1 includes the object header, exactly as pinned by git ls-tree.
+      const header=new TextEncoder().encode("blob "+bytes.length+"\0");
+      const input=new Uint8Array(header.length+bytes.length);input.set(header);input.set(bytes,header.length);
+      const digest=new Uint8Array(await crypto.subtle.digest("SHA-1",input));
+      if (Array.from(digest,b=>b.toString(16).padStart(2,"0")).join("")!==expected) throw Error("audio file version mismatch");
+      await cache.put(url,response);
+    }
+    const shell=await caches.open(CACHE);
+    await shell.put(AUDIO_SELECTED,new Response(id));
+    // Keep at most one explicitly selected lesson pack.
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(key=>key.startsWith(AUDIO_PREFIX)&&key!==name).map(key=>caches.delete(key)));
+  } catch(error) {
+    if(previous!==id)await caches.delete(name);
+    throw error;
+  }
+}
+async function offlineAudio(url,range) {
+  const id=await selectedPack(), catalog=await audioCatalog();
+  const pack=catalog?.packs[id];
+  if (!pack || !pack.files.includes(url.pathname.slice(SCOPE.pathname.length))) return Response.error();
+  const response=await caches.match(url.href,{cacheName:audioCache(id)});
+  if (!response) return Response.error();
+  if (!range) return response;
+  const bytes=await response.arrayBuffer(), total=bytes.byteLength;
+  const match=/^bytes=(\d*)-(\d*)$/.exec(range);
+  let start=0,end=total-1;
+  if (match && (match[1]||match[2])) {
+    if (!match[1]) start=Math.max(0,total-Number(match[2]));
+    else { start=Number(match[1]); if(match[2])end=Math.min(end,Number(match[2])); }
+    if (Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=0&&start<=end&&start<total)
+      return new Response(bytes.slice(start,end+1),{status:206,headers:{"Content-Type":"audio/mpeg","Accept-Ranges":"bytes","Content-Range":"bytes "+start+"-"+end+"/"+total,"Content-Length":String(end-start+1)}});
+  }
+  return new Response(null,{status:416,headers:{"Content-Range":"bytes */"+total}});
+}
+
 self.addEventListener("message", event => {
   const port = event.ports?.[0], type = event.data?.type, sender = event.source?.url;
-  if (!port || !sender || !["shell-status", "shell-prepare"].includes(type)) return;
+  if (!port || !sender || !["shell-status", "shell-prepare","audio-status","audio-prepare"].includes(type)) return;
   const url = new URL(sender);
   if (url.origin !== SCOPE.origin || !courseShell(url)) return;
   event.waitUntil((async () => {
     try {
+      if (type.startsWith("audio-")) {
+        const id=event.data?.id;
+        if(!/^(A1|A2):(?:[1-9]|[1-3][0-9]|4[0-6])$/.test(id))throw Error("unknown pack");
+        if(type==="audio-prepare"){
+          if(audioPreparation)throw Error("another preparation");
+          audioPreparation=prepareAudio(id).finally(()=>{audioPreparation=undefined;});
+          await audioPreparation;
+        }
+        port.postMessage(await audioStatus(id));return;
+      }
       if (type === "shell-prepare") {
         if (!preparation) preparation = prepare().finally(() => { preparation = undefined; });
         await preparation;
@@ -430,10 +521,18 @@ self.addEventListener("message", event => {
 
 self.addEventListener("fetch", event => {
   const request = event.request;
-  if (request.method !== "GET" || request.headers.has("authorization") ||
-      request.headers.has("range")) return;
+  if (request.method !== "GET" || request.headers.has("authorization")) return;
   const url = new URL(request.url);
   if (url.origin !== SCOPE.origin) return;
+  // Only an exact public female-recording file, never arbitrary media or query.
+  if(request.mode!=="navigate" && !url.search && url.pathname.startsWith(SCOPE.pathname) &&
+      /^audio\/elevenlabs\/[a-f0-9]{32}\.mp3$/.test(url.pathname.slice(SCOPE.pathname.length))){
+    event.respondWith((async()=>{
+      try{return await fetch(request);}
+      catch{return offlineAudio(url,request.headers.get("range"));}
+    })());return;
+  }
+  if(request.headers.has("range"))return;
   if (request.mode !== "navigate") {
     if (!["script", "style", "image", "manifest"].includes(request.destination) || !ASSETS.has(url.href)) return;
     event.respondWith((async () => {
