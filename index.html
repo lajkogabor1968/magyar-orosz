@@ -634,15 +634,45 @@
     closeMore();
     if(focus){const panel=document.getElementById('workshop-'+page);panel.tabIndex=-1;panel.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}
   }
-  buttons.forEach(button=>button.addEventListener('click',()=>select(button.dataset.workshopPage,true)));
+  // Keep the side menu navigable with browser Back/Forward and shareable URLs.
+  const validPage=page=>panels.some(panel=>panel.dataset.workshopPanel===page);
+  function pageFromUrl(fallback='home'){
+    const params=new URLSearchParams(location.search);
+    if(validPage(params.get('section')))return params.get('section');
+    if(params.get('practice')==='1')return 'practice'; // Existing links remain valid.
+    return params.get('q')?.trim()?'dictionary':fallback;
+  }
+  function navigate(page){
+    if(!validPage(page))return;
+    const url=new URL(location.href);
+    // A home-menu selection must not reopen an old lesson on reload.
+    for(const key of ['practice','lesson','a1lesson','guided','open','review','scene','listen','recall','map'])url.searchParams.delete(key);
+    if(url.hash==='#tanulas')url.hash='';
+    url.searchParams.set('section',page);
+    const level=document.querySelector('#landingLevelMenu input:checked')?.value;
+    if(['A1','A2','B1','B2'].includes(level))url.searchParams.set('level',level);
+    if(url.href!==location.href){
+      try{history.pushState(history.state,'',url)}catch(_){/* Menu still works without history access. */}
+    }
+    select(page,true);
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.workshopPage)));
+  window.addEventListener('popstate',()=>{
+    if(root.hidden)return;
+    const level=new URLSearchParams(location.search).get('level');
+    if(['A1','A2','B1','B2'].includes(level)){
+      const radio=document.querySelector('#landingLevelMenu input[value="'+level+'"]');
+      if(radio&&!radio.checked){radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}))}
+    }
+    select(pageFromUrl(),true);
+  });
   more.addEventListener('click',()=>{const open=more.getAttribute('aria-expanded')!=='true';more.setAttribute('aria-expanded',String(open));nav.classList.toggle('workshop-more-open',open)});
   nav.addEventListener('keydown',event=>{if(event.key==='Escape'&&nav.classList.contains('workshop-more-open')){closeMore();more.focus()}});
   document.getElementById('workshopProgressRoute').addEventListener('click',()=>document.getElementById('openCourseMap').click());
-  document.addEventListener('click',event=>{if(event.target.closest('.landing-back,#studyBack'))select('home')});
+  document.addEventListener('click',event=>{if(event.target.closest('.landing-back,#studyBack'))navigate('home')});
   nav.hidden=false;
   root.classList.add('workshop-navigation-ready');
-  const params=new URLSearchParams(location.search);
-  select(params.get('practice')==='1'?'practice':params.get('section')==='review'?'review':directory.open?'dictionary':'home');
+  select(pageFromUrl(directory.open?'dictionary':'home'));
 })();
 </script></body></html>
 

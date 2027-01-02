@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+const script=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
+const pages=['home','route','review','dictionary','practice','progress','settings'];
+function harness(url,initialLevel='A1'){
+ const node=()=>({dataset:{},hidden:false,open:false,attrs:{},listeners:{},classList:{add(){},remove(){},contains(){return false},toggle(){}},addEventListener(k,f){this.listeners[k]=f},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},removeAttribute(k){delete this.attrs[k]},append(){},before(){},after(){},focus(){this.focused=true},dispatchEvent(){},click(){this.listeners.click?.()}});
+ const elements=new Map(), get=id=>{if(!elements.has(id))elements.set(id,node());return elements.get(id)};
+ const panels=pages.map(p=>Object.assign(get('workshop-'+p),{dataset:{workshopPanel:p}}));
+ const buttons=pages.map(p=>Object.assign(node(),{dataset:{workshopPage:p}}));
+ const root=get('landingScreen'),nav=get('workshopNavigation'),more=node(),win=node(),doc=node();
+ const radios=Object.fromEntries(['A1','A2','B1','B2'].map(l=>[l,Object.assign(node(),{value:l,checked:l===initialLevel})]));
+ for(const r of Object.values(radios)) r.dispatchEvent=()=>{Object.values(radios).forEach(n=>n.checked=n===r)};
+ root.querySelectorAll=()=>panels;nav.querySelectorAll=()=>buttons;nav.querySelector=()=>more;
+ doc.getElementById=get;doc.createComment=node;doc.querySelectorAll=()=>[];
+ doc.querySelector=s=>s.includes(':checked')?Object.values(radios).find(r=>r.checked):radios[s.match(/value="([^"]+)"/)?.[1]];
+ let href=url;const loc={get href(){return href},get search(){return new URL(href).search}};
+ const stack=[href];let pos=0;const history={state:null,pushState(_,__,u){stack.splice(++pos);stack.push(href=u.href)}};
+ win.scrollTo=()=>{};
+ vm.runInNewContext(script,{window:win,document:doc,location:loc,history,URL,URLSearchParams,Date,Event:class{}});
+ const active=()=>panels.filter(p=>!p.hidden).map(p=>p.dataset.workshopPanel);
+ const click=p=>buttons[pages.indexOf(p)].click();
+ const move=delta=>{href=stack[pos+=delta];win.listeners.popstate()};
+ return {active,click,move,stack,get href(){return href},buttons,root,radios};
+}
+for(const page of pages)assert.deepEqual(harness('https://example.test/?section='+page).active(),[page]);
+assert.deepEqual(harness('https://example.test/?practice=1').active(),['practice']);
+assert.deepEqual(harness('https://example.test/?q=alma').active(),['dictionary']);
+assert.deepEqual(harness('https://example.test/?section=bad').active(),['home']);
+const h=harness('https://example.test/?level=A2&section=home&lesson=3&guided=1','A2');
+h.click('review');assert.deepEqual(h.active(),['review']);assert.equal(new URL(h.href).searchParams.get('level'),'A2');assert.equal(new URL(h.href).searchParams.has('lesson'),false);
+h.click('progress');assert.deepEqual(h.active(),['progress']);assert.equal(h.buttons[5].attrs['aria-current'],'page');
+h.click('progress');assert.equal(h.stack.length,3);
+h.move(-1);assert.deepEqual(h.active(),['review']);h.move(1);assert.deepEqual(h.active(),['progress']);
+h.root.hidden=true;h.move(-1);assert.deepEqual(h.active(),['progress'],'navigation must not interrupt an active lesson');
+console.log('PASS: all seven menu routes, old practice/search links, duplicate clicks, URL cleanup, history and focus state');
