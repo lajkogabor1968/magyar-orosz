@@ -3,7 +3,7 @@
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = "tanmuhely-pwa-offline-" + encodeURIComponent(SCOPE.href) + "-";
 // Generated from the public index dependencies by tests/pwa-shell-manifest.cjs.
-const SHELL_BUILD = "5b03b0e00c75d4b17dad";
+const SHELL_BUILD = "7ab21f0d204016ae7640";
 const SHELL_ASSETS = [
  [
   "a1-a2-study-pairs.js?v=1",
@@ -243,7 +243,7 @@ const SHELL_ASSETS = [
  ],
  [
   "index.html",
-  "f636180924a062dcf80935dbd53d82d2278ca923725185b1ce6e7feae9b80a63"
+  "689a68d926bbcc7275ea854ca9881719f5b8a98a00a8fd51521e83461fdedaf8"
  ],
  [
   "landing.css?v=20261123-a1-less-clutter3",
@@ -283,7 +283,7 @@ const SHELL_ASSETS = [
  ],
  [
   "pwa-card-audio.json",
-  "6d3934d1ee2d36a22bd14f1f305a3ecba3bb2da2bbb6244d619a042c98f89588"
+  "354b23dd2e23be5c520a1aa61f8e709282739f48cf3286d0e1df858c610d9cee"
  ],
  [
   "pwa-icon-192.png",
@@ -294,8 +294,8 @@ const SHELL_ASSETS = [
   "05e023f1ee132a33077724d2e241660593ba0066f2b4b560f4e5c4b08835e640"
  ],
  [
-  "pwa-install.js?v=20270102-offline-card-audio",
-  "61af52d7d2ebb477055fc96eb9041318a6a171d4cde27a0b84bc765b973403ea"
+  "pwa-install.js?v=20270102-offline-lesson-audio",
+  "867237f6ecfdb11797dcd4f0a583ced2e700c39075d14e4b071a6581a129bd6a"
  ],
  [
   "quizlet-lesson-links.js?v=20261122-lesson-links1",
