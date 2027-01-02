@@ -85,6 +85,9 @@ window.CourseReview = (() => {
     if(step<3||typeof example!=='string'||typeof translation!=='string'||!translation.trim()){
       return reverse.choices.length>1?reverse:task;
     }
+    // A2-only teacher-reviewed inflected forms for the existing late recall.
+    const reviewed=window.A2ReviewedSpacedForms?.variant(id,task,step);
+    if(reviewed)return reviewed;
     const tokens=[...example.matchAll(/\p{L}+/gu)];
     const matches=tokens.filter(m=>m[0].toLocaleLowerCase('hu-HU')===target.toLocaleLowerCase('hu-HU'));
     if(matches.length!==1)return reverse.choices.length>1?reverse:task;

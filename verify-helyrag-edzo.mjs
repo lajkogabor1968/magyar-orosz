@@ -1,3 +1,4 @@
+import {workshopPanel,workshopPractice} from './test-workshop-navigation.mjs';
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
 import m from './helyrag-motor.js';
@@ -79,7 +80,7 @@ try {
   const btn=name=>page.getByRole('button',{name,exact:true});
   if(width===390){
    await open('index.html?level=A1');
-   await page.locator('#landingExtras > summary').click();await page.locator('#homeExtras > summary').click();
+   await workshopPractice(page);await page.locator('#homeExtras > summary').click();
    await page.getByRole('link',{name:/Тренажёр окончаний: куда/}).click();
   }else{
    await open('tananyag-utvonalak.html');

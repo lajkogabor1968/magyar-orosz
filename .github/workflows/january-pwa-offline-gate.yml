@@ -1,0 +1,26 @@
+name: January PWA offline gate
+on:
+  push:
+    branches: [qa/january-pwa-offline-20270102]
+    paths:
+      - 'pwa-sw.js'
+      - 'tests/pwa-offline-gate.test.cjs'
+      - 'tests/pwa-browser-offline.cjs'
+      - '.github/workflows/january-pwa-offline-gate.yml'
+permissions:
+  contents: read
+jobs:
+  scoped-offline-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/pwa-offline-gate.test.cjs
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/pwa-browser-offline.cjs

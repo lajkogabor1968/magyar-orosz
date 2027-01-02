@@ -31,7 +31,8 @@ async function auth(req:Request){
 }
 async function account(userId:string){
  const rows=await db("tm_subscription?select=subscription_id,status,paid_until,price_id,review_hold&order=paid_until.desc&user_id=eq."+encodeURIComponent(userId));
- const current=rows.find((r:any)=>r.status==="active"&&!r.review_hold&&Date.parse(r.paid_until)>Date.now());
+ // Fail closed if a stored plan is no longer configured or hold metadata is missing.
+ const current=rows.find((r:any)=>r.status==="active"&&r.review_hold===false&&allowed(r.price_id)&&Date.parse(r.paid_until)>Date.now());
  const open=rows.find((r:any)=>r.status!=="canceled");
  return {premium:!!current,blocked:!!open,row:current||open||rows[0]};
 }
@@ -40,7 +41,8 @@ async function accountInfo(userId:string,detail:boolean){
  const {premium,blocked,row}=await account(userId);
  if(!row)return {premium,blocked};
  const plan=row.price_id===PRICES.monthly?"monthly":row.price_id===PRICES.yearly?"yearly":null;
- const info={premium,blocked,plan,until:row.paid_until,state:row.review_hold?"review":row.status};
+ const needsReview=row.review_hold!==false||(!allowed(row.price_id)&&row.status!=="canceled");
+ const info={premium,blocked,plan,until:row.paid_until,state:needsReview?"review":row.status};
  if(!detail||!ident(row.subscription_id,"sub"))return info;
  const sub=(await paddle("/subscriptions/"+row.subscription_id)).data;
  if(sub.id!==row.subscription_id)throw Error("Subscription mismatch");
@@ -79,7 +81,7 @@ async function webhook(req:Request){
   const known=await db("tm_subscription?select=subscription_id&subscription_id=eq."+d.subscription_id);
   if(!pending.length&&!known.length)return reply(200,{ignored:true});
   const sub=(await paddle("/subscriptions/"+d.subscription_id)).data;
-  if(!date(sub.updated_at)||!date(d.billing_period?.ends_at))return reply(503,{error:"Billing period not yet available"});
+  if(sub?.id!==d.subscription_id||!date(sub.updated_at)||!date(d.billing_period?.ends_at))return reply(503,{error:"Billing period not yet available"});
   const ok=await db("rpc/tm_apply_payment","POST",{p_tx:d.id,p_sub:d.subscription_id,p_price:price,p_status:sub.items?.length===1&&sub.items[0].price?.id===price?sub.status:"review",p_updated:sub.updated_at,p_until:d.billing_period.ends_at});
   if(ok!==true)return reply(409,{error:"Payment mapping failed"});
  }else if(typeof type==="string"&&type.startsWith("subscription.")){
@@ -87,7 +89,7 @@ async function webhook(req:Request){
   const known=await db("tm_subscription?select=subscription_id,price_id&subscription_id=eq."+d.id);
   if(!known.length)return reply(200,{ignored:true});
   const sub=(await paddle("/subscriptions/"+d.id)).data;
-  if(!date(sub.updated_at))return reply(503,{error:"Subscription state unavailable"});
+  if(sub?.id!==d.id||!date(sub.updated_at))return reply(503,{error:"Subscription state unavailable"});
   const price=sub.items?.length===1?sub.items[0].price?.id:null;
   // Plan changes and unknown plans fail closed; manually review before supporting migrations.
   await db("tm_subscription?subscription_id=eq."+d.id+"&provider_updated_at=lte."+encodeURIComponent(sub.updated_at),"PATCH",{status:allowed(price)&&known[0].price_id===price?sub.status:"review",provider_updated_at:sub.updated_at});
