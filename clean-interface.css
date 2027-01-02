@@ -541,6 +541,12 @@ html:has(.course-dialog[open]) { overflow: hidden; }
 #integratedLessonView button, #integratedLessonView select { min-height: 44px; }
 /* Hungarian accent keys are short labels, but each must be a full touch target. */
 #integratedLessonView #integratedAccentKeys > button { min-width:44px; min-height:44px; box-sizing:border-box; }
+/* Stop remains reachable without covering the sticky Continue action while
+   a recording is playing in a free A1/A2 lesson. */
+html.study-book:has(#integratedStepNext:not(:disabled)) #tanulo-tts-stop {
+  bottom:calc(max(12px,env(safe-area-inset-bottom)) + 86px)!important;
+  max-width:calc(100vw - 24px);
+}
 #integratedLessonView :is(input[type="text"],textarea,select) { font-size: max(16px,1rem); max-width:100%; }
 #integratedLessonView :is(button,select,a):focus-visible { outline: 3px solid #175f9c; outline-offset: 3px; }
 #integratedLessonView :is(.integrated-word,.lesson-answer-options,.lesson-actions,.lesson-part,.lesson-reading) { min-width:0; overflow-wrap:anywhere; }
