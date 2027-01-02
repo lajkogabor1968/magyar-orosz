@@ -28,12 +28,98 @@
  const manage=document.createElement("button"), details=document.createElement("div");
  manage.textContent="Управление подпиской";manage.hidden=true;
  details.setAttribute("aria-live","polite");$("access").after(manage,details);
- function show(signed){resetFreeSync();resetActiveSync();manage.hidden=true;details.replaceChildren();$("access").textContent="";plans(false);$("login").hidden=signed;$("member").hidden=!signed;$("lesson").hidden=true;closeBook();}
+ function show(signed){resetAccountStudy();resetFreeSync();resetActiveSync();manage.hidden=true;details.replaceChildren();$("access").textContent="";plans(false);$("login").hidden=signed;$("member").hidden=!signed;$("lesson").hidden=true;closeBook();}
  function lock(v){busy=v;manage.disabled=v;["forgot","saveReset","cancelReset","signin","signup","monthly","yearly","refresh","lesson","signout","freeSyncPlan","freeSyncApply","freeActivePlan","freeActiveSave","freeActiveRestore","freeActiveDelete","freeActiveLevel","freeActiveConsent"].forEach(id=>$(id).disabled=v);updateMail();}
  async function work(fn){if(busy)return;lock(true);try{await fn();}catch(e){say(e.name==="TimeoutError"||e.name==="TypeError"?"Ошибка подключения. Попробуйте ещё раз.":e.message);$("status").scrollIntoView({block:"nearest"});}finally{lock(false);}}
  // Anonymous browser scores are not automatically owned by the account.
  // A fresh, explicit consent and preview is required on every synchronization.
  const scoreCore=window.TanmuhelyLessonProgress;
+ // Dedicated integrated-workbook mode. Automatic score transfer is opt-in
+ // and reads only this verified account's namespace, never guest storage.
+ let accountStudy=null;
+ const studyStatus=text=>$("accountStudyStatus").textContent=text;
+ function studyLive(s){return !!s&&s===accountStudy&&s.generation===generation&&s.identity===learner&&!!token}
+ function resetAccountStudy(){
+  const s=accountStudy;accountStudy=null;
+  if(s){clearTimeout(s.timer);clearInterval(s.poll);s.frame?.remove()}
+  $("accountStudyFrameHost").replaceChildren();$("accountStudyConsent").checked=false;
+  $("accountStudyStop").hidden=true;document.body.classList.remove("account-study-open");
+  studyStatus("");
+ }
+ function queueAccountStudy(s){
+  if(!studyLive(s))return;clearTimeout(s.timer);s.timer=setTimeout(()=>syncAccountStudy(s,false),Math.max(900,(s.retryAfter||0)-Date.now()));
+ }
+ function scopedScore(s){return scoreCore.scoreProjection(s.storage.getItem(scoreCore.routeKey))}
+ async function syncAccountStudy(s,initial=false){
+  if(!studyLive(s))return false;
+  if(s.running){s.again=true;return s.running}
+  const job=(async()=>{
+   try{
+    const local=scopedScore(s),r=await call({action:"free-progress-read"});if(!studyLive(s))return false;
+    const remote=r.progress;
+    if(remote&&(!/^[a-f0-9-]{36}$/i.test(remote.revision||"")||!remote.snapshot?.completed||remote.snapshot.migratedFirstUnit20261121!==true))throw Error("Invalid snapshot");
+    const cloud=scoreCore.scoreProjection(remote?JSON.stringify(remote.snapshot):null);
+    if(remote&&Object.keys(cloud.completed).length!==Object.keys(remote.snapshot.completed).length)throw Error("Invalid score");
+    let combined=scoreCore.joinScores(cloud,local);
+    if(!scoreCore.activeSame(cloud,combined)){
+     const operation=crypto.randomUUID();
+     const saved=await call({action:"free-progress-write",expected:remote?.revision??null,operation,consent:true,snapshot:combined});
+     if(!studyLive(s)||saved.progress?.revision!==operation)throw Error("Unconfirmed score");
+     const confirmed=scoreCore.scoreProjection(JSON.stringify(saved.progress.snapshot));
+     if(!scoreCore.activeSame(combined,confirmed))throw Error("Unexpected score");
+     combined=confirmed;
+    }
+    if(!studyLive(s))return false;
+    // Merge server results before the workbook first mounts; during an
+    // interactive lesson its displayed CAS baseline must not be changed
+    // by a background pull. The next account session sees the union.
+    if(initial){
+     const plan=scoreCore.syncPlan(combined,k=>s.storage.getItem(k));
+     if(!plan.guards.every(({k,old})=>s.storage.getItem(k)===old))throw Error("Changed profile");
+     if(plan.value!==null&&plan.value!==s.storage.getItem(scoreCore.routeKey))s.storage.setItem(scoreCore.routeKey,plan.value);
+    }
+    s.ack=JSON.stringify(scopedScore(s));
+    if(!scoreCore.activeSame(local,scopedScore(s))&&!initial){s.ack=JSON.stringify(local);s.again=true;}
+    s.retryAfter=0;studyStatus("✓ Результаты в аккаунте: "+Object.keys(combined.completed).length+". Черновик хранится на этом устройстве.");return true;
+   }catch(e){if(studyLive(s)){s.retryAfter=Date.now()+(e.status===409?2000:/Повторите через минуту/.test(e.message)?60000:5000);studyStatus(e.status===409?"Аккаунт изменился на другом устройстве. Повторим синхронизацию; местные данные сохранены.":"Нет подтверждения синхронизации. Результаты остаются в отдельном профиле этого устройства.");}return false;}
+  })();
+  s.running=job;
+  try{return await job;}finally{s.running=null;if(s.again&&studyLive(s)){s.again=false;queueAccountStudy(s)}}
+ }
+ window.TanmuhelyAccountWorkbook=Object.freeze({scopeFor(child){
+  const s=accountStudy;if(!studyLive(s)||s.frame?.contentWindow!==child)return null;
+  return Object.freeze({storage:s.storage,notice:()=>{if(studyLive(s))studyStatus("Этот дополнительный раздел пока доступен только вне режима аккаунта. Для выхода нажмите кнопку над уроком.");},fail:()=>{if(studyLive(s)){resetAccountStudy();studyStatus("Не удалось открыть отдельный профиль. Гостевые данные не изменены.");}}});
+ }});
+ $("accountStudyStart").onclick=()=>work(async()=>{
+  if(!token||!learner||!scoreCore||!window.TanmuhelyAccountStorage||!$("accountStudyConsent").checked){studyStatus("Подтвердите автоматическое сохранение результатов отдельного профиля.");return}
+  if(accountStudy)return;
+  const level=$("accountStudyLevel").value;if(!["A1","A2"].includes(level))return;
+  const s={generation,identity:learner,level};accountStudy=s;
+  try{s.storage=window.TanmuhelyAccountStorage.storageFor(localStorage,learner,()=>studyLive(s),key=>{if(key===scoreCore.routeKey&&s.frame)queueAccountStudy(s);});
+   await syncAccountStudy(s,true);
+   if(!studyLive(s))return;
+   const state=JSON.parse(s.storage.getItem(scoreCore.routeKey)||"{}"),position=state[level]?.lessonIndex;
+   const lesson=Number.isInteger(position)&&position>=0&&position<46?position+1:1;
+   const frame=document.createElement("iframe");frame.title="Отдельный урок "+level;frame.setAttribute("data-account-workbook","");
+   frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-downloads");s.frame=frame;
+   frame.src="./?account-study=1&level="+level+(level==="A1"?"&a1lesson=":"&lesson=")+lesson;
+   document.body.classList.add("account-study-open");$("accountStudyStop").hidden=false;
+   $("accountStudyFrameHost").append(frame);
+   s.poll=setInterval(()=>{if(!studyLive(s)||s.running||Date.now()<(s.retryAfter||0))return;try{if(JSON.stringify(scopedScore(s))!==s.ack)syncAccountStudy(s,false)}catch{}},5000);
+  }catch{if(studyLive(s)){resetAccountStudy();studyStatus("Не удалось открыть отдельный профиль. Попробуйте снова.");}}
+ });
+ $("accountStudyStop").onclick=()=>work(async()=>{
+  const s=accountStudy;if(!studyLive(s))return;
+  const child=s.frame?.contentDocument;
+  if(child?.querySelector("#lessonCheckpointWarning:not([hidden])")){
+   child.querySelector("#lessonCheckpointRetry")?.click();
+   if(child.querySelector("#lessonCheckpointWarning:not([hidden])")){studyStatus("Ответы ещё не сохранены. Повторите сохранение в уроке или скачайте аварийную копию. Режим не закрыт.");return;}
+  }
+  if(s.running)await s.running;
+  if(!studyLive(s))return;await syncAccountStudy(s,false);if(!studyLive(s))return;
+  const msg=$("accountStudyStatus").textContent;resetAccountStudy();studyStatus(msg);
+ });
+
  let freePreview=null;
  function syncText(s){$("freeSyncStatus").textContent=s;}
  function resetFreeSync(){
