@@ -1,0 +1,17 @@
+# A1–A2 Premium – megszakadt válaszmentés és ütközésvédelem
+2027-01-02. Elkülönített review ág, a #67 (`1416551e6331c257f23b15317014a83d10ec260f`) után; a #62–66 és #67 tananyaga, hangja, kézi átvitele változatlan. A következő javítás nem az ingyenes főtanfolyam általános automatikus fiókszinkronja.
+
+## Hiba és javítás
+A Premium feleletválasztós kvíz korábban memóriabeli írássort használt, hiba esetén mégis továbbléphetett a tanuló. Következő kérdés szerveroldali 409-et kaphatott; újranyitáskor a nem igazolt válasz elveszett. Az index 0 újrapróbálása a másik készülék eredményét is felülírhatta.
+
+- A1/A2 Premium: a választ elküldés előtt a böngésző fiók- és leckeazonosítóhoz kötött kis naplóban tárolja (csak kérdés- és válaszindex, revízió, műveletazonosító; nincs token, jelszó, tananyag vagy másik fiók hozzáférése). A következő kérdés és az újrakezdés addig nem aktív, amíg a szerver azonos műveletet nem igazolt. Hálózati hiba esetén azonos újraküldés, bezárt böngésző után újbóli bejelentkezés és a mentett válasz megnyitása. A szerveren már teljesített művelet újraküldése nem szükséges.
+- #63 jogosultsági ellenőrzés továbbra is megelőzi az összes védett olvasást/írást. Az A1/A2 Edge útvonal revíziót és egyedi műveletazonosítót követel meg. Az új SQL függvény atomikusan csak a várt revíziót módosítja; elavult válasz 409, nincs csendes felülírás. A felhasználó dönthet a kizárólag helyi függő válasz elvetéséről. A korábbi legjobb pont megmarad. A B1/B2 kliens és feladatlogika változatlan; a régi DB függvény írása is új revíziót állít elő a fokozatos átálláshoz.
+- A helyi napló külön tárolja a függő választ. Az azonos böngészőben fiókváltás nem jeleníti meg másik fiók függő válaszát; a hálózati hiba nem ad hozzá jogosultságot. A bejelentkezés továbbra sem marad fenn böngészőbezárás után.
+
+## Ellenőrzés
+- Lokális valódi Chromium, 360/390/412/768/820 px: **15/15** (3 eset × 5 méret: elveszett kérés, offline esemény, letiltott továbblépés, tényleges Chromium-profilbezárás/újranyitás, másik fiók; elveszett szerverválasz és pontos műveleti igazolás dupla írás nélkül; másik eszköz ütközése, 2/2 best megmarad, explicit elvetés). Hálózati végpontok kizárólag szintetikusak.
+- **25/25 Node**: #63 meglévő 23/23 mock jogosultsági teszt, két új teszt: tényleges PostgreSQL motor (PGlite 0.3.15) meglévő sor migrációja, revízió, idempotencia, konfliktus, legacy írás, szerepkör-jogosultságok; tényleges Edge forrás szigorú mockkal (szerver CAS ütközése, hibás válasz, lejárt hozzáférés/tiltás, ismételt művelet). A két eszköz versenyhelyzetét a feltételes SQL írás és a szimulált ütközés teszteli; nem valódi többkapcsolatos Supabase-teszt.
+- Új read-only CI: `.github/workflows/january-premium-progress.yml`. GitHub futás eredményét az átadásnál külön ellenőrizzük.
+
+## Átállási kapu (nem történt meg)
+Az új SQL `billing-backend/lesson-progress-cas.sql` **additív**. Először elkülönített sandboxban, mentés után, meglevő sorok és jogosultságok ellenőrzésével; utána az Edge és kliens együtt. Régi A1/A2 kliens 409-et kap, újratöltés szükséges. A backend nem élesített, nem futtattunk adatbázis-módosítást vagy fizetési tranzakciót a felhasználói fiókon. Noémi hang és kreditek érintetlenek. Nyitott: valódi sandbox két tesztfiókkal, párhuzamos eszközök; a teljes ingyenes A1/A2 útvonal fiókhoz kötött, adatvédelmileg ellenőrzött szinkronja; mobilos teljes útvonal, fizikai mobil/billentyűzet/hang.

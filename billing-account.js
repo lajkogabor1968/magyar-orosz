@@ -23,7 +23,7 @@
  const call=async(body)=>{const r=await fetch(cfg.projectUrl+"/functions/v1/tanmuhely-billing",{method:"POST",cache:"no-store",signal:AbortSignal.timeout(15000),headers:{apikey:cfg.publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});if(r.status===401){clear();throw Error("Jelentkezz be újra, és erősítsd meg az e-mail-címed. / Войдите снова и подтвердите почту.");}
  if(r.status===429)throw Error("Várj egy percet az újabb próbával. / Повторите через минуту.");
  if(r.status===403&&["lesson","catalog","progress","audio"].includes(body.action)){closeBook();$("lesson").hidden=true;}
- if(!r.ok)throw Error("Не удалось выполнить запрос ("+r.status+").");return r.json();};
+ if(!r.ok){const e=Error("Не удалось выполнить запрос ("+r.status+").");e.status=r.status;throw e;}return r.json();};
  function clear(){wipe();generation++;StudyHabit.setProfile(null);token="";learner="";pending=false;resetStudy();show(false);}
  const manage=document.createElement("button"), details=document.createElement("div");
  manage.textContent="Управление подпиской";manage.hidden=true;
@@ -368,6 +368,33 @@
   if(!steps.length){finish();return;}
   step(id?Math.min(starterPosition(id),steps.length-1):0,false);
  }
+ // One durable, account-scoped pending answer. Never store credentials or
+ // Premium content; only the question/answer indices and revision identifiers.
+ const revisioned=slug=>/^a[12]-/.test(slug);
+ const uuid=v=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+ const answerKey=slug=>"tm:answer-pending:1:"+learner+":"+slug;
+ function readAnswer(slug){
+  if(!learner||!revisioned(slug))return null;
+  const raw=localStorage.getItem(answerKey(slug));if(raw===null)return null;
+  const p=JSON.parse(raw);
+  if(!p||!uuid(p.operation)||!(p.expected===null||uuid(p.expected))||
+     !Number.isInteger(p.index)||p.index<0||!Number.isInteger(p.answer)||p.answer<0)throw Error("Не удалось прочитать ожидающий ответ.");
+  return p;
+ }
+ function forgetAnswer(key,p){
+  // A different tab's pending answer may not be erased.
+  const current=JSON.parse(localStorage.getItem(key)||"null");
+  if(current?.operation===p.operation)localStorage.removeItem(key);
+ }
+ async function deliverAnswer(slug,p,key){
+  const session=generation;
+  const r=await call({action:"progress",slug,...p});
+  if(!r.saved||r.progress?.revision!==p.operation||r.progress.answered!==p.index+1)throw Error("Не удалось подтвердить сохранение.");
+  if(session!==generation)throw Error("Сеанс изменился.");
+  // Even if clearing storage fails, replaying this same id is harmless.
+  try{forgetAnswer(key,p);}catch{}
+  return r.progress;
+ }
  function activity(a,slug,saved,recorded=[],daily=false,keys=[]){
   const a1=slug.startsWith("a1-")&&!daily&&a.words?.length&&a.lines.length;
   const prep=a1?node(book,"section",""):null;
@@ -655,7 +682,41 @@
   const area=node(body,"div","");
   const saveStatus=node(body,"p","");saveStatus.setAttribute("role","status");
   const version=bookVersion;
+  const guarded=revisioned(slug)&&!daily;
+  let synced=saved,restartButton;
   let queue=Promise.resolve();
+  function saveGuarded(index,answer,nextButton){
+   let entry,key;
+   if(restartButton)restartButton.disabled=true;
+   const retry=button(area,"Повторить сохранение",()=>submit());
+   retry.hidden=true;
+   const reload=button(area,"К сохранённому прогрессу аккаунта",()=>work(()=>loadBook(slug)));
+   reload.hidden=true;
+   function submit(){
+    if(version!==bookVersion||!token)return;
+    try{
+     if(!learner||(!synced&&index!==0)||(synced&&!uuid(synced.revision)))throw Error();
+     key=answerKey(slug);
+     const existing=readAnswer(slug);
+     if(existing&&existing.operation!==entry?.operation){saveStatus.textContent="На этом устройстве уже есть ожидающий ответ. Откройте урок заново.";reload.hidden=false;return;}
+     entry??={index,answer,expected:synced?.revision??null,operation:crypto.randomUUID()};
+     localStorage.setItem(key,JSON.stringify(entry));
+    }catch{saveStatus.textContent="Не удалось сохранить ответ на устройстве. Проверьте доступ к хранилищу и повторите.";retry.hidden=false;return;}
+    retry.hidden=true;retry.disabled=true;
+    saveStatus.textContent="Сохраняем ответ в аккаунте…";
+    queue=deliverAnswer(slug,entry,key).then(p=>{
+     if(version!==bookVersion)return;
+     synced=p;saveStatus.textContent="✓ Сохранено в аккаунте";retry.remove();reload.remove();nextButton.disabled=false;if(restartButton)restartButton.disabled=false;
+    }).catch(e=>{
+     if(version!==bookVersion)return;
+     retry.disabled=false;
+     if(e.status===409||e.status===400){saveStatus.textContent="Прогресс изменился на другом устройстве или обновился урок. Ответ сохранён здесь; откройте урок для проверки.";reload.hidden=false;}
+     else{saveStatus.textContent="Ответ сохранён на этом устройстве. Повторите отправку, когда появится интернет.";retry.hidden=false;}
+    });
+    latestSave=queue;
+   }
+   submit();
+  }
   function save(index,answer){
    const session=generation;
    saveStatus.textContent="Mentés… / Сохранение…";
@@ -718,7 +779,7 @@
    const order=answers.map((_,j)=>j);if(retry)order.push(order.shift());
    order.forEach(j=>{const entry=node(opts,"div","");entry.className="answerRow";button(entry,answers[j],()=>{
     for(const b of opts.querySelectorAll("button"))b.disabled=true;
-    if(!retry)save(i,j);
+    if(!retry&&!guarded)save(i,j);
     const ok=j===correct;
     StudyHabit.answer("quiz:"+slug+":"+i,ok);
     remember(i,ok);
@@ -734,7 +795,8 @@
      button(area,retry.length>1?"Tovább / Дальше":"Eredmény / Итог",()=>round(retry[1]??a.quiz.length,score,retry.slice(1)));
      return;
     }
-    button(area,i+1===a.quiz.length?"Beszédpróba / Практика речи":"Tovább / Дальше",()=>round(i+1,next));
+    const nextButton=button(area,i+1===a.quiz.length?"Beszédpróba / Практика речи":"Tovább / Дальше",()=>round(i+1,next));
+    if(guarded){nextButton.disabled=true;saveGuarded(i,j,nextButton);}
    });if(beginner)answerHints.push([entry,ru?.[j+1]]);else hint(entry,ru?.[j+1],"RU");});
   }
   if(daily){
@@ -742,7 +804,7 @@
    requestAnimationFrame(()=>{if(area.isConnected)progress.scrollIntoView({block:"start"});});
    return;
   }
-  if(saved&&saved.total===a.quiz.length){round(saved.answered,saved.score);if(saved.answered<a.quiz.length)button(body,"Elölről / Сначала",()=>round(0,0));}else round(0,0);
+  if(saved&&saved.total===a.quiz.length){round(saved.answered,saved.score);if(saved.answered<a.quiz.length)restartButton=button(body,"Elölről / Сначала",()=>round(0,0));}else round(0,0);
  }
  const levels=["A1","A2","B1","B2"];
  let selectedLevel=new URLSearchParams(location.search).get("course");
@@ -787,16 +849,17 @@
    });
    const clinicDue=StudyHabit.due('clinic:').length;
    const due=review.filter(r=>r.quiz||r.cards);
-   const target=items.find(partial)||items.find(x=>progress.get(x.slug)?.best==null)||items.reduce((a,b)=>{
+   const waiting=x=>{try{return !!readAnswer(x.slug);}catch{return false;}};
+   const target=items.find(waiting)||items.find(partial)||items.find(x=>progress.get(x.slug)?.best==null)||items.reduce((a,b)=>{
     const ratio=x=>{const p=progress.get(x.slug);return p.total?(p.best??p.score)/p.total:1;};
     return ratio(b)<ratio(a)?b:a;
    });
-   const first=target.slug==='a1-pekseg'&&!starterDone('first')&&!items.some(x=>levelOf(x)==='A1'&&progress.get(x.slug)?.answered>0);
+   const first=!waiting(target)&&target.slug==='a1-pekseg'&&!starterDone('first')&&!items.some(x=>levelOf(x)==='A1'&&progress.get(x.slug)?.answered>0);
    const card=node(contents,'section','');card.className='nextStep';
    node(card,'h4',first?'A1 · Первые слова':target.title);
    const p=progress.get(target.slug);
    node(card,'p',first?'Сначала выучите несколько слов, затем соедините их в короткую фразу.':
-    partial(target)?'Следующий вопрос: '+(p.answered+1)+' из '+p.total+'.':p?.best!=null?'Маршрут пройден. Можно закрепить этот урок.':'Следующий урок вашего маршрута.');
+    waiting(target)?'Есть ответ, ожидающий отправки в аккаунт.':partial(target)?'Следующий вопрос: '+(p.answered+1)+' из '+p.total+'.':p?.best!=null?'Маршрут пройден. Можно закрепить этот урок.':'Следующий урок вашего маршрута.');
    button(card,first&&!starterPosition('first')?'Начать со слов':'Продолжить',()=>{
     if(!first){work(()=>loadBook(target.slug));return;}
     card.replaceChildren();StudyHabit.track(()=>card.isConnected&&!contents.hidden);
@@ -863,7 +926,34 @@
    button(book,"← К маршруту",()=>work(()=>loadBook()));
    node(book,"h3",data.title);
    StudyHabit.track(()=>!!token&&book.childElementCount>0);
-   if(data.activity)activity(data.activity,slug,data.progress,data.recorded,daily,keys);else node(book,"p",data.text);
+   if(data.activity){
+    if(revisioned(slug)){
+     let attempted;
+     try{attempted=readAnswer(slug);}catch{
+      node(book,"p","Не удалось прочитать ожидающий ответ. Ваши результаты в аккаунте не изменены.");return;
+     }
+     if(attempted){
+      const key=answerKey(slug),local=node(book,"section","");local.className="nextStep";
+      const status=node(local,"p","Найден ответ, который ещё не подтверждён аккаунтом.");status.setAttribute("role","status");
+      const op=attempted;
+      const send=button(local,"Отправить сохранённый ответ",()=>work(async()=>{
+       try{await deliverAnswer(slug,op,key);if(v===bookVersion)await loadBook(slug,daily,openCards);}
+       catch(e){if(v!==bookVersion)return;if(e.status===409){status.textContent="На другом устройстве уже сохранён новый результат. Чтобы не перезаписать его, этот ответ не отправлен.";discard.hidden=false;}else if(e.status===400){status.textContent="Этот ответ больше не подходит к текущей версии урока. Результат аккаунта не изменён.";discard.hidden=false;}else status.textContent="Ответ остаётся на устройстве. Повторите отправку позже.";}
+      }));
+      const discard=button(local,"Удалить только ожидающий ответ и открыть прогресс аккаунта",()=>work(async()=>{
+       forgetAnswer(key,op);await loadBook(slug,daily,openCards);
+      }));discard.hidden=true;
+      // Exact returned operation is proof of a previous successful save.
+      if(data.progress?.revision===op.operation&&data.progress.answered===op.index+1){
+       forgetAnswer(key,op);local.remove();
+      }else{
+       if((data.progress?.revision??null)!==op.expected){status.textContent="Прогресс изменился. Ответ остаётся на устройстве; не перезаписываем результат аккаунта.";send.hidden=true;discard.hidden=false;}
+       return;
+      }
+     }
+    }
+    activity(data.activity,slug,data.progress,data.recorded,daily,keys);
+   }else node(book,"p",data.text);
    if(openCards){const prep=book.querySelector(".a1-prep");if(prep){prep.hidden=true;prep.nextElementSibling.hidden=false;}const target=book.querySelector(".flashcards");if(target){target.open=true;requestAnimationFrame(()=>target.scrollIntoView({block:"start"}));}}
   }
   button(book,"Закрыть",closeBook);
