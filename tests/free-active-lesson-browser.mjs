@@ -37,10 +37,10 @@ async function device(identity){
  return context;
 }
 async function account(context,identity){
- const p=await context.newPage();await p.goto(new URL('billing-account.html',base).href);
+ const p=await context.newPage();await p.goto(new URL('billing-account.html?level='+level,base).href);
  await p.locator('#accountAccess').evaluate(e=>e.open=true);
  await p.locator('#email').fill(identity+'@example.test');await p.locator('#password').fill('Synthetic-only-123');await p.locator('#signin').click();await p.locator('#member').waitFor({state:'visible'});
- await p.locator('#freeActiveSync summary').click();await p.locator('#freeActiveLevel').selectOption(level);return p;
+ await p.locator('#freeActiveSync summary').click();assert.equal(await p.locator('#freeActiveLevel').inputValue(),level);return p;
 }
 const status=(p,regex)=>p.locator('#freeActiveStatus').filter({hasText:regex}).waitFor();
 async function plan(p){await p.locator('#freeActiveConsent').check();await p.locator('#freeActivePlan').click();await status(p,/На этом устройстве:/);}
@@ -103,6 +103,20 @@ try{
  if(level==='A1'){assert.equal(await q.locator('#integratedCardHungarian').textContent(),expected.hu);assert.equal(await q.locator('#integratedCardRussian').textContent(),expected.ru);assert(await q.locator('#integratedCardRussian').isVisible());assert.equal(await q.locator('#a1CardCheckPrompt').textContent(),expected.prompt);assert.deepEqual(await q.locator('#a1CardCheckOptions button.integrated-answer').allTextContents(),expected.opts);assert(await q.locator('#a1CardCheckOptions button.integrated-answer').filter({hasText:expected.wrong}).isDisabled());}
  else{assert.equal(await q.locator('#integratedWritingPrompt').textContent(),expected.prompt);assert.equal(await q.locator('#integratedWritingInput').inputValue(),expected.draft);}
  console.log('PASS',level,width,'actual restored course on new browser profile, exact card or spelling draft, other best intact');
+ // The other device is used, not blank: a finished prior lesson
+ // remains available and its actual historical score, quiz and draft stay intact.
+ const used=await device('a'),u=await account(used,'a');
+ const prior=level+':'+(level==='A1'?1:0),priorIndex=Number(prior.split(':')[1]),
+    stageKey=level.toLowerCase()+'LessonStages',quizKey='magyarorosz.lesson-quiz.v1';
+ const priorScore={score:5,max:6,bestScore:6,bestMax:6,attempts:2},priorQuiz={done:true,order:['telefon'],answers:['телефон'],index:0};
+ await seed(u,{[route]:{[migration]:true,[level]:{lessonIndex:priorIndex,step:5},[stageKey]:{[priorIndex]:5},guidedPath:{[level]:{frontier:index}},completed:{[prior]:priorScore}},[quizKey]:{[prior]:priorQuiz},[writing]:{[prior]:'old finished text'}});
+ await plan(u);assert(await u.locator('#freeActiveRestore').isVisible(),'completed prior work alone must not block transfer');
+ await u.locator('#freeActiveRestore').click();await status(u,/Незавершённый урок восстановлен/);
+ assert.deepEqual((await read(u,route)).completed[prior],priorScore);assert.deepEqual((await read(u,quizKey))[prior],priorQuiz);assert.equal((await read(u,writing))[prior],'old finished text');
+ await u.locator('#freeActiveContinue').click();await u.locator('#integratedLessonCounter').waitFor({state:'visible'});
+ if(level==='A1')assert.equal(await u.locator('#a1CardCheckPrompt').textContent(),expected.prompt);else assert.equal(await u.locator('#integratedWritingInput').inputValue(),expected.draft);
+ console.log('PASS',level,width,'previously used same-level device retains completed result, quiz and writing while resuming exact new lesson');
+ await used.close();
  const c=await device('a'),r=await account(c,'a');
  const conflicting={[migration]:true,[level]:{lessonIndex:index,step:4}};
  await seed(r,{[route]:conflicting,[writing]:{[id]:'MY LOCAL DRAFT'}});

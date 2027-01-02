@@ -3,7 +3,7 @@
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = "tanmuhely-pwa-offline-" + encodeURIComponent(SCOPE.href) + "-";
 // Generated from the public index dependencies by tests/pwa-shell-manifest.cjs.
-const SHELL_BUILD = "b6f4474d1291a18f36fe";
+const SHELL_BUILD = "5b03b0e00c75d4b17dad";
 const SHELL_ASSETS = [
  [
   "a1-a2-study-pairs.js?v=1",
@@ -243,7 +243,7 @@ const SHELL_ASSETS = [
  ],
  [
   "index.html",
-  "1f99547473b1257566c941b36ed1ce5e81279d96909089e98018b83eb0b76ac2"
+  "f636180924a062dcf80935dbd53d82d2278ca923725185b1ce6e7feae9b80a63"
  ],
  [
   "landing.css?v=20261123-a1-less-clutter3",
@@ -258,8 +258,8 @@ const SHELL_ASSETS = [
   "d552e19d13957633d02cc8cb0a8981e0fee4d0bba7c01ff49f35b44e4fcae000"
  ],
  [
-  "lesson-progress-core.js?v=20270102-active",
-  "dc2a430a4db529203e1db7cb4632bd3f608adcfe15970560846bb027c3fef589"
+  "lesson-progress-core.js?v=20270102-active-history",
+  "fa407a508151e56ae6cb2b387ad025bafa722bdea4f60ef7279a4058169008e7"
  ],
  [
   "level-navigation.css?v=20261214-course-search",

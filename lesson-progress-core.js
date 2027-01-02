@@ -230,10 +230,31 @@ function activeRestorePlan(draft,getLocal=k=>globalThis.localStorage.getItem(k))
  const kind=draft.level,id=kind+':'+draft.lessonIndex,raw=read(routeKey),state=readMap(raw);
  const same=()=>{try{return activeSame(activeProjection(kind,read),draft)}catch{return false}};
  if(same())return {changes:[],guards:[...initial].map(([k,old])=>({k,old})),same:true,conflict:false};
- const localActive=Object.hasOwn(state,kind)||Object.hasOwn(state[stageField[kind]]||{},String(draft.lessonIndex))||
-  Object.keys(state[stageField[kind]]||{}).length>0||Object.hasOwn(state.guidedPath||{},kind)||
-  lessonMaps.some(k=>Object.keys(readMap(read(k))).some(i=>lessonId(i)&&i.startsWith(kind+':')));
- if(localActive||(kind==='A1'&&hasLevel(state,'A1')&&state[migrationField]!==true))return {changes:[],guards:[],same:false,conflict:true};
+ // A previously used device is eligible only when every stored position
+ // on this level is provably a completed attempt and the new target has
+ // never been started locally. A completed score alone does not prove a
+ // later retake or partial lesson is safe to replace.
+ const conflict=()=>({changes:[],guards:[],same:false,conflict:true});
+ const maps=lessonMaps.map(k=>readMap(read(k))),stages=state[stageField[kind]],guide=state.guidedPath?.[kind],localIds=new Set();
+ if((stages!==undefined&&!object(stages))||(guide!==undefined&&(!object(guide)||!Number.isInteger(guide.frontier)||guide.frontier<0||guide.frontier>46)))return conflict();
+ if(Object.hasOwn(state,kind)){
+  if(!lessonNumber(state[kind]?.lessonIndex)||!validStep(state[kind]?.step))return conflict();
+  localIds.add(kind+':'+state[kind].lessonIndex);
+ }
+ for(const [n,stage] of Object.entries(stages||{})){
+  if(!lessonId(kind+':'+n)||!validStep(stage))return conflict();
+  localIds.add(kind+':'+n);
+ }
+ for(const m of maps)for(const key of Object.keys(m))if(key.startsWith(kind+':')){
+  if(!lessonId(key))return conflict();
+  localIds.add(key);
+ }
+ const pastOnly=key=>{const r=state.completed?.[key],q=maps[1][key];
+  return key!==id&&recordScore(r?.score,r?.max)&&object(q)&&q.done===true;
+ };
+ if(localIds.has(id)||Object.hasOwn(state.completed||{},id)||[...localIds].some(key=>!pastOnly(key))||
+    (kind==='A1'&&hasLevel(state,'A1')&&state[migrationField]!==true))return conflict();
+ const used=localIds.size>0||guide!==undefined;
  const incomingRoute={[migrationField]:true,[kind]:{lessonIndex:draft.lessonIndex,step:draft.step},[stageField[kind]]:{[draft.lessonIndex]:draft.step}};
  if(draft.frontier!==null)incomingRoute.guidedPath={[kind]:{frontier:draft.frontier}};
  const entries=[[routeKey,JSON.stringify(incomingRoute)]];
@@ -247,8 +268,17 @@ function activeRestorePlan(draft,getLocal=k=>globalThis.localStorage.getItem(k))
    // Completed scores alone are not active work: restore the verified
    // frontier when one exists without changing any saved score.
    const route=readMap(next);
-   if(draft.frontier!==null&&!Object.hasOwn(route.guidedPath||{},kind))route.guidedPath={...route.guidedPath,[kind]:{frontier:draft.frontier}};
-   if(route[kind]?.lessonIndex!==draft.lessonIndex||route[kind]?.step!==draft.step)return {changes:[],guards:[],same:false,conflict:true};
+   // Only the bookmark changes on a previously used device. Preserve
+   // every historical stage/quiz and never regress its guided frontier.
+   if(used){
+    route[kind]={lessonIndex:draft.lessonIndex,step:draft.step};
+    route[stageField[kind]]={...route[stageField[kind]],[draft.lessonIndex]:draft.step};
+   }
+   if(draft.frontier!==null){
+    const oldFrontier=route.guidedPath?.[kind]?.frontier;
+    route.guidedPath={...route.guidedPath,[kind]:{...route.guidedPath?.[kind],frontier:Number.isInteger(oldFrontier)?Math.max(oldFrontier,draft.frontier):draft.frontier}};
+   }
+   if(route[kind]?.lessonIndex!==draft.lessonIndex||route[kind]?.step!==draft.step)return conflict();
    next=JSON.stringify(route);
   }
   const old=read(k);if(next!==null&&next!==old)changes.push({k,old,v:next});
