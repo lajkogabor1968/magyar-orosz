@@ -33,7 +33,8 @@ function setup() {
     },
     keys:async()=>[...buckets.keys()],
     delete:async name=>buckets.delete(name),
-    match:async url=>{
+    match:async (url,options)=>{
+      if(options?.cacheName)return buckets.get(options.cacheName)?.get(url);
       for(const b of buckets.values())if(b.has(url))return b.get(url);
       return undefined;
     }

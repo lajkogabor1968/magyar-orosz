@@ -56,7 +56,7 @@ const offline=readFileSync(path.join(__dirname,"../pwa-offline.html"));
     assert.ok(keys.names.includes(keys.other),"other scope's cache must survive");
     assert.ok(keys.names.includes(keys.legacy),"legacy shared cache must survive");
     assert.ok(!keys.names.includes(keys.ownOld),"own obsolete cache must be removed");
-    assert.ok(keys.names.includes("tanmuhely-pwa-offline-"+encodeURIComponent(scope)+"-v3"));
+    assert.ok(keys.names.some(name=>name.startsWith("tanmuhely-pwa-offline-"+encodeURIComponent(scope)+"-v4-")));
     await page.goto(scope+"napi-magyar.html?level=A1");
     assert.match(await page.locator("body").innerText(),/fresh fixture page/);
     // Browser offline signal plus local server disconnect (ensures the service
