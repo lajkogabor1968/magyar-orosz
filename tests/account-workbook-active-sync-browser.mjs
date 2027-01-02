@@ -123,6 +123,40 @@ try{
  await waitActive("a",r=>r?.active?.checkpoint?.spellingDraft?.value==="első eszköz");
  assert.equal(rows.get("a").snapshot.completed["A1:8"].score,9);await stop(a);
  console.log("PASS",width,"explicit replacement uses exact reviewed remote CAS and preserves completed score");
+ // A previously used device has a genuinely different unfinished lesson.
+ // It may explicitly restore an untouched target without replacing that
+ // prior attempt. This is not an automatic conflict relaxation.
+ const used=await device("a"),localRoute={[migration]:true,A2:{lessonIndex:0,step:3},a2LessonStages:{0:3},guidedPath:{A2:{frontier:1}},completed:{"A2:1":score(7,9)}};
+ await seed(used.p,scopeKey("a",route),localRoute);
+ await seed(used.p,scopeKey("a",cp),{"A2:0":{flipped:[0,1,2],written:[0],grammar:true,dialogue:true,sentence:"Tanulok."}});
+ const uf=await start(used,"A2",false);await uf.locator("#integratedWritingInput").waitFor({state:"visible"});
+ await uf.locator("#integratedWritingNext").click();const localPrompt=await uf.locator("#integratedWritingPrompt").textContent();
+ await uf.locator("#integratedWritingInput").fill("helyi külön");await stop(used);
+ const oldFrame=await start(used,"A2");await activeStatus(used.p,/Версии различаются/);
+ assert.equal(await oldFrame.locator("#integratedWritingInput").inputValue(),"helyi külön");
+ await used.p.evaluate(()=>{window.oldScope=window.TanmuhelyAccountWorkbook.scopeFor(document.querySelector("#accountStudyFrameHost iframe").contentWindow).storage});
+ const restoreButton=used.p.locator("#accountStudyActiveRestoreOther");assert(await restoreButton.isVisible());
+ await restoreButton.click();
+ // Wait for this asynchronous action; do not click a soon-to-disappear
+ // button while the successful remount is still being processed.
+ const restoredOrChanged=()=>used.p.waitForFunction(()=>document.querySelector("#accountStudyFrameHost iframe")?.src.includes("lesson=3")||/данные изменились|Местные данные изменились/.test(document.querySelector("#accountStudyActiveStatus").textContent));
+ await restoredOrChanged();
+ if(!await used.p.evaluate(()=>document.querySelector("#accountStudyFrameHost iframe")?.src.includes("lesson=3"))){await restoreButton.click();await used.p.waitForFunction(()=>document.querySelector("#accountStudyFrameHost iframe")?.src.includes("lesson=3"));}
+ const restored=used.p.frameLocator("#accountStudyFrameHost iframe");await restored.locator("#integratedWritingInput").waitFor({state:"visible"});
+ assert.equal(await restored.locator("#integratedLessonLevel").textContent(),"A2");assert.equal(await restored.locator("#integratedLessonCounter").textContent(),"Урок 3 из 46");
+ assert.equal(await restored.locator("#integratedWritingPrompt").textContent(),prompt);assert.equal(await restored.locator("#integratedWritingInput").inputValue(),"első eszköz");
+ assert(await used.p.evaluate(()=>{try{window.oldScope.getItem("test");return false}catch{return true}}));
+ const usedRoute=await read(used.p,scopeKey("a",route));
+ assert.equal(usedRoute.completed["A2:1"].bestScore,9);assert.equal(usedRoute.a2LessonStages[0],3);
+ assert.equal((await read(used.p,scopeKey("a",cp)))["A2:0"].spellingDraft.value,"helyi külön");
+ await restored.locator("#lessonMenu summary").click();await restored.locator("#integratedLessonSelect").selectOption("0");
+ await restored.locator("#integratedWritingInput").waitFor({state:"visible"});
+ assert.equal(await restored.locator("#integratedWritingPrompt").textContent(),localPrompt);assert.equal(await restored.locator("#integratedWritingInput").inputValue(),"helyi külön");
+ await activeStatus(used.p,/Версии различаются/);
+ assert.equal(rows.get("a").active.checkpoint.spellingDraft.value,"első eszköz");
+ assert(!(await restoreButton.isVisible()),"already started target must never be replaced");
+ await used.p.locator("#accountStudyActiveKeep").click();await stop(used);
+ console.log("PASS",width,"explicit other-lesson restore on used device, exact previous draft and best preserved, old frame revoked, same target blocked");
  // Opt-out account: no active read or write, even though the course starts.
  const d=await device("b"),before=requests.length;const h=await start(d,"A1",false);
  await h.locator("#integratedCardFlip").click();await stop(d);
@@ -140,5 +174,5 @@ try{
  await waitActive("c",r=>r?.active===null&&r.snapshot.completed["A1:0"]);
  assert(rows.get("c").snapshot.completed["A1:0"]);await stop(c);
  console.log("PASS",width,"actual completion ACK retires only own matching cloud draft");
- await Promise.all([a,b,c,d].map(x=>x.context.close()));
+ await Promise.all([a,b,c,d,used].map(x=>x.context.close()));
 }finally{await browser.close();}

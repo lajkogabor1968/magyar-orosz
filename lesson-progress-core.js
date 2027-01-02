@@ -224,7 +224,7 @@ function activeSame(a,b){
  const stable=v=>Array.isArray(v)?v.map(stable):object(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
  return JSON.stringify(stable(a))===JSON.stringify(stable(b));
 }
-function activeRestorePlan(draft,getLocal=k=>globalThis.localStorage.getItem(k)){
+function activeRestorePlan(draft,getLocal=k=>globalThis.localStorage.getItem(k),{preserveOtherDrafts=false}={}){
  if(!validActiveLesson(draft))throw Error('invalid active lesson');
  const initial=new Map(),read=k=>{if(!initial.has(k))initial.set(k,getLocal(k));return initial.get(k)};
  const kind=draft.level,id=kind+':'+draft.lessonIndex,raw=read(routeKey),state=readMap(raw);
@@ -236,7 +236,7 @@ function activeRestorePlan(draft,getLocal=k=>globalThis.localStorage.getItem(k))
  // later retake or partial lesson is safe to replace.
  const conflict=()=>({changes:[],guards:[],same:false,conflict:true});
  const maps=lessonMaps.map(k=>readMap(read(k))),stages=state[stageField[kind]],guide=state.guidedPath?.[kind],localIds=new Set();
- if((stages!==undefined&&!object(stages))||(guide!==undefined&&(!object(guide)||!Number.isInteger(guide.frontier)||guide.frontier<0||guide.frontier>46)))return conflict();
+ if((stages!==undefined&&!object(stages))||(state.completed!==undefined&&!object(state.completed))||(state.guidedPath!==undefined&&!object(state.guidedPath))||(guide!==undefined&&(!object(guide)||!Number.isInteger(guide.frontier)||guide.frontier<0||guide.frontier>46)))return conflict();
  if(Object.hasOwn(state,kind)){
   if(!lessonNumber(state[kind]?.lessonIndex)||!validStep(state[kind]?.step))return conflict();
   localIds.add(kind+':'+state[kind].lessonIndex);
@@ -252,8 +252,16 @@ function activeRestorePlan(draft,getLocal=k=>globalThis.localStorage.getItem(k))
  const pastOnly=key=>{const r=state.completed?.[key],q=maps[1][key];
   return key!==id&&recordScore(r?.score,r?.max)&&object(q)&&q.done===true;
  };
- if(localIds.has(id)||Object.hasOwn(state.completed||{},id)||[...localIds].some(key=>!pastOnly(key))||
+ // The default remains conservative. An explicitly reviewed separate
+ // lesson may be imported into a never-started target while retaining
+ // all other attempts, including the previous bookmark as its stage.
+ // Never infer that a missing quiz means a partially completed target
+ // can be overwritten; the real workbook clears a completed quiz.
+ const game=readMap(read(gameKey));
+ if(localIds.has(id)||Object.hasOwn(state.completed||{},id)||Object.hasOwn(game,id)||
+    (!preserveOtherDrafts&&[...localIds].some(key=>!pastOnly(key)))||
     (kind==='A1'&&hasLevel(state,'A1')&&state[migrationField]!==true))return conflict();
+ if(preserveOtherDrafts&&state[kind]&&Object.keys(state[kind]).some(k=>!["lessonIndex","step"].includes(k)))return conflict();
  const used=localIds.size>0||guide!==undefined;
  const incomingRoute={[migrationField]:true,[kind]:{lessonIndex:draft.lessonIndex,step:draft.step},[stageField[kind]]:{[draft.lessonIndex]:draft.step}};
  if(draft.frontier!==null)incomingRoute.guidedPath={[kind]:{frontier:draft.frontier}};
@@ -271,8 +279,11 @@ function activeRestorePlan(draft,getLocal=k=>globalThis.localStorage.getItem(k))
    // Only the bookmark changes on a previously used device. Preserve
    // every historical stage/quiz and never regress its guided frontier.
    if(used){
+    const previous=state[kind];
+    const nextStages={...route[stageField[kind]],[draft.lessonIndex]:draft.step};
+    if(preserveOtherDrafts&&previous&&!Object.hasOwn(nextStages,String(previous.lessonIndex)))nextStages[previous.lessonIndex]=previous.step;
     route[kind]={lessonIndex:draft.lessonIndex,step:draft.step};
-    route[stageField[kind]]={...route[stageField[kind]],[draft.lessonIndex]:draft.step};
+    route[stageField[kind]]=nextStages;
    }
    if(draft.frontier!==null){
     const oldFrontier=route.guidedPath?.[kind]?.frontier;

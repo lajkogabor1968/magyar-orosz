@@ -110,3 +110,35 @@ test("Previously used receiving device: transfer only to a never-started lesson 
   }
  }
 });
+
+test("Explicit separate never-started lesson import preserves unfinished bookmark, attempts, score and other local maps",()=>{
+ const ctx={TextEncoder};runInNewContext(file("lesson-progress-core.js"),ctx);const c=ctx.TanmuhelyLessonProgress;
+ const route=c.routeKey,keys=c.lessonMaps;
+ for(const level of ["A1","A2"]){
+  const incoming=draft(level),prior=level+":0",target=level+":2",stage=level.toLowerCase()+"LessonStages";
+  const history={migratedFirstUnit20261121:true,[level]:{lessonIndex:0,step:3},guidedPath:{[level]:{frontier:4}},completed:{[level+":1"]:{score:5,max:6,bestScore:6,bestMax:6,attempts:2,completionAttemptId:"prior-done"}}};
+  const oldQuiz={done:false,order:["telefon"],answers:[],index:0};
+  const initial=new Map([[route,JSON.stringify(history)],[keys[0],JSON.stringify({[prior]:{sentence:"local draft"}})],[keys[1],JSON.stringify({[prior]:oldQuiz})],[keys[2],JSON.stringify({[prior]:"old text"})],[c.gameKey,JSON.stringify({[prior]:4})]]);
+  const receiver=new Map(initial),dev={getItem:k=>receiver.get(k)??null,setItem:(k,v)=>receiver.set(k,v),removeItem:k=>receiver.delete(k)};
+  assert(c.activeRestorePlan(incoming,dev.getItem).conflict,"automatic remains conservative");
+  const plan=c.activeRestorePlan(incoming,dev.getItem,{preserveOtherDrafts:true});assert(!plan.conflict,level);
+  receiver.set(keys[2],JSON.stringify({[prior]:"newer local text"}));assert.equal(c.activeRestoreApply(plan,dev),"changed");
+  receiver.set(keys[2],initial.get(keys[2]));assert.equal(c.activeRestoreApply(plan,dev),"ok");
+  const result=JSON.parse(receiver.get(route));assert.deepEqual(result.completed,history.completed);
+  assert.deepEqual(result[level],{lessonIndex:2,step:3});
+  assert.equal(result[stage][0],3);assert.equal(result[stage][2],3);assert.equal(result.guidedPath[level].frontier,4);
+  assert.equal(JSON.parse(receiver.get(keys[0]))[prior].sentence,"local draft");assert.deepEqual(JSON.parse(receiver.get(keys[1]))[prior],oldQuiz);assert.equal(JSON.parse(receiver.get(keys[2]))[prior],"old text");assert.equal(JSON.parse(receiver.get(c.gameKey))[prior],4);
+  assert(c.activeSame(c.activeProjection(level,dev.getItem),{...incoming,frontier:4}));
+  // A started target, previous score or optional game may not be replaced,
+  // even with the separate-lesson consent.
+  for(const kind of ["checkpoint","score","game","stage","legacy"]){
+   receiver.clear();for(const [k,v] of initial)receiver.set(k,v);
+   if(kind==="checkpoint")receiver.set(keys[0],JSON.stringify({[prior]:{},[target]:{sentence:"existing target"}}));
+   if(kind==="score")receiver.set(route,JSON.stringify({...history,completed:{...history.completed,[target]:{score:3,max:5}}}));
+   if(kind==="game")receiver.set(c.gameKey,JSON.stringify({[target]:5}));
+   if(kind==="stage")receiver.set(route,JSON.stringify({...history,[stage]:{2:0}}));
+   if(kind==="legacy"){if(level!=="A1")continue;receiver.set(route,JSON.stringify({...history,migratedFirstUnit20261121:false}));}
+   assert(c.activeRestorePlan(incoming,dev.getItem,{preserveOtherDrafts:true}).conflict,kind);
+  }
+ }
+});

@@ -68,12 +68,18 @@
   return state.completed?.[draft.level+":"+draft.lessonIndex]?.completionAttemptId||null;
  }
  function baseline(s,draft,completion=completionId(s,draft)){s.activeBase=draft;s.baseCompletion=completion;s.activeKnown=true;s.pendingActive=null;}
- function clearActiveConflict(s){s.activeConflict=null;$("accountStudyActiveConflict").hidden=true;$("accountStudyActiveReplace").hidden=true}
+ function clearActiveConflict(s){s.activeConflict=null;$("accountStudyActiveConflict").hidden=true;$("accountStudyActiveReplace").hidden=true;$("accountStudyActiveRestoreOther").hidden=true}
  function activeConflict(s,remote,local){
-  s.activeConflict={remote,local};s.activePaused=true;
+  let separate=null;
+  if(remote.active&&!sameLesson(remote.active,local))try{
+   const plan=scoreCore.activeRestorePlan(remote.active,k=>s.storage.getItem(k),{preserveOtherDrafts:true});
+   if(!plan.conflict&&!plan.same&&plan.changes.length)separate=plan;
+  }catch{}
+  s.activeConflict={remote,local,separate};s.activePaused=true;
   $("accountStudyActiveConflict").hidden=false;
   $("accountStudyActiveDownload").hidden=!remote.active;
   $("accountStudyActiveReplace").hidden=!local;
+  $("accountStudyActiveRestoreOther").hidden=!separate;
   activeStudyStatus("В аккаунте: "+activeDescription(remote.active)+". Здесь: "+activeDescription(local)+". Версии различаются. Автоматическая передача черновика приостановлена; обе версии сохранены.");
  }
  function completedBaseline(s,confirmed){
@@ -140,6 +146,27 @@
   const now=new Date().toISOString(),blob=new Blob([JSON.stringify({format:"tanmuhely-progress-backup",version:3,exportedAt:now,data})],{type:"application/json"});
   const link=document.createElement("a"),url=URL.createObjectURL(blob);link.href=url;link.download="tanmuhely-account-draft-"+now.slice(0,10)+".json";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
  }catch{activeStudyStatus("Не удалось создать файл. Черновики не изменены.");}};
+ $("accountStudyActiveRestoreOther").onclick=()=>work(async()=>{
+  const s=accountStudy,p=s?.activeConflict;if(!studyLive(s)||!p?.separate||!p.remote.active)return;
+  if(s.running)await s.running;if(!studyLive(s))return;
+  try{
+   const local=scopedActive(s),remote=activeRecord((await call({action:"free-active-read"})).progress);
+   if(!studyLive(s))return;
+   if(!scoreCore.activeSame(local,p.local)||!scoreCore.activeSame(local,scopedActive(s))||remote.revision!==p.remote.revision||!scoreCore.activeSame(remote.active,p.remote.active)){
+    activeConflict(s,remote,scopedActive(s));activeStudyStatus("Версии различаются: данные изменились. Проверьте обновлённый вариант перед переносом.");return;
+   }
+   const result=scoreCore.activeRestoreApply(p.separate,s.storage);
+   if(result!=="ok"){
+    activeConflict(s,remote,scopedActive(s));
+    activeStudyStatus(result==="partial"?"Не все данные записаны; черновик в аккаунте сохранён. Сделайте резервную копию.":"Местные данные изменились или не сохранились. Ничего не заменяем; попробуйте после проверки.");return;
+   }
+   const old=s.frame;s.frame=null;old?.remove();clearTimeout(s.timer);
+   s.level=remote.active.level;baseline(s,remote.active);
+   s.activeAck=scopedActive(s);s.activePaused=false;clearActiveConflict(s);
+   mountAccountWorkbook(s,s.level,remote.active.lessonIndex+1);
+   activeStudyStatus("✓ Другой урок восстановлен. Местный незавершённый урок остался в списке уроков с его прежним этапом.");
+  }catch{if(studyLive(s))activeStudyStatus("Черновик не перенесён. Сохраните местные ответы и проверьте версии.");}
+ });
  $("accountStudyActiveReplace").onclick=()=>work(async()=>{
   const s=accountStudy,p=s?.activeConflict;if(!studyLive(s)||!p?.local)return;
   if(s.running)await s.running;if(!studyLive(s))return;
@@ -192,25 +219,31 @@
   s.running=job;
   try{return await job;}finally{s.running=null;if(s.again&&studyLive(s)){s.again=false;queueAccountStudy(s)}}
  }
+ function accountWrite(s,key){if(s.frame&&(key===scoreCore.routeKey||s.activeConsent&&!s.activePaused&&scoreCore.lessonMaps.includes(key)))queueAccountStudy(s)}
  window.TanmuhelyAccountWorkbook=Object.freeze({scopeFor(child){
-  const s=accountStudy;if(!studyLive(s)||s.frame?.contentWindow!==child)return null;
-  return Object.freeze({storage:s.storage,notice:()=>{if(studyLive(s))studyStatus("Этот дополнительный раздел пока доступен только вне режима аккаунта. Для выхода нажмите кнопку над уроком.");},fail:()=>{if(studyLive(s)){resetAccountStudy();studyStatus("Не удалось открыть отдельный профиль. Гостевые данные не изменены.");}}});
+  const s=accountStudy,frame=s?.frame;if(!studyLive(s)||frame?.contentWindow!==child)return null;
+  const scoped=window.TanmuhelyAccountStorage.storageFor(localStorage,s.identity,()=>studyLive(s)&&s.frame===frame&&frame.contentWindow===child,key=>accountWrite(s,key));
+  return Object.freeze({storage:scoped,notice:()=>{if(studyLive(s)&&s.frame===frame)studyStatus("Этот дополнительный раздел пока доступен только вне режима аккаунта. Для выхода нажмите кнопку над уроком.");},fail:()=>{if(studyLive(s)&&s.frame===frame){resetAccountStudy();studyStatus("Не удалось открыть отдельный профиль. Гостевые данные не изменены.");}}});
  }});
+ function mountAccountWorkbook(s,level,lesson){
+  const frame=document.createElement("iframe");frame.title="Отдельный урок "+level;frame.setAttribute("data-account-workbook","");
+  frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-downloads");s.frame=frame;
+  frame.src="./?account-study=1&level="+level+(level==="A1"?"&a1lesson=":"&lesson=")+lesson;
+  frame.addEventListener("load",()=>{if(studyLive(s)&&s.frame===frame&&s.activeConflict)try{activeConflict(s,s.activeConflict.remote,scopedActive(s))}catch{}});
+  document.body.classList.add("account-study-open");$("accountStudyStop").hidden=false;
+  $("accountStudyFrameHost").append(frame);
+ }
  $("accountStudyStart").onclick=()=>work(async()=>{
   if(!token||!learner||!scoreCore||!window.TanmuhelyAccountStorage||!$("accountStudyConsent").checked){studyStatus("Подтвердите автоматическое сохранение результатов отдельного профиля.");return}
   if(accountStudy)return;
   const level=$("accountStudyLevel").value;if(!["A1","A2"].includes(level))return;
   const s={generation,identity:learner,level,activeConsent:$("accountStudyActiveConsent").checked};accountStudy=s;
-  try{s.storage=window.TanmuhelyAccountStorage.storageFor(localStorage,learner,()=>studyLive(s),key=>{if(s.frame&&(key===scoreCore.routeKey||s.activeConsent&&!s.activePaused&&scoreCore.lessonMaps.includes(key)))queueAccountStudy(s);});
+  try{s.storage=window.TanmuhelyAccountStorage.storageFor(localStorage,learner,()=>studyLive(s),key=>accountWrite(s,key));
    await syncAccountStudy(s,true);
    if(!studyLive(s))return;
    const state=JSON.parse(s.storage.getItem(scoreCore.routeKey)||"{}"),position=state[level]?.lessonIndex;
    const lesson=Number.isInteger(position)&&position>=0&&position<46?position+1:1;
-   const frame=document.createElement("iframe");frame.title="Отдельный урок "+level;frame.setAttribute("data-account-workbook","");
-   frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-downloads");s.frame=frame;
-   frame.src="./?account-study=1&level="+level+(level==="A1"?"&a1lesson=":"&lesson=")+lesson;
-   document.body.classList.add("account-study-open");$("accountStudyStop").hidden=false;
-   $("accountStudyFrameHost").append(frame);
+   mountAccountWorkbook(s,level,lesson);
    s.poll=setInterval(()=>{if(!studyLive(s)||s.running||Date.now()<(s.retryAfter||0))return;try{if(JSON.stringify(scopedScore(s))!==s.ack||s.activeConsent&&!s.activePaused&&(!s.activeKnown||s.pendingActive||!scoreCore.activeSame(scopedActive(s),s.activeAck)))syncAccountStudy(s,false)}catch{}},5000);
   }catch{if(studyLive(s)){resetAccountStudy();studyStatus("Не удалось открыть отдельный профиль. Попробуйте снова.");}}
  });
