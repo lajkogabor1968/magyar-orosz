@@ -1931,15 +1931,15 @@ function checkComposition(){
  if(compositionChecked)note('Проверка формы завершена. Содержание можно обсудить с преподавателем.');
 }
 const quizKey='magyarorosz.lesson-quiz.v1';
-let quizAnswers=[];
+let quizAnswers=[],quizChoices={};
 function persistQuiz(clear=false){
  const records=read(quizKey);
  if(clear)delete records[lessonKey()];
- else records[lessonKey()]={order:testOrder.map(i=>rows()[i].hu),answers:quizAnswers,index:testIndex,done:testCompleted};
+ else records[lessonKey()]={order:testOrder.map(i=>rows()[i].hu),answers:quizAnswers,index:testIndex,done:testCompleted,choices:quizChoices};
  try{localStorage.setItem(quizKey,JSON.stringify(records))}catch(_){}
 }
 function resumeQuiz(){
- quizAnswers=[];
+ quizAnswers=[];quizChoices={};
  testOrder=initialTestOrder();
  const saved=read(quizKey)[lessonKey()],w=rows();
  if(!saved||!Array.isArray(saved.order)||!Array.isArray(saved.answers))return;
@@ -1955,6 +1955,11 @@ function resumeQuiz(){
  const kept=new Set(oldOrder);
  const order=[...oldOrder,...w.map((_,i)=>i).filter(i=>!kept.has(i))];
  testOrder=order;testIndex=saved.index;quizAnswers=saved.answers;
+ if(saved.choices&&typeof saved.choices==='object'&&!Array.isArray(saved.choices)){
+  for(const [i,pairs] of Object.entries(saved.choices)){
+   if(/^\d$/.test(i)&&Array.isArray(pairs)&&pairs.length>=1&&pairs.length<=4&&pairs.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(t=>typeof t==='string')))quizChoices[i]=pairs;
+  }
+ }
  for(const [i,a] of quizAnswers.entries()){
   const v=w[order[i]];
   if(a===v.ru)testCorrect++;else quizMisses.push(v);
@@ -2044,7 +2049,29 @@ function showWordRepair(card,options){
   $('integratedAnswerFeedback').hidden=hiding;
  };
 }
-function test(){delete $('integratedAnswerFeedback').dataset.result;resetWordRepair();const w=rows(),v=w[testOrder[testIndex]??testIndex%w.length],box=$('integratedQuestion');box.replaceChildren();$('integratedErrorSummary').hidden=true;if(!v)return;const p=el('p',v.hu);p.lang='hu';box.append(p);const seen=new Set([v.ru]);const distractors=quizDistractorPool(w,testOrder);const others=randomOrder(distractors.filter(r=>r.ru!==v.ru)).filter(r=>{if(seen.has(r.ru))return false;seen.add(r.ru);return true}).slice(0,3);const options=randomOrder([v,...others]);for(const candidate of options){const b=el('button',candidate.ru,'integrated-answer');b.type='button';b.onclick=()=>{if(hasAnswered||testCompleted)return;hasAnswered=true;quizAnswers[testIndex]=candidate.ru;persistQuiz();const good=candidate.ru===v.ru;highlightAnswerButtons(box,b,v.ru);
+// Reuse the exact displayed HU/RU option set and order for an in-progress
+// question. Only keep identities still in the taught vocabulary pool.
+function questionOptions(v,pool){
+ const available=[v,...pool.filter(r=>r.ru!==v.ru)];
+ const selected=hasAnswered?available.find(r=>r.ru===quizAnswers[testIndex]&&r!==v):null;
+ const saved=quizChoices[testIndex],wanted=Math.min(4,new Set(available.map(r=>r.ru)).size);
+ if(saved&&saved.length===wanted){
+  const found=saved.map(([hu,ru])=>available.find(r=>r.hu===hu&&r.ru===ru));
+  if(found.every(Boolean)&&found.includes(v)&&(!selected||found.includes(selected))&&new Set(found.map(r=>r.ru)).size===found.length)return found;
+ }
+ const seen=new Set([v.ru]);const others=[];
+ // A legacy attempt might not have option metadata. Keep its known wrong
+ // answer visible if it still exists; never regrade or add a new answer.
+ if(selected){seen.add(selected.ru);others.push(selected);}
+ for(const r of randomOrder(pool)){
+  if(others.length===3)break;
+  if(seen.has(r.ru))continue;seen.add(r.ru);others.push(r);
+ }
+ const options=randomOrder([v,...others]);
+ quizChoices[testIndex]=options.map(r=>[r.hu,r.ru]);
+ return options;
+}
+function test(){delete $('integratedAnswerFeedback').dataset.result;resetWordRepair();const w=rows(),v=w[testOrder[testIndex]??testIndex%w.length],box=$('integratedQuestion');box.replaceChildren();$('integratedErrorSummary').hidden=true;if(!v)return;const p=el('p',v.hu);p.lang='hu';box.append(p);const distractors=quizDistractorPool(w,testOrder);const options=questionOptions(v,distractors);for(const candidate of options){const b=el('button',candidate.ru,'integrated-answer');b.type='button';b.onclick=()=>{if(hasAnswered||testCompleted)return;hasAnswered=true;quizAnswers[testIndex]=candidate.ru;persistQuiz();const good=candidate.ru===v.ru;highlightAnswerButtons(box,b,v.ru);
  rememberPractice('word',good,v.hu,v.ru,options.map(item=>item.ru),v.example+' — '+v.translation,v.hu,level==='A2'?{example:v.example,translation:v.translation,words:options.map(item=>item.hu)}:undefined);if(good){testCorrect++;if(level==='A1'){window.TanmuhelyRewards?.record('word',v.hu);window.TanmuhelyAdaptive?.save(v.hu,true,'hu-ru')}}else {quizMisses.push({hu:v.hu,ru:v.ru,example:v.example,translation:v.translation});if(level==='A1')window.TanmuhelyAdaptive?.miss(v.hu)}$('integratedAnswerFeedback').textContent=quizWordFeedback(v,candidate.ru);if(!good)showWordRepair(v,options);$('integratedNextQuestion').hidden=false;box.querySelectorAll('button').forEach(btn=>btn.disabled=true);$('integratedStepNext').disabled=true};box.append(b)}$('integratedNextQuestion').hidden=true;$('integratedAnswerFeedback').textContent='Вопрос '+(testIndex+1)+' / '+Math.min(10,w.length);
  if(hasAnswered){
   box.querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -2261,6 +2288,7 @@ function stageView(){
  if(cardHint)cardHint.hidden=level==='A1';
  if(cardHint)cardHint.textContent=level==='A1'?'Послушайте и откройте перевод первых '+requiredCardCount()+' слов: именно они войдут в итоговую проверку. Остальные карточки доступны для дополнительного изучения.':'Послушайте слово, вспомните значение и откройте переводы первых '+requiredCardCount()+' карточек. Эти слова войдут в итоговую проверку.';
  $('integratedLessonIntro').textContent=[vocabularyIntro,'Прочитайте правило по-русски и ответьте на один вопрос.','Послушайте реплику и повторите её вслух.',level==='A2'?'Напишите правильно три разных слова.':'Напишите правильно три разных слова; в первом уроке минимум два с долгой гласной.','Прочитайте и прослушайте текст, ответьте на вопрос по содержанию. Затем напишите свой текст по образцу и проверьте его структуру.','Ответьте на вопросы и узнайте результат сразу.'][step];
+ if(step===5&&new URLSearchParams(location.search).get('review')!=='1')persistQuiz();
  $('integratedStepNext').textContent=step===5?'Завершить урок':'Следующий шаг';
  $('integratedStepNext').disabled=!canAdvance()||(guided&&step===5&&testCompleted&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length)));
  guidedUI();
@@ -2575,10 +2603,11 @@ stepButton.onclick=moveNext;
 const retryGate=$('guidedRetry');
 if(retryGate)retryGate.onclick=()=>{
  if(!guided||step!==5||!testCompleted)return;
- testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;quizAnswers=[];quizMisses=[];
+ testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;quizAnswers=[];quizChoices={};quizMisses=[];
  testOrder=initialTestOrder();
  persistQuiz(true);retryGate.hidden=true;stepButton.disabled=true;test();guidedUI();
  if(level==='A2'&&!requiredCardsSeen()){stageView();return;}
+ persistQuiz();
  $('integratedQuestion').querySelector('button')?.focus();note('Новая попытка. Остальные части урока сохранены.');
 };
 
@@ -2749,7 +2778,7 @@ $('integratedWritingInput').addEventListener('input',saveCheckpoint);
 $('integratedCompositionSave').onclick=saveComposition;
 $('integratedCompositionCheck').onclick=checkComposition;
 $('integratedCompositionText').addEventListener('input',()=>{const drafts=read('magyarorosz.lesson-writing.v1');drafts[lessonKey()]=$('integratedCompositionText').value;let saved=true;try{localStorage.setItem('magyarorosz.lesson-writing.v1',JSON.stringify(drafts))}catch(_){saved=false}compositionChecked=false;if(step===4)stepButton.disabled=true;$('integratedCompositionFeedback').textContent=saved?'Черновик сохранён на этом устройстве. Проверьте текст ещё раз.':'Не удалось сохранить черновик. Скопируйте текст перед выходом.';});
-$('integratedNextQuestion').onclick=()=>{if(testIndex+1>=Math.min(10,rows().length)){testCompleted=true;persistQuiz();showQuizResult();note(guided&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length))?'Следующий урок пока закрыт. Можно повторить проверку.':'Проверка завершена.');return}testIndex++;hasAnswered=false;persistQuiz();test();stepButton.disabled=true};
+$('integratedNextQuestion').onclick=()=>{if(testIndex+1>=Math.min(10,rows().length)){testCompleted=true;persistQuiz();showQuizResult();note(guided&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length))?'Следующий урок пока закрыт. Можно повторить проверку.':'Проверка завершена.');return}testIndex++;hasAnswered=false;test();persistQuiz();stepButton.disabled=true};
 $('integratedNextLesson').onclick=()=>confirmLessonChange(Math.min(courses[level].length-1,lessonIndex+1));
 $('integratedAllWords').onclick=()=>{root.classList.remove('study-book');view.hidden=true;document.querySelector('.tab[data-view="list"]')?.click();root.classList.add('study-active')};
 const accentBox=$('integratedAccentKeys');for(const letter of 'áéíóöőúüű'){const b=el('button',letter);b.type='button';b.onclick=()=>{const input=$('integratedWritingInput');const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;input.value=input.value.slice(0,start)+letter+input.value.slice(end);input.focus();input.setSelectionRange(start+1,start+1);saveCheckpoint()};accentBox.append(b)}
