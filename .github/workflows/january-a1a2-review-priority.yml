@@ -1,0 +1,39 @@
+name: January A1-A2 review priority and honest correction
+on:
+  push:
+    branches: [doti/january-review-priority-20270102]
+    paths:
+      - '.github/workflows/january-a1a2-review-priority.yml'
+      - 'study-habit.js'
+      - 'course-review.js'
+      - 'verify-a2-spaced-context-forms.mjs'
+      - 'tests/a1-a2-review-priority*'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/a1-a2-review-priority.test.cjs
+      - run: node verify-a2-spaced-vocabulary.mjs && node verify-a2-spaced-context-forms.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Actual review dialogs at five widths
+        shell: bash
+        run: |
+          export CHROMIUM_EXECUTABLE="$(node -p "require('playwright').chromium.executablePath()")"
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/review-http.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          for level in A1 A2; do
+            for width in 360 390 412 768 820; do
+              QA_LEVEL=$level QA_WIDTH=$width node tests/a1-a2-review-priority-browser.mjs
+            done
+          done
+          QA_LEVEL=A2 QA_WIDTH=390 QA_CONTEXT=1 node tests/a1-a2-review-priority-browser.mjs
