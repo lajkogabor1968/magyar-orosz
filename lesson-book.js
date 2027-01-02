@@ -59,20 +59,24 @@ let guided=false;
 let level='A1',lessonIndex=0,step=0,cardIndex=0,writeIndex=0,correctWriting=new Set(),testIndex=0,testCorrect=0,hasAnswered=false,testCompleted=false,compositionChecked=false,flashcardsOpened=false,grammarReviewed=false,dialoguePractised=false,dialogueUnderstood=false,spokenTargetIndex=0,flippedWords=new Set(),checkedBatches=new Set(),checkBatch=-1,checkStep=0,checkRendered='',checkTargets=[],testOrder=[],quizMisses=[];
 const steps=['lessonWords','lessonGrammar','lessonDialogue','lessonWriting','lessonComposition','lessonExercise'];
 const stepsRu=['Слова','Грамматика','Разговор','Письмо','Мини-сочинение','Проверка'];
-const checkpointKey='magyarorosz.lesson-checkpoint.v1';
+const checkpointKey='magyarorosz.lesson-checkpoint.v1',quizKey='magyarorosz.lesson-quiz.v1';
 const spellingErrorsKey='magyarorosz.lesson-spelling-errors.v1';
 const reviewedErrorsKey='magyarorosz.lesson-reviewed-errors.v1';
 let reviewItems=[],reviewPosition=0;
-// Keep failed checkpoint writes in memory until storage becomes available;
-// never claim they survived a closed browser. Guard retry against a newer
-// checkpoint in another tab, and keep the warning outside lesson notes.
-const pendingCheckpoints=new Map();
-function checkpoint(){return pendingCheckpoints.get(lessonKey())?.value||read(checkpointKey)[lessonKey()]||{}}
-function readCheckpointRecords(){
- const raw=localStorage.getItem(checkpointKey),data=raw===null?{}:JSON.parse(raw);
- if(!data||typeof data!=='object'||Array.isArray(data))throw Error('checkpoint storage');
+// One pending-write mechanism for checkpoint, quiz and route. For maps
+// track each lesson separately; route writes guard the whole route because
+// a single record contains bookmarks, frontier and completed scores.
+const pendingLessonWrites=new Map([[checkpointKey,new Map()],[quizKey,new Map()],[KEY,new Map()]]);
+const pendingFor=key=>pendingLessonWrites.get(key);
+const isPending=(key,id)=>pendingFor(key)?.has(id)===true;
+const pendingCount=()=>[...pendingLessonWrites.values()].reduce((n,m)=>n+m.size,0);
+const copyValue=v=>JSON.parse(JSON.stringify(v));
+function readStoredLessonMap(key){
+ const raw=localStorage.getItem(key),data=raw===null?{}:JSON.parse(raw);
+ if(!data||typeof data!=='object'||Array.isArray(data))throw Error('lesson storage');
  return data;
 }
+function checkpoint(){return read(checkpointKey)[lessonKey()]||{}}
 function checkpointLeave(e){e.preventDefault();e.returnValue='';}
 function checkpointWarning(conflicts=0){
  let warning=$('lessonCheckpointWarning');
@@ -80,39 +84,70 @@ function checkpointWarning(conflicts=0){
   warning=el('div');warning.id='lessonCheckpointWarning';warning.setAttribute('role','alert');
   warning.style.cssText='padding:.7rem;margin:.5rem 0;border:2px solid #aa5a16;border-radius:10px;background:#fff3dc;color:#5e3109;overflow-wrap:anywhere';
   const notice=el('p');notice.id='lessonCheckpointNotice';const retry=el('button','Повторить сохранение');
-  retry.type='button';retry.id='lessonCheckpointRetry';retry.onclick=()=>flushCheckpoints();
-  warning.append(notice,retry);view.prepend(warning);
+  retry.type='button';retry.id='lessonCheckpointRetry';retry.onclick=()=>flushLessonWrites();
+  const download=el('button','Скачать аварийную копию');download.type='button';download.id='lessonPendingDownload';
+  download.onclick=()=>downloadPendingLessons();
+  warning.append(notice,retry,download);view.prepend(warning);
  }
- warning.hidden=pendingCheckpoints.size===0;
- if(pendingCheckpoints.size){
-  $('lessonCheckpointNotice').textContent=conflicts?'Данные изменились в другой вкладке. Не перезаписываем их. Черновик пока только в этой вкладке; скопируйте его перед закрытием.':'Не удалось сохранить ход урока на устройстве. Не закрывайте страницу; освободите место или разрешите сохранение и повторите.';
+ warning.hidden=pendingCount()===0;
+ if(pendingCount()){
+  $('lessonCheckpointNotice').textContent=conflicts?'Данные изменились в другой вкладке. Не перезаписываем их. Несохранённые ответы пока только в этой вкладке; не закрывайте её.':'Не удалось сохранить ход урока на устройстве. Не закрывайте страницу; освободите место или разрешите сохранение и повторите.';
   window.addEventListener('beforeunload',checkpointLeave);
  }else window.removeEventListener('beforeunload',checkpointLeave);
 }
-function flushCheckpoints(){
+// Local-only, existing backup format. Gives the learner a recovery file even
+// when the browser refuses all writes, without adding another storage system.
+function downloadPendingLessons(){
+ if(!pendingCount())return;
+ const data={};
+ for(const key of [KEY,checkpointKey,quizKey])data[key]=JSON.stringify(read(key));
+ const now=new Date().toISOString();
+ const blob=new Blob([JSON.stringify({format:'tanmuhely-progress-backup',version:3,exportedAt:now,data})],{type:'application/json'});
+ if(blob.size>2*1024*1024){$('lessonCheckpointNotice').textContent='Копия слишком большая. Не закрывайте страницу; повторите сохранение или скопируйте незавершённый ответ.';return;}
+ const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='tanmuhely-emergency-'+now.slice(0,10)+'.json';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ $('lessonCheckpointNotice').textContent='Аварийная копия скачана. Храните её в надёжном месте. Данные в браузере ещё не сохранены; повторите сохранение по возможности.';
+}
+function syncQuizSaveControls(){
+ const next=$('integratedNextQuestion'),finish=$('integratedStepNext');
+ if(next)next.disabled=isPending(quizKey,lessonKey());
+ if(step===5&&testCompleted&&finish&&!view.classList.contains('lesson-finished'))
+  finish.disabled=isPending(quizKey,lessonKey())||isPending(KEY,null)||(guided&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length)));
+}
+function flushLessonWrites(){
  let conflicts=0;
- try{
-  const records=readCheckpointRecords(),written=[];
-  for(const [id,p] of pendingCheckpoints){
-   const current=JSON.stringify(records[id]??null);
-   if(current!==p.base&&current!==JSON.stringify(p.value)){conflicts++;continue;}
-   records[id]=p.value;written.push(id);
-  }
-  if(written.length){localStorage.setItem(checkpointKey,JSON.stringify(records));written.forEach(id=>pendingCheckpoints.delete(id));}
- }catch(_){}
- if(pendingCheckpoints.size||$('lessonCheckpointWarning'))checkpointWarning(conflicts);
- return pendingCheckpoints.size===0;
+ for(const [key,pending] of pendingLessonWrites){
+  if(!pending.size)continue;
+  try{
+   let records=readStoredLessonMap(key);const written=[],already=[];
+   for(const [id,p] of pending){
+    const current=JSON.stringify(id===null?records:records[id]??null),desired=JSON.stringify(p.value);
+    if(current===desired){already.push(id);continue;}
+    if(current!==p.base&&!(p.base===undefined&&current===(id===null?'{}':'null'))){conflicts++;continue;}
+    if(id===null)records=p.value;else if(p.value===null)delete records[id];else records[id]=p.value;
+    written.push(id);
+   }
+   already.forEach(id=>pending.delete(id));
+   if(written.length){localStorage.setItem(key,JSON.stringify(records));written.forEach(id=>pending.delete(id));}
+  }catch(_){}
+ }
+ if(pendingCount()||$('lessonCheckpointWarning'))checkpointWarning(conflicts);
+ syncQuizSaveControls();
+ return pendingCount()===0;
+}
+function writeLesson(key,id,value){
+ const pending=pendingFor(key);let previous=pending.get(id);
+ if(!previous){
+  let base;try{const records=readStoredLessonMap(key);base=JSON.stringify(id===null?records:records[id]??null)}catch(_){}
+  previous={base};
+ }
+ pending.set(id,{...previous,value:copyValue(value)});
+ flushLessonWrites();return !pending.has(id);
 }
 function saveCheckpoint(){
  const id=lessonKey(),word=rows()[writeIndex];
  const value={flipped:[...flippedWords],written:[...correctWriting],grammar:grammarReviewed,dialogue:dialoguePractised,dialogueUnderstood:dialogueUnderstood,sentence:$('lessonSentenceInput').value,...(level==='A1'?{a1CheckedBatches:[...checkedBatches]}:{}),...(id==='A2:1'?{a2HousingRowsVersion:2}:{}),...(word?{spellingDraft:{hu:word.hu,ru:word.ru,value:$('integratedWritingInput').value,misses:writingMisses}}:{})};
- let previous=pendingCheckpoints.get(id);
- if(!previous){
-  let base=null;try{base=JSON.stringify(readCheckpointRecords()[id]??null)}catch(_){}
-  previous={base};
- }
- pendingCheckpoints.set(id,{...previous,value});
- return flushCheckpoints();
+ return writeLesson(checkpointKey,id,value);
 }
 function restoreCheckpoint(){
  const c=checkpoint();
@@ -748,14 +783,17 @@ if(step===4)return compositionChecked;
 if(step===5)return testCompleted;
 return true
 }
-function moveNext(){if(view.classList.contains('lesson-finished'))return;if(!canAdvance()){note(['Сначала откройте переводы первых '+requiredCardCount()+' обязательных карточек.','Прочитайте правило и выберите правильный ответ.',level==='A1'?'Отметьте повторение вслух и правильно выберите русский перевод венгерской реплики.':'Прослушайте диалог и повторите хотя бы одну реплику вслух.','Сначала правильно напишите не менее трёх слов.','Сначала напишите мини-сочинение и проверьте его структуру.','Сначала ответьте на все вопросы итоговой проверки.'][step]);return}if(step<5){step++;save();stageView()}else{const old=read(KEY);const finished=old.completed||{};const previous=finished[lessonKey()];
+function moveNext(){if(view.classList.contains('lesson-finished'))return;if(!canAdvance()){note(['Сначала откройте переводы первых '+requiredCardCount()+' обязательных карточек.','Прочитайте правило и выберите правильный ответ.',level==='A1'?'Отметьте повторение вслух и правильно выберите русский перевод венгерской реплики.':'Прослушайте диалог и повторите хотя бы одну реплику вслух.','Сначала правильно напишите не менее трёх слов.','Сначала напишите мини-сочинение и проверьте его структуру.','Сначала ответьте на все вопросы итоговой проверки.'][step]);return}if(step<5){step++;save();stageView()}else{
+if(!persistQuiz()){note('Сначала сохраните ответы. Повторите сохранение.');return;}
+const old=read(KEY);const finished=old.completed||{};const previous=finished[lessonKey()];
 const max=Math.min(10,rows().length);
 if(guided&&!CourseLinear.pass(testCorrect,max)){
  showQuizResult();note('Следующий урок пока закрыт. Повторите слова и пройдите проверку ещё раз.');return;
 }
-if(guided)CourseLinear.advance(old,level,lessonIndex,courses[level].length,testCorrect,max);
-const current={score:testCorrect,max,errors:quizMisses.map(v=>v.hu),date:new Date().toISOString()};
-if(level==='A1'||level==='A2'){
+const already=previous?.completionAttemptId===quizAttemptId&&!!quizAttemptId;
+if(guided&&!already)CourseLinear.advance(old,level,lessonIndex,courses[level].length,testCorrect,max);
+const current=already?{...previous}:{score:testCorrect,max,errors:quizMisses.map(v=>v.hu),date:new Date().toISOString(),completionAttemptId:quizAttemptId};
+if(!already&&(level==='A1'||level==='A2')){
  // Keep the highest verified vocabulary score even when a practice retake
  // scores lower. Preserve the latest attempt and all historical fields.
  const previousBest=previous&&Number.isFinite(previous.bestScore)&&Number.isFinite(previous.bestMax)&&previous.bestMax>0
@@ -768,7 +806,11 @@ if(level==='A1'||level==='A2'){
  current.bestMax=best.max;
  current.attempts=(Number.isInteger(previous?.attempts)&&previous.attempts>0?previous.attempts:previous?1:0)+1;
 }
-finished[lessonKey()]=current;old.completed=finished;try{localStorage.setItem(KEY,JSON.stringify(old));persistQuiz(true);if(level==='A1'&&max>0&&testCorrect/max>=.9)window.TanmuhelyRewards?.record('lesson',lessonKey())}catch(_){note('Не удалось сохранить результат. Скопируйте его перед выходом.');return}if(guided)window.StudyHabit?.completeLesson?.(lessonKey());
+finished[lessonKey()]=current;old.completed=finished;
+if(!writeLesson(KEY,null,old)){note('Не удалось сохранить результат. Повторите сохранение перед выходом.');return}
+persistQuiz(true);
+if(!already&&level==='A1'&&max>0&&testCorrect/max>=.9)window.TanmuhelyRewards?.record('lesson',lessonKey());
+if(guided&&!already)window.StudyHabit?.completeLesson?.(lessonKey());
 const result={...current,title:lesson().title,unit:lessonIndex+1,level,misses:quizMisses.map(v=>({hu:v.hu,ru:v.ru})),nextTitle:null};
 if(lessonIndex+1<courses[level].length){
  const nextIndex=lessonIndex+1;
@@ -812,10 +854,12 @@ $('lessonCompletionLater')?.addEventListener('click',()=>document.querySelector(
 
 
 function read(key){
- try{
-  const data=JSON.parse(localStorage.getItem(key));
-  return data&&typeof data==='object'&&!Array.isArray(data)?data:{};
- }catch(_){return {}}
+ let records={};try{records=readStoredLessonMap(key)}catch(_){}
+ const pending=pendingFor(key);
+ if(pending)for(const [id,p] of pending){
+  if(id===null)records=copyValue(p.value);else if(p.value===null)delete records[id];else records[id]=copyValue(p.value);
+ }
+ return records;
 }
 const stageKeys={A1:'a1LessonStages',A2:'a2LessonStages'};
 function save(){
@@ -826,7 +870,7 @@ function save(){
  const stages=state[key];
  if(!stages||typeof stages!=='object'||Array.isArray(stages))state[key]={};
  state[key][lessonIndex]=step;
- try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){}
+ return writeLesson(KEY,null,state);
 }
 function say(text,callbacks={}){try{if(level==='A2'&&!callbacks.a2IndependentListening)a2ListeningStopIfActive?.();if(window.tanmuhelyActiveTeacherReading){window.tanmuhelyActiveTeacherReading.pause();window.tanmuhelyActiveTeacherReading=null}const u=window.SpeechSynthesisUtterance?new SpeechSynthesisUtterance(text):{text};u.lang='hu-HU';u.rate=1;u.onstart=callbacks.onstart;u.onend=callbacks.onend;u.onerror=callbacks.onerror;if(window.TanuloTTS?.speak)return window.TanuloTTS.speak(u);speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(_){return false}}
 function el(tag,txt,cl){const node=document.createElement(tag);if(txt!==undefined)node.textContent=txt;if(cl)node.className=cl;return node}
@@ -1930,16 +1974,14 @@ function checkComposition(){
  $('integratedCompositionFeedback').textContent=messages.join(' ');
  if(compositionChecked)note('Проверка формы завершена. Содержание можно обсудить с преподавателем.');
 }
-const quizKey='magyarorosz.lesson-quiz.v1';
-let quizAnswers=[],quizChoices={};
+let quizAnswers=[],quizChoices={},quizAttemptId='';
+const newQuizAttempt=()=>globalThis.crypto?.randomUUID?.()||'local-'+Date.now()+'-'+Math.random().toString(36).slice(2);
 function persistQuiz(clear=false){
- const records=read(quizKey);
- if(clear)delete records[lessonKey()];
- else records[lessonKey()]={order:testOrder.map(i=>rows()[i].hu),answers:quizAnswers,index:testIndex,done:testCompleted,choices:quizChoices};
- try{localStorage.setItem(quizKey,JSON.stringify(records))}catch(_){}
+ const value=clear?null:{order:testOrder.map(i=>rows()[i].hu),answers:quizAnswers,index:testIndex,done:testCompleted,choices:quizChoices,attemptId:quizAttemptId};
+ return writeLesson(quizKey,lessonKey(),value);
 }
 function resumeQuiz(){
- quizAnswers=[];quizChoices={};
+ quizAnswers=[];quizChoices={};quizAttemptId=newQuizAttempt();
  testOrder=initialTestOrder();
  const saved=read(quizKey)[lessonKey()],w=rows();
  if(!saved||!Array.isArray(saved.order)||!Array.isArray(saved.answers))return;
@@ -1955,6 +1997,7 @@ function resumeQuiz(){
  const kept=new Set(oldOrder);
  const order=[...oldOrder,...w.map((_,i)=>i).filter(i=>!kept.has(i))];
  testOrder=order;testIndex=saved.index;quizAnswers=saved.answers;
+ if(typeof saved.attemptId==='string'&&/^[a-z0-9-]{10,100}$/i.test(saved.attemptId))quizAttemptId=saved.attemptId;
  if(saved.choices&&typeof saved.choices==='object'&&!Array.isArray(saved.choices)){
   for(const [i,pairs] of Object.entries(saved.choices)){
    if(/^\d$/.test(i)&&Array.isArray(pairs)&&pairs.length>=1&&pairs.length<=4&&pairs.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(t=>typeof t==='string')))quizChoices[i]=pairs;
@@ -1994,7 +2037,7 @@ function showQuizResult(){
  if(retry)retry.hidden=!guided||passed;
  $('integratedAnswerFeedback').dataset.result=passed?'pass':'review';
  $('integratedAnswerFeedback').textContent='Результат: '+testCorrect+' / '+n+' ('+percent+'%). '+(passed?'✓ Проверка слов пройдена. Отлично!':guided?'Для следующего урока нужно 90%. Давайте повторим трудные слова и попробуем ещё раз.':'◔ Пока не достигнуто 90%. Повторите трудные слова по желанию.');
- $('integratedNextQuestion').hidden=true;stepButton.disabled=guided&&!passed;
+ $('integratedNextQuestion').hidden=true;stepButton.disabled=guided&&!passed||isPending(quizKey,lessonKey())||isPending(KEY,null);
 }
 function quizDistractorPool(cards,order){
  const n=requiredCardCount();
@@ -2082,6 +2125,7 @@ function test(){delete $('integratedAnswerFeedback').dataset.result;resetWordRep
   $('integratedNextQuestion').hidden=false;
  }
  if(testCompleted)showQuizResult();
+ syncQuizSaveControls();
 }
 // The last quiz retains its first-attempt score. This optional drill never
 // calls rememberPractice, increments XP, changes the schedule or writes quiz data.
@@ -2290,7 +2334,7 @@ function stageView(){
  $('integratedLessonIntro').textContent=[vocabularyIntro,'Прочитайте правило по-русски и ответьте на один вопрос.','Послушайте реплику и повторите её вслух.',level==='A2'?'Напишите правильно три разных слова.':'Напишите правильно три разных слова; в первом уроке минимум два с долгой гласной.','Прочитайте и прослушайте текст, ответьте на вопрос по содержанию. Затем напишите свой текст по образцу и проверьте его структуру.','Ответьте на вопросы и узнайте результат сразу.'][step];
  if(step===5&&new URLSearchParams(location.search).get('review')!=='1')persistQuiz();
  $('integratedStepNext').textContent=step===5?'Завершить урок':'Следующий шаг';
- $('integratedStepNext').disabled=!canAdvance()||(guided&&step===5&&testCompleted&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length)));
+ $('integratedStepNext').disabled=!canAdvance()||(guided&&step===5&&testCompleted&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length)))||(step===5&&testCompleted&&(isPending(quizKey,lessonKey())||isPending(KEY,null)));
  guidedUI();
  if($('annaLesson')?.open)renderAnnaLesson();
  renderNextStepHint();
@@ -2565,11 +2609,11 @@ function open(mode,targetIndex){
  // A free A1/A2 visit can update the bookmark, but must not move the guided frontier.
  if((level==='A1'||level==='A2')&&mode==='resume'&&Number.isInteger(targetIndex)&&window.CourseLinear&&!state.guidedPath?.[level]){
   CourseLinear.enter(state,level,route.index,courses[level].length);
-  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}
+  writeLesson(KEY,null,state);
  }
  if(guided){
   const path=CourseLinear.enter(state,level,route.index,courses[level].length);
-  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}
+  writeLesson(KEY,null,state);
   targetIndex=Number.isInteger(targetIndex)&&targetIndex>=0&&targetIndex<=path.frontier&&targetIndex<courses[level].length?targetIndex:path.index;
  }
  lessonIndex=route.index;
@@ -2603,7 +2647,7 @@ stepButton.onclick=moveNext;
 const retryGate=$('guidedRetry');
 if(retryGate)retryGate.onclick=()=>{
  if(!guided||step!==5||!testCompleted)return;
- testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;quizAnswers=[];quizChoices={};quizMisses=[];
+ testIndex=0;testCorrect=0;hasAnswered=false;testCompleted=false;quizAnswers=[];quizChoices={};quizAttemptId=newQuizAttempt();quizMisses=[];
  testOrder=initialTestOrder();
  persistQuiz(true);retryGate.hidden=true;stepButton.disabled=true;test();guidedUI();
  if(level==='A2'&&!requiredCardsSeen()){stageView();return;}
@@ -2778,7 +2822,7 @@ $('integratedWritingInput').addEventListener('input',saveCheckpoint);
 $('integratedCompositionSave').onclick=saveComposition;
 $('integratedCompositionCheck').onclick=checkComposition;
 $('integratedCompositionText').addEventListener('input',()=>{const drafts=read('magyarorosz.lesson-writing.v1');drafts[lessonKey()]=$('integratedCompositionText').value;let saved=true;try{localStorage.setItem('magyarorosz.lesson-writing.v1',JSON.stringify(drafts))}catch(_){saved=false}compositionChecked=false;if(step===4)stepButton.disabled=true;$('integratedCompositionFeedback').textContent=saved?'Черновик сохранён на этом устройстве. Проверьте текст ещё раз.':'Не удалось сохранить черновик. Скопируйте текст перед выходом.';});
-$('integratedNextQuestion').onclick=()=>{if(testIndex+1>=Math.min(10,rows().length)){testCompleted=true;persistQuiz();showQuizResult();note(guided&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length))?'Следующий урок пока закрыт. Можно повторить проверку.':'Проверка завершена.');return}testIndex++;hasAnswered=false;test();persistQuiz();stepButton.disabled=true};
+$('integratedNextQuestion').onclick=()=>{if(isPending(quizKey,lessonKey())){flushLessonWrites();if(isPending(quizKey,lessonKey()))return;}if(testIndex+1>=Math.min(10,rows().length)){testCompleted=true;persistQuiz();showQuizResult();note(guided&&!CourseLinear.pass(testCorrect,Math.min(10,rows().length))?'Следующий урок пока закрыт. Можно повторить проверку.':'Проверка завершена.');return}testIndex++;hasAnswered=false;test();persistQuiz();stepButton.disabled=true};
 $('integratedNextLesson').onclick=()=>confirmLessonChange(Math.min(courses[level].length-1,lessonIndex+1));
 $('integratedAllWords').onclick=()=>{root.classList.remove('study-book');view.hidden=true;document.querySelector('.tab[data-view="list"]')?.click();root.classList.add('study-active')};
 const accentBox=$('integratedAccentKeys');for(const letter of 'áéíóöőúüű'){const b=el('button',letter);b.type='button';b.onclick=()=>{const input=$('integratedWritingInput');const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;input.value=input.value.slice(0,start)+letter+input.value.slice(end);input.focus();input.setSelectionRange(start+1,start+1);saveCheckpoint()};accentBox.append(b)}
