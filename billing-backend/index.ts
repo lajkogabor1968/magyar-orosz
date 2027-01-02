@@ -116,7 +116,7 @@ Deno.serve(async(req)=>{
   if(["lesson","catalog","progress","audio"].includes(body.action)){
    const access=await account(user.id);
    if(!access.premium)return reply(403,{error:"Active paid subscription required"},origin);
-   const history="tm_lesson_progress?select=slug,total,answered,score,best&user_id=eq."+encodeURIComponent(user.id);
+   const history="tm_lesson_progress?select=slug,total,answered,score,best,revision&user_id=eq."+encodeURIComponent(user.id);
    if(body.action==="catalog"){
     const lessons=await db("tm_premium_lesson?select=slug,title&published=is.true&order=slug.asc");
     const progress=await db(history);
@@ -139,6 +139,21 @@ Deno.serve(async(req)=>{
     if(body.action==="progress"){
      const {index,answer}=body,total=activity.quiz.length;
      if(!Number.isInteger(index)||index<0||index>=total||!Number.isInteger(answer)||answer<0||answer>=activity.quiz[index][1].length)return reply(400,{error:"Invalid answer"},origin);
+     // A1/A2 require a revision and a stable operation ID; stale clients fail closed.
+     if(/^a[12]-/.test(slug)){
+      const uuid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+      const {expected,operation}=body;
+      if(!uuid(operation)||!(expected===null||uuid(expected))||operation===expected)
+       return reply(409,{error:"Reload updated lesson"},origin);
+      if(progress?.revision===operation&&progress.total===total&&progress.answered===index+1)
+       return reply(200,{saved:true,score:progress.score,progress},origin);
+      if((progress?.revision??null)!==expected||(index!==0&&(!progress||progress.answered!==index||progress.total!==total)))
+       return reply(409,{error:"Progress changed"},origin);
+      const score=(index?progress.score:0)+Number(answer===activity.quiz[index][2]);
+      const updated=await db("rpc/tm_save_progress_cas","POST",{p_user:user.id,p_slug:slug,p_total:total,p_answered:index+1,p_score:score,p_expected:expected,p_operation:operation});
+      if(!updated||updated.revision!==operation)return reply(409,{error:"Progress changed"},origin);
+      return reply(200,{saved:true,score:updated.score,progress:updated},origin);
+     }
      if(index!==0&&(!progress||progress.answered!==index||progress.total!==total))return reply(409,{error:"Reload lesson"},origin);
      const score=(index?progress.score:0)+Number(answer===activity.quiz[index][2]);
      await db("rpc/tm_save_progress","POST",{p_user:user.id,p_slug:slug,p_total:total,p_answered:index+1,p_score:score});
