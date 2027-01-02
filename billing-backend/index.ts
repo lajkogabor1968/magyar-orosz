@@ -99,6 +99,21 @@ async function webhook(req:Request){
  }
  return reply(200,{ok:true});
 }
+// Strict, bounded projection; client-side merge is not a security boundary.
+// No free text, credentials, Premium records, or arbitrary backup keys.
+const snapshotUUID=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+function validFreeSnapshot(v:any){
+ const obj=(x:any)=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+ const score=(n:any,m:any)=>Number.isInteger(n)&&Number.isInteger(m)&&m>0&&m<=200&&n>=0&&n<=m;
+ if(!obj(v)||Object.keys(v).length!==2||v.migratedFirstUnit20261121!==true||!obj(v.completed)||
+    Object.keys(v.completed).length>92||new TextEncoder().encode(JSON.stringify(v)).length>60000)return false;
+ return Object.entries(v.completed).every(([id,x]:[string,any])=>/^(A1|A2):(?:[0-9]|[1-3][0-9]|4[0-5])$/.test(id)&&obj(x)
+  &&Object.keys(x).every(k=>["score","max","bestScore","bestMax","attempts","errors","date"].includes(k))
+  &&score(x.score,x.max)&&score(x.bestScore,x.bestMax)&&x.bestScore*x.max>=x.score*x.bestMax
+  &&Number.isInteger(x.attempts)&&x.attempts>=1&&x.attempts<=1000000
+  &&Array.isArray(x.errors)&&x.errors.length<=10&&x.errors.every((w:any)=>typeof w==="string"&&w.length<=120)
+  &&(x.date===undefined||(typeof x.date==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(x.date)&&date(x.date))));
+}
 Deno.serve(async(req)=>{
  const origin=req.headers.get("Origin")||"";
  if(req.method==="OPTIONS")return origin===ORIGIN?new Response(null,{status:204,headers:headers(origin)}):reply(403,{error:"Origin"});
@@ -112,6 +127,19 @@ Deno.serve(async(req)=>{
   if(origin!==ORIGIN)return reply(403,{error:"Origin"},origin);
   const user=await auth(req);if(!user)return reply(401,{error:"Sign in and verify email"},origin);
   const body=await req.json();
+  // Available to any verified account; it is NOT a paid entitlement.
+  if(body.action==="free-progress-read"){
+   const rows=await db("tm_free_progress_snapshot?select=revision,snapshot&user_id=eq."+encodeURIComponent(user.id)+"&limit=1");
+   return reply(200,{progress:rows[0]||null},origin);
+  }
+  if(body.action==="free-progress-write"){
+   const {expected,operation,snapshot}=body;
+   if(body.consent!==true||!snapshotUUID(operation)||!(expected===null||snapshotUUID(expected))||operation===expected||!validFreeSnapshot(snapshot))
+    return reply(400,{error:"Invalid free progress snapshot"},origin);
+   const saved=await db("rpc/tm_put_free_progress_snapshot","POST",{p_user:user.id,p_expected:expected,p_operation:operation,p_snapshot:snapshot});
+   if(!saved||saved.revision!==operation)return reply(409,{error:"Progress changed"},origin);
+   return reply(200,{progress:saved},origin);
+  }
   if(body.action==="status"||body.action==="manage")return reply(200,await accountInfo(user.id,body.action==="manage"),origin);
   if(["lesson","catalog","progress","audio"].includes(body.action)){
    const access=await account(user.id);
