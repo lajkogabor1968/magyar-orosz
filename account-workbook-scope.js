@@ -31,6 +31,10 @@
  document.addEventListener("click",event=>{
   const target=event.target.closest?.("a,button");
   if(!target)return;
+  // Course routing programmatically selects the requested A1/A2 tab on
+  // initial load. Do not swallow that initialization (otherwise A2 opens A1).
+  const levelButton=target.closest(".welcome .level");
+  if(levelButton&&!event.isTrusted&&["A1","A2"].includes(levelButton.dataset.level))return;
   const externalButton=["integratedSpeakPractice","integratedGrammarMore","integratedCoachPause","studyBack","lessonCompletionLater"].includes(target.id)||(target.id==="lessonCompletionContinue"&&!target.dataset.nextLevelHref&&document.getElementById("lessonCompletionNext")?.hidden);
   if(target.tagName==="A"&&target.hasAttribute("download")&&target.href.startsWith("blob:"))return;
   if(target.tagName==="A"||externalButton||target.closest(".welcome .level")){

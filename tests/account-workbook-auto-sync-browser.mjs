@@ -59,7 +59,7 @@ async function start(d,level="A1"){
  const f=d.p.frameLocator("#accountStudyFrameHost iframe");
  await f.locator("#integratedLessonCounter").waitFor({state:"visible",timeout:30000});
  const frame=d.p.frames().find(f=>f.url().includes("account-study=1"));
- assert(frame);assert(await d.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));return frame;
+ assert(frame);assert.equal(await frame.locator("#integratedLessonLevel").textContent(),level);assert(await d.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));return frame;
 }
 async function stop(d){await d.p.locator("#accountStudyStop").click();await d.p.locator("#accountStudyStart").waitFor({state:"visible"});}
 let guest={[migration]:true,A2:{lessonIndex:4,step:3},completed:{"A2:4":score(10)}};

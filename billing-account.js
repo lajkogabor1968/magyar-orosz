@@ -42,16 +42,120 @@
  function resetAccountStudy(){
   const s=accountStudy;accountStudy=null;
   if(s){clearTimeout(s.timer);clearInterval(s.poll);s.frame?.remove()}
-  $("accountStudyFrameHost").replaceChildren();$("accountStudyConsent").checked=false;
+  $("accountStudyFrameHost").replaceChildren();$("accountStudyConsent").checked=false;$("accountStudyActiveConsent").checked=false;$("accountStudyActiveConflict").hidden=true;activeStudyStatus("");
   $("accountStudyStop").hidden=true;document.body.classList.remove("account-study-open");
   studyStatus("");
  }
  function queueAccountStudy(s){
-  if(!studyLive(s))return;clearTimeout(s.timer);s.timer=setTimeout(()=>syncAccountStudy(s,false),Math.max(900,(s.retryAfter||0)-Date.now()));
+  if(!studyLive(s))return;clearTimeout(s.timer);s.timer=setTimeout(()=>syncAccountStudy(s,false),Math.max(s.activeConsent?1400:900,(s.retryAfter||0)-Date.now()));
  }
  function scopedScore(s){return scoreCore.scoreProjection(s.storage.getItem(scoreCore.routeKey))}
- async function syncAccountStudy(s,initial=false){
+ // Explicitly separate consent: active drafts include learner-entered
+ // text. This path uses the existing selected-draft row and same revision.
+ const activeStudyStatus=text=>$("accountStudyActiveStatus").textContent=text;
+ function activeStudyLevel(s){
+  try{const k=new URL(s.frame?.contentWindow?.location.href||location.href).searchParams.get("level");return ["A1","A2"].includes(k)?k:s.level}catch{return s.level}
+ }
+ function scopedActive(s){
+  if(s.frame?.contentDocument?.querySelector("#lessonCheckpointWarning:not([hidden])"))throw Error("Pending local save");
+  if(s.frame?.contentDocument?.querySelector("#lessonCompletion:not([hidden])"))return null;
+  return scoreCore.activeProjection(s.frame?activeStudyLevel(s):s.level,k=>s.storage.getItem(k));
+ }
+ const sameLesson=(a,b)=>a&&b&&a.level===b.level&&a.lessonIndex===b.lessonIndex;
+ function completionId(s,draft){
+  if(!draft)return null;
+  const state=JSON.parse(s.storage.getItem(scoreCore.routeKey)||"{}");
+  return state.completed?.[draft.level+":"+draft.lessonIndex]?.completionAttemptId||null;
+ }
+ function baseline(s,draft,completion=completionId(s,draft)){s.activeBase=draft;s.baseCompletion=completion;s.activeKnown=true;s.pendingActive=null;}
+ function clearActiveConflict(s){s.activeConflict=null;$("accountStudyActiveConflict").hidden=true;$("accountStudyActiveReplace").hidden=true}
+ function activeConflict(s,remote,local){
+  s.activeConflict={remote,local};s.activePaused=true;
+  $("accountStudyActiveConflict").hidden=false;
+  $("accountStudyActiveDownload").hidden=!remote.active;
+  $("accountStudyActiveReplace").hidden=!local;
+  activeStudyStatus("В аккаунте: "+activeDescription(remote.active)+". Здесь: "+activeDescription(local)+". Версии различаются. Автоматическая передача черновика приостановлена; обе версии сохранены.");
+ }
+ function completedBaseline(s,confirmed){
+  if(!s.activeBase)return false;
+  const id=s.activeBase.level+":"+s.activeBase.lessonIndex,attempt=completionId(s,s.activeBase);
+  // Only a freshly recorded actual quiz completion, sent through the prior
+  // score CAS, can retire our own previously acknowledged draft.
+  return !!attempt&&attempt!==s.baseCompletion&&!!confirmed.completed[id];
+ }
+ async function writeStudyActive(s,remote,local){
+  const operation=crypto.randomUUID(),completion=completionId(s,local);
+  s.pendingActive={draft:local,completion};
+  const saved=activeRecord((await call({action:"free-active-write",expected:remote.revision,operation,consent:true,active:local})).progress);
   if(!studyLive(s))return false;
+  if(saved.revision!==operation||!scoreCore.activeSame(saved.active,local))throw Error("Unconfirmed active draft");
+  baseline(s,local,completion);s.activeAck=local;
+  activeStudyStatus(local?"✓ Черновик сохранён в аккаунте.":"✓ Завершённый урок сохранён в результатах; старый черновик больше не нужен.");
+  return true;
+ }
+ async function syncStudyActive(s,initial,confirmed){
+  if(!studyLive(s)||!s.activeConsent||s.activePaused)return;
+  try{
+   let local=scopedActive(s);
+   const remote=activeRecord((await call({action:"free-active-read"})).progress);
+   if(!studyLive(s)||s.activePaused)return;
+   if(!scoreCore.activeSame(local,scopedActive(s))){s.again=true;return}
+   // A lost response is resolved by comparing the exact submitted payload,
+   // not by repeating a blind write or treating the revision as a draft id.
+   if(s.pendingActive&&scoreCore.activeSame(remote.active,s.pendingActive.draft)){baseline(s,remote.active,s.pendingActive.completion)}
+   if(!s.activeKnown){
+    if(remote.active&&!scoreCore.activeSame(local,remote.active)){
+     if(initial&&remote.active.level===s.level&&!local){
+      const plan=scoreCore.activeRestorePlan(remote.active,k=>s.storage.getItem(k));
+      if(!plan.conflict&&scoreCore.activeRestoreApply(plan,s.storage)==="ok"){
+       baseline(s,remote.active);local=scopedActive(s);s.activeAck=local;
+       activeStudyStatus("✓ Черновик восстановлен из аккаунта. Продолжайте с сохранённого места.");return;
+      }
+     }
+     activeConflict(s,remote,local);return;
+    }
+    baseline(s,remote.active);
+   }
+   if(!scoreCore.activeSame(remote.active,s.activeBase)){
+    if(scoreCore.activeSame(remote.active,local)){baseline(s,remote.active);s.activeAck=local;activeStudyStatus("✓ Черновик уже сохранён в аккаунте.");return}
+    activeConflict(s,remote,local);return;
+   }
+   if(scoreCore.activeSame(local,remote.active)){
+    s.activeAck=local;activeStudyStatus(local?"✓ Черновик сохранён в аккаунте.":"Незавершённого урока для сохранения пока нет.");return;
+   }
+   if(remote.active&&!sameLesson(remote.active,local)&&!completedBaseline(s,confirmed)){
+    // A changed selected lesson or a finished-but-not-recorded quiz is
+    // not authorization to overwrite a different cloud attempt.
+    if(!local){s.activeAck=local;activeStudyStatus("Облачный черновик сохранён отдельно; завершите урок, чтобы записать результат.");return}
+    activeConflict(s,remote,local);return;
+   }
+   await writeStudyActive(s,remote,local);
+  }catch(e){if(studyLive(s)){s.retryAfter=Math.max(s.retryAfter||0,Date.now()+(e.status===409?2000:/Повторите через минуту/.test(e.message)?60000:5000));activeStudyStatus(e.status===409?"Черновик изменился в другом сеансе. Проверим ещё раз, не заменяя его.":"Черновик пока не подтверждён в аккаунте; сохранённое на устройстве осталось здесь.");}}
+ }
+ $("accountStudyActiveKeep").onclick=()=>{const s=accountStudy;if(!studyLive(s))return;s.activePaused=true;clearActiveConflict(s);activeStudyStatus("Черновик в аккаунте оставлен без изменений. Здесь урок сохраняется на устройстве; результаты по-прежнему синхронизируются.");};
+ $("accountStudyActiveDownload").onclick=()=>{const s=accountStudy,p=s?.activeConflict;if(!studyLive(s)||!p?.remote.active)return;try{
+  const plan=scoreCore.activeRestorePlan(p.remote.active,()=>null);
+  if(plan.conflict)throw Error("Invalid backup");
+  const data=Object.fromEntries(plan.changes.map(x=>[x.k,x.v]));
+  const now=new Date().toISOString(),blob=new Blob([JSON.stringify({format:"tanmuhely-progress-backup",version:3,exportedAt:now,data})],{type:"application/json"});
+  const link=document.createElement("a"),url=URL.createObjectURL(blob);link.href=url;link.download="tanmuhely-account-draft-"+now.slice(0,10)+".json";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ }catch{activeStudyStatus("Не удалось создать файл. Черновики не изменены.");}};
+ $("accountStudyActiveReplace").onclick=()=>work(async()=>{
+  const s=accountStudy,p=s?.activeConflict;if(!studyLive(s)||!p?.local)return;
+  if(s.running)await s.running;if(!studyLive(s))return;
+  try{const local=scopedActive(s),remote=activeRecord((await call({action:"free-active-read"})).progress);
+   if(!studyLive(s))return;
+   if(!scoreCore.activeSame(local,p.local)||!scoreCore.activeSame(local,scopedActive(s))||remote.revision!==p.remote.revision||!scoreCore.activeSame(remote.active,p.remote.active)){
+    activeConflict(s,remote,scopedActive(s));return;
+   }
+   await writeStudyActive(s,remote,local);if(!studyLive(s))return;
+   s.activePaused=false;clearActiveConflict(s);queueAccountStudy(s);
+  }catch{if(studyLive(s)){activeStudyStatus("Замена не подтверждена. Ваш локальный черновик сохранён; состояние аккаунта нужно проверить снова.");s.activePaused=false;clearActiveConflict(s);queueAccountStudy(s);}}
+ });
+
+ async function syncAccountStudy(s,initial=false,force=false){
+  if(!studyLive(s))return false;
+  if(!initial&&!force&&Date.now()<(s.retryAfter||0)){queueAccountStudy(s);return false;}
   if(s.running){s.again=true;return s.running}
   const job=(async()=>{
    try{
@@ -80,7 +184,9 @@
     }
     s.ack=JSON.stringify(scopedScore(s));
     if(!scoreCore.activeSame(local,scopedScore(s))&&!initial){s.ack=JSON.stringify(local);s.again=true;}
-    s.retryAfter=0;studyStatus("✓ Результаты в аккаунте: "+Object.keys(combined.completed).length+". Черновик хранится на этом устройстве.");return true;
+    s.retryAfter=0;studyStatus("✓ Результаты в аккаунте: "+Object.keys(combined.completed).length+"."+(!s.activeConsent?" Черновик хранится на этом устройстве.":""));
+    if(s.activeConsent)await syncStudyActive(s,initial,combined);
+    return true;
    }catch(e){if(studyLive(s)){s.retryAfter=Date.now()+(e.status===409?2000:/Повторите через минуту/.test(e.message)?60000:5000);studyStatus(e.status===409?"Аккаунт изменился на другом устройстве. Повторим синхронизацию; местные данные сохранены.":"Нет подтверждения синхронизации. Результаты остаются в отдельном профиле этого устройства.");}return false;}
   })();
   s.running=job;
@@ -94,8 +200,8 @@
   if(!token||!learner||!scoreCore||!window.TanmuhelyAccountStorage||!$("accountStudyConsent").checked){studyStatus("Подтвердите автоматическое сохранение результатов отдельного профиля.");return}
   if(accountStudy)return;
   const level=$("accountStudyLevel").value;if(!["A1","A2"].includes(level))return;
-  const s={generation,identity:learner,level};accountStudy=s;
-  try{s.storage=window.TanmuhelyAccountStorage.storageFor(localStorage,learner,()=>studyLive(s),key=>{if(key===scoreCore.routeKey&&s.frame)queueAccountStudy(s);});
+  const s={generation,identity:learner,level,activeConsent:$("accountStudyActiveConsent").checked};accountStudy=s;
+  try{s.storage=window.TanmuhelyAccountStorage.storageFor(localStorage,learner,()=>studyLive(s),key=>{if(s.frame&&(key===scoreCore.routeKey||s.activeConsent&&!s.activePaused&&scoreCore.lessonMaps.includes(key)))queueAccountStudy(s);});
    await syncAccountStudy(s,true);
    if(!studyLive(s))return;
    const state=JSON.parse(s.storage.getItem(scoreCore.routeKey)||"{}"),position=state[level]?.lessonIndex;
@@ -105,7 +211,7 @@
    frame.src="./?account-study=1&level="+level+(level==="A1"?"&a1lesson=":"&lesson=")+lesson;
    document.body.classList.add("account-study-open");$("accountStudyStop").hidden=false;
    $("accountStudyFrameHost").append(frame);
-   s.poll=setInterval(()=>{if(!studyLive(s)||s.running||Date.now()<(s.retryAfter||0))return;try{if(JSON.stringify(scopedScore(s))!==s.ack)syncAccountStudy(s,false)}catch{}},5000);
+   s.poll=setInterval(()=>{if(!studyLive(s)||s.running||Date.now()<(s.retryAfter||0))return;try{if(JSON.stringify(scopedScore(s))!==s.ack||s.activeConsent&&!s.activePaused&&(!s.activeKnown||s.pendingActive||!scoreCore.activeSame(scopedActive(s),s.activeAck)))syncAccountStudy(s,false)}catch{}},5000);
   }catch{if(studyLive(s)){resetAccountStudy();studyStatus("Не удалось открыть отдельный профиль. Попробуйте снова.");}}
  });
  $("accountStudyStop").onclick=()=>work(async()=>{
@@ -116,8 +222,8 @@
    if(child.querySelector("#lessonCheckpointWarning:not([hidden])")){studyStatus("Ответы ещё не сохранены. Повторите сохранение в уроке или скачайте аварийную копию. Режим не закрыт.");return;}
   }
   if(s.running)await s.running;
-  if(!studyLive(s))return;await syncAccountStudy(s,false);if(!studyLive(s))return;
-  const msg=$("accountStudyStatus").textContent;resetAccountStudy();studyStatus(msg);
+  if(!studyLive(s))return;await syncAccountStudy(s,false,true);if(!studyLive(s))return;
+  const msg=$("accountStudyStatus").textContent,activeMsg=$("accountStudyActiveStatus").textContent;resetAccountStudy();studyStatus(msg);activeStudyStatus(activeMsg);
  });
 
  let freePreview=null;
