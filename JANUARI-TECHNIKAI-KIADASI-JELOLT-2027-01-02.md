@@ -27,11 +27,20 @@ A korábbi PR-ek részletes logjai továbbra a fán; az itt szereplő sejtszámo
 
 ## Élesítés előtti nyitott kapuk
 
-1. **Teljes, aktív fiókszinkron:** a #71 kézi lezárt eredményszinkron nem azonos a félbehagyott lecke automatikus többeszközös szinkronjával. A névtelen közös böngészőadatokat nem szabad automatikusan fiókhoz rendelni. Külön profil/consent és izolált tesztkörnyezet szükséges.
+1. **Teljes automatikus fiókszinkron:** a #71 kézi lezárt eredményátvitel és a #83 kézi, kiválasztott aktív lecke átvitele nem azonos a folyamatos automatikus többeszközös szinkronnal. A névtelen közös böngészőadatokat nem szabad automatikusan fiókhoz rendelni. Külön profil/consent és izolált tesztkörnyezet szükséges.
 2. **Paddle/Supabase elkülönített sandbox E2E:** siker/hiba/megszakítás/lejárat valódi jogosultságát izolált tesztfiókokkal és tesztkörnyezettel kell validálni. A meglévő SQL migrációk review-only; nem futtattuk élő DB-ben. Itt csak helyi Postgres és Edge-mock bizonyíték áll rendelkezésre.
 3. **Fizikai Android/iOS, tablet:** valódi billentyűzet/hanglejátszás, lezárt app újranyitása, telepíthetőség, repülő mód és PWA frissítés. Böngésző-viewport nem fizikai készülék.
 4. **Tartalmi/hang QA:** külön natív orosz/magyar lektor, természetes kiejtés, tanulói pilot. A PWA offline csomag csak egy kiválasztott lecke szókártyaanyagát garantálja; teljes hangos párbeszéd/hallásértés offline nem igazolt.
 5. A1/A2 további nyelvi/pedagógiai javításokat a másik asszisztens ágaiból célzottan, konfliktusvizsgálattal kell beemelni, a shell-manifest újragenerálásával; a kiadási jelöltet újratesztelni. Főágra merge/élesítés nem automatikus.
+
+## 12:26 – frissített, teljes jelölt (#83 után)
+
+A main és a #56–83 headek újraellenőrizve. A #83 pontos alapja `41a034af8cc5f1261d595b9f687ac0e20e9304c0`, tree `25151be1b574a064a2763005a810bbf8e5415905`. A main és minden #62–83 commit (23 ellenőrzés) őse; a #66 utáni tananyag/audio teljes egyezése és 9195 Noémi/egyéb felvétel megőrzése igazolt. Az új diff csak e dokumentum és a kiterjesztett keresztregressziós workflow.
+
+- #80 korábbi standard kapujának 7 audit contract hibáját #82 javította; a korábbi piros eredmény megmarad. [#82 teljes standard kapu SUCCESS](https://github.com/lajkogabor1968/magyar-orosz/actions/runs/53288799890/job/165028258779): 113 audit/verify/quality ellenőrzés és a 96/96 Chromium smoke. A1: 0 kritikus automatikus audit hiba, 21 pedagógiai review jelzés nyitott. Nem ez jelenti a 9,5/10 minőséget.
+- #81 [11/11 CI](https://github.com/lajkogabor1968/magyar-orosz/actions/runs/53287587094), 25 composite A1/A2 Chrome vizsgálat: a szókártya és fordítás, A1 mini-check konkrét kérdése, opciói, hibás válasza és sikerállapota visszaáll. A korábbi pontok sértetlenek.
+- #83 [6/6 CI SUCCESS](https://github.com/lajkogabor1968/magyar-orosz/actions/runs/53289426330), 30 actual A1/A2 composite Chromium öt viewporton; 31/31 PGlite + Edge mock, 19 regressziós browser próba; [96/96 smoke](https://github.com/lajkogabor1968/magyar-orosz/actions/runs/53289426305). A #71 egyetlen privát fióksora/revision CAS megmarad: külön kifejezett hozzájárulású, kiválasztott félbehagyott lecke menthető/visszaállítható másik tiszta profilba, korábbi eredmény és másik szint/fiók nem íródik felül. A tanulói szöveg külön consenthez kötött. Sem automatikus szinkron, sem élő Supabase migráció nem történt.
+- A jelen jelölt standard main-PR gate és kiterjesztett keresztregresszió **új futás eredményére vár**. Korábbi igazolást nem állítunk be új futásként.
 
 ## Következő munkafázis
 
