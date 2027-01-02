@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-const {chromium}=process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?await import(join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright/index.mjs')):await import('playwright');
+import {qaEngine,qaLaunch,qaEngineName} from "./browser-engine.mjs";
 const base=process.env.QA_BASE_URL||'http://127.0.0.1:8765/';
 const level=process.env.QA_LEVEL||'A1',width=Number(process.env.QA_WIDTH||390);
 const dir=await mkdtemp(join(tmpdir(),'card-resume-'));
 const url=new URL('index.html?level='+level+'&lesson=1',base).href;
 const route='magyarorosz.lesson-route.v1',cp='magyarorosz.lesson-checkpoint.v1';
 let ctx,page;
-async function open(){ctx=await chromium.launchPersistentContext(dir,{executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,headless:true,args:['--no-sandbox'],viewport:{width,height:800},serviceWorkers:'block'});page=ctx.pages()[0];await page.goto(url);await page.locator('#integratedCardFlip').waitFor({state:'visible',timeout:20000});}
+async function open(){ctx=await qaEngine.launchPersistentContext(dir,{...qaLaunch,viewport:{width,height:800},serviceWorkers:'block'});page=ctx.pages()[0];await page.goto(url);await page.locator('#integratedCardFlip').waitFor({state:'visible',timeout:20000});}
 const card=()=>page.locator('#integratedCardHungarian').textContent();
 const reveal=()=>page.locator('#integratedCardFlip').click();
 const next=()=>page.locator('#integratedCardNext').click();

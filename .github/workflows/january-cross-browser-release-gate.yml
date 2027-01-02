@@ -1,0 +1,55 @@
+name: January A1-A2 cross-browser release gate
+on:
+  push:
+    branches: [doti/january-cross-browser-qa-20270102]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cross-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, firefox]
+    env:
+      QA_BROWSER: ${{ matrix.engine }}
+      QA_WIDTH: 390
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.57.0
+      - name: Install actual browser engine and system dependencies
+        id: engine
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Actual account course and active draft transfer
+        if: ${{ always() && steps.engine.outcome == 'success' }}
+        run: |
+          set -e
+          python3 -m http.server 8765 >/tmp/cross-account.log 2>&1 &
+          pid=$!
+          trap 'kill $pid' EXIT
+          sleep .5
+          node tests/account-workbook-auto-sync-browser.mjs
+          node tests/account-workbook-active-sync-browser.mjs
+      - name: Native browser process restart, A1 and A2 card
+        if: ${{ always() && steps.engine.outcome == 'success' }}
+        run: |
+          set -e
+          python3 -m http.server 8765 >/tmp/cross-card.log 2>&1 &
+          pid=$!
+          trap 'kill $pid' EXIT
+          sleep .5
+          QA_LEVEL=A1 node tests/a1-a2-card-resume.mjs
+          QA_LEVEL=A2 node tests/a1-a2-card-resume.mjs
+      - name: Public shell offline and exact saved draft
+        if: ${{ always() && steps.engine.outcome == 'success' }}
+        run: node tests/pwa-shell-browser.mjs
+      - name: Actual native MP3 offline playback including A2 independent listening
+        if: ${{ always() && steps.engine.outcome == 'success' }}
+        run: node tests/pwa-card-audio-browser.mjs

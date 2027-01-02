@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {createServer} from "node:http";
 import {readFileSync} from "node:fs";
 import {resolve,extname,join} from "node:path";
-const {chromium}=process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?await import(join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,"playwright/index.mjs")):await import("playwright");
+import {qaEngine,qaLaunch,qaEngineName} from "./browser-engine.mjs";
 const root=resolve("."), catalog=JSON.parse(readFileSync("pwa-card-audio.json"));
 let disconnected=false,corrupt=false,browser;
 const mime={".html":"text/html; charset=utf-8",".js":"application/javascript",".css":"text/css",".json":"application/json",".webmanifest":"application/manifest+json",".png":"image/png",".webp":"image/webp",".mp3":"audio/mpeg"};
@@ -21,8 +21,8 @@ const server=createServer((req,res)=>{
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const base="http://127.0.0.1:"+server.address().port+"/course/";
 try{
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,headless:true,args:["--no-sandbox"]});
- const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:"allow"});
+ browser=await qaEngine.launch(qaLaunch);
+ const ctx=await browser.newContext({viewport:{width:390,height:844},...(qaEngineName==="firefox"?{}:{isMobile:true,hasTouch:true}),serviceWorkers:"allow"});
  await ctx.addInitScript(()=>{
   const NativeAudio=window.Audio;window.qaMedia=[];
   window.Audio=function(...args){const a=new NativeAudio(...args),events=[];window.qaMedia.push({a,events,src:String(args[0]||"")});for(const name of ["playing","ended","error"])a.addEventListener(name,()=>events.push(name));return a;};window.Audio.prototype=NativeAudio.prototype;

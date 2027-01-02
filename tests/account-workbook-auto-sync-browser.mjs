@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
 import {randomUUID} from 'node:crypto';
-const {chromium}=process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?await import(join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright/index.mjs')):await import('playwright');
+import {qaEngine,qaLaunch,qaEngineName} from "./browser-engine.mjs";
 const base=process.env.QA_BASE_URL||'http://127.0.0.1:8765/', width=Number(process.env.QA_WIDTH||390);
 const root='https://mockqa.supabase.co', route='magyarorosz.lesson-route.v1', cp='magyarorosz.lesson-checkpoint.v1', draft='magyarorosz.lesson-writing.v1';
 const migration='migratedFirstUnit20261121';
 const rows=new Map(),requests=[];let lostResponse=false,injectConflict=false;
 const origin=new URL(base).origin;
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,headless:true,args:['--no-sandbox']});
+const browser=await qaEngine.launch(qaLaunch);
 async function device(identity){
- const context=await browser.newContext({viewport:{width,height:800},serviceWorkers:'block'});
+ const context=await browser.newContext({viewport:{width,height:800},...(qaEngineName==="webkit"?{isMobile:true,hasTouch:true}:{}),serviceWorkers:'block'});
  await context.route('**/*',async r=>{
   const u=new URL(r.request().url()),path=u.pathname;
   if(u.origin===origin){
