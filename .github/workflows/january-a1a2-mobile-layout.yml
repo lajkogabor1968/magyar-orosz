@@ -1,0 +1,47 @@
+name: January A1-A2 full mobile layout matrix
+on:
+  push:
+    branches: [doti/january-mobile-layout-20270102]
+    paths:
+      - '.github/workflows/january-a1a2-mobile-layout.yml'
+      - 'tests/a1-a2-mobile-layout.mjs'
+      - 'clean-interface.css'
+      - 'index.html'
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [A1, A2]
+        width: [360, 390, 412, 768, 820]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: 46 lessons, 6 stages each, simulated keyboard at writing stages
+        shell: bash
+        env:
+          QA_LEVEL: ${{ matrix.level }}
+          QA_WIDTH: ${{ matrix.width }}
+          QA_GATE: '1'
+          QA_REPORT: mobile-layout.json
+        run: |
+          export CHROMIUM_EXECUTABLE="$(node -p "require('playwright').chromium.executablePath()")"
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/mobile-http.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          node tests/a1-a2-mobile-layout.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-layout-${{ matrix.level }}-${{ matrix.width }}
+          path: mobile-layout.json
+          if-no-files-found: warn
