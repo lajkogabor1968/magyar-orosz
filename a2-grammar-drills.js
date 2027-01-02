@@ -212,32 +212,32 @@ window.A2GrammarDrills={
   ],
   "repair": [
     [
-      "Hívom a szerelőt, ___ csöpög a csap.",
+      "Hívom a szerelőt, ___ csöpög a csap. (укажите причину)",
       "mert",
       "ezért",
       "pedig",
-      "Mert вводит причину."
+      "Почему я вызываю мастера? Потому что кран капает. Mert означает «потому что» и вводит причину."
     ],
     [
-      "Elromlott a mosógép, ___ szerelőt hívok.",
+      "Elromlott a mosógép, ___ szerelőt hívok. (укажите следствие)",
       "ezért",
       "mert",
       "ha",
-      "Ezért вводит следствие."
+      "Стиральная машина сломалась, поэтому я вызываю мастера. Ezért означает «поэтому» и вводит следствие."
     ],
     [
-      "___ hívlak, mert nincs meleg víz.",
+      "___ hívlak, mert nincs meleg víz. (именно потому, что…)",
       "Azért",
       "Ezért",
       "Mikor",
-      "Azért …, mert … — причина действия."
+      "Azért hívlak, mert nincs meleg víz. — Я звоню тебе именно потому, что нет горячей воды. В паре azért …, mert … причина указана после mert."
     ],
     [
-      "Este otthon ___. (én, буду)",
+      "Este otthon ___. (én, выберите форму будущего времени)",
       "leszek",
       "vagyok",
       "voltam",
-      "Leszek — буду."
+      "Este otthon leszek. — Вечером я буду дома. Leszek — форма будущего времени, vagyok — настоящего, voltam — прошедшего."
     ]
   ],
   "invitation": [
@@ -406,11 +406,11 @@ window.A2GrammarDrills={
       "Будущее: мы — fogunk + инфинитив."
     ],
     [
-      "Már fél éve itt ___. (én)",
+      "Már fél éve itt ___. (én, я и сейчас здесь живу)",
       "élek",
       "éltem",
       "élnek",
-      "Действие продолжается: настоящее время élek."
+      "Már fél éve itt élek. — Я живу здесь уже полгода. Я по-прежнему здесь живу, поэтому нужен глагол в настоящем времени. Éltem означает «я жил / жила»."
     ],
     [
       "Tegnap ___ a kollégámat. (én)",
@@ -520,10 +520,10 @@ window.A2GrammarDrills={
     ],
     [
       "Most ___ a lábaim.",
-      "Fájnak",
-      "Fáj",
-      "Fájt",
-      "Подлежащее lábaim во множественном числе; настоящее время. О двух ногах по-венгерски часто говорят в единственном числе: Fáj a lábam. Здесь форма lábaim требует fájnak."
+      "fájnak",
+      "fáj",
+      "fájt",
+      "Подлежащее lábaim стоит во множественном числе, поэтому нужно fájnak. Когда речь идёт об обеих ногах, по-венгерски часто говорят и так: Fáj a lábam."
     ],
     [
       "Két napja köhög___. (én)",
@@ -602,11 +602,11 @@ window.A2GrammarDrills={
   ],
   "wishes": [
     [
-      "Szívesen ___ egy kertet. (én)",
+      "Szívesen ___ egy kertet. (én, выразите желание в условном наклонении)",
       "bérelnék",
       "bérelnél",
       "béreltem",
-      "Желание, неопределённое дополнение: -nék."
+      "Bérelnék — «я бы арендовал / арендовала». О желании говорит форма на -nék. Bérelnél относится к te, а béreltem обозначает прошедшее время."
     ],
     [
       "Megnéz___ ezt a filmet. (én, условное)",
@@ -819,11 +819,11 @@ window.A2GrammarDrills={
       "Ezért — поэтому, вводит следствие."
     ],
     [
-      "Nem indultunk ___ időben. (не отправились вовремя в путь, не обратно)",
+      "Nem indultunk ___ időben. (мы не отправились в путь вовремя, речь о начале поездки)",
       "el",
       "vissza",
       "be",
-      "Elindul — отправляться в путь; visszaindul — отправляться обратно. При отрицании приставка после глагола: nem indultunk el."
+      "Nem indultunk el időben. — Мы не выехали вовремя. После отрицания nem приставка в этом предложении стоит за глаголом. Visszaindul означает «отправиться обратно»."
     ],
     [
       "A rossz idő ___ jól éreztük magunkat. (несмотря на плохую погоду)",
@@ -969,11 +969,11 @@ window.A2GrammarDrills={
       "Ezelőtt обозначает момент в прошлом."
     ],
     [
-      "Fél éve itt ___. (én)",
+      "Fél éve itt ___. (én, я живу здесь уже полгода)",
       "élek",
       "éltem",
       "élni",
-      "Продолжающееся действие: настоящее время."
+      "Fél éve itt élek. — Я живу здесь уже полгода. Сравните: Fél éve itt éltem. — Полгода назад я жил / жила здесь."
     ],
     [
       "Andrej___ találkoztam.",
@@ -1052,18 +1052,18 @@ window.A2GrammarDrills={
   ],
   "weather-change": [
     [
-      "A szél ___ elmarad a program.",
+      "A szél ___ elmarad a program. (из-за ветра)",
       "miatt",
       "alatt",
       "mellett",
-      "Miatt выражает причину."
+      "A szél miatt elmarad a program. — Из-за ветра мероприятие отменяется. Miatt стоит после существительного и указывает на причину."
     ],
     [
-      "Esik az eső, ___ otthon maradunk.",
+      "Esik az eső, ___ otthon maradunk. (укажите следствие)",
       "ezért",
       "mert",
       "ha",
-      "Ezért вводит следствие."
+      "Esik az eső, ezért otthon maradunk. — Идёт дождь, поэтому мы остаёмся дома. После ezért названо следствие."
     ],
     [
       "A park helyett múzeum___ megyünk.",
@@ -1112,11 +1112,11 @@ window.A2GrammarDrills={
   ],
   "course-enrolment": [
     [
-      "Jelentkezem a tanfolyam___.",
+      "Jelentkezem a tanfolyam___. (записываюсь на курс)",
       "ra",
       "on",
       "ból",
-      "Jelentkezik valamire."
+      "Jelentkezem a tanfolyamra. — Я записываюсь на курс. Сравните: Részt veszek a tanfolyamon. — Я посещаю занятия на этом курсе."
     ],
     [
       "Részt veszek a tanfolyam___.",
