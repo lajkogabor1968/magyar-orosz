@@ -149,8 +149,9 @@ if(!source.includes("level==='A1'?(i%2===0?'Собеседник A':'Собес�
  errors.push('A1: dialogue speakers are still hardcoded as Anna and Péter');
 // Freeze the completed lesson's displayed percentage before the next lesson
 // rendering resets testCorrect to zero.
-if(!source.includes("const finishedPercent=Math.round(testCorrect/")||
- !source.includes("note('Проверка слов завершена ('+finishedPercent+'%)"))
+if(!source.includes("const result={...current,title:lesson().title,unit:lessonIndex+1")||
+ source.indexOf("const result={...current,title:lesson().title,unit:lessonIndex+1")>source.indexOf("confirmLessonChange(nextIndex);",source.indexOf("const result={...current,title:lesson().title,unit:lessonIndex+1"))||
+ !source.includes("showLessonCompletion(result)")||!source.includes("Math.round(result.score/Math.max(1,result.max)*100)"))
  errors.push('A1: next lesson may incorrectly report 0% for the completed quiz');
 // An A1 retake must preserve the best achieved vocabulary score while
 // recording the latest score for review. Existing old result fields remain valid.
@@ -189,7 +190,7 @@ let resumed=0, beginner=0;
 if(startHandler){
  for(const startWithAnna of [false,true]){
   vm.runInNewContext(startHandler[0],{
-   startWithAnna,
+   startWithAnna,startWithA2:false,
    start:{addEventListener(event,handler){if(event==='click')handler();}},
    location:{assign(url){if(startWithAnna&&url==='kezdes.html')beginner++;}},
    selected:()=> 'A1',
@@ -198,7 +199,15 @@ if(startHandler){
   },{timeout:3000});
  }
 }
-const directLessonEntry = resumed===1 && beginner===1 &&
+let a2Handoff='';
+if(startHandler)vm.runInNewContext(startHandler[0],{
+ startWithAnna:false,startWithA2:true,selected:()=> 'A1',
+ start:{addEventListener(_,handler){handler();}},
+ location:{assign(url){a2Handoff=url;}},
+ window:{TanuloWorkbook:{guidedOverview:()=>({index:8}),overview:()=>null}},
+ enterLesson(){throw Error('must not reopen A1 after completed transition');}
+},{timeout:3000});
+const directLessonEntry = resumed===1 && beginner===1 && a2Handoff==='index.html?level=A2&lesson=9&guided=1' &&
  landing.includes('if(guided)window.TanuloWorkbook.openGuided(index);') &&
  landing.includes('else window.TanuloWorkbook.openLesson(index);') &&
  source.includes("openLesson:index=>open('resume',index)") &&
@@ -226,17 +235,19 @@ try{
  const scoreKey='hu-ru-b1-dialogues-v1',loginKey='sb-audit-auth-token';
  const locked='{"A1":{"lessonIndex":9}}';
  const storage=new Map([[progressKey,locked],[scoreKey,'{"0":{"score":5},"1":{"score":1}}']]);
- const text={value:''}, status={textContent:''}, handlers={};
+ const text={value:''}, status={textContent:''}, handlers={},events=[];
  const el={
   progressBackupText:text,progressBackupStatus:status,
   progressBackupUseText:{addEventListener(_,fn){handlers.restore=fn;}},
   progressBackupDownload:{addEventListener(){}},progressBackupFile:{addEventListener(){}}
  };
- vm.runInNewContext(localBackup,{
+ const sandbox=vm.createContext({
   document:{getElementById(id){return el[id]||null;}},
-  Blob,confirm:()=>true,
+  Blob,confirm:()=>true,Event,window:{dispatchEvent:event=>events.push(event.type)},
   localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
- },{filename:'progress-backup.js',timeout:3000});
+ });
+ vm.runInContext(fs.readFileSync(path.join(dir,'lesson-progress-core.js'),'utf8'),sandbox,{filename:'lesson-progress-core.js',timeout:3000});
+ vm.runInContext(localBackup,sandbox,{filename:'progress-backup.js',timeout:3000});
  const restore=(version,data)=>{
   text.value=JSON.stringify({format:'tanmuhely-progress-backup',version,exportedAt:'2026-01-01T10:00:00Z',data});
   handlers.restore();
@@ -247,7 +258,7 @@ try{
  if(storage.get(progressKey)!==locked||storage.get('magyarorosz.coach.v1')!=='{}'||
   storage.get('magyarorosz.lesson-writing.v1')!=='{}'||storage.has(loginKey)||
   JSON.parse(storage.get(scoreKey))[0].score!==5||JSON.parse(storage.get(scoreKey))[1].score!==5||
-  storage.get(guestKey)!=='{"goal":10}'){
+  storage.get(guestKey)!=='{"goal":10}'||events.filter(x=>x==='tanmuhely-progress-restored').length!==3){
   errors.push('A1: progress transfer changed an existing route, lost an older format, or failed to keep the higher dialogue score');
  }
 }catch(e){errors.push('A1: could not exercise progress restore: '+e.message);}

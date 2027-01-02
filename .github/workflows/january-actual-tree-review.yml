@@ -1,0 +1,60 @@
+name: January integration candidate actual-tree QA
+# Review-only branch; never publishes or generates audio. Tests the actual checked-out tree.
+on:
+  push:
+    branches: [doti/january-pinned-review-20270101]
+    paths:
+      - '.github/workflows/january-actual-tree-review.yml'
+permissions:
+  contents: read
+concurrency:
+  group: january-actual-tree-review-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  combined-release-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the five pinned runtime blobs and exact audio file count
+        run: |
+          test "$(git hash-object lesson-book.js)" = 41cf57b94e1d2de8a9ecafc31e8dced82491e397
+          test "$(git hash-object course-review.js)" = 38892b1d59f427cc1f83eaad8ca5350554d2723a
+          test "$(git hash-object data.js)" = 517bda2e0fb775f45e29c54c9170c76adcfda6ff
+          test "$(git hash-object audio/elevenlabs-pilot.js)" = e55c74ac61f2c4f829995ae59c30c59ef9d66a51
+          test "$(git hash-object index.html)" = 64d7e20a9ee61b6163065c26d6053a36a02e80d6
+          test "$(find audio/elevenlabs -type f -name '*.mp3' | wc -l)" -eq 9195
+      - name: Install same browser dependencies as release workflow
+        shell: bash
+        run: |
+          npm install --no-save --package-lock=false playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Run exact release workflow test list
+        shell: bash
+        run: |
+          export CHROMIUM_EXECUTABLE="$(node -p "require('playwright').chromium.executablePath()")"
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/a1-http.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          status=0
+          passed=0
+          total=0
+          for test in audit-*.mjs verify-*.mjs a1-quality-audit.cjs tools/a1-browser-smoke.mjs; do
+            echo "::group::$test"
+            total=$((total+1))
+            if node "$test"; then
+              passed=$((passed+1))
+            else
+              echo "::error::FAIL: $test"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          echo "Actual January integration candidate: $passed/$total checks passed" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$total" -eq 113 || status=1
+          exit "$status"

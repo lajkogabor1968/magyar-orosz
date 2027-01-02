@@ -1,0 +1,59 @@
+name: A2 January pinned candidate QA
+# Isolated #57 QA run only. Does not merge, deploy, publish, or modify other branches.
+on:
+  push:
+    branches: [doti/a2-vocabulary-route-20261227]
+    paths:
+      - '.github/workflows/a2-january-pinned-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: a2-january-pinned-candidate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  combined-release-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble exact isolated candidate
+        shell: bash
+        run: |
+          bash a2-january-combined-candidate-20261231.sh "$RUNNER_TEMP/january-pinned-candidate"
+      - name: Install same browser dependencies as release workflow
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/january-pinned-candidate"
+          npm install --no-save --package-lock=false playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Run exact release workflow test list
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/january-pinned-candidate"
+          export CHROMIUM_EXECUTABLE="$(node -p "require('playwright').chromium.executablePath()")"
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/a1-http.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          status=0
+          passed=0
+          total=0
+          for test in audit-*.mjs verify-*.mjs a1-quality-audit.cjs tools/a1-browser-smoke.mjs; do
+            echo "::group::$test"
+            total=$((total+1))
+            if node "$test"; then
+              passed=$((passed+1))
+            else
+              echo "::error::FAIL: $test"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          echo "Pinned January candidate: $passed/$total checks passed" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$total" -eq 113 || status=1
+          exit "$status"

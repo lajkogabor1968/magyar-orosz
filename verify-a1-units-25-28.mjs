@@ -64,7 +64,7 @@ for(const [offset,lesson] of lessons.entries()){
   assert.ok(lesson.composition.length===3&&lesson.min===5,`${id}: five-sentence writing exercise required`);
   assert.ok(checks[id]?.a[checks[id].ok]&&checks[id].why.length>80,`${id}: no explanatory grammar key`);
   assert.equal(new Set(checks[id].a).size,checks[id].a.length,`${id}: grammar answer ambiguity`);
-  const cards=runInNewContext(rowFn+'; rows()',{window:ctx.window,level:'A1',lessonIndex:24+offset,lesson:()=>lesson});
+  const cards=runInNewContext('const courses={A1:{[lessonIndex]:lesson()}};\n'+rowFn+'; rows()',{window:ctx.window,level:'A1',lessonIndex:24+offset,lesson:()=>lesson});
   assert.ok(cards.length>=lesson.words.length&&cards.length<=20,`${id}: cards over the 20-card cap`);
   assert.ok(cards.every(row=>row.hu&&row.ru&&row.example&&row.translation),`${id}: incomplete rendered card`);
   assert.equal(cards[0].hu,lesson.words[0],`${id}: changed teacher word order`);

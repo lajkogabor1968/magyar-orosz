@@ -11,6 +11,8 @@ const extract=pattern=>{
 const required=extract(/function requiredCardCount\(\)\{[^\n]+\}/);
 const chunks=extract(/function cardChunks\(\)\{[^\n]+\}/);
 const renderer=extract(/function renderCardCheckpoint\(\)\{[\s\S]*?\n\}/);
+const helpers=[extract(/function cardPair\(v\)\{[^\n]+\}/),extract(/function cardPairIndex\(pair\)\{[^\n]+\}/),extract(/function resetCardCheck\(\)\{[^\n]+\}/),extract(/function restoreCardCheck\(c\)\{[\s\S]*?\n\}/),extract(/function savedCardIndex\(\)\{[\s\S]*?\n\}/),extract(/function blockSeen\(first,last\)\{[\s\S]*?\n\}/)].join('\n');
+
 const words=Array.from({length:12},(_,i)=>({hu:'magyar'+i,ru:'русский'+i}));
 
 class Element {
@@ -18,22 +20,24 @@ class Element {
  append(...items){for(const item of items){item.parent=this;this.children.push(item)}}
  after(item){const index=this.parent.children.indexOf(this);item.parent=this.parent;this.parent.children.splice(index+1,0,item)}
  replaceChildren(...items){this.children=[];this.append(...items)}
- querySelectorAll(tag){return this.children.filter(c=>c.tag===tag)}
+ querySelectorAll(selector){return this.children.filter(c=>c.tag===selector.split(/[.:]/)[0]&&(!selector.includes('.primary')||c.className==='primary')&&(!selector.includes(':not(:disabled)')||!c.disabled))}
+ querySelector(tag){return this.querySelectorAll(tag)[0]||null}
+ focus(){}
  setAttribute(key,value){(this.attributes??={})[key]=value}
 }
 const root=new Element('main'),flash=new Element('section');flash.id='integratedFlashcard';root.append(flash);
 const find=(node,id)=>node.id===id?node:node.children.map(child=>find(child,id)).find(Boolean);
-let saved=0,lastNote='';
+let saved=0,lastNote='',practice=0;
 const state={
- rememberPractice:()=>{},level:'A1',flippedWords:new Set([0,1,2,3]),checkedBatches:new Set(),
+ window:{}, checkTargets:[],checkChoices:[],checkWrong:new Set(),checkAnswered:false,rememberPractice:()=>{practice++},checkpointKey:'cp',lessonKey:()=> 'A1:0',isPending:()=>false,flushLessonWrites:()=>true,level:'A1',flippedWords:new Set([0,1,2,3]),checkedBatches:new Set(),
  checkBatch:-1,checkStep:0,checkRendered:'',cardIndex:4,step:0,
  rows:()=>words,$:id=>find(root,id),el:(...args)=>new Element(...args),
  randomOrder:items=>[...items].reverse(),
  saveCheckpoint:()=>{saved++},
  note:message=>{lastNote=message},
- stepButton:{disabled:true}
+ stepButton:{disabled:true,focus(){},scrollIntoView(){}}
 };
-const context=runInNewContext(`${required}\n${chunks}\n${renderer}\nfunction card(){renderCardCheckpoint()}\nfunction canAdvance(){return checkedBatches.size===2}\n({show:renderCardCheckpoint,store:checkedBatches})`,state);
+const context=runInNewContext(`${required}\n${chunks}\n${helpers}\n${renderer}\nfunction card(){renderCardCheckpoint()}\nfunction canAdvance(){return checkedBatches.size===2}\n({show:renderCardCheckpoint,store:checkedBatches})`,state);
 context.show();
 assert.equal(find(root,'a1CardCheckpoint').hidden,true,'the self-check waits for all five translations');
 state.flippedWords.add(4);context.show();
@@ -45,10 +49,11 @@ const choose=(right=true)=>{
  const target=Number(find(root,'a1CardCheckPrompt').textContent.match(/русский(\d+)/)?.[1]);
  const selected=options.find(x=>(Number(x.textContent.replace('magyar',''))===target)===right);
  assert.ok(selected,'a suitable answer is visible');selected.onclick();
- assert.ok(selected.classes.has(right?'right':'wrong'));
+ const rendered=find(root,'a1CardCheckOptions').children;
+ const actual=rendered.find(x=>x.textContent===selected.textContent);assert.ok(actual.classes.has(right?'right':'wrong'));
  if(right){
   assert.match(find(root,'a1CardCheckFeedback').textContent,/Верно/);
-  const next=options.at(-1);assert.equal(options.length,4);next.onclick();
+  const next=rendered.at(-1);assert.equal(rendered.length,4);next.onclick();
  }
 };
 choose(false);
@@ -67,14 +72,15 @@ choose();choose();
 assert.deepEqual([...context.store],[0,1]);
 assert.equal(state.stepButton.disabled,false,'the next learning stage opens only after both checks');
 assert.match(lastNote,/Оба блока закреплены/);
-assert.equal(saved,2,'each pack completion is saved');
+assert.equal(saved,9,'each explicit answer and each progress transition is saved once');
+assert.equal(practice,5,'four correct responses and one error, never counted by rendering');
 
 const legacy=extract(/function restoreCheckpoint\(\)\{[\s\S]*?\n\}/);
-const restore=flipped=>runInNewContext(`${required}\n${chunks}\n${legacy}\nrestoreCheckpoint();([...checkedBatches])`,{
- level:'A1',rows:()=>words,lessonKey:()=> 'A1:2',KEY:'route',read:()=>({}),dialogueUnderstood:false,
+const restore=flipped=>runInNewContext(`${required}\n${chunks}\n${helpers}\n${legacy}\nrestoreCheckpoint();([...checkedBatches])`,{
+ level:'A1',rows:()=>words,lessonKey:()=> 'A1:2',KEY:'route',checkpointKey:'cp',captureDisplayedBase:()=>{},compositionVerifiedDraft:null,read:()=>({}),dialogueUnderstood:false,
  checkpoint:()=>({flipped,written:[],grammar:false,dialogue:false}),
  flippedWords:new Set(),correctWriting:new Set(),checkedBatches:new Set(),
- checkBatch:0,checkStep:1,checkRendered:'question',grammarReviewed:false,dialoguePractised:false
+ checkBatch:0,checkStep:1,checkRendered:'question',checkTargets:[],checkChoices:[],checkWrong:new Set(),checkAnswered:false,grammarReviewed:false,dialoguePractised:false
 });
 assert.deepEqual([...restore([0,1,2,3,4,5,6,7,8,9])],[0,1],
  'a fully reviewed legacy ten-card checkpoint is accepted without repeating the new quizzes');
@@ -85,8 +91,8 @@ console.log('PASS: wrong choices offer feedback; the second pack and next stage 
 console.log('PASS: saved legacy word progress resumes without a new lesson ID; A2 is unchanged.');
 
 const resumeWord=extract(/function resumeWordCard\(\)\{[\s\S]*?\n\}/);
-const resume=(seen,checked)=>runInNewContext([required,chunks,resumeWord,'resumeWordCard()'].join('\n'),{
- level:'A1',rows:()=>words,flippedWords:new Set(seen),checkedBatches:new Set(checked)
+const resume=(seen,checked)=>runInNewContext([required,chunks,helpers,resumeWord,'resumeWordCard()'].join('\n'),{
+ level:'A1',rows:()=>words,checkpoint:()=>({}),flippedWords:new Set(seen),checkedBatches:new Set(checked)
 });
 assert.equal(resume([],[]),0);
 assert.equal(resume([0,1,3],[]),2);

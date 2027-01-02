@@ -449,7 +449,7 @@ await test('Five missions, local recording and open writing',viewport,async p=>{
 await test('Premium account route and review without a transaction',viewport,async p=>{
  const days=Math.floor(Date.now()/86400000);
  const lessons=[{slug:'a1-ruha',title:'Одежда'},{slug:'a1-pekseg',title:'В пекарне'}];
- const writes=[];
+ const writes=[],progress=new Map(),progressWrites=[];
  await p.route('https://cdn.paddle.com/**',r=>r.abort());
  await p.route('https://*.supabase.co/**',async r=>{
   const req=r.request(),url=new URL(req.url()),body=req.postDataJSON()||{};
@@ -457,9 +457,18 @@ await test('Premium account route and review without a transaction',viewport,asy
   if(url.pathname.includes('/auth/v1/token'))response={access_token:'test-session',user:{id:'local-test'}};
   else if(url.pathname.endsWith('/tanmuhely-billing')){
    if(body.action==='status')response={premium:true};
-   if(body.action==='catalog')response={lessons,progress:[]};
-   if(body.action==='lesson')response={title:'В пекарне',activity:{words:[['kifli','рогалик']],lines:[['Két kiflit kérek.','Два рогалика, пожалуйста.']],quiz:[['Mit kér?', ['Két kiflit.','Tejet.'],0,0]],task:'Kérj valamit! / Попросите что-нибудь.',model:'Kiflit kérek.',modelRu:'Мне рогалик, пожалуйста.'}};
-   if(body.action==='progress')response={saved:true};
+   if(body.action==='catalog')response={lessons,progress:[...progress].map(([slug,p])=>({slug,...p}))};
+   if(body.action==='lesson'){assert.equal(body.slug,'a1-pekseg');response={title:'В пекарне',progress:progress.get(body.slug)||null,activity:{words:[['kifli','рогалик']],lines:[['Két kiflit kérek.','Два рогалика, пожалуйста.']],quiz:[['Mit kér?', ['Két kiflit.','Tejet.'],0,0]],task:'Kérj valamit! / Попросите что-нибудь.',model:'Kiflit kérek.',modelRu:'Мне рогалик, пожалуйста.'}};}
+   if(body.action==='progress'){
+    assert.equal(body.slug,'a1-pekseg');assert.equal(body.index,0);
+    assert.match(body.operation,/^[0-9a-f-]{36}$/i);
+    const previous=progress.get(body.slug);
+    assert.equal(body.expected,previous?.revision??null,'write compares last confirmed revision');
+    const score=Number(body.answer===0);
+    const saved={total:1,answered:1,score,best:Math.max(previous?.best??0,score),revision:body.operation};
+    progress.set(body.slug,saved);progressWrites.push(body);
+    response={saved:true,score,progress:saved};
+   }
   }else if(url.pathname.endsWith('/tm_study_review'))response=writes;
   else if(url.pathname.endsWith('/tm_put_study_review')){
    const row={lesson_slug:body.p_lesson,item_key:body.p_item,stage:body.p_stage,due_day:body.p_due};
@@ -481,6 +490,7 @@ await test('Premium account route and review without a transaction',viewport,asy
  await p.getByRole('button',{name:'Я уже знаю эти слова'}).click();
  await p.getByRole('button',{name:'Я уже знаю эти слова'}).click();
  await p.getByRole('button',{name:'Tejet.',exact:true}).click();
+ await p.getByText('✓ Сохранено в аккаунте',{exact:true}).waitFor();
  await p.getByRole('button',{name:'← К маршруту'}).click();
  await p.getByText('Повторить сегодня · 1',{exact:true}).click();
  await p.getByRole('button',{name:/Вопросы: 1/}).click();
@@ -488,7 +498,9 @@ await test('Premium account route and review without a transaction',viewport,asy
  await p.getByRole('button',{name:'← К маршруту'}).click();
  await p.getByText('Повторить сегодня · 0',{exact:true}).waitFor();
  assert.equal(writes.length,1);assert.equal(writes[0].stage,1);assert.ok(Math.abs(writes[0].due_day-days-1)<=1);
- await p.getByRole('button',{name:'Продолжить',exact:true}).click();
+ assert.equal(progressWrites.length,1,'review does not overwrite scored attempt');assert.equal(progress.get('a1-pekseg').best,0);
+ await p.getByText('Карта уроков',{exact:true}).click();
+ await p.getByRole('button',{name:/В пекарне.*Пройдено/}).click();
  await p.locator('details.flashcards summary').first().click();
  await p.getByRole('button',{name:/С венгерского на русский/}).click();
  await p.getByRole('button',{name:/Показать ответ/}).click();

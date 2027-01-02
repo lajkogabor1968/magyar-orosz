@@ -1,0 +1,60 @@
+name: January A1-A2 exact card and mini-check resume
+on:
+  push:
+    branches: [doti/january-card-resume-20270102]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  card-resume:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [A1, A2]
+        width: [360, 390, 412, 768, 820]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Real browser closure and exact word-card continuation
+        env:
+          QA_LEVEL: ${{ matrix.level }}
+          QA_WIDTH: ${{ matrix.width }}
+        run: |
+          python3 -m http.server 8765 >/tmp/card-resume-http.log 2>&1 &
+          pid=$!
+          trap 'kill $pid' EXIT
+          sleep .5
+          node tests/a1-a2-card-resume.mjs
+  checkpoint-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tests/pwa-shell-manifest.cjs
+      - run: npm install --no-save --package-lock=false playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Shared checkpoint, quiz, writing and exact audio pack
+        run: |
+          python3 -m http.server 8765 >/tmp/card-regression-http.log 2>&1 &
+          pid=$!
+          trap 'kill $pid' EXIT
+          sleep .5
+          node tests/generate-pwa-card-audio.mjs
+          QA_LEVEL=A1 QA_WIDTH=360 QA_EMERGENCY=1 node tests/a1-a2-two-tab-draft.mjs
+          QA_LEVEL=A2 QA_WIDTH=820 QA_EMERGENCY=1 node tests/a1-a2-two-tab-draft.mjs
+          QA_LEVEL=A1 QA_WIDTH=390 QA_LEGACY=1 node tests/a1-a2-quiz-resume.mjs
+          QA_LEVEL=A2 QA_WIDTH=390 QA_CONFLICT=1 node tests/a1-a2-spelling-resume.mjs
+      - run: node tests/pwa-shell-browser.mjs

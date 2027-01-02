@@ -17,6 +17,82 @@
  account.addEventListener("click",linkCourse);
  account.style.cssText="display:inline-flex;align-items:center;min-height:44px;padding:4px 10px;color:#165246;background:#fff;border-radius:12px;font-weight:650";
  button.after(account);
+ const offlineButton=document.createElement("button");
+ offlineButton.type="button";offlineButton.textContent="Подготовить A1–A2 офлайн";
+ offlineButton.id="tanmuhelyOfflinePrepare";offlineButton.disabled=true;
+ const offlineStatus=document.createElement("p");offlineStatus.id="tanmuhelyOfflineStatus";
+ offlineStatus.setAttribute("role","status");
+ offlineStatus.textContent="Без интернета: тексты и задания без аудио после загрузки. Аудио карточек можно загрузить отдельно. Остальной звук, видео, аккаунт и премиум требуют интернета.";
+ button.after(offlineButton,offlineStatus);
+ function shellMessage(type,id){
+  return new Promise((resolve,reject)=>{
+   const worker=navigator.serviceWorker?.controller;
+   if(!worker){reject(Error("No controller"));return;}
+   const channel=new MessageChannel();
+   const timer=setTimeout(()=>{channel.port1.close();reject(Error("timeout"));},type.endsWith("-prepare")?180000:10000);
+   channel.port1.onmessage=event=>{clearTimeout(timer);channel.port1.close();resolve(event.data);};
+   worker.postMessage({type,id},[channel.port2]);
+  });
+ }
+ let busy=false;
+ async function shellStatus(){
+  if(busy)return;
+  offlineButton.disabled=!navigator.serviceWorker?.controller;
+  try{
+   const result=await shellMessage("shell-status");
+   offlineStatus.textContent=result.ready?
+    "Готово: тексты и задания A1–A2 без аудио доступны офлайн. Аудио карточек можно загрузить отдельно. Остальной звук, видео, аккаунт и премиум требуют интернета.":
+    "Подготовьте тексты и задания A1–A2 без аудио. Аудио карточек можно загрузить отдельно. Остальной звук, видео, аккаунт и премиум требуют интернета.";
+  }catch{offlineStatus.textContent="Офлайн-подготовка пока недоступна. Откройте курс при подключении к интернету.";}
+ }
+ offlineButton.addEventListener("click",async()=>{
+  if(busy)return;busy=true;offlineButton.disabled=true;
+  offlineStatus.textContent="Загружаем материалы… Не закрывайте страницу.";
+  try{
+   const result=await shellMessage("shell-prepare");
+   if(!result.ready)throw Error("incomplete");
+   offlineStatus.textContent="Готово: тексты и задания A1–A2 без аудио доступны офлайн. Аудио карточек можно загрузить отдельно. Остальной звук, видео, аккаунт и премиум требуют интернета.";
+  }catch{offlineStatus.textContent="Не удалось загрузить все материалы. Подключитесь к интернету и повторите. Прогресс не удалён.";}
+  finally{busy=false;offlineButton.disabled=!navigator.serviceWorker?.controller;}
+ });
+ const audioPanel=document.createElement("details");audioPanel.style.cssText="flex:1 1 100%;min-width:0;max-width:100%;";
+ const audioTitle=document.createElement("summary");audioTitle.textContent="Аудио карточек одного урока офлайн";audioTitle.style.cssText="min-height:44px;padding:10px 0;cursor:pointer";audioPanel.append(audioTitle);
+ const label=document.createElement("label");label.textContent="Выберите урок: ";
+ const select=document.createElement("select");select.id="tanmuhelyOfflineAudioLesson";select.style.cssText="min-height:44px;width:100%;max-width:100%;font:inherit";
+ for(const level of ["A1","A2"])for(let i=1;i<=46;i++){
+  const opt=document.createElement("option");opt.value=level+":"+i;opt.textContent=level+" · Урок "+i;select.append(opt);
+ }
+ label.append(select);const audioButton=document.createElement("button");audioButton.type="button";audioButton.id="tanmuhelyOfflineAudioPrepare";audioButton.textContent="Загрузить аудио карточек";audioButton.disabled=true;
+ const audioStatus=document.createElement("p");audioStatus.id="tanmuhelyOfflineAudioStatus";audioStatus.setAttribute("role","status");
+ const limit=document.createElement("p");limit.textContent="Только готовые женские записи слов и примеров выбранного урока (до 8 МБ). Прежний аудиопакет заменяется; если тексты не загружены, добавится базовый пакет (около 5 МБ).";
+ audioPanel.append(label,audioButton,limit,audioStatus);offlineStatus.after(audioPanel);
+ let audioBusy=false, audioToken=0;
+ async function refreshAudio(){
+  if(audioBusy)return;
+  const token=++audioToken,id=select.value;
+  audioButton.disabled=!navigator.serviceWorker?.controller;
+  try{
+   const result=await shellMessage("audio-status",id);if(token!==audioToken)return;
+   audioStatus.textContent=result.ready?
+    "Готово: "+result.count+" записей. "+(result.missing?"Без записи: "+result.missing+". ":"")+"Остальные виды аудио требуют интернета.":
+    (result.available?"Доступно записей: "+result.count+". Без записи: "+result.missing+". ":"Сначала загрузите материалы или нажмите кнопку загрузки. ")+(result.selected?"Сохранён урок: "+result.selected+".":"");
+  }catch{if(token===audioToken)audioStatus.textContent="Подключитесь к интернету для подготовки.";}
+ }
+ select.addEventListener("change",refreshAudio);audioPanel.addEventListener("toggle",()=>{if(audioPanel.open)refreshAudio();});
+ audioButton.addEventListener("click",async()=>{
+  if(audioBusy)return;audioBusy=true;++audioToken;select.disabled=true;audioButton.disabled=true;audioStatus.textContent="Загружаем записи…";
+  try{
+   const result=await shellMessage("audio-prepare",select.value);
+   if(!result.ready)throw Error("incomplete");
+   audioStatus.textContent="Готово: "+result.count+" записей. "+(result.missing?"Без записи: "+result.missing+". ":"")+"Остальные виды аудио требуют интернета.";
+   await shellStatus();
+  }catch{audioStatus.textContent="Не удалось загрузить записи. Повторите при подключении к интернету.";}
+  finally{audioBusy=false;select.disabled=false;audioButton.disabled=!navigator.serviceWorker?.controller;}
+ });
+ if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{shellStatus();refreshAudio();});
+  navigator.serviceWorker.ready.then(()=>{shellStatus();refreshAudio();}).catch(()=>{});
+ }
  const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
  function refresh(){button.hidden=standalone();if(standalone())help.hidden=true;}
  window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();promptEvent=event;refresh();});
