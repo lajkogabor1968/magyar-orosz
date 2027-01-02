@@ -812,6 +812,7 @@ persistQuiz(true);
 if(!already&&level==='A1'&&max>0&&testCorrect/max>=.9)window.TanmuhelyRewards?.record('lesson',lessonKey());
 if(guided&&!already)window.StudyHabit?.completeLesson?.(lessonKey());
 const result={...current,title:lesson().title,unit:lessonIndex+1,level,misses:quizMisses.map(v=>({hu:v.hu,ru:v.ru})),nextTitle:null};
+if(level==='A1'&&lessonIndex+1===courses[level].length&&(guidedOverview('A1')?.complete||overview('A1')?.lessons.every(l=>l.completed)))result.nextLevel='A2';
 if(lessonIndex+1<courses[level].length){
  const nextIndex=lessonIndex+1;
  // Keep the existing saved bookmark/frontier behavior. The result screen
@@ -840,13 +841,29 @@ function showLessonCompletion(result){
  $('lessonCompletionAdvice').textContent=passed?(result.misses.length?'Хорошая работа! Повторите пропущенные слова по желанию.':'Все слова проверены верно.'):'Пока менее 90%. Это свободная практика: рекомендуем повторить слова перед продолжением.';
  const errors=$('lessonCompletionErrors'),list=$('lessonCompletionWordList');errors.hidden=!result.misses.length;errors.open=false;list.replaceChildren();
  for(const missed of result.misses){const item=el('li'),word=el('strong',missed.hu);word.lang='hu';item.append(word,document.createTextNode(' — '+missed.ru));list.append(item)}
- $('lessonCompletionNext').hidden=!result.nextTitle;$('lessonCompletionNextTitle').textContent=result.nextTitle||'';
- $('lessonCompletionContinue').textContent=result.nextTitle?'Следующий урок →':'На главную';
- $('lessonCompletionLater').hidden=!result.nextTitle;
+ const a2=result.nextLevel==='A2'&&(guidedOverview('A2')||overview('A2'));
+ const continuation=$('lessonCompletionContinue');
+ delete continuation.dataset.nextLevelHref;
+ const nextLabel=$('lessonCompletionNext').querySelector('p');
+ if(a2){
+  continuation.dataset.nextLevelHref='index.html?level=A2&lesson='+(a2.index+1)+'&guided=1';
+  $('lessonCompletionNext').hidden=false;
+  nextLabel.textContent='Рекомендуемый следующий шаг (по желанию)';
+  $('lessonCompletionNextTitle').textContent='A2 · Урок '+(a2.index+1)+': '+a2.lessons[a2.index].title;
+  continuation.textContent=a2.complete?'Повторить A2 →':a2.started?'Продолжить A2 →':'Начать A2 →';
+  $('lessonCompletionLater').hidden=false;
+ }else{
+  nextLabel.textContent='Следующий урок';
+  $('lessonCompletionNext').hidden=!result.nextTitle;$('lessonCompletionNextTitle').textContent=result.nextTitle||'';
+  continuation.textContent=result.nextTitle?'Следующий урок →':'На главную';
+  $('lessonCompletionLater').hidden=!result.nextTitle;
+ }
  panel.hidden=false;view.classList.add('lesson-finished');view.setAttribute('aria-labelledby','lessonCompletionTitle');
  $('lessonCompletionTitle').focus({preventScroll:true});view.scrollIntoView({block:'start',behavior:'instant'});
 }
 $('lessonCompletionContinue')?.addEventListener('click',()=>{
+ const transition=$('lessonCompletionContinue').dataset.nextLevelHref;
+ if(transition){location.assign(transition);return;}
  if($('lessonCompletionNext').hidden){document.querySelector('.landing-back')?.click();return}
  resetLessonCompletion();$('integratedLessonHeading').focus({preventScroll:true});view.scrollIntoView({block:'start',behavior:'instant'});
 });
